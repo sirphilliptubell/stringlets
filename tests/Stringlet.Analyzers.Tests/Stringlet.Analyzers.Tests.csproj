@@ -16,7 +16,24 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Stringlet.Analyzers\Stringlet.Analyzers.csproj" />
+    <ProjectReference Include="..\..\src\Stringlet.Embedded\Stringlet.Embedded.csproj" />
     <ProjectReference Include="..\..\src\Stringlet\Stringlet.csproj" SetTargetFramework="TargetFramework=net10.0" />
+  </ItemGroup>
+
+  <!-- netstandard2.0 reference assemblies, so generator tests compile embedded Stringlet for a real netstandard2.0 target. -->
+  <ItemGroup>
+    <PackageDownload Include="NETStandard.Library" Version="[2.0.3]" />
+    <PackageDownload Include="System.Memory" Version="[4.6.3]" />
+    <PackageDownload Include="System.Buffers" Version="[4.6.1]" />
+    <PackageDownload Include="System.Numerics.Vectors" Version="[4.6.1]" />
+    <PackageDownload Include="System.Runtime.CompilerServices.Unsafe" Version="[6.1.2]" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="$(NuGetPackageRoot)netstandard.library/2.0.3/build/netstandard2.0/ref/netstandard.dll" Link="refs/netstandard2.0/netstandard.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="$(NuGetPackageRoot)system.memory/4.6.3/lib/netstandard2.0/System.Memory.dll" Link="refs/system.memory/System.Memory.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="$(NuGetPackageRoot)system.buffers/4.6.1/lib/netstandard2.0/System.Buffers.dll" Link="refs/system.memory/System.Buffers.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="$(NuGetPackageRoot)system.numerics.vectors/4.6.1/lib/netstandard2.0/System.Numerics.Vectors.dll" Link="refs/system.memory/System.Numerics.Vectors.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="$(NuGetPackageRoot)system.runtime.compilerservices.unsafe/6.1.2/lib/netstandard2.0/System.Runtime.CompilerServices.Unsafe.dll" Link="refs/system.memory/System.Runtime.CompilerServices.Unsafe.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 
 </Project>

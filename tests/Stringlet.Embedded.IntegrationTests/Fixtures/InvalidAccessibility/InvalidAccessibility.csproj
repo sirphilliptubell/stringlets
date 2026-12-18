@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>13</LangVersion>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <StringletAccessibility>protected</StringletAccessibility>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Stringlet.Embedded" Version="$(StringletTestVersion)" PrivateAssets="all" />
+    <PackageReference Include="System.Memory" Version="4.6.3" />
+  </ItemGroup>
+
+</Project>

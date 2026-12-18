@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Targets the Stringlet package itself is not built for. -->
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.1;net7.0;net9.0;net462</TargetFrameworks>
+    <LangVersion>13</LangVersion>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Stringlet.Embedded" Version="$(StringletTestVersion)" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- .NET Framework 4.6.x lacks spans and ValueTuple (4.7 added ValueTuple). -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net462'">
+    <PackageReference Include="System.Memory" Version="4.6.3" />
+    <PackageReference Include="System.ValueTuple" Version="4.6.2" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Runs the shared Stringlet test suite against a copy of Stringlet embedded by the Stringlet.Embedded generator,
+    as internal types in this assembly (spec: stringlet-embedding, "Same behaviour as the package").
+    The props/targets are imported directly because the generator comes from a project reference, not the package.
+  -->
+  <Import Project="..\..\src\Stringlet.Embedded\build\Stringlet.Embedded.props" />
+
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <TargetFrameworks Condition="'$(OS)' == 'Windows_NT'">net48;$(TargetFrameworks)</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <TieredCompilation>false</TieredCompilation>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);CA1307;CA1309;CA1310;CA1311;CA1304;CA1305;CA1862;CA1865;CA1866;CA1847;CA2249</NoWarn>
+    <RootNamespace>Stringlets.Tests</RootNamespace>
+
+    <!-- Same namespace as the package, so the shared tests compile unchanged; internal, like a real embedding. -->
+    <StringletNamespace>Stringlets</StringletNamespace>
+    <StringletAccessibility>internal</StringletAccessibility>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Stringlet.Tests\**\*.cs" Exclude="..\Stringlet.Tests\obj\**;..\Stringlet.Tests\bin\**" />
+  </ItemGroup>
+
+  <ItemGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net10.0'))">
+    <Compile Include="..\..\benchmarks\Stringlet.Benchmarks\Workloads\*.cs" Link="BenchmarkWorkloads\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="CsCheck" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" PrivateAssets="all" />
+    <PackageReference Include="System.Memory" />
+    <Reference Include="System.Globalization" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Stringlet.Embedded\Stringlet.Embedded.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <Import Project="..\..\src\Stringlet.Embedded\build\Stringlet.Embedded.targets" />
+
+</Project>

@@ -1,0 +1,59 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Source generator that compiles the Stringlet source into the consuming project (spec: stringlet-embedding). -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>Stringlets.Embedded</RootNamespace>
+    <IsRoslynComponent>true</IsRoslynComponent>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Package">
+    <IsPackable>true</IsPackable>
+    <PackageId>Stringlet.Embedded</PackageId>
+    <Description>Compiles Stringlet (a zero-copy string view with the System.String API) into your own library as internal types, so your users get no extra package dependency and never see Stringlet in your public API.</Description>
+    <PackageTags>string;substring;span;slice;zero-copy;source-generator;embedded;internal</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/sirphilliptubell/stringlet</PackageProjectUrl>
+    <!-- A build-time tool: consumers get PrivateAssets="all" by default, so it never flows to their users. -->
+    <DevelopmentDependency>true</DevelopmentDependency>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <NoPackageAnalysis>true</NoPackageAnalysis>
+    <MinVerTagPrefix>v</MinVerTagPrefix>
+    <MinVerMinimumMajorMinor>0.1</MinVerMinimumMajorMinor>
+  </PropertyGroup>
+
+  <ItemGroup Label="Package content">
+    <None Include="README.md" Pack="true" PackagePath="/" />
+    <None Include="build/Stringlet.Embedded.props" Pack="true" PackagePath="build/" />
+    <None Include="build/Stringlet.Embedded.targets" Pack="true" PackagePath="build/" />
+    <None Include="$(OutputPath)$(AssemblyName).dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+    <!-- The analyzer and .AsSpan() code fix also work on the embedded copy. -->
+    <ProjectReference Include="../Stringlet.Analyzers/Stringlet.Analyzers.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
+    <None Include="../Stringlet.Analyzers/bin/$(Configuration)/netstandard2.0/Stringlet.Analyzers.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" PrivateAssets="all" />
+    <PackageReference Include="MinVer" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="AnalyzerReleases.Shipped.md" />
+    <AdditionalFiles Include="AnalyzerReleases.Unshipped.md" />
+  </ItemGroup>
+
+  <!-- The library source, carried as resources so the package always embeds the current code. -->
+  <ItemGroup>
+    <EmbeddedResource Include="../Stringlet/**/*.cs" Exclude="../Stringlet/bin/**;../Stringlet/obj/**"
+                      LogicalName="StringletSource/%(RecursiveDir)%(Filename)%(Extension)" Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Stringlet.Analyzers.Tests" />
+  </ItemGroup>
+
+</Project>

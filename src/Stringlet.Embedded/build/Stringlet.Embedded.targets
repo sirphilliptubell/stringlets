@@ -1,0 +1,29 @@
+<Project>
+  <!-- Targets run after the project file, so the consumer's settings are already known here. -->
+  <PropertyGroup>
+    <StringletEffectiveNamespace>$(StringletNamespace)</StringletEffectiveNamespace>
+    <StringletEffectiveNamespace Condition="'$(StringletEffectiveNamespace)' == ''">$(RootNamespace)</StringletEffectiveNamespace>
+    <StringletEffectiveNamespace Condition="'$(StringletEffectiveNamespace)' == ''">Stringlets</StringletEffectiveNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <CompilerVisibleProperty Include="StringletEffectiveNamespace" />
+    <CompilerVisibleProperty Include="StringletAccessibility" />
+    <CompilerVisibleProperty Include="StringletEmbedPolyfills" />
+    <!-- The generator emits the global using itself, so a too-old LangVersion gives one clear error, not two. -->
+    <CompilerVisibleProperty Include="StringletImplicitUsing" />
+  </ItemGroup>
+  <!--
+    Without PrivateAssets="all" this package becomes a dependency of the consumer's own package (NuGet applies
+    developmentDependency only when tooling such as "dotnet add package" writes the reference). Warn early.
+  -->
+  <Target Name="_StringletEmbeddedCheckPrivateAssets" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <_StringletEmbeddedReference Include="@(PackageReference)" Condition="'%(Identity)' == 'Stringlet.Embedded'" />
+      <_StringletEmbeddedNotPrivate Include="@(_StringletEmbeddedReference)"
+                                    Condition="!$([System.String]::Copy('%(_StringletEmbeddedReference.PrivateAssets)').ToLowerInvariant().Contains('all'))" />
+    </ItemGroup>
+    <Warning Code="STRINGLET104" Condition="'@(_StringletEmbeddedNotPrivate)' != ''"
+             Text="Stringlet.Embedded is referenced without PrivateAssets=&quot;all&quot;, so packages built from this project will depend on it. Use &lt;PackageReference Include=&quot;Stringlet.Embedded&quot; Version=&quot;...&quot; PrivateAssets=&quot;all&quot; /&gt;." />
+  </Target>
+</Project>

@@ -39,7 +39,10 @@ jobs:
         run: dotnet test --solution Stringlet.slnx -c Release
 
       - name: Pack
-        run: dotnet pack src/Stringlet -c Release -o artifacts/packages
+        shell: pwsh
+        run: |
+          dotnet pack src/Stringlet -c Release -o artifacts/packages
+          dotnet pack src/Stringlet.Embedded -c Release -o artifacts/packages
 
       - uses: actions/upload-artifact@v4
         with:

@@ -9,6 +9,7 @@ using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Stringlets.Analyzers;
 
@@ -41,7 +42,7 @@ public sealed class AsSpanCodeFixProvider : CodeFixProvider
         {
             SyntaxNode node = root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true);
             List<ArgumentSyntax> targets = diagnostic.Id == AmbiguousCallId
-                ? FindAmbiguousStringletArguments(node, model, context.CancellationToken)
+                ? FindAmbiguousStringletArguments(node, model, context.Document.Project.AnalyzerOptions.AnalyzerConfigOptionsProvider.GlobalOptions, context.CancellationToken)
                 : node.FirstAncestorOrSelf<ArgumentSyntax>() is { } argument ? new List<ArgumentSyntax> { argument } : new List<ArgumentSyntax>();
             if (targets.Count == 0)
             {
@@ -54,7 +55,7 @@ public sealed class AsSpanCodeFixProvider : CodeFixProvider
         }
     }
 
-    private static List<ArgumentSyntax> FindAmbiguousStringletArguments(SyntaxNode node, SemanticModel model, CancellationToken cancellationToken)
+    private static List<ArgumentSyntax> FindAmbiguousStringletArguments(SyntaxNode node, SemanticModel model, AnalyzerConfigOptions options, CancellationToken cancellationToken)
     {
         var result = new List<ArgumentSyntax>();
         SyntaxNode? call = node.FirstAncestorOrSelf<SyntaxNode>(n => n is InvocationExpressionSyntax or BaseObjectCreationExpressionSyntax);
@@ -69,9 +70,9 @@ public sealed class AsSpanCodeFixProvider : CodeFixProvider
             return result;
         }
 
-        INamedTypeSymbol? stringlet = model.Compilation.GetTypeByMetadataName(KnownTypes.Stringlet);
+        ImmutableArray<INamedTypeSymbol> stringlet = KnownTypes.Stringlets(model.Compilation, options);
         INamedTypeSymbol? span = model.Compilation.GetTypeByMetadataName("System.ReadOnlySpan`1");
-        if (stringlet is null || span is null)
+        if (stringlet.IsEmpty || span is null)
         {
             return result;
         }
@@ -82,7 +83,7 @@ public sealed class AsSpanCodeFixProvider : CodeFixProvider
         {
             ArgumentSyntax argument = arguments.Arguments[i];
             if (argument.NameColon is not null
-                || !SymbolEqualityComparer.Default.Equals(model.GetTypeInfo(argument.Expression, cancellationToken).Type, stringlet))
+                || !KnownTypes.IsStringlet(model.GetTypeInfo(argument.Expression, cancellationToken).Type, stringlet))
             {
                 continue;
             }

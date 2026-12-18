@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 namespace Stringlets.Benchmarks;
 
 /// <summary>The README's third column: the same workloads written for Stringlet's streaming enumerators (no arrays).</summary>
-public static class Workloads_Enumerator
+internal static class Workloads_Enumerator
 {
     private static readonly char[] Punctuation = ".,;:!?\"'()[]-_*’‘“”—".ToCharArray();
 

@@ -5,12 +5,15 @@
   <Folder Name="/src/">
     <Project Path="src/Stringlet/Stringlet.csproj" />
     <Project Path="src/Stringlet.Analyzers/Stringlet.Analyzers.csproj" />
+    <Project Path="src/Stringlet.Embedded/Stringlet.Embedded.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Stringlet.Tests/Stringlet.Tests.csproj" />
     <Project Path="tests/Stringlet.Tests.NetStandard/Stringlet.Tests.NetStandard.csproj" />
     <Project Path="tests/Stringlet.CompileTests/Stringlet.CompileTests.csproj" />
     <Project Path="tests/Stringlet.Analyzers.Tests/Stringlet.Analyzers.Tests.csproj" />
+    <Project Path="tests/Stringlet.Embedded.Tests/Stringlet.Embedded.Tests.csproj" />
+    <Project Path="tests/Stringlet.Embedded.IntegrationTests/Stringlet.Embedded.IntegrationTests.csproj" />
   </Folder>
   <Folder Name="/benchmarks/">
     <Project Path="benchmarks/Stringlet.Benchmarks/Stringlet.Benchmarks.csproj" />

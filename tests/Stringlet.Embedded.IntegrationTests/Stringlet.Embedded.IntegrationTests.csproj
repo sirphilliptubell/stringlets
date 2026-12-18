@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    End-to-end checks for Stringlet.Embedded (spec: stringlet-embedding): packs Stringlet and Stringlet.Embedded into a
+    temporary feed, then builds, packs and runs the projects under Fixtures/ the way library authors and their users would.
+    Slow (minutes) and needs network access for NuGet restores of third-party targeting packs.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>Stringlets.Embedded.IntegrationTests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Fixtures/**" />
+    <None Include="Fixtures/**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="TUnit" />
+  </ItemGroup>
+
+</Project>

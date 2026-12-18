@@ -5,7 +5,7 @@ using CsCheck;
 namespace Stringlets.Tests;
 
 /// <summary>A region of a source string: the system under test is <c>new Stringlet(Source, Start, Length)</c>, the oracle is <c>Source.Substring(Start, Length)</c>.</summary>
-public sealed record Slice(string Source, int Start, int Length)
+internal sealed record Slice(string Source, int Start, int Length)
 {
     public string Str => Source.Substring(Start, Length);
 
@@ -16,7 +16,7 @@ public sealed record Slice(string Source, int Start, int Length)
     public static string Escape(string? s) => s is null ? "null" : "\"" + string.Concat(s.Select(c => c < 0x20 || c > 0x7E ? $"\\u{(int)c:X4}" : c.ToString())) + "\"";
 }
 
-public static class Inputs
+internal static class Inputs
 {
     /// <summary>Characters chosen to stress culture rules, white-space, surrogates, ignorable characters and line terminators.</summary>
     public const string Alphabet = "aAbBcCxX iI\u0130\u0131\t\r\n\0\u00AD,;-\u0301\u00E9e\uD83D\uDE00\u2028\u0085\f\u00A0ss\u00DF";

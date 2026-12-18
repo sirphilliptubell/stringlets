@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
@@ -33,9 +34,9 @@ public sealed class BoxedStringletAnalyzer : DiagnosticAnalyzer
         context.EnableConcurrentExecution();
         context.RegisterCompilationStartAction(start =>
         {
-            INamedTypeSymbol? stringlet = start.Compilation.GetTypeByMetadataName(KnownTypes.Stringlet);
+            ImmutableArray<INamedTypeSymbol> stringlet = KnownTypes.Stringlets(start.Compilation, start.Options.AnalyzerConfigOptionsProvider.GlobalOptions);
             INamedTypeSymbol? span = start.Compilation.GetTypeByMetadataName("System.ReadOnlySpan`1");
-            if (stringlet is null || span is null)
+            if (stringlet.IsEmpty || span is null)
             {
                 return;
             }
@@ -45,13 +46,13 @@ public sealed class BoxedStringletAnalyzer : DiagnosticAnalyzer
         });
     }
 
-    private static void AnalyzeArgument(OperationAnalysisContext context, INamedTypeSymbol stringlet, INamedTypeSymbol charSpan)
+    private static void AnalyzeArgument(OperationAnalysisContext context, ImmutableArray<INamedTypeSymbol> stringlet, INamedTypeSymbol charSpan)
     {
         var argument = (IArgumentOperation)context.Operation;
         if (argument.ArgumentKind != ArgumentKind.Explicit
             || argument.Parameter is not { Type.SpecialType: SpecialType.System_Object } parameter
             || argument.Value is not IConversionOperation { IsImplicit: true } conversion
-            || !SymbolEqualityComparer.Default.Equals(conversion.Operand.Type, stringlet))
+            || !KnownTypes.IsStringlet(conversion.Operand.Type, stringlet))
         {
             return;
         }
@@ -74,6 +75,36 @@ public sealed class BoxedStringletAnalyzer : DiagnosticAnalyzer
 internal static class KnownTypes
 {
     public const string Stringlet = "Stringlets.Stringlet";
+
+    /// <summary>
+    /// The Stringlet types in scope: the package's <c>Stringlets.Stringlet</c>, plus the copy Stringlet.Embedded
+    /// compiled into this project under the namespace its MSBuild targets expose.
+    /// </summary>
+    public static ImmutableArray<INamedTypeSymbol> Stringlets(Compilation compilation, AnalyzerConfigOptions globalOptions)
+    {
+        var builder = ImmutableArray.CreateBuilder<INamedTypeSymbol>();
+        Add(Stringlet);
+        if (globalOptions.TryGetValue("build_property.StringletEffectiveNamespace", out string? ns) && !string.IsNullOrWhiteSpace(ns))
+        {
+            Add(ns.Trim() + ".Stringlet");
+        }
+
+        return builder.ToImmutable();
+
+        void Add(string metadataName)
+        {
+            foreach (INamedTypeSymbol type in compilation.GetTypesByMetadataName(metadataName))
+            {
+                if (compilation.IsSymbolAccessibleWithin(type, compilation.Assembly) && !builder.Contains(type, SymbolEqualityComparer.Default))
+                {
+                    builder.Add(type);
+                }
+            }
+        }
+    }
+
+    public static bool IsStringlet(ITypeSymbol? type, ImmutableArray<INamedTypeSymbol> stringlets) =>
+        type is not null && stringlets.Contains((type as INamedTypeSymbol)!, SymbolEqualityComparer.Default);
 }
 
 internal static class SpanOverloads

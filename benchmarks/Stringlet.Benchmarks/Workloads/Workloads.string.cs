@@ -5,7 +5,7 @@ using System.Globalization;
 namespace Stringlets.Benchmarks;
 
 // README benchmark workloads. The two Workloads.*.cs files must differ only in type names (WorkloadSourceTests).
-public static class Workloads_string
+internal static class Workloads_string
 {
     private static readonly char[] Punctuation = ".,;:!?\"'()[]-_*’‘“”—".ToCharArray();
 
