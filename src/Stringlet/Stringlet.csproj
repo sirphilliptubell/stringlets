@@ -1,0 +1,67 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net6.0;net8.0;net10.0;net11.0</TargetFrameworks>
+    <RootNamespace>Stringlets</RootNamespace>
+    <AssemblyName>Stringlet</AssemblyName>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- RS0026/RS0027 forbid several overloads with optional parameters; System.String's Split has exactly that shape,
+         which Stringlet mirrors deliberately. All other public API tracking rules stay on. -->
+    <NoWarn>$(NoWarn);RS0026;RS0027</NoWarn>
+    <!-- net6.0 is out of support but explicitly targeted. -->
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Package">
+    <IsPackable>true</IsPackable>
+    <PackageId>Stringlet</PackageId>
+    <Description>A zero-copy string view: a readonly struct over a string + start + length with the System.String API. Substring, Split, Trim and friends slice without allocating, so switching `string` to `Stringlet` mostly compiles and allocates far less.</Description>
+    <PackageTags>string;substring;span;slice;zero-copy;allocation;performance;view;split</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/sirphilliptubell/stringlet</PackageProjectUrl>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <MinVerTagPrefix>v</MinVerTagPrefix>
+    <MinVerMinimumMajorMinor>0.1</MinVerMinimumMajorMinor>
+  </PropertyGroup>
+
+  <ItemGroup Label="Package content">
+    <None Include="../../README.md" Pack="true" PackagePath="/" Visible="false" />
+    <None Include="build/Stringlet.targets" Pack="true" PackagePath="build/" />
+    <None Include="buildTransitive/Stringlet.targets" Pack="true" PackagePath="buildTransitive/" />
+    <!-- The analyzer and code fix ship inside this package (spec: "Bundled analyzer and code fix"). -->
+    <ProjectReference Include="../Stringlet.Analyzers/Stringlet.Analyzers.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" SetTargetFramework="TargetFramework=netstandard2.0" />
+    <None Include="../Stringlet.Analyzers/bin/$(Configuration)/netstandard2.0/Stringlet.Analyzers.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+  </ItemGroup>
+
+  <PropertyGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsTrimmable>true</IsTrimmable>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
+    <PackageReference Include="System.Memory" />
+    <PackageReference Include="System.Runtime.CompilerServices.Unsafe" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
+    <PackageReference Include="MinVer" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AdditionalFiles Include="PublicAPI/$(TargetFramework)/PublicAPI.Shipped.txt" />
+    <AdditionalFiles Include="PublicAPI/$(TargetFramework)/PublicAPI.Unshipped.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Stringlet.Tests" />
+    <InternalsVisibleTo Include="Stringlet.Tests.NetStandard" />
+  </ItemGroup>
+
+</Project>

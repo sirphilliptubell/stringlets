@@ -1,0 +1,624 @@
+using System;
+using System.Buffers;
+using System.Globalization;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using System.Text;
+
+namespace Stringlets;
+
+// Slicing members (zero-copy) and producing members (allocate only when the result differs from the input).
+public readonly partial struct Stringlet
+{
+    #region Substring
+
+    /// <summary>Returns a zero-copy view from <paramref name="startIndex"/> to the end, like <see cref="string.Substring(int)"/>.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public Stringlet Substring(int startIndex)
+    {
+        if ((uint)startIndex > (uint)_length) ThrowSubstringArgumentOutOfRange(startIndex, _length - startIndex);
+        return SliceUnchecked(startIndex);
+    }
+
+    /// <summary>Returns a zero-copy view of <paramref name="length"/> characters starting at <paramref name="startIndex"/>, like <see cref="string.Substring(int, int)"/>.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public Stringlet Substring(int startIndex, int length)
+    {
+        if ((uint)startIndex > (uint)_length || (uint)length > (uint)(_length - startIndex))
+        {
+            ThrowSubstringArgumentOutOfRange(startIndex, length);
+        }
+        return SliceUnchecked(startIndex, length);
+    }
+
+    private void ThrowSubstringArgumentOutOfRange(int startIndex, int length)
+    {
+        if (startIndex < 0) ThrowHelper.ThrowArgumentOutOfRange(nameof(startIndex));
+        if (startIndex > _length) ThrowHelper.ThrowArgumentOutOfRange(nameof(startIndex));
+        if (length < 0) ThrowHelper.ThrowArgumentOutOfRange(nameof(length));
+        ThrowHelper.ThrowArgumentOutOfRange(nameof(length));
+    }
+
+    #endregion
+
+    #region Trim
+
+    /// <summary>Returns a zero-copy view with leading and trailing white-space removed.</summary>
+    public Stringlet Trim() => TrimWhiteSpace(true, true);
+
+    /// <summary>Returns a zero-copy view with leading and trailing occurrences of <paramref name="trimChar"/> removed.</summary>
+    public Stringlet Trim(char trimChar) => TrimChar(trimChar, true, true);
+
+    /// <summary>Returns a zero-copy view with leading and trailing occurrences of <paramref name="trimChars"/> removed (white-space when null or empty).</summary>
+    public Stringlet Trim(params char[]? trimChars) =>
+        trimChars is null || trimChars.Length == 0 ? TrimWhiteSpace(true, true) : TrimAny(trimChars, true, true);
+
+    /// <summary>Returns a zero-copy view with leading and trailing occurrences of <paramref name="trimChars"/> removed (white-space when empty).</summary>
+    public Stringlet Trim(params ReadOnlySpan<char> trimChars) =>
+        trimChars.IsEmpty ? TrimWhiteSpace(true, true) : TrimAny(trimChars, true, true);
+
+    /// <summary>Returns a zero-copy view with leading white-space removed.</summary>
+    public Stringlet TrimStart() => TrimWhiteSpace(true, false);
+
+    /// <summary>Returns a zero-copy view with leading occurrences of <paramref name="trimChar"/> removed.</summary>
+    public Stringlet TrimStart(char trimChar) => TrimChar(trimChar, true, false);
+
+    /// <summary>Returns a zero-copy view with leading occurrences of <paramref name="trimChars"/> removed (white-space when null or empty).</summary>
+    public Stringlet TrimStart(params char[]? trimChars) =>
+        trimChars is null || trimChars.Length == 0 ? TrimWhiteSpace(true, false) : TrimAny(trimChars, true, false);
+
+    /// <summary>Returns a zero-copy view with leading occurrences of <paramref name="trimChars"/> removed (white-space when empty).</summary>
+    public Stringlet TrimStart(params ReadOnlySpan<char> trimChars) =>
+        trimChars.IsEmpty ? TrimWhiteSpace(true, false) : TrimAny(trimChars, true, false);
+
+    /// <summary>Returns a zero-copy view with trailing white-space removed.</summary>
+    public Stringlet TrimEnd() => TrimWhiteSpace(false, true);
+
+    /// <summary>Returns a zero-copy view with trailing occurrences of <paramref name="trimChar"/> removed.</summary>
+    public Stringlet TrimEnd(char trimChar) => TrimChar(trimChar, false, true);
+
+    /// <summary>Returns a zero-copy view with trailing occurrences of <paramref name="trimChars"/> removed (white-space when null or empty).</summary>
+    public Stringlet TrimEnd(params char[]? trimChars) =>
+        trimChars is null || trimChars.Length == 0 ? TrimWhiteSpace(false, true) : TrimAny(trimChars, false, true);
+
+    /// <summary>Returns a zero-copy view with trailing occurrences of <paramref name="trimChars"/> removed (white-space when empty).</summary>
+    public Stringlet TrimEnd(params ReadOnlySpan<char> trimChars) =>
+        trimChars.IsEmpty ? TrimWhiteSpace(false, true) : TrimAny(trimChars, false, true);
+
+    private Stringlet TrimWhiteSpace(bool head, bool tail)
+    {
+        ReadOnlySpan<char> span = AsSpan();
+        int start = 0;
+        int end = span.Length - 1;
+        if (head)
+        {
+            while (start < span.Length && char.IsWhiteSpace(span[start])) start++;
+        }
+        if (tail)
+        {
+            while (end >= start && char.IsWhiteSpace(span[end])) end--;
+        }
+        return SliceUnchecked(start, end - start + 1);
+    }
+
+    private Stringlet TrimChar(char trimChar, bool head, bool tail)
+    {
+        ReadOnlySpan<char> span = AsSpan();
+        int start = 0;
+        int end = span.Length - 1;
+        if (head)
+        {
+            while (start < span.Length && span[start] == trimChar) start++;
+        }
+        if (tail)
+        {
+            while (end >= start && span[end] == trimChar) end--;
+        }
+        return SliceUnchecked(start, end - start + 1);
+    }
+
+    private Stringlet TrimAny(ReadOnlySpan<char> trimChars, bool head, bool tail)
+    {
+        ReadOnlySpan<char> span = AsSpan();
+        int start = 0;
+        int end = span.Length - 1;
+        if (head)
+        {
+            while (start < span.Length && trimChars.IndexOf(span[start]) >= 0) start++;
+        }
+        if (tail)
+        {
+            while (end >= start && trimChars.IndexOf(span[end]) >= 0) end--;
+        }
+        return SliceUnchecked(start, end - start + 1);
+    }
+
+    #endregion
+
+    #region Remove / Insert
+
+    /// <summary>Returns the view with <paramref name="count"/> characters removed at <paramref name="startIndex"/>. Removing from either end is zero-copy.</summary>
+    public Stringlet Remove(int startIndex, int count)
+    {
+        if (startIndex < 0) ThrowHelper.ThrowArgumentOutOfRange(nameof(startIndex));
+        if (count < 0) ThrowHelper.ThrowArgumentOutOfRange(nameof(count));
+        if (count > _length - startIndex) ThrowHelper.ThrowArgumentOutOfRange(nameof(count));
+
+        if (count == 0) return this;
+        int newLength = _length - count;
+        if (newLength == 0) return Empty;
+        if (startIndex == 0) return SliceUnchecked(count);
+        if (startIndex + count == _length) return SliceUnchecked(0, startIndex);
+
+        string result = StringFactory.Create(newLength, (self: this, startIndex, count), static (dest, s) =>
+        {
+            ReadOnlySpan<char> src = s.self.AsSpan();
+            src.Slice(0, s.startIndex).CopyTo(dest);
+            src.Slice(s.startIndex + s.count).CopyTo(dest.Slice(s.startIndex));
+        });
+        return new Stringlet(result);
+    }
+
+    /// <summary>Returns a zero-copy view of the characters before <paramref name="startIndex"/>.</summary>
+    public Stringlet Remove(int startIndex)
+    {
+        if ((uint)startIndex > (uint)_length) ThrowHelper.ThrowArgumentOutOfRange(nameof(startIndex));
+#if !NET6_0_OR_GREATER
+        if (startIndex == _length && RuntimeQuirks.RemoveAtLengthThrows) ThrowHelper.ThrowArgumentOutOfRange(nameof(startIndex));
+#endif
+        return SliceUnchecked(0, startIndex);
+    }
+
+    /// <summary>Returns a new view with <paramref name="value"/> inserted at <paramref name="startIndex"/>.</summary>
+    public Stringlet Insert(int startIndex, Stringlet value)
+    {
+        if (value._value is null) ThrowHelper.ThrowArgumentNull(nameof(value));
+        if ((uint)startIndex > (uint)_length) ThrowHelper.ThrowArgumentOutOfRange(nameof(startIndex));
+        if (_length == 0) return value;
+        if (value._length == 0) return this;
+
+        string result = StringFactory.Create(_length + value._length, (self: this, startIndex, value), static (dest, s) =>
+        {
+            ReadOnlySpan<char> src = s.self.AsSpan();
+            src.Slice(0, s.startIndex).CopyTo(dest);
+            s.value.AsSpan().CopyTo(dest.Slice(s.startIndex));
+            src.Slice(s.startIndex).CopyTo(dest.Slice(s.startIndex + s.value._length));
+        });
+        return new Stringlet(result);
+    }
+
+    #endregion
+
+    #region Pad
+
+    /// <summary>Right-aligns the characters by padding on the left with spaces to <paramref name="totalWidth"/>. Returns this view when no padding is needed.</summary>
+    public Stringlet PadLeft(int totalWidth) => PadLeft(totalWidth, ' ');
+
+    /// <summary>Right-aligns the characters by padding on the left with <paramref name="paddingChar"/>. Returns this view when no padding is needed.</summary>
+    public Stringlet PadLeft(int totalWidth, char paddingChar)
+    {
+        if (totalWidth < 0) ThrowHelper.ThrowArgumentOutOfRange(nameof(totalWidth));
+        int count = totalWidth - _length;
+        if (count <= 0) return this;
+        string result = StringFactory.Create(totalWidth, (self: this, count, paddingChar), static (dest, s) =>
+        {
+            dest.Slice(0, s.count).Fill(s.paddingChar);
+            s.self.AsSpan().CopyTo(dest.Slice(s.count));
+        });
+        return new Stringlet(result);
+    }
+
+    /// <summary>Left-aligns the characters by padding on the right with spaces to <paramref name="totalWidth"/>. Returns this view when no padding is needed.</summary>
+    public Stringlet PadRight(int totalWidth) => PadRight(totalWidth, ' ');
+
+    /// <summary>Left-aligns the characters by padding on the right with <paramref name="paddingChar"/>. Returns this view when no padding is needed.</summary>
+    public Stringlet PadRight(int totalWidth, char paddingChar)
+    {
+        if (totalWidth < 0) ThrowHelper.ThrowArgumentOutOfRange(nameof(totalWidth));
+        int count = totalWidth - _length;
+        if (count <= 0) return this;
+        string result = StringFactory.Create(totalWidth, (self: this, paddingChar), static (dest, s) =>
+        {
+            s.self.AsSpan().CopyTo(dest);
+            dest.Slice(s.self._length).Fill(s.paddingChar);
+        });
+        return new Stringlet(result);
+    }
+
+    #endregion
+
+    #region Replace
+
+    /// <summary>Replaces every <paramref name="oldChar"/> with <paramref name="newChar"/>. Returns this view when nothing changes.</summary>
+    public Stringlet Replace(char oldChar, char newChar)
+    {
+        if (oldChar == newChar) return this;
+        int firstIndex = IndexOf(oldChar);
+        if (firstIndex < 0) return this;
+
+        string result = StringFactory.Create(_length, (self: this, firstIndex, oldChar, newChar), static (dest, s) =>
+        {
+            ReadOnlySpan<char> src = s.self.AsSpan();
+            src.Slice(0, s.firstIndex).CopyTo(dest);
+#if NET8_0_OR_GREATER
+            src.Slice(s.firstIndex).Replace(dest.Slice(s.firstIndex), s.oldChar, s.newChar);
+#else
+            for (int i = s.firstIndex; i < src.Length; i++)
+            {
+                char c = src[i];
+                dest[i] = c == s.oldChar ? s.newChar : c;
+            }
+#endif
+        });
+        return new Stringlet(result);
+    }
+
+    /// <summary>Replaces every occurrence of <paramref name="oldValue"/> (ordinal) with <paramref name="newValue"/>. Returns this view when nothing matches.</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="oldValue"/> is null.</exception>
+    /// <exception cref="ArgumentException"><paramref name="oldValue"/> is empty.</exception>
+    public Stringlet Replace(Stringlet oldValue, Stringlet newValue)
+    {
+        if (oldValue._value is null) ThrowHelper.ThrowArgumentNull(nameof(oldValue));
+        if (oldValue._length == 0) ThrowHelper.ThrowArgument("The value cannot be an empty string.", nameof(oldValue));
+
+        if (oldValue._length == 1 && newValue._length == 1)
+        {
+            return Replace(oldValue[0], newValue[0]);
+        }
+
+        ReadOnlySpan<char> src = AsSpan();
+        ReadOnlySpan<char> old = oldValue.AsSpan();
+        int first = src.IndexOf(old);
+        if (first < 0) return this;
+
+        var indices = new IntBuffer(stackalloc int[64]);
+        try
+        {
+            int i = first;
+            while (true)
+            {
+                indices.Add(i);
+                i += old.Length;
+                int next = src.Slice(i).IndexOf(old);
+                if (next < 0) break;
+                i += next;
+            }
+
+            long newLength = _length + (long)(newValue._length - oldValue._length) * indices.Count;
+            if (newLength > int.MaxValue) ThrowHelper.ThrowOutOfMemory();
+            return new Stringlet(BuildReplacement(src, oldValue._length, newValue.AsSpan(), indices.AsSpan(), (int)newLength));
+        }
+        finally
+        {
+            indices.Dispose();
+        }
+    }
+
+    private static string BuildReplacement(ReadOnlySpan<char> src, int oldLength, ReadOnlySpan<char> newValue, ReadOnlySpan<int> indices, int newLength)
+    {
+        if (newLength == 0) return string.Empty;
+        // Spans cannot be captured by the filler, so build into a pooled buffer when needed.
+        char[]? rented = null;
+        Span<char> dest = newLength <= StringFactory.StackLimit
+            ? stackalloc char[StringFactory.StackLimit]
+            : (rented = ArrayPool<char>.Shared.Rent(newLength));
+        dest = dest.Slice(0, newLength);
+        int srcIdx = 0;
+        int dstIdx = 0;
+        foreach (int idx in indices)
+        {
+            int count = idx - srcIdx;
+            src.Slice(srcIdx, count).CopyTo(dest.Slice(dstIdx));
+            dstIdx += count;
+            newValue.CopyTo(dest.Slice(dstIdx));
+            dstIdx += newValue.Length;
+            srcIdx = idx + oldLength;
+        }
+        src.Slice(srcIdx).CopyTo(dest.Slice(dstIdx));
+        string result = StringFactory.FromSpan(dest);
+        if (rented is not null) ArrayPool<char>.Shared.Return(rented);
+        return result;
+    }
+
+    /// <summary>Replaces every occurrence of <paramref name="oldValue"/> with <paramref name="newValue"/> using <paramref name="comparisonType"/>. Returns this view when nothing matches.</summary>
+    public Stringlet Replace(Stringlet oldValue, Stringlet newValue, StringComparison comparisonType) => comparisonType switch
+    {
+        StringComparison.CurrentCulture or StringComparison.CurrentCultureIgnoreCase =>
+            ReplaceCore(oldValue, newValue, CultureInfo.CurrentCulture.CompareInfo, comparisonType == StringComparison.CurrentCultureIgnoreCase ? CompareOptions.IgnoreCase : CompareOptions.None),
+        StringComparison.InvariantCulture or StringComparison.InvariantCultureIgnoreCase =>
+            ReplaceCore(oldValue, newValue, CultureInfo.InvariantCulture.CompareInfo, comparisonType == StringComparison.InvariantCultureIgnoreCase ? CompareOptions.IgnoreCase : CompareOptions.None),
+        StringComparison.Ordinal => Replace(oldValue, newValue),
+        StringComparison.OrdinalIgnoreCase => ReplaceCore(oldValue, newValue, CultureInfo.InvariantCulture.CompareInfo, CompareOptions.OrdinalIgnoreCase),
+        _ => throw new ArgumentException("The string comparison type passed in is currently not supported.", nameof(comparisonType)),
+    };
+
+    /// <summary>Replaces every occurrence of <paramref name="oldValue"/> with <paramref name="newValue"/> using the given culture and case rules. Returns this view when nothing matches.</summary>
+    public Stringlet Replace(Stringlet oldValue, Stringlet newValue, bool ignoreCase, CultureInfo? culture) =>
+        ReplaceCore(oldValue, newValue, (culture ?? CultureInfo.CurrentCulture).CompareInfo, ignoreCase ? CompareOptions.IgnoreCase : CompareOptions.None);
+
+    private Stringlet ReplaceCore(Stringlet oldValue, Stringlet newValue, CompareInfo ci, CompareOptions options)
+    {
+        if (oldValue._value is null) ThrowHelper.ThrowArgumentNull(nameof(oldValue));
+        if (oldValue._length == 0) ThrowHelper.ThrowArgument("The value cannot be an empty string.", nameof(oldValue));
+
+#if NET6_0_OR_GREATER
+        ReadOnlySpan<char> searchSpace = AsSpan();
+        ReadOnlySpan<char> old = oldValue.AsSpan();
+        int index = ci.IndexOf(searchSpace, old, options, out int matchLength);
+        if (index < 0 || matchLength == 0) return this;
+
+        var result = new CharBuffer(stackalloc char[StringFactory.StackLimit]);
+        try
+        {
+            while (true)
+            {
+                result.Append(searchSpace.Slice(0, index));
+                result.Append(newValue.AsSpan());
+                searchSpace = searchSpace.Slice(index + matchLength);
+                index = ci.IndexOf(searchSpace, old, options, out matchLength);
+                if (index < 0 || matchLength == 0) break;
+            }
+            result.Append(searchSpace);
+            return new Stringlet(result.ToString());
+        }
+        finally
+        {
+            result.Dispose();
+        }
+#else
+        string source = ToString();
+        string? replaced = LegacyStringApis.Replace(source, oldValue.ToString(), newValue.ToStringOrNull(), ci, options);
+        if (replaced is null || ReferenceEquals(replaced, source) || replaced == source) return this;
+        return new Stringlet(replaced);
+#endif
+    }
+
+    #endregion
+
+    #region ReplaceLineEndings
+
+    private const string NewLineChars = "\r\f\u0085\u2028\u2029\n";
+    private const string NewLineCharsExceptLineFeed = "\r\f\u0085\u2028\u2029";
+
+    /// <summary>Replaces all newline sequences (CR, LF, CRLF, NEL, LS, FF, PS) with <see cref="Environment.NewLine"/>. Returns this view when nothing changes.</summary>
+    public Stringlet ReplaceLineEndings() => ReplaceLineEndings(Environment.NewLine);
+
+    /// <summary>Replaces all newline sequences (CR, LF, CRLF, NEL, LS, FF, PS) with <paramref name="replacementText"/>. Returns this view when nothing changes.</summary>
+    public Stringlet ReplaceLineEndings(Stringlet replacementText)
+    {
+        if (replacementText._value is null) ThrowHelper.ThrowArgumentNull(nameof(replacementText));
+        ReadOnlySpan<char> replacement = replacementText.AsSpan();
+        ReadOnlySpan<char> text = AsSpan();
+
+        int first = IndexOfNewlineChar(text, replacement, out int stride);
+        if (first < 0) return this;
+
+        var builder = new CharBuffer(stackalloc char[StringFactory.StackLimit]);
+        try
+        {
+            builder.Append(text.Slice(0, first));
+            ReadOnlySpan<char> remaining = text.Slice(first + stride);
+            while (true)
+            {
+                builder.Append(replacement);
+                int idx = IndexOfNewlineChar(remaining, replacement, out stride);
+                if (idx < 0) break;
+                builder.Append(remaining.Slice(0, idx));
+                remaining = remaining.Slice(idx + stride);
+            }
+            builder.Append(remaining);
+            return new Stringlet(builder.ToString());
+        }
+        finally
+        {
+            builder.Dispose();
+        }
+    }
+
+    /// <summary>Returns the index of the first newline sequence that is not already <paramref name="replacementText"/>.</summary>
+    private static int IndexOfNewlineChar(ReadOnlySpan<char> text, ReadOnlySpan<char> replacementText, out int stride)
+    {
+        stride = 0;
+        int offset = 0;
+        bool replacementIsLf = replacementText.Length == 1 && replacementText[0] == '\n';
+        while (true)
+        {
+            int idx = replacementIsLf
+                ? text.IndexOfAny(NewLineCharsExceptLineFeed.AsSpan())
+                : text.IndexOfAny(NewLineChars.AsSpan());
+            if ((uint)idx >= (uint)text.Length) return -1;
+
+            offset += idx;
+            stride = 1;
+            if (text[idx] == '\r')
+            {
+                int nextCharIdx = idx + 1;
+                if ((uint)nextCharIdx < (uint)text.Length && text[nextCharIdx] == '\n')
+                {
+                    stride = 2;
+                    if (!replacementText.SequenceEqual("\r\n".AsSpan())) return offset;
+                }
+                else if (!(replacementText.Length == 1 && replacementText[0] == '\r'))
+                {
+                    return offset;
+                }
+            }
+            else if (replacementText.Length != 1 || replacementText[0] != text[idx])
+            {
+                return offset;
+            }
+
+            offset += stride;
+            text = text.Slice(idx + stride);
+        }
+    }
+
+    #endregion
+
+    #region Case conversion
+
+    /// <summary>Returns the view converted to lowercase using the current culture. Returns this view when nothing changes.</summary>
+    public Stringlet ToLower() => ToLower(null);
+
+    /// <summary>Returns the view converted to lowercase using <paramref name="culture"/> (current culture when null). Returns this view when nothing changes.</summary>
+    public Stringlet ToLower(CultureInfo? culture) => ChangeCase(culture ?? CultureInfo.CurrentCulture, toUpper: false);
+
+    /// <summary>Returns the view converted to lowercase using the invariant culture. Returns this view when nothing changes.</summary>
+    public Stringlet ToLowerInvariant() => ChangeCase(CultureInfo.InvariantCulture, toUpper: false);
+
+    /// <summary>Returns the view converted to uppercase using the current culture. Returns this view when nothing changes.</summary>
+    public Stringlet ToUpper() => ToUpper(null);
+
+    /// <summary>Returns the view converted to uppercase using <paramref name="culture"/> (current culture when null). Returns this view when nothing changes.</summary>
+    public Stringlet ToUpper(CultureInfo? culture) => ChangeCase(culture ?? CultureInfo.CurrentCulture, toUpper: true);
+
+    /// <summary>Returns the view converted to uppercase using the invariant culture. Returns this view when nothing changes.</summary>
+    public Stringlet ToUpperInvariant() => ChangeCase(CultureInfo.InvariantCulture, toUpper: true);
+
+    private Stringlet ChangeCase(CultureInfo culture, bool toUpper)
+    {
+        if (_length == 0) return this;
+#if NET6_0_OR_GREATER
+        ReadOnlySpan<char> src = AsSpan();
+        char[]? rented = null;
+        Span<char> buffer = _length <= StringFactory.StackLimit
+            ? stackalloc char[StringFactory.StackLimit]
+            : (rented = ArrayPool<char>.Shared.Rent(_length));
+        buffer = buffer.Slice(0, _length);
+        try
+        {
+            if (toUpper) src.ToUpper(buffer, culture);
+            else src.ToLower(buffer, culture);
+            return buffer.SequenceEqual(src) ? this : new Stringlet(new string(buffer));
+        }
+        finally
+        {
+            if (rented is not null) ArrayPool<char>.Shared.Return(rented);
+        }
+#else
+        string source = ToString();
+        string converted = toUpper ? culture.TextInfo.ToUpper(source) : culture.TextInfo.ToLower(source);
+        return ReferenceEquals(converted, source) || string.Equals(converted, source, StringComparison.Ordinal) ? this : new Stringlet(converted);
+#endif
+    }
+
+    #endregion
+
+    #region Normalization
+
+    /// <summary>Indicates whether the view is in Unicode normalization form C.</summary>
+    public bool IsNormalized() => IsNormalized(NormalizationForm.FormC);
+
+    /// <summary>Indicates whether the view is in the given Unicode normalization form.</summary>
+    public bool IsNormalized(NormalizationForm normalizationForm)
+    {
+        CheckNormalizationForm(normalizationForm);
+        if (IsAscii(AsSpan())) return true;
+        return ToString().IsNormalized(normalizationForm);
+    }
+
+    /// <summary>Returns the view in Unicode normalization form C. Returns this view when already normalized.</summary>
+    public Stringlet Normalize() => Normalize(NormalizationForm.FormC);
+
+    /// <summary>Returns the view in the given Unicode normalization form. Returns this view when already normalized.</summary>
+    public Stringlet Normalize(NormalizationForm normalizationForm)
+    {
+        CheckNormalizationForm(normalizationForm);
+        if (IsAscii(AsSpan())) return this;
+        string source = ToString();
+        string normalized = source.Normalize(normalizationForm);
+        return ReferenceEquals(normalized, source) || string.Equals(normalized, source, StringComparison.Ordinal) ? this : new Stringlet(normalized);
+    }
+
+    private static void CheckNormalizationForm(NormalizationForm form)
+    {
+        if (form is not (NormalizationForm.FormC or NormalizationForm.FormD or NormalizationForm.FormKC or NormalizationForm.FormKD))
+        {
+            ThrowHelper.ThrowArgument("Invalid normalization form.", "normalizationForm");
+        }
+    }
+
+    private static bool IsAscii(ReadOnlySpan<char> span)
+    {
+#if NET8_0_OR_GREATER
+        return System.Text.Ascii.IsValid(span);
+#else
+        foreach (char c in span)
+        {
+            if (c > 0x7F) return false;
+        }
+        return true;
+#endif
+    }
+
+    #endregion
+
+    #region Copying
+
+    /// <summary>Copies <paramref name="count"/> characters starting at <paramref name="sourceIndex"/> into <paramref name="destination"/>.</summary>
+    public void CopyTo(int sourceIndex, char[] destination, int destinationIndex, int count)
+    {
+        if (destination is null) ThrowHelper.ThrowArgumentNull(nameof(destination));
+        if (count < 0) ThrowHelper.ThrowArgumentOutOfRange(nameof(count));
+        if (sourceIndex < 0) ThrowHelper.ThrowArgumentOutOfRange(nameof(sourceIndex));
+        if (count > _length - sourceIndex) ThrowHelper.ThrowArgumentOutOfRange(nameof(sourceIndex));
+        if (destinationIndex > destination.Length - count || destinationIndex < 0) ThrowHelper.ThrowArgumentOutOfRange(nameof(destinationIndex));
+        AsSpan().Slice(sourceIndex, count).CopyTo(destination.AsSpan(destinationIndex));
+    }
+
+    /// <summary>Copies the characters of this view into <paramref name="destination"/>.</summary>
+    /// <exception cref="ArgumentException"><paramref name="destination"/> is too short.</exception>
+    public void CopyTo(Span<char> destination)
+    {
+        if ((uint)_length > (uint)destination.Length) ThrowHelper.ThrowArgument("Destination is too short.", nameof(destination));
+        AsSpan().CopyTo(destination);
+    }
+
+    /// <summary>Copies the characters of this view into <paramref name="destination"/> if it is long enough.</summary>
+    public bool TryCopyTo(Span<char> destination) => AsSpan().TryCopyTo(destination);
+
+    /// <summary>Copies the characters of this view into a new array.</summary>
+    public char[] ToCharArray()
+    {
+        if (_length == 0) return Array.Empty<char>();
+        return AsSpan().ToArray();
+    }
+
+    /// <summary>Copies a region of this view into a new array.</summary>
+    public char[] ToCharArray(int startIndex, int length)
+    {
+        if (startIndex < 0 || startIndex > _length || startIndex > _length - length) ThrowHelper.ThrowArgumentOutOfRange(nameof(startIndex));
+        if (length <= 0)
+        {
+            if (length == 0) return Array.Empty<char>();
+            ThrowHelper.ThrowArgumentOutOfRange(nameof(length));
+        }
+        return AsSpan().Slice(startIndex, length).ToArray();
+    }
+
+    /// <summary>
+    /// Returns a reference to the first character of this view (or to the terminator or following character when empty),
+    /// enabling <c>fixed (char* p = stringlet)</c>. Returns a null reference for the null state.
+    /// </summary>
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+    public ref readonly char GetPinnableReference()
+    {
+        if (_value is null) return ref MemoryMarshal.GetReference(default(ReadOnlySpan<char>));
+        return ref MemoryMarshal.GetReference(_value.AsSpan(_start));
+    }
+
+    #endregion
+
+    #region Concatenation operators
+
+    /// <summary>Concatenates two views into a new view.</summary>
+    public static Stringlet operator +(Stringlet left, Stringlet right) => Concat(left, right);
+
+    /// <summary>Concatenates a view and a string into a new view.</summary>
+    public static Stringlet operator +(Stringlet left, string? right) => Concat(left, new Stringlet(right));
+
+    /// <summary>Concatenates a string and a view into a new view.</summary>
+    public static Stringlet operator +(string? left, Stringlet right) => Concat(new Stringlet(left), right);
+
+    #endregion
+}

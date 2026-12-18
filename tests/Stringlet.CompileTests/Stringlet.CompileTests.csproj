@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Overload-binding guard. Ambiguous calls fail this project's build; calls that silently bind to an `object`
+    overload (boxing) are caught by its zero-allocation tests on net8+.
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0;net11.0</TargetFrameworks>
+    <TargetFrameworks Condition="'$(OS)' == 'Windows_NT'">net48;$(TargetFrameworks)</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <!-- Allocation guards must measure fully optimized code; tier-0 JIT does not eliminate boxing. -->
+    <TieredCompilation>false</TieredCompilation>
+    <NoWarn>$(NoWarn);CA1305;CA1307;CA1310</NoWarn>
+    <RootNamespace>Stringlets.CompileTests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="TUnit" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Stringlet\Stringlet.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,10 @@
+<Project>
+  <!--
+    Imports the Stringlets namespace globally (C# 10+), so `Stringlet s = "x";` needs no using directive.
+    Opt out with <StringletImplicitUsing>false</StringletImplicitUsing>. This is a .targets file (not .props) so that
+    the opt-out property, set in the consuming project, is already evaluated here.
+  -->
+  <ItemGroup Condition="'$(StringletImplicitUsing)' != 'false' and '$(Language)' == 'C#'">
+    <Using Include="Stringlets" />
+  </ItemGroup>
+</Project>

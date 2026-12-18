@@ -424,3 +424,6 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# graft's local graph cache — regenerable, not committed (run `graft build`).
+/graft/

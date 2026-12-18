@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Stringlet/Stringlet.csproj" />
+    <Project Path="src/Stringlet.Analyzers/Stringlet.Analyzers.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Stringlet.Tests/Stringlet.Tests.csproj" />
+    <Project Path="tests/Stringlet.Tests.NetStandard/Stringlet.Tests.NetStandard.csproj" />
+    <Project Path="tests/Stringlet.CompileTests/Stringlet.CompileTests.csproj" />
+    <Project Path="tests/Stringlet.Analyzers.Tests/Stringlet.Analyzers.Tests.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/Stringlet.Benchmarks/Stringlet.Benchmarks.csproj" />
+  </Folder>
+</Solution>

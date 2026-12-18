@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # MinVer reads tags
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+          global-json-file: global.json
+
+      - name: Build
+        run: dotnet build Stringlet.slnx -c Release
+
+      # Runs every test project on every target: net8.0, net10.0, net11.0, the netstandard2.0 build, and net48 on Windows.
+      - name: Test
+        run: dotnet test --solution Stringlet.slnx -c Release --no-build
+
+      - name: Test .NET Framework as a 32-bit process
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          dotnet build tests/Stringlet.Tests -c Release -f net48 -p:PlatformTarget=x86 -o artifacts/net48-x86
+          ./artifacts/net48-x86/Stringlet.Tests.exe
+
+      - name: Pack
+        if: runner.os == 'Windows'
+        run: dotnet pack src/Stringlet -c Release -o artifacts/packages
+
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: packages
+          path: artifacts/packages

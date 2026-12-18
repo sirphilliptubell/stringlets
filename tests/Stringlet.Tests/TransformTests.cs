@@ -1,0 +1,185 @@
+using System.Globalization;
+using System.Text;
+
+namespace Stringlets.Tests;
+
+public class TransformTests
+{
+    private const int Iter = 800;
+
+    private static Gen<(Slice s, string n, int a, int b)> Cases =>
+        Inputs.Slice.SelectMany(s => Gen.Select(Inputs.NeedleFor(s), Inputs.Index, Inputs.Index).Select(t => (s, t.Item1, t.Item2, t.Item3)));
+
+    [Test]
+    public async Task SubstringAndRemoveMatchString()
+    {
+        Cases.Sample(t =>
+        {
+            (Slice s, _, int a, int b) = t;
+            Diff.Same(() => s.Str.Substring(a), () => s.View.Substring(a), () => $"{s}.Substring({a})");
+            Diff.Same(() => s.Str.Substring(a, b), () => s.View.Substring(a, b), () => $"{s}.Substring({a}, {b})");
+            Diff.Same(() => s.Str.Remove(a), () => s.View.Remove(a), () => $"{s}.Remove({a})");
+            Diff.Same(() => s.Str.Remove(a, b), () => s.View.Remove(a, b), () => $"{s}.Remove({a}, {b})");
+        }, iter: 3000);
+        Stringlet v = new("xxhelloxx", 2, 5);
+        await Assert.That(ReferenceEquals(v.Substring(1).OriginalString, v.OriginalString)).IsTrue();
+        await Assert.That(ReferenceEquals(v.Remove(3).OriginalString, v.OriginalString)).IsTrue();
+        await Assert.That(ReferenceEquals(v.Remove(0, 2).OriginalString, v.OriginalString)).IsTrue();
+        await Assert.That(v.Remove(1, 2).ToString()).IsEqualTo("hlo");
+    }
+
+    [Test]
+    public async Task TrimMatchesString()
+    {
+        Cases.Sample(t =>
+        {
+            (Slice s, string n, _, _) = t;
+            char[] chars = n.ToCharArray();
+            char c = n.Length > 0 ? n[0] : ' ';
+            Diff.Same(() => s.Str.Trim(), () => s.View.Trim(), () => $"{s}.Trim()");
+            Diff.Same(() => s.Str.TrimStart(), () => s.View.TrimStart(), () => $"{s}.TrimStart()");
+            Diff.Same(() => s.Str.TrimEnd(), () => s.View.TrimEnd(), () => $"{s}.TrimEnd()");
+            Diff.Same(() => s.Str.Trim(chars), () => s.View.Trim(chars), () => $"{s}.Trim({Slice.Escape(n)})");
+            Diff.Same(() => s.Str.TrimStart(chars), () => s.View.TrimStart(chars), () => $"{s}.TrimStart({Slice.Escape(n)})");
+            Diff.Same(() => s.Str.TrimEnd(chars), () => s.View.TrimEnd(chars), () => $"{s}.TrimEnd({Slice.Escape(n)})");
+            Diff.Same(() => s.Str.Trim(c), () => s.View.Trim(c), () => $"{s}.Trim('{c}')");
+            Diff.Same(() => s.Str.TrimStart(c), () => s.View.TrimStart(c), () => $"{s}.TrimStart('{c}')");
+            Diff.Same(() => s.Str.TrimEnd(c), () => s.View.TrimEnd(c), () => $"{s}.TrimEnd('{c}')");
+        }, iter: Iter);
+        Stringlet v = new("  hi  ");
+        await Assert.That(ReferenceEquals(v.Trim().OriginalString, v.OriginalString)).IsTrue();
+        await Assert.That(new Stringlet("xxhixx").Trim((char[]?)null).ToString()).IsEqualTo("xxhixx");
+        await Assert.That(new Stringlet(" \thi\t ").Trim(Array.Empty<char>()).ToString()).IsEqualTo("hi");
+    }
+
+    [Test]
+    public async Task ReplaceMatchesString()
+    {
+        Gen<StringComparison> cmp = Inputs.Comparison;
+        Cases.SelectMany(t => cmp.Select(c => (t.s, t.n, t.a, c))).Sample(t =>
+        {
+            (Slice s, string n, int a, StringComparison c) = t;
+            string replacement = a % 3 == 0 ? "" : a % 3 == 1 ? "<>" : "\u0131";
+            char ch = n.Length > 0 ? n[0] : 'a';
+            Diff.InCultures(() =>
+            {
+                Diff.Same(() => s.Str.Replace(ch, '#'), () => s.View.Replace(ch, '#'), () => $"{s}.Replace('{ch}', '#')");
+                Diff.Same(() => s.Str.Replace(n, replacement), () => s.View.Replace(n, replacement), () => $"{s}.Replace({Slice.Escape(n)}, {Slice.Escape(replacement)})");
+#if NET6_0_OR_GREATER || STRINGLET_NETSTANDARD
+                Diff.Same(() => s.Str.Replace(n, replacement, c), () => s.View.Replace(n, replacement, c), () => $"{s}.Replace({Slice.Escape(n)}, {Slice.Escape(replacement)}, {c})");
+                Diff.Same(() => s.Str.Replace(n, replacement, true, CultureInfo.InvariantCulture), () => s.View.Replace(n, replacement, true, CultureInfo.InvariantCulture), () => $"{s}.Replace({Slice.Escape(n)}, {Slice.Escape(replacement)}, true, Invariant)");
+                Diff.Same(() => s.Str.Replace(n, replacement, false, null), () => s.View.Replace(n, replacement, false, null), () => $"{s}.Replace({Slice.Escape(n)}, {Slice.Escape(replacement)}, false, null)");
+#endif
+            });
+        }, iter: Iter);
+        await Assert.That(() => ((Stringlet)"a").Replace((string)null!, "b")).Throws<ArgumentNullException>();
+        await Assert.That(() => ((Stringlet)"a").Replace("", "b")).Throws<ArgumentException>();
+        Stringlet v = new("xxhelloxx", 2, 5);
+        Stringlet same = v.Replace("zz", "y");
+        await Assert.That(ReferenceEquals(same.OriginalString, v.OriginalString) && same.Start == 2).IsTrue();
+        await Assert.That(v.Replace("l", (string?)null).ToString()).IsEqualTo("heo");
+    }
+
+#if NETFRAMEWORK
+    [Test]
+    public async Task ReplaceWithComparisonOnNetFrameworkUsesFallback()
+    {
+        // .NET Framework has no string.Replace(string, string, StringComparison); the portable fallback must still work.
+        await Assert.That(new Stringlet("xxHeLLo hello", 2, 11).Replace("HELLO", "bye", StringComparison.OrdinalIgnoreCase).ToString()).IsEqualTo("bye bye");
+        await Assert.That(new Stringlet("a-b-c").Replace("-", "+", StringComparison.InvariantCulture).ToString()).IsEqualTo("a+b+c");
+        await Assert.That(new Stringlet("abc").Replace("x", "y", true, CultureInfo.InvariantCulture).ToString()).IsEqualTo("abc");
+    }
+#endif
+
+    [Test]
+    public async Task InsertMatchesString()
+    {
+        Cases.Sample(t =>
+        {
+            (Slice s, string n, int a, _) = t;
+            Diff.Same(() => s.Str.Insert(a, n), () => s.View.Insert(a, n), () => $"{s}.Insert({a}, {Slice.Escape(n)})");
+        }, iter: 2000);
+        await Assert.That(() => ((Stringlet)"a").Insert(0, (string)null!)).Throws<ArgumentNullException>();
+    }
+
+    [Test]
+    public async Task CaseMappingMatchesString()
+    {
+        Inputs.Slice.Sample(s =>
+        {
+            Diff.InCultures(() =>
+            {
+                Diff.Same(() => s.Str.ToUpper(), () => s.View.ToUpper(), () => $"{s}.ToUpper()");
+                Diff.Same(() => s.Str.ToLower(), () => s.View.ToLower(), () => $"{s}.ToLower()");
+                Diff.Same(() => s.Str.ToUpperInvariant(), () => s.View.ToUpperInvariant(), () => $"{s}.ToUpperInvariant()");
+                Diff.Same(() => s.Str.ToLowerInvariant(), () => s.View.ToLowerInvariant(), () => $"{s}.ToLowerInvariant()");
+            });
+            foreach (string name in Diff.CultureNames)
+            {
+                CultureInfo ci = CultureInfo.GetCultureInfo(name);
+                Diff.Same(() => s.Str.ToUpper(ci), () => s.View.ToUpper(ci), () => $"{s}.ToUpper({name})");
+                Diff.Same(() => s.Str.ToLower(ci), () => s.View.ToLower(ci), () => $"{s}.ToLower({name})");
+            }
+        }, iter: Iter);
+        Stringlet upper = new("xABCx", 1, 3);
+        Stringlet same = upper.ToUpperInvariant();
+        await Assert.That(ReferenceEquals(same.OriginalString, upper.OriginalString)).IsTrue();
+    }
+
+    [Test]
+    public async Task PaddingMatchesString()
+    {
+        Gen.Select(Inputs.Slice, Inputs.Index).Sample(t =>
+        {
+            (Slice s, int w) = t;
+            Diff.Same(() => s.Str.PadLeft(w), () => s.View.PadLeft(w), () => $"{s}.PadLeft({w})");
+            Diff.Same(() => s.Str.PadRight(w, '*'), () => s.View.PadRight(w, '*'), () => $"{s}.PadRight({w}, '*')");
+        }, iter: 2000);
+        Stringlet v = new("xxabc", 2, 3);
+        await Assert.That(ReferenceEquals(v.PadLeft(2).OriginalString, v.OriginalString)).IsTrue();
+    }
+
+    [Test]
+    public async Task NormalizationMatchesString()
+    {
+        var forms = new[] { NormalizationForm.FormC, NormalizationForm.FormD, NormalizationForm.FormKC, NormalizationForm.FormKD };
+        Gen.Select(Inputs.Slice, Gen.Int[0, 3]).Sample(t =>
+        {
+            (Slice s, int f) = t;
+            NormalizationForm form = forms[f];
+            Diff.Same(() => s.Str.IsNormalized(), () => s.View.IsNormalized(), () => $"{s}.IsNormalized()");
+            Diff.Same(() => s.Str.IsNormalized(form), () => s.View.IsNormalized(form), () => $"{s}.IsNormalized({form})");
+            Diff.Same(() => s.Str.Normalize(), () => s.View.Normalize(), () => $"{s}.Normalize()");
+            Diff.Same(() => s.Str.Normalize(form), () => s.View.Normalize(form), () => $"{s}.Normalize({form})");
+        }, iter: Iter);
+        await Assert.That(() => ((Stringlet)"a").Normalize((NormalizationForm)3)).Throws<ArgumentException>();
+    }
+
+    [Test]
+    public async Task ReplaceLineEndingsMatchesString()
+    {
+#if NET6_0_OR_GREATER
+        Gen.Select(Inputs.Slice, Inputs.ShortText).Sample(t =>
+        {
+            (Slice s, string nl) = t;
+            Diff.Same(() => s.Str.ReplaceLineEndings(), () => s.View.ReplaceLineEndings(), () => $"{s}.ReplaceLineEndings()");
+            Diff.Same(() => s.Str.ReplaceLineEndings(nl), () => s.View.ReplaceLineEndings(nl), () => $"{s}.ReplaceLineEndings({Slice.Escape(nl)})");
+        }, iter: 2000);
+#endif
+        await Assert.That(new Stringlet("a\r\nb\rc\nd\u2028e").ReplaceLineEndings("|").ToString()).IsEqualTo("a|b|c|d|e");
+        await Assert.That(() => ((Stringlet)"a").ReplaceLineEndings((string)null!)).Throws<ArgumentNullException>();
+    }
+
+    [Test]
+    public async Task ConcatenationOperators()
+    {
+        Stringlet a = new("xxhello", 2, 5);
+        Stringlet r = a + " world";
+        await Assert.That(r.ToString()).IsEqualTo("hello world");
+        await Assert.That(("<" + a).ToString()).IsEqualTo("<hello");
+        await Assert.That((a + a).ToString()).IsEqualTo("hellohello");
+        await Assert.That((default(Stringlet) + default(Stringlet)).ToString()).IsEqualTo(string.Concat((string?)null, (string?)null));
+        await Assert.That((default(Stringlet) + default(Stringlet)).IsNull).IsFalse();
+        await Assert.That((a + (string?)null).ToString()).IsEqualTo("hello");
+    }
+}

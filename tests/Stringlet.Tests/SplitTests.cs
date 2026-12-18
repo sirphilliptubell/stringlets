@@ -1,0 +1,153 @@
+using System.Collections.Generic;
+
+namespace Stringlets.Tests;
+
+public class SplitTests
+{
+    private const StringSplitOptions TrimEntries = (StringSplitOptions)2;
+
+    /// <summary>Options the running runtime's string.Split accepts (.NET Framework has no TrimEntries).</summary>
+#if NETFRAMEWORK
+    private static readonly Gen<StringSplitOptions> Options = Gen.Int[0, 1].Select(i => (StringSplitOptions)i);
+#else
+    private static readonly Gen<StringSplitOptions> Options = Gen.Int[0, 3].Select(i => (StringSplitOptions)i);
+#endif
+
+    private static readonly Gen<int> Count = Gen.Int[-1, 6];
+
+    private static Gen<(Slice s, string sep, StringSplitOptions o, int count)> Cases =>
+        Inputs.Slice.SelectMany(s => Gen.Select(Gen.OneOf(Inputs.NeedleFor(s), Gen.Const(","), Gen.Const(" ")), Options, Count)
+            .Select(t => (s, t.Item1, t.Item2, t.Item3)));
+
+    private static string[] Strings(Stringlet[] parts) => parts.Select(p => p.ToString()).ToArray();
+
+    private static string[] Strings(IEnumerable<Stringlet> parts) => parts.Select(p => p.ToString()).ToArray();
+
+    /// <summary>
+    /// Long, separator-dense views: exercises the vectorized separator scan across block boundaries and its scalar tail,
+    /// and growth past the stack buffer (more than 128 separators).
+    /// </summary>
+    [Test]
+    public void LongInputsMatchString()
+    {
+        Gen<string> text = Gen.OneOf(
+            Gen.String[Gen.Char[",ab"], 0, 90],
+            Gen.String[Gen.Char[",a"], 120, 400],
+            Gen.String[Gen.Char[", \u00e9"], 0, 70],
+            // Random-length segments: long separator-free gaps next to adjacent separators.
+            Gen.Select(Gen.String[Gen.Char["ab "], 0, 40].Array[0, 12], Gen.OneOf(Gen.Const(","), Gen.Const(",,"), Gen.Const(", ")))
+                .Select(t => string.Join(t.Item2, t.Item1)));
+        Gen.Select(text, Gen.Int[0, 5], Gen.Int[0, 5], Options, Gen.OneOf(Gen.Const(int.MaxValue), Gen.Int[2, 200])).Sample(t =>
+        {
+            (string str, int cutStart, int cutEnd, StringSplitOptions o, int count) = t;
+            int start = Math.Min(cutStart, str.Length);
+            int length = Math.Max(0, str.Length - start - cutEnd);
+            var view = new Stringlet(str, start, length);
+            string sub = str.Substring(start, length);
+            string label = $"\"{sub}\" (len {length})";
+            Diff.Same(() => sub.Split(new[] { ',' }, count, o), () => Strings(view.Split(',', count, o)), () => $"{label}.Split(',', {count}, {o})");
+            Diff.Same(() => sub.Split(new[] { ',' }, count, o), () => Strings(view.EnumerateSplit(',', count, o)), () => $"{label}.EnumerateSplit(',', {count}, {o})");
+            Diff.Same(() => sub.Split(new[] { ',', ' ' }, count, o), () => Strings(view.Split(new[] { ',', ' ' }, count, o)), () => $"{label}.Split([',', ' '], {count}, {o})");
+            Diff.Same(() => sub.Split(new[] { ",," }, count, o), () => Strings(view.Split(",,", count, o)), () => $"{label}.Split(\",,\", {count}, {o})");
+            Diff.Same(() => sub.Split((char[]?)null, count, o), () => Strings(view.Split((char[]?)null, count, o)), () => $"{label}.Split(null, {count}, {o})");
+        });
+    }
+
+    [Test]
+    public async Task CharSeparators()
+    {
+        Cases.Sample(t =>
+        {
+            (Slice s, string sep, StringSplitOptions o, int count) = t;
+            char c = sep.Length > 0 ? sep[0] : ',';
+            char[] any = sep.ToCharArray();
+            char[]? anyOrNull = any.Length == 0 ? null : any;
+            Diff.Same(() => s.Str.Split(new[] { c }, o), () => Strings(s.View.Split(c, o)), () => $"{s}.Split('{c}', {o})");
+            Diff.Same(() => s.Str.Split(new[] { c }, count, o), () => Strings(s.View.Split(c, count, o)), () => $"{s}.Split('{c}', {count}, {o})");
+            Diff.Same(() => s.Str.Split(any), () => Strings(s.View.Split(any)), () => $"{s}.Split({Slice.Escape(sep)})");
+            Diff.Same(() => s.Str.Split(anyOrNull, count), () => Strings(s.View.Split(anyOrNull, count)), () => $"{s}.Split({Slice.Escape(sep)}, {count})");
+            Diff.Same(() => s.Str.Split(anyOrNull, o), () => Strings(s.View.Split(anyOrNull, o)), () => $"{s}.Split({Slice.Escape(sep)}, {o})");
+            Diff.Same(() => s.Str.Split(anyOrNull, count, o), () => Strings(s.View.Split(anyOrNull, count, o)), () => $"{s}.Split({Slice.Escape(sep)}, {count}, {o})");
+            Diff.Same(() => s.Str.Split(anyOrNull, count, o), () => Strings(s.View.EnumerateSplit(anyOrNull, count, o)), () => $"{s}.EnumerateSplit({Slice.Escape(sep)}, {count}, {o})");
+#if !NETFRAMEWORK
+            Diff.Same(() => s.Str.Split(c, count, o), () => Strings(s.View.Split(c, count, o)), () => $"{s}.Split('{c}', {count}, {o}) [char overload]");
+#endif
+        }, iter: 1500);
+        await Task.CompletedTask;
+    }
+
+    [Test]
+    public async Task StringSeparators()
+    {
+        Cases.Sample(t =>
+        {
+            (Slice s, string sep, StringSplitOptions o, int count) = t;
+            string?[] many = { sep, ",", "" , null };
+            Diff.Same(() => s.Str.Split(new[] { sep }, o), () => Strings(s.View.Split(sep, o)), () => $"{s}.Split({Slice.Escape(sep)}, {o})");
+            Diff.Same(() => s.Str.Split(new[] { sep }, count, o), () => Strings(s.View.Split(sep, count, o)), () => $"{s}.Split({Slice.Escape(sep)}, {count}, {o})");
+            Diff.Same(() => s.Str.Split(many!, o), () => Strings(s.View.Split(many, o)), () => $"{s}.Split([{Slice.Escape(sep)}, \",\", \"\", null], {o})");
+            Diff.Same(() => s.Str.Split(many!, count, o), () => Strings(s.View.Split(many, count, o)), () => $"{s}.Split([...], {count}, {o})");
+            Diff.Same(() => s.Str.Split((string[]?)null, count, o), () => Strings(s.View.Split((string[]?)null, count, o)), () => $"{s}.Split(null, {count}, {o})");
+            Diff.Same(() => s.Str.Split(many!, count, o), () => Strings(s.View.EnumerateSplit(many, count, o)), () => $"{s}.EnumerateSplit([...], {count}, {o})");
+#if !NETFRAMEWORK
+            Diff.Same(() => s.Str.Split(sep, count, o), () => Strings(s.View.Split(sep, count, o)), () => $"{s}.Split({Slice.Escape(sep)}, {count}, {o}) [string overload]");
+            Diff.Same(() => s.Str.Split(sep, count, o), () => Strings(s.View.EnumerateSplit(sep, count, o)), () => $"{s}.EnumerateSplit({Slice.Escape(sep)}, {count}, {o})");
+#endif
+        }, iter: 1500);
+        await Task.CompletedTask;
+    }
+
+    [Test]
+    public async Task InvalidArguments()
+    {
+        Stringlet s = "a,b";
+        await Assert.That(() => s.Split(',', -1)).Throws<ArgumentOutOfRangeException>();
+        await Assert.That(() => s.Split(',', (StringSplitOptions)4)).Throws<ArgumentException>();
+        await Assert.That(() => s.EnumerateSplit(',', (StringSplitOptions)8)).Throws<ArgumentException>();
+    }
+
+    [Test]
+    public async Task TrimEntriesOnEveryTarget()
+    {
+        Stringlet csv = new("[ a , ,b ,  ]", 1, 11);
+        await Assert.That(Strings(csv.Split(',', TrimEntries))).IsEquivalentTo(new[] { "a", "", "b", "" });
+        await Assert.That(Strings(csv.Split(',', TrimEntries | StringSplitOptions.RemoveEmptyEntries))).IsEquivalentTo(new[] { "a", "b" });
+        await Assert.That(Strings(csv.Split(',', 2, TrimEntries))).IsEquivalentTo(new[] { "a", ",b ,"});
+    }
+
+    [Test]
+    public async Task PiecesShareTheSource()
+    {
+        var src = "x,y,z";
+        Stringlet[] parts = new Stringlet(src).Split(',');
+        await Assert.That(parts.Length).IsEqualTo(3);
+        await Assert.That(parts.All(p => ReferenceEquals(p.OriginalString, src))).IsTrue();
+        await Assert.That(parts[2].Start).IsEqualTo(4);
+        Stringlet[] whole = new Stringlet(src).Split(';');
+        await Assert.That(ReferenceEquals(whole[0].OriginalString, src)).IsTrue();
+        await Assert.That(default(Stringlet).Split(',')[0].IsNull).IsFalse();
+    }
+
+    [Test]
+    public async Task LinesMatchStringReader()
+    {
+        Gen.Select(Inputs.Slice, Gen.String[Gen.Char["ab\r\n\f\u0085\u2028\u2029"], 0, 12]).Sample(t =>
+        {
+            (Slice s, string lines) = t;
+            foreach (string text in new[] { s.Str, lines })
+            {
+                var view = new Stringlet("<" + text + ">", 1, text.Length);
+#if NET6_0_OR_GREATER
+                var expected = new List<string>();
+                foreach (ReadOnlySpan<char> line in text.AsSpan().EnumerateLines()) expected.Add(line.ToString());
+                Diff.Same(() => expected.ToArray(), () => Strings(view.EnumerateLines()), () => $"EnumerateLines({Slice.Escape(text)})");
+#else
+                string[] expected = System.Text.RegularExpressions.Regex.Split(text, "\r\n|[\r\n\f\u0085\u2028\u2029]");
+                Diff.Same(() => expected, () => Strings(view.EnumerateLines()), () => $"EnumerateLines({Slice.Escape(text)})");
+#endif
+            }
+        }, iter: 2000);
+        await Assert.That(Strings(new Stringlet("a\r\nb\n").EnumerateLines())).IsEquivalentTo(new[] { "a", "b", "" });
+        await Assert.That(Strings(default(Stringlet).EnumerateLines())).IsEquivalentTo(new[] { "" });
+    }
+}

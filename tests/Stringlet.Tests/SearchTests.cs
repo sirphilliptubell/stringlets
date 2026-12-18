@@ -1,0 +1,174 @@
+using System.Globalization;
+
+namespace Stringlets.Tests;
+
+public class SearchTests
+{
+    private const int Iter = 800;
+
+    private static Gen<(Slice s, string needle, int a, int b, StringComparison c)> Cases =>
+        Inputs.Slice.SelectMany(s => Gen.Select(Inputs.NeedleFor(s), Inputs.Index, Inputs.Index, Inputs.Comparison)
+            .Select(t => (s, t.Item1, t.Item2, t.Item3, t.Item4)));
+
+    [Test]
+    public async Task ContainsStartsWithEndsWith()
+    {
+        Cases.Sample(t =>
+        {
+            (Slice s, string n, _, _, StringComparison c) = t;
+            char ch = n.Length > 0 ? n[0] : 'a';
+            Diff.InCultures(() =>
+            {
+                Diff.Same(() => s.Str.Contains(n), () => s.View.Contains(n), () => $"{s}.Contains({Slice.Escape(n)})");
+                Diff.Same(() => s.Str.IndexOf(n, c) >= 0, () => s.View.Contains(n, c), () => $"{s}.Contains({Slice.Escape(n)}, {c})");
+                Diff.Same(() => s.Str.IndexOf(ch) >= 0, () => s.View.Contains(ch), () => $"{s}.Contains('{ch}')");
+                Diff.Same(() => s.Str.StartsWith(n), () => s.View.StartsWith(n), () => $"{s}.StartsWith({Slice.Escape(n)})");
+                Diff.Same(() => s.Str.StartsWith(n, c), () => s.View.StartsWith(n, c), () => $"{s}.StartsWith({Slice.Escape(n)}, {c})");
+                Diff.Same(() => s.Str.StartsWith(n, true, CultureInfo.InvariantCulture), () => s.View.StartsWith(n, true, CultureInfo.InvariantCulture), () => $"{s}.StartsWith({Slice.Escape(n)}, true, Invariant)");
+                Diff.Same(() => s.Str.EndsWith(n), () => s.View.EndsWith(n), () => $"{s}.EndsWith({Slice.Escape(n)})");
+                Diff.Same(() => s.Str.EndsWith(n, c), () => s.View.EndsWith(n, c), () => $"{s}.EndsWith({Slice.Escape(n)}, {c})");
+                Diff.Same(() => s.Str.EndsWith(n, false, null), () => s.View.EndsWith(n, false, null), () => $"{s}.EndsWith({Slice.Escape(n)}, false, null)");
+                Diff.Same(() => s.Str.Length > 0 && s.Str[0] == ch, () => s.View.StartsWith(ch), () => $"{s}.StartsWith('{ch}')");
+                Diff.Same(() => s.Str.Length > 0 && s.Str[s.Str.Length - 1] == ch, () => s.View.EndsWith(ch), () => $"{s}.EndsWith('{ch}')");
+            });
+        }, iter: Iter);
+        await Assert.That(() => ((Stringlet)"a").StartsWith((string)null!)).Throws<ArgumentNullException>();
+        await Assert.That(() => ((Stringlet)"a").StartsWith("a", (StringComparison)42)).Throws<ArgumentException>();
+#if NET6_0_OR_GREATER
+        Cases.Sample(t =>
+        {
+            (Slice s, string n, _, _, StringComparison c) = t;
+            char ch = n.Length > 0 ? n[0] : 'a';
+            Diff.InCultures(() =>
+            {
+                Diff.Same(() => s.Str.Contains(n, c), () => s.View.Contains(n, c), () => $"{s}.Contains({Slice.Escape(n)}, {c})");
+                Diff.Same(() => s.Str.Contains(ch), () => s.View.Contains(ch), () => $"{s}.Contains('{ch}')");
+                Diff.Same(() => s.Str.Contains(ch, c), () => s.View.Contains(ch, c), () => $"{s}.Contains('{ch}', {c})");
+                Diff.Same(() => s.Str.StartsWith(ch), () => s.View.StartsWith(ch), () => $"{s}.StartsWith('{ch}')");
+            });
+        }, iter: Iter);
+#endif
+    }
+
+    [Test]
+    public async Task IndexOfChar()
+    {
+        Cases.Sample(t =>
+        {
+            (Slice s, string n, int a, int b, StringComparison c) = t;
+            char ch = n.Length > 0 ? n[0] : 'x';
+            Diff.InCultures(() =>
+            {
+                Diff.Same(() => s.Str.IndexOf(ch), () => s.View.IndexOf(ch), () => $"{s}.IndexOf('{ch}')");
+                Diff.Same(() => s.Str.IndexOf(ch, a), () => s.View.IndexOf(ch, a), () => $"{s}.IndexOf('{ch}', {a})");
+                Diff.Same(() => s.Str.IndexOf(ch, a, b), () => s.View.IndexOf(ch, a, b), () => $"{s}.IndexOf('{ch}', {a}, {b})");
+                Diff.Same(() => s.Str.LastIndexOf(ch), () => s.View.LastIndexOf(ch), () => $"{s}.LastIndexOf('{ch}')");
+                Diff.Same(() => s.Str.LastIndexOf(ch, a), () => s.View.LastIndexOf(ch, a), () => $"{s}.LastIndexOf('{ch}', {a})");
+                Diff.Same(() => s.Str.LastIndexOf(ch, a, b), () => s.View.LastIndexOf(ch, a, b), () => $"{s}.LastIndexOf('{ch}', {a}, {b})");
+#if NET6_0_OR_GREATER
+                Diff.Same(() => s.Str.IndexOf(ch, c), () => s.View.IndexOf(ch, c), () => $"{s}.IndexOf('{ch}', {c})");
+#endif
+            });
+        }, iter: Iter);
+        await Task.CompletedTask;
+    }
+
+    [Test]
+    public async Task IndexOfAny()
+    {
+        Cases.Sample(t =>
+        {
+            (Slice s, string n, int a, int b, _) = t;
+            char[] any = n.ToCharArray();
+            Diff.Same(() => s.Str.IndexOfAny(any), () => s.View.IndexOfAny(any), () => $"{s}.IndexOfAny({Slice.Escape(n)})");
+            Diff.Same(() => s.Str.IndexOfAny(any, a), () => s.View.IndexOfAny(any, a), () => $"{s}.IndexOfAny({Slice.Escape(n)}, {a})");
+            Diff.Same(() => s.Str.IndexOfAny(any, a, b), () => s.View.IndexOfAny(any, a, b), () => $"{s}.IndexOfAny({Slice.Escape(n)}, {a}, {b})");
+            Diff.Same(() => s.Str.LastIndexOfAny(any), () => s.View.LastIndexOfAny(any), () => $"{s}.LastIndexOfAny({Slice.Escape(n)})");
+            Diff.Same(() => s.Str.LastIndexOfAny(any, a), () => s.View.LastIndexOfAny(any, a), () => $"{s}.LastIndexOfAny({Slice.Escape(n)}, {a})");
+            Diff.Same(() => s.Str.LastIndexOfAny(any, a, b), () => s.View.LastIndexOfAny(any, a, b), () => $"{s}.LastIndexOfAny({Slice.Escape(n)}, {a}, {b})");
+        }, iter: Iter);
+        await Assert.That(() => ((Stringlet)"a").IndexOfAny(null!)).Throws<ArgumentNullException>();
+    }
+
+    [Test]
+    public async Task IndexOfString()
+    {
+        Cases.Sample(t =>
+        {
+            (Slice s, string n, int a, int b, StringComparison c) = t;
+            Diff.InCultures(() =>
+            {
+                Diff.Same(() => s.Str.IndexOf(n), () => s.View.IndexOf(n), () => $"{s}.IndexOf({Slice.Escape(n)})");
+                Diff.Same(() => s.Str.IndexOf(n, a), () => s.View.IndexOf(n, a), () => $"{s}.IndexOf({Slice.Escape(n)}, {a})");
+                Diff.Same(() => s.Str.IndexOf(n, a, b), () => s.View.IndexOf(n, a, b), () => $"{s}.IndexOf({Slice.Escape(n)}, {a}, {b})");
+                Diff.Same(() => s.Str.IndexOf(n, c), () => s.View.IndexOf(n, c), () => $"{s}.IndexOf({Slice.Escape(n)}, {c})");
+                Diff.Same(() => s.Str.IndexOf(n, a, c), () => s.View.IndexOf(n, a, c), () => $"{s}.IndexOf({Slice.Escape(n)}, {a}, {c})");
+                Diff.Same(() => s.Str.IndexOf(n, a, b, c), () => s.View.IndexOf(n, a, b, c), () => $"{s}.IndexOf({Slice.Escape(n)}, {a}, {b}, {c})");
+            });
+        }, iter: Iter);
+        await Assert.That(() => ((Stringlet)"a").IndexOf((string)null!)).Throws<ArgumentNullException>();
+        await Assert.That(() => ((Stringlet)"a").IndexOf((string)null!, (StringComparison)42)).Throws<ArgumentNullException>();
+        await Assert.That(() => ((Stringlet)"a").IndexOf("a", (StringComparison)42)).Throws<ArgumentException>();
+    }
+
+    [Test]
+    public async Task LastIndexOfString()
+    {
+        Cases.Sample(t =>
+        {
+            (Slice s, string n, int a, int b, StringComparison c) = t;
+            Diff.InCultures(() =>
+            {
+                Diff.Same(() => s.Str.LastIndexOf(n), () => s.View.LastIndexOf(n), () => $"{s}.LastIndexOf({Slice.Escape(n)})");
+                Diff.Same(() => s.Str.LastIndexOf(n, a), () => s.View.LastIndexOf(n, a), () => $"{s}.LastIndexOf({Slice.Escape(n)}, {a})");
+                Diff.Same(() => s.Str.LastIndexOf(n, a, b), () => s.View.LastIndexOf(n, a, b), () => $"{s}.LastIndexOf({Slice.Escape(n)}, {a}, {b})");
+                Diff.Same(() => s.Str.LastIndexOf(n, c), () => s.View.LastIndexOf(n, c), () => $"{s}.LastIndexOf({Slice.Escape(n)}, {c})");
+                Diff.Same(() => s.Str.LastIndexOf(n, a, c), () => s.View.LastIndexOf(n, a, c), () => $"{s}.LastIndexOf({Slice.Escape(n)}, {a}, {c})");
+                Diff.Same(() => s.Str.LastIndexOf(n, a, b, c), () => s.View.LastIndexOf(n, a, b, c), () => $"{s}.LastIndexOf({Slice.Escape(n)}, {a}, {b}, {c})");
+            });
+        }, iter: Iter);
+        await Task.CompletedTask;
+    }
+
+    [Test]
+    public async Task CopyingMembers()
+    {
+        Gen.Select(Inputs.Slice, Inputs.Index, Inputs.Index, Inputs.Index).Sample(t =>
+        {
+            (Slice s, int a, int b, int d) = t;
+            Diff.Same(() => s.Str.ToCharArray(), () => s.View.ToCharArray(), () => $"{s}.ToCharArray()");
+            Diff.Same(() => s.Str.ToCharArray(a, b), () => s.View.ToCharArray(a, b), () => $"{s}.ToCharArray({a}, {b})");
+            Diff.Same(() => { char[] dest = new char[8]; s.Str.CopyTo(a, dest, d, b); return dest; },
+                      () => { char[] dest = new char[8]; s.View.CopyTo(a, dest, d, b); return dest; }, () => $"{s}.CopyTo({a}, char[8], {d}, {b})");
+#if NET6_0_OR_GREATER
+            Diff.Same(() => { char[] dest = new char[Math.Max(0, b)]; s.Str.CopyTo(dest.AsSpan()); return dest; },
+                      () => { char[] dest = new char[Math.Max(0, b)]; s.View.CopyTo(dest.AsSpan()); return dest; }, () => $"{s}.CopyTo(span[{b}])");
+            Diff.Same(() => s.Str.TryCopyTo(new char[Math.Max(0, b)]), () => s.View.TryCopyTo(new char[Math.Max(0, b)]), () => $"{s}.TryCopyTo(span[{b}])");
+#endif
+        }, iter: 2000);
+        await Task.CompletedTask;
+    }
+
+    [Test]
+    public async Task PinnableReferencePointsAtView()
+    {
+        var s = new Stringlet("abcdef", 2, 3);
+        char first, last;
+        bool nullForDefault;
+        unsafe
+        {
+            fixed (char* p = s)
+            {
+                first = p[0];
+                last = p[2];
+            }
+            fixed (char* p = default(Stringlet))
+            {
+                nullForDefault = p == null;
+            }
+        }
+        await Assert.That(first).IsEqualTo('c');
+        await Assert.That(last).IsEqualTo('e');
+        await Assert.That(nullForDefault).IsTrue();
+    }
+}

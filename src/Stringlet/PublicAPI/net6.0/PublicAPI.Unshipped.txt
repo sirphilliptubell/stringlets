@@ -1,0 +1,306 @@
+#nullable enable
+abstract Stringlets.StringletComparer.Compare(Stringlets.Stringlet x, Stringlets.Stringlet y) -> int
+abstract Stringlets.StringletComparer.Equals(Stringlets.Stringlet x, Stringlets.Stringlet y) -> bool
+abstract Stringlets.StringletComparer.GetHashCode(Stringlets.Stringlet obj) -> int
+override Stringlets.Stringlet.Equals(object? obj) -> bool
+override Stringlets.Stringlet.GetHashCode() -> int
+override Stringlets.Stringlet.ToString() -> string!
+override Stringlets.StringletJsonConverter.HandleNull.get -> bool
+override Stringlets.StringletJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> Stringlets.Stringlet
+override Stringlets.StringletJsonConverter.ReadAsPropertyName(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> Stringlets.Stringlet
+override Stringlets.StringletJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, Stringlets.Stringlet value, System.Text.Json.JsonSerializerOptions! options) -> void
+override Stringlets.StringletJsonConverter.WriteAsPropertyName(System.Text.Json.Utf8JsonWriter! writer, Stringlets.Stringlet value, System.Text.Json.JsonSerializerOptions! options) -> void
+static readonly Stringlets.Stringlet.Empty -> Stringlets.Stringlet
+static Stringlets.Stringlet.Compare(Stringlets.Stringlet strA, int indexA, Stringlets.Stringlet strB, int indexB, int length) -> int
+static Stringlets.Stringlet.Compare(Stringlets.Stringlet strA, int indexA, Stringlets.Stringlet strB, int indexB, int length, bool ignoreCase) -> int
+static Stringlets.Stringlet.Compare(Stringlets.Stringlet strA, int indexA, Stringlets.Stringlet strB, int indexB, int length, bool ignoreCase, System.Globalization.CultureInfo? culture) -> int
+static Stringlets.Stringlet.Compare(Stringlets.Stringlet strA, int indexA, Stringlets.Stringlet strB, int indexB, int length, System.Globalization.CultureInfo? culture, System.Globalization.CompareOptions options) -> int
+static Stringlets.Stringlet.Compare(Stringlets.Stringlet strA, int indexA, Stringlets.Stringlet strB, int indexB, int length, System.StringComparison comparisonType) -> int
+static Stringlets.Stringlet.Compare(Stringlets.Stringlet strA, Stringlets.Stringlet strB) -> int
+static Stringlets.Stringlet.Compare(Stringlets.Stringlet strA, Stringlets.Stringlet strB, bool ignoreCase) -> int
+static Stringlets.Stringlet.Compare(Stringlets.Stringlet strA, Stringlets.Stringlet strB, bool ignoreCase, System.Globalization.CultureInfo? culture) -> int
+static Stringlets.Stringlet.Compare(Stringlets.Stringlet strA, Stringlets.Stringlet strB, System.Globalization.CultureInfo? culture, System.Globalization.CompareOptions options) -> int
+static Stringlets.Stringlet.Compare(Stringlets.Stringlet strA, Stringlets.Stringlet strB, System.StringComparison comparisonType) -> int
+static Stringlets.Stringlet.CompareOrdinal(Stringlets.Stringlet strA, int indexA, Stringlets.Stringlet strB, int indexB, int length) -> int
+static Stringlets.Stringlet.CompareOrdinal(Stringlets.Stringlet strA, Stringlets.Stringlet strB) -> int
+static Stringlets.Stringlet.Concat(object? arg0) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Concat(object? arg0, object? arg1) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Concat(object? arg0, object? arg1, object? arg2) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Concat(params object?[]! args) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Concat(params string?[]! values) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Concat(params Stringlets.Stringlet[]! values) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Concat(params System.ReadOnlySpan<object?> args) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Concat(params System.ReadOnlySpan<Stringlets.Stringlet> values) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Concat(Stringlets.Stringlet str0, Stringlets.Stringlet str1) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Concat(Stringlets.Stringlet str0, Stringlets.Stringlet str1, Stringlets.Stringlet str2) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Concat(Stringlets.Stringlet str0, Stringlets.Stringlet str1, Stringlets.Stringlet str2, Stringlets.Stringlet str3) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Concat(System.Collections.Generic.IEnumerable<string?>! values) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Concat(System.Collections.Generic.IEnumerable<Stringlets.Stringlet>! values) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Concat(System.ReadOnlySpan<char> str0, System.ReadOnlySpan<char> str1) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Concat(System.ReadOnlySpan<char> str0, System.ReadOnlySpan<char> str1, System.ReadOnlySpan<char> str2) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Concat(System.ReadOnlySpan<char> str0, System.ReadOnlySpan<char> str1, System.ReadOnlySpan<char> str2, System.ReadOnlySpan<char> str3) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Concat<T>(System.Collections.Generic.IEnumerable<T>! values) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Create(System.IFormatProvider? provider, ref System.Runtime.CompilerServices.DefaultInterpolatedStringHandler handler) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Create(System.IFormatProvider? provider, System.Span<char> initialBuffer, ref System.Runtime.CompilerServices.DefaultInterpolatedStringHandler handler) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Create<TState>(int length, TState state, System.Buffers.SpanAction<char, TState>! action) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Equals(Stringlets.Stringlet a, Stringlets.Stringlet b) -> bool
+static Stringlets.Stringlet.Equals(Stringlets.Stringlet a, Stringlets.Stringlet b, System.StringComparison comparisonType) -> bool
+static Stringlets.Stringlet.explicit operator string?(Stringlets.Stringlet value) -> string?
+static Stringlets.Stringlet.Format(Stringlets.Stringlet format, object? arg0) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Format(Stringlets.Stringlet format, object? arg0, object? arg1) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Format(Stringlets.Stringlet format, object? arg0, object? arg1, object? arg2) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Format(Stringlets.Stringlet format, params object?[]! args) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Format(Stringlets.Stringlet format, params System.ReadOnlySpan<object?> args) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Format(System.IFormatProvider? provider, Stringlets.Stringlet format, object? arg0) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Format(System.IFormatProvider? provider, Stringlets.Stringlet format, object? arg0, object? arg1) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Format(System.IFormatProvider? provider, Stringlets.Stringlet format, object? arg0, object? arg1, object? arg2) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Format(System.IFormatProvider? provider, Stringlets.Stringlet format, params object?[]! args) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Format(System.IFormatProvider? provider, Stringlets.Stringlet format, params System.ReadOnlySpan<object?> args) -> Stringlets.Stringlet
+static Stringlets.Stringlet.GetHashCode(System.ReadOnlySpan<char> value) -> int
+static Stringlets.Stringlet.GetHashCode(System.ReadOnlySpan<char> value, System.StringComparison comparisonType) -> int
+static Stringlets.Stringlet.implicit operator Stringlets.Stringlet(string? value) -> Stringlets.Stringlet
+static Stringlets.Stringlet.implicit operator System.ReadOnlySpan<char>(Stringlets.Stringlet value) -> System.ReadOnlySpan<char>
+static Stringlets.Stringlet.IsNullOrEmpty(Stringlets.Stringlet value) -> bool
+static Stringlets.Stringlet.IsNullOrWhiteSpace(Stringlets.Stringlet value) -> bool
+static Stringlets.Stringlet.Join(char separator, params object?[]! values) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Join(char separator, params string?[]! value) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Join(char separator, params Stringlets.Stringlet[]! value) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Join(char separator, params System.ReadOnlySpan<object?> values) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Join(char separator, params System.ReadOnlySpan<Stringlets.Stringlet> value) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Join(char separator, Stringlets.Stringlet[]! value, int startIndex, int count) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Join(Stringlets.Stringlet separator, params object?[]! values) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Join(Stringlets.Stringlet separator, params string?[]! value) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Join(Stringlets.Stringlet separator, params Stringlets.Stringlet[]! value) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Join(Stringlets.Stringlet separator, params System.ReadOnlySpan<object?> values) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Join(Stringlets.Stringlet separator, params System.ReadOnlySpan<Stringlets.Stringlet> value) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Join(Stringlets.Stringlet separator, Stringlets.Stringlet[]! value, int startIndex, int count) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Join(Stringlets.Stringlet separator, System.Collections.Generic.IEnumerable<string?>! values) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Join(Stringlets.Stringlet separator, System.Collections.Generic.IEnumerable<Stringlets.Stringlet>! values) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Join<T>(char separator, System.Collections.Generic.IEnumerable<T>! values) -> Stringlets.Stringlet
+static Stringlets.Stringlet.Join<T>(Stringlets.Stringlet separator, System.Collections.Generic.IEnumerable<T>! values) -> Stringlets.Stringlet
+static Stringlets.Stringlet.operator !=(string? left, Stringlets.Stringlet right) -> bool
+static Stringlets.Stringlet.operator !=(Stringlets.Stringlet left, string? right) -> bool
+static Stringlets.Stringlet.operator !=(Stringlets.Stringlet left, Stringlets.Stringlet right) -> bool
+static Stringlets.Stringlet.operator +(string? left, Stringlets.Stringlet right) -> Stringlets.Stringlet
+static Stringlets.Stringlet.operator +(Stringlets.Stringlet left, string? right) -> Stringlets.Stringlet
+static Stringlets.Stringlet.operator +(Stringlets.Stringlet left, Stringlets.Stringlet right) -> Stringlets.Stringlet
+static Stringlets.Stringlet.operator ==(string? left, Stringlets.Stringlet right) -> bool
+static Stringlets.Stringlet.operator ==(Stringlets.Stringlet left, string? right) -> bool
+static Stringlets.Stringlet.operator ==(Stringlets.Stringlet left, Stringlets.Stringlet right) -> bool
+static Stringlets.StringletComparer.Create(System.Globalization.CultureInfo! culture, bool ignoreCase) -> Stringlets.StringletComparer!
+static Stringlets.StringletComparer.Create(System.Globalization.CultureInfo! culture, System.Globalization.CompareOptions options) -> Stringlets.StringletComparer!
+static Stringlets.StringletComparer.CurrentCulture.get -> Stringlets.StringletComparer!
+static Stringlets.StringletComparer.CurrentCultureIgnoreCase.get -> Stringlets.StringletComparer!
+static Stringlets.StringletComparer.FromComparison(System.StringComparison comparisonType) -> Stringlets.StringletComparer!
+static Stringlets.StringletComparer.InvariantCulture.get -> Stringlets.StringletComparer!
+static Stringlets.StringletComparer.InvariantCultureIgnoreCase.get -> Stringlets.StringletComparer!
+static Stringlets.StringletComparer.Ordinal.get -> Stringlets.StringletComparer!
+static Stringlets.StringletComparer.OrdinalIgnoreCase.get -> Stringlets.StringletComparer!
+Stringlets.LineEnumerable
+Stringlets.LineEnumerable.GetEnumerator() -> Stringlets.LineEnumerator
+Stringlets.LineEnumerable.LineEnumerable() -> void
+Stringlets.LineEnumerator
+Stringlets.LineEnumerator.Current.get -> Stringlets.Stringlet
+Stringlets.LineEnumerator.Dispose() -> void
+Stringlets.LineEnumerator.LineEnumerator() -> void
+Stringlets.LineEnumerator.MoveNext() -> bool
+Stringlets.LineEnumerator.Reset() -> void
+Stringlets.RuneEnumerator
+Stringlets.RuneEnumerator.Current.get -> System.Text.Rune
+Stringlets.RuneEnumerator.Dispose() -> void
+Stringlets.RuneEnumerator.GetEnumerator() -> Stringlets.RuneEnumerator
+Stringlets.RuneEnumerator.MoveNext() -> bool
+Stringlets.RuneEnumerator.Reset() -> void
+Stringlets.RuneEnumerator.RuneEnumerator() -> void
+Stringlets.SplitEnumerable
+Stringlets.SplitEnumerable.GetEnumerator() -> Stringlets.SplitEnumerator
+Stringlets.SplitEnumerable.SplitEnumerable() -> void
+Stringlets.SplitEnumerator
+Stringlets.SplitEnumerator.Current.get -> Stringlets.Stringlet
+Stringlets.SplitEnumerator.Dispose() -> void
+Stringlets.SplitEnumerator.MoveNext() -> bool
+Stringlets.SplitEnumerator.Reset() -> void
+Stringlets.SplitEnumerator.SplitEnumerator() -> void
+Stringlets.Stringlet
+Stringlets.Stringlet.AsMemory() -> System.ReadOnlyMemory<char>
+Stringlets.Stringlet.AsSpan() -> System.ReadOnlySpan<char>
+Stringlets.Stringlet.AsSpan(int start) -> System.ReadOnlySpan<char>
+Stringlets.Stringlet.AsSpan(int start, int length) -> System.ReadOnlySpan<char>
+Stringlets.Stringlet.CompareTo(object? value) -> int
+Stringlets.Stringlet.CompareTo(Stringlets.Stringlet strB) -> int
+Stringlets.Stringlet.Contains(char value) -> bool
+Stringlets.Stringlet.Contains(char value, System.StringComparison comparisonType) -> bool
+Stringlets.Stringlet.Contains(Stringlets.Stringlet value) -> bool
+Stringlets.Stringlet.Contains(Stringlets.Stringlet value, System.StringComparison comparisonType) -> bool
+Stringlets.Stringlet.Contains(System.Text.Rune value) -> bool
+Stringlets.Stringlet.Contains(System.Text.Rune value, System.StringComparison comparisonType) -> bool
+Stringlets.Stringlet.CopyTo(int sourceIndex, char[]! destination, int destinationIndex, int count) -> void
+Stringlets.Stringlet.CopyTo(System.Span<char> destination) -> void
+Stringlets.Stringlet.Detach() -> Stringlets.Stringlet
+Stringlets.Stringlet.Detach(int retainedThreshold) -> Stringlets.Stringlet
+Stringlets.Stringlet.EndsWith(char value) -> bool
+Stringlets.Stringlet.EndsWith(char value, System.StringComparison comparisonType) -> bool
+Stringlets.Stringlet.EndsWith(Stringlets.Stringlet value) -> bool
+Stringlets.Stringlet.EndsWith(Stringlets.Stringlet value, bool ignoreCase, System.Globalization.CultureInfo? culture) -> bool
+Stringlets.Stringlet.EndsWith(Stringlets.Stringlet value, System.StringComparison comparisonType) -> bool
+Stringlets.Stringlet.EndsWith(System.Text.Rune value) -> bool
+Stringlets.Stringlet.EndsWith(System.Text.Rune value, System.StringComparison comparisonType) -> bool
+Stringlets.Stringlet.EnumerateLines() -> Stringlets.LineEnumerable
+Stringlets.Stringlet.EnumerateRunes() -> Stringlets.RuneEnumerator
+Stringlets.Stringlet.EnumerateSplit(char separator, int count, System.StringSplitOptions options = System.StringSplitOptions.None) -> Stringlets.SplitEnumerable
+Stringlets.Stringlet.EnumerateSplit(char separator, System.StringSplitOptions options = System.StringSplitOptions.None) -> Stringlets.SplitEnumerable
+Stringlets.Stringlet.EnumerateSplit(char[]? separator, int count, System.StringSplitOptions options) -> Stringlets.SplitEnumerable
+Stringlets.Stringlet.EnumerateSplit(char[]? separator, System.StringSplitOptions options = System.StringSplitOptions.None) -> Stringlets.SplitEnumerable
+Stringlets.Stringlet.EnumerateSplit(string?[]? separator, int count, System.StringSplitOptions options) -> Stringlets.SplitEnumerable
+Stringlets.Stringlet.EnumerateSplit(string?[]? separator, System.StringSplitOptions options) -> Stringlets.SplitEnumerable
+Stringlets.Stringlet.EnumerateSplit(Stringlets.Stringlet separator, int count, System.StringSplitOptions options = System.StringSplitOptions.None) -> Stringlets.SplitEnumerable
+Stringlets.Stringlet.EnumerateSplit(Stringlets.Stringlet separator, System.StringSplitOptions options = System.StringSplitOptions.None) -> Stringlets.SplitEnumerable
+Stringlets.Stringlet.EnumerateSplit(Stringlets.Stringlet[]? separator, int count, System.StringSplitOptions options) -> Stringlets.SplitEnumerable
+Stringlets.Stringlet.EnumerateSplit(Stringlets.Stringlet[]? separator, System.StringSplitOptions options) -> Stringlets.SplitEnumerable
+Stringlets.Stringlet.Enumerator
+Stringlets.Stringlet.Enumerator.Current.get -> char
+Stringlets.Stringlet.Enumerator.Dispose() -> void
+Stringlets.Stringlet.Enumerator.Enumerator() -> void
+Stringlets.Stringlet.Enumerator.MoveNext() -> bool
+Stringlets.Stringlet.Enumerator.Reset() -> void
+Stringlets.Stringlet.Equals(string? value) -> bool
+Stringlets.Stringlet.Equals(Stringlets.Stringlet value) -> bool
+Stringlets.Stringlet.Equals(Stringlets.Stringlet value, System.StringComparison comparisonType) -> bool
+Stringlets.Stringlet.GetEnumerator() -> Stringlets.Stringlet.Enumerator
+Stringlets.Stringlet.GetHashCode(System.StringComparison comparisonType) -> int
+Stringlets.Stringlet.GetPinnableReference() -> char
+Stringlets.Stringlet.IndexOf(char value) -> int
+Stringlets.Stringlet.IndexOf(char value, int startIndex) -> int
+Stringlets.Stringlet.IndexOf(char value, int startIndex, int count) -> int
+Stringlets.Stringlet.IndexOf(char value, int startIndex, int count, System.StringComparison comparisonType) -> int
+Stringlets.Stringlet.IndexOf(char value, int startIndex, System.StringComparison comparisonType) -> int
+Stringlets.Stringlet.IndexOf(char value, System.StringComparison comparisonType) -> int
+Stringlets.Stringlet.IndexOf(Stringlets.Stringlet value) -> int
+Stringlets.Stringlet.IndexOf(Stringlets.Stringlet value, int startIndex) -> int
+Stringlets.Stringlet.IndexOf(Stringlets.Stringlet value, int startIndex, int count) -> int
+Stringlets.Stringlet.IndexOf(Stringlets.Stringlet value, int startIndex, int count, System.StringComparison comparisonType) -> int
+Stringlets.Stringlet.IndexOf(Stringlets.Stringlet value, int startIndex, System.StringComparison comparisonType) -> int
+Stringlets.Stringlet.IndexOf(Stringlets.Stringlet value, System.StringComparison comparisonType) -> int
+Stringlets.Stringlet.IndexOf(System.Text.Rune value) -> int
+Stringlets.Stringlet.IndexOf(System.Text.Rune value, int startIndex) -> int
+Stringlets.Stringlet.IndexOf(System.Text.Rune value, int startIndex, int count) -> int
+Stringlets.Stringlet.IndexOf(System.Text.Rune value, int startIndex, int count, System.StringComparison comparisonType) -> int
+Stringlets.Stringlet.IndexOf(System.Text.Rune value, int startIndex, System.StringComparison comparisonType) -> int
+Stringlets.Stringlet.IndexOf(System.Text.Rune value, System.StringComparison comparisonType) -> int
+Stringlets.Stringlet.IndexOfAny(char[]! anyOf) -> int
+Stringlets.Stringlet.IndexOfAny(char[]! anyOf, int startIndex) -> int
+Stringlets.Stringlet.IndexOfAny(char[]! anyOf, int startIndex, int count) -> int
+Stringlets.Stringlet.Insert(int startIndex, Stringlets.Stringlet value) -> Stringlets.Stringlet
+Stringlets.Stringlet.IsNormalized() -> bool
+Stringlets.Stringlet.IsNormalized(System.Text.NormalizationForm normalizationForm) -> bool
+Stringlets.Stringlet.IsNull.get -> bool
+Stringlets.Stringlet.IsWholeString.get -> bool
+Stringlets.Stringlet.LastIndexOf(char value) -> int
+Stringlets.Stringlet.LastIndexOf(char value, int startIndex) -> int
+Stringlets.Stringlet.LastIndexOf(char value, int startIndex, int count) -> int
+Stringlets.Stringlet.LastIndexOf(char value, int startIndex, int count, System.StringComparison comparisonType) -> int
+Stringlets.Stringlet.LastIndexOf(char value, int startIndex, System.StringComparison comparisonType) -> int
+Stringlets.Stringlet.LastIndexOf(char value, System.StringComparison comparisonType) -> int
+Stringlets.Stringlet.LastIndexOf(Stringlets.Stringlet value) -> int
+Stringlets.Stringlet.LastIndexOf(Stringlets.Stringlet value, int startIndex) -> int
+Stringlets.Stringlet.LastIndexOf(Stringlets.Stringlet value, int startIndex, int count) -> int
+Stringlets.Stringlet.LastIndexOf(Stringlets.Stringlet value, int startIndex, int count, System.StringComparison comparisonType) -> int
+Stringlets.Stringlet.LastIndexOf(Stringlets.Stringlet value, int startIndex, System.StringComparison comparisonType) -> int
+Stringlets.Stringlet.LastIndexOf(Stringlets.Stringlet value, System.StringComparison comparisonType) -> int
+Stringlets.Stringlet.LastIndexOf(System.Text.Rune value) -> int
+Stringlets.Stringlet.LastIndexOf(System.Text.Rune value, int startIndex) -> int
+Stringlets.Stringlet.LastIndexOf(System.Text.Rune value, int startIndex, int count) -> int
+Stringlets.Stringlet.LastIndexOf(System.Text.Rune value, int startIndex, int count, System.StringComparison comparisonType) -> int
+Stringlets.Stringlet.LastIndexOf(System.Text.Rune value, int startIndex, System.StringComparison comparisonType) -> int
+Stringlets.Stringlet.LastIndexOf(System.Text.Rune value, System.StringComparison comparisonType) -> int
+Stringlets.Stringlet.LastIndexOfAny(char[]! anyOf) -> int
+Stringlets.Stringlet.LastIndexOfAny(char[]! anyOf, int startIndex) -> int
+Stringlets.Stringlet.LastIndexOfAny(char[]! anyOf, int startIndex, int count) -> int
+Stringlets.Stringlet.Length.get -> int
+Stringlets.Stringlet.Normalize() -> Stringlets.Stringlet
+Stringlets.Stringlet.Normalize(System.Text.NormalizationForm normalizationForm) -> Stringlets.Stringlet
+Stringlets.Stringlet.OriginalString.get -> string?
+Stringlets.Stringlet.PadLeft(int totalWidth) -> Stringlets.Stringlet
+Stringlets.Stringlet.PadLeft(int totalWidth, char paddingChar) -> Stringlets.Stringlet
+Stringlets.Stringlet.PadRight(int totalWidth) -> Stringlets.Stringlet
+Stringlets.Stringlet.PadRight(int totalWidth, char paddingChar) -> Stringlets.Stringlet
+Stringlets.Stringlet.Remove(int startIndex) -> Stringlets.Stringlet
+Stringlets.Stringlet.Remove(int startIndex, int count) -> Stringlets.Stringlet
+Stringlets.Stringlet.Replace(char oldChar, char newChar) -> Stringlets.Stringlet
+Stringlets.Stringlet.Replace(Stringlets.Stringlet oldValue, Stringlets.Stringlet newValue) -> Stringlets.Stringlet
+Stringlets.Stringlet.Replace(Stringlets.Stringlet oldValue, Stringlets.Stringlet newValue, bool ignoreCase, System.Globalization.CultureInfo? culture) -> Stringlets.Stringlet
+Stringlets.Stringlet.Replace(Stringlets.Stringlet oldValue, Stringlets.Stringlet newValue, System.StringComparison comparisonType) -> Stringlets.Stringlet
+Stringlets.Stringlet.Replace(System.Text.Rune oldRune, System.Text.Rune newRune) -> Stringlets.Stringlet
+Stringlets.Stringlet.ReplaceLineEndings() -> Stringlets.Stringlet
+Stringlets.Stringlet.ReplaceLineEndings(Stringlets.Stringlet replacementText) -> Stringlets.Stringlet
+Stringlets.Stringlet.Slice(int start) -> Stringlets.Stringlet
+Stringlets.Stringlet.Slice(int start, int length) -> Stringlets.Stringlet
+Stringlets.Stringlet.Split(char separator, int count, System.StringSplitOptions options = System.StringSplitOptions.None) -> Stringlets.Stringlet[]!
+Stringlets.Stringlet.Split(char separator, System.StringSplitOptions options = System.StringSplitOptions.None) -> Stringlets.Stringlet[]!
+Stringlets.Stringlet.Split(char[]? separator, int count) -> Stringlets.Stringlet[]!
+Stringlets.Stringlet.Split(char[]? separator, int count, System.StringSplitOptions options) -> Stringlets.Stringlet[]!
+Stringlets.Stringlet.Split(char[]? separator, System.StringSplitOptions options) -> Stringlets.Stringlet[]!
+Stringlets.Stringlet.Split(params char[]? separator) -> Stringlets.Stringlet[]!
+Stringlets.Stringlet.Split(params System.ReadOnlySpan<char> separator) -> Stringlets.Stringlet[]!
+Stringlets.Stringlet.Split(string?[]? separator, int count, System.StringSplitOptions options) -> Stringlets.Stringlet[]!
+Stringlets.Stringlet.Split(string?[]? separator, System.StringSplitOptions options) -> Stringlets.Stringlet[]!
+Stringlets.Stringlet.Split(Stringlets.Stringlet separator, int count, System.StringSplitOptions options = System.StringSplitOptions.None) -> Stringlets.Stringlet[]!
+Stringlets.Stringlet.Split(Stringlets.Stringlet separator, System.StringSplitOptions options = System.StringSplitOptions.None) -> Stringlets.Stringlet[]!
+Stringlets.Stringlet.Split(Stringlets.Stringlet[]? separator, int count, System.StringSplitOptions options) -> Stringlets.Stringlet[]!
+Stringlets.Stringlet.Split(Stringlets.Stringlet[]? separator, System.StringSplitOptions options) -> Stringlets.Stringlet[]!
+Stringlets.Stringlet.Split(System.Text.Rune separator, int count, System.StringSplitOptions options = System.StringSplitOptions.None) -> Stringlets.Stringlet[]!
+Stringlets.Stringlet.Split(System.Text.Rune separator, System.StringSplitOptions options = System.StringSplitOptions.None) -> Stringlets.Stringlet[]!
+Stringlets.Stringlet.Start.get -> int
+Stringlets.Stringlet.StartsWith(char value) -> bool
+Stringlets.Stringlet.StartsWith(char value, System.StringComparison comparisonType) -> bool
+Stringlets.Stringlet.StartsWith(Stringlets.Stringlet value) -> bool
+Stringlets.Stringlet.StartsWith(Stringlets.Stringlet value, bool ignoreCase, System.Globalization.CultureInfo? culture) -> bool
+Stringlets.Stringlet.StartsWith(Stringlets.Stringlet value, System.StringComparison comparisonType) -> bool
+Stringlets.Stringlet.StartsWith(System.Text.Rune value) -> bool
+Stringlets.Stringlet.StartsWith(System.Text.Rune value, System.StringComparison comparisonType) -> bool
+Stringlets.Stringlet.Stringlet() -> void
+Stringlets.Stringlet.Stringlet(char c, int count) -> void
+Stringlets.Stringlet.Stringlet(char[]! value, int startIndex, int length) -> void
+Stringlets.Stringlet.Stringlet(char[]? value) -> void
+Stringlets.Stringlet.Stringlet(string! value, int startIndex) -> void
+Stringlets.Stringlet.Stringlet(string! value, int startIndex, int length) -> void
+Stringlets.Stringlet.Stringlet(string? value) -> void
+Stringlets.Stringlet.Stringlet(System.ReadOnlySpan<char> value) -> void
+Stringlets.Stringlet.Substring(int startIndex) -> Stringlets.Stringlet
+Stringlets.Stringlet.Substring(int startIndex, int length) -> Stringlets.Stringlet
+Stringlets.Stringlet.this[int index].get -> char
+Stringlets.Stringlet.this[System.Index index].get -> char
+Stringlets.Stringlet.this[System.Range range].get -> Stringlets.Stringlet
+Stringlets.Stringlet.ToCharArray() -> char[]!
+Stringlets.Stringlet.ToCharArray(int startIndex, int length) -> char[]!
+Stringlets.Stringlet.ToLower() -> Stringlets.Stringlet
+Stringlets.Stringlet.ToLower(System.Globalization.CultureInfo? culture) -> Stringlets.Stringlet
+Stringlets.Stringlet.ToLowerInvariant() -> Stringlets.Stringlet
+Stringlets.Stringlet.ToLowerOrdinal() -> Stringlets.Stringlet
+Stringlets.Stringlet.ToString(System.IFormatProvider? provider) -> string!
+Stringlets.Stringlet.ToUpper() -> Stringlets.Stringlet
+Stringlets.Stringlet.ToUpper(System.Globalization.CultureInfo? culture) -> Stringlets.Stringlet
+Stringlets.Stringlet.ToUpperInvariant() -> Stringlets.Stringlet
+Stringlets.Stringlet.ToUpperOrdinal() -> Stringlets.Stringlet
+Stringlets.Stringlet.Trim() -> Stringlets.Stringlet
+Stringlets.Stringlet.Trim(char trimChar) -> Stringlets.Stringlet
+Stringlets.Stringlet.Trim(params char[]? trimChars) -> Stringlets.Stringlet
+Stringlets.Stringlet.Trim(params System.ReadOnlySpan<char> trimChars) -> Stringlets.Stringlet
+Stringlets.Stringlet.Trim(System.Text.Rune trimRune) -> Stringlets.Stringlet
+Stringlets.Stringlet.TrimEnd() -> Stringlets.Stringlet
+Stringlets.Stringlet.TrimEnd(char trimChar) -> Stringlets.Stringlet
+Stringlets.Stringlet.TrimEnd(params char[]? trimChars) -> Stringlets.Stringlet
+Stringlets.Stringlet.TrimEnd(params System.ReadOnlySpan<char> trimChars) -> Stringlets.Stringlet
+Stringlets.Stringlet.TrimEnd(System.Text.Rune trimRune) -> Stringlets.Stringlet
+Stringlets.Stringlet.TrimStart() -> Stringlets.Stringlet
+Stringlets.Stringlet.TrimStart(char trimChar) -> Stringlets.Stringlet
+Stringlets.Stringlet.TrimStart(params char[]? trimChars) -> Stringlets.Stringlet
+Stringlets.Stringlet.TrimStart(params System.ReadOnlySpan<char> trimChars) -> Stringlets.Stringlet
+Stringlets.Stringlet.TrimStart(System.Text.Rune trimRune) -> Stringlets.Stringlet
+Stringlets.Stringlet.TryCopyTo(System.Span<char> destination) -> bool
+Stringlets.StringletComparer
+Stringlets.StringletComparer.Compare(object? x, object? y) -> int
+Stringlets.StringletComparer.Equals(object? x, object? y) -> bool
+Stringlets.StringletComparer.GetHashCode(object! obj) -> int
+Stringlets.StringletJsonConverter
+Stringlets.StringletJsonConverter.StringletJsonConverter() -> void

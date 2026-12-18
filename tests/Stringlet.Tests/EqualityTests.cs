@@ -1,0 +1,225 @@
+using System.Collections.Generic;
+using System.Globalization;
+
+namespace Stringlets.Tests;
+
+public class EqualityTests
+{
+    [Test]
+    public async Task SameTextFromDifferentSources()
+    {
+        var a = new Stringlet("xxhello", 2, 5);
+        var b = new Stringlet("hello!!", 0, 5);
+        await Assert.That(a == b).IsTrue();
+        await Assert.That(a.Equals(b)).IsTrue();
+        await Assert.That(a != b).IsFalse();
+        await Assert.That(a.Equals((object)b)).IsTrue();
+        await Assert.That(a.Equals((object)"hello")).IsTrue();
+        await Assert.That(a.Equals((object)42)).IsFalse();
+        await Assert.That(Stringlet.Equals(a, b)).IsTrue();
+    }
+
+    [Test]
+    public async Task ComparingWithStringLiteralAndNull()
+    {
+        Stringlet s = new Stringlet("say hello", 4, 5);
+        await Assert.That(s == "hello").IsTrue();
+        await Assert.That("hello" == s).IsTrue();
+        await Assert.That(s != "hellO").IsTrue();
+        await Assert.That(s == null).IsFalse();
+        await Assert.That(null == s).IsFalse();
+        string? nullString = null;
+        await Assert.That(default(Stringlet) == nullString).IsTrue();
+        await Assert.That(default(Stringlet) == "").IsFalse();
+    }
+
+    [Test]
+    public async Task IgnoreCase()
+    {
+        Stringlet s = "hello";
+        await Assert.That(s.Equals("HELLO", StringComparison.OrdinalIgnoreCase)).IsTrue();
+        await Assert.That(Stringlet.Equals(s, "HELLO", StringComparison.OrdinalIgnoreCase)).IsTrue();
+        await Assert.That(() => s.Equals("x", (StringComparison)99)).Throws<ArgumentException>();
+        await Assert.That(() => default(Stringlet).Equals("x", (StringComparison)99)).Throws<ArgumentException>();
+    }
+
+    [Test]
+    public async Task EqualsWithComparisonMatchesString()
+    {
+        Gen.Select(Inputs.Slice, Inputs.Text, Inputs.Comparison).Sample(t =>
+        {
+            (Slice s, string other, StringComparison c) = t;
+            Diff.InCultures(() =>
+            {
+                Diff.Same(() => s.Str.Equals(other, c), () => s.View.Equals(other, c), () => $"{s}.Equals({Slice.Escape(other)}, {c})");
+                Diff.Same(() => s.Str.Equals(s.Str, c), () => s.View.Equals(new Stringlet(s.Str), c), () => $"{s}.Equals(self, {c})");
+            });
+        }, iter: 1000);
+        await Task.CompletedTask;
+    }
+
+    [Test]
+    public async Task SliceHashEqualsStringHash()
+    {
+        var s = new Stringlet("xxhello", 2, 5);
+        await Assert.That(s.GetHashCode()).IsEqualTo("hello".GetHashCode());
+        await Assert.That(new Stringlet("hello").GetHashCode()).IsEqualTo("hello".GetHashCode());
+    }
+
+    [Test]
+    public async Task HashParityProperty()
+    {
+        Inputs.Slice.Sample(s =>
+        {
+            if (s.View.GetHashCode() != s.Str.GetHashCode()) throw new DiffException($"hash mismatch for {s}");
+            if (Stringlet.GetHashCode(s.Str.AsSpan()) != s.Str.GetHashCode()) throw new DiffException($"span hash mismatch for {s}");
+        }, iter: 5000);
+        // Long strings exercise vectorized and multi-block paths.
+        var big = new string('q', 10_000) + "tail";
+        await Assert.That(new Stringlet(big, 3, 9_000).GetHashCode()).IsEqualTo(big.Substring(3, 9_000).GetHashCode());
+    }
+
+#if NETFRAMEWORK
+    [Test]
+    public async Task NetFrameworkUsesVerifiedLegacyHash()
+    {
+        // The netstandard2.0 build must pick a non-allocating strategy on .NET Framework with default (non-randomized) hashing.
+        await Assert.That(StringletHashing.SelectedStrategy.ToString()).IsEqualTo(Environment.Is64BitProcess ? "Legacy64" : "Legacy32");
+    }
+#endif
+
+#if STRINGLET_NETSTANDARD
+    [Test]
+    public async Task NetStandardBuildOnModernRuntimeBindsSpanHash()
+    {
+        await Assert.That(StringletHashing.SelectedStrategy.ToString()).IsEqualTo("SpanApi");
+    }
+#endif
+
+    [Test]
+    public async Task HashWithComparisonIsConsistentWithEquality()
+    {
+        Gen.Select(Inputs.Slice, Inputs.Comparison.Where(c => c is StringComparison.Ordinal or StringComparison.OrdinalIgnoreCase or StringComparison.InvariantCultureIgnoreCase)).Sample(t =>
+        {
+            (Slice s, StringComparison c) = t;
+            Stringlet upper = s.View.ToUpperInvariant();
+            if (s.View.Equals(upper, c) && s.View.GetHashCode(c) != upper.GetHashCode(c))
+            {
+                throw new DiffException($"equal under {c} but hashes differ: {s}");
+            }
+#if NET6_0_OR_GREATER
+            if (s.View.GetHashCode(c) != s.Str.GetHashCode(c)) throw new DiffException($"hash({c}) mismatch with string for {s}");
+#endif
+        }, iter: 2000);
+        await Task.CompletedTask;
+    }
+
+    [Test]
+    public async Task CompareMatchesString()
+    {
+        Gen.Select(Inputs.Slice, Inputs.Slice, Inputs.Comparison).Sample(t =>
+        {
+            (Slice a, Slice b, StringComparison c) = t;
+            Diff.InCultures(() =>
+            {
+                Diff.Same(() => Math.Sign(string.Compare(a.Str, b.Str, c)), () => Math.Sign(Stringlet.Compare(a.View, b.View, c)), () => $"Compare({a}, {b}, {c})");
+                Diff.Same(() => Math.Sign(a.Str.CompareTo(b.Str)), () => Math.Sign(a.View.CompareTo(b.View)), () => $"{a}.CompareTo({b})");
+                Diff.Same(() => Math.Sign(a.Str.CompareTo((object)b.Str)), () => Math.Sign(a.View.CompareTo((object)b.View)), () => $"{a}.CompareTo(object {b})");
+                Diff.Same(() => Math.Sign(string.Compare(a.Str, b.Str)), () => Math.Sign(Stringlet.Compare(a.View, b.View)), () => $"Compare({a}, {b})");
+                Diff.Same(() => Math.Sign(string.Compare(a.Str, b.Str, true)), () => Math.Sign(Stringlet.Compare(a.View, b.View, true)), () => $"Compare({a}, {b}, true)");
+                Diff.Same(() => Math.Sign(string.CompareOrdinal(a.Str, b.Str)), () => Math.Sign(Stringlet.CompareOrdinal(a.View, b.View)), () => $"CompareOrdinal({a}, {b})");
+                Diff.Same(() => Math.Sign(string.Compare(a.Str, b.Str, CultureInfo.InvariantCulture, CompareOptions.IgnoreSymbols)),
+                          () => Math.Sign(Stringlet.Compare(a.View, b.View, CultureInfo.InvariantCulture, CompareOptions.IgnoreSymbols)), () => $"Compare({a}, {b}, Invariant, IgnoreSymbols)");
+                Diff.Same(() => Math.Sign(string.Compare(a.Str, b.Str, true, CultureInfo.InvariantCulture)),
+                          () => Math.Sign(Stringlet.Compare(a.View, b.View, true, CultureInfo.InvariantCulture)), () => $"Compare({a}, {b}, true, Invariant)");
+            });
+        }, iter: 1000);
+        await Task.CompletedTask;
+    }
+
+    [Test]
+    public async Task CompareWithIndicesMatchesString()
+    {
+        Gen.Select(Inputs.Slice, Inputs.Slice, Inputs.Index, Inputs.Index, Inputs.Index, Inputs.Comparison).Sample(t =>
+        {
+            (Slice a, Slice b, int ia, int ib, int len, StringComparison c) = t;
+            Diff.InCultures(() =>
+            {
+                Diff.Same(() => Math.Sign(string.Compare(a.Str, ia, b.Str, ib, len, c)), () => Math.Sign(Stringlet.Compare(a.View, ia, b.View, ib, len, c)), () => $"Compare({a}, {ia}, {b}, {ib}, {len}, {c})");
+                Diff.Same(() => Math.Sign(string.Compare(a.Str, ia, b.Str, ib, len)), () => Math.Sign(Stringlet.Compare(a.View, ia, b.View, ib, len)), () => $"Compare({a}, {ia}, {b}, {ib}, {len})");
+                Diff.Same(() => Math.Sign(string.Compare(a.Str, ia, b.Str, ib, len, true)), () => Math.Sign(Stringlet.Compare(a.View, ia, b.View, ib, len, true)), () => $"Compare({a}, {ia}, {b}, {ib}, {len}, true)");
+                Diff.Same(() => Math.Sign(string.Compare(a.Str, ia, b.Str, ib, len, CultureInfo.InvariantCulture, CompareOptions.None)),
+                          () => Math.Sign(Stringlet.Compare(a.View, ia, b.View, ib, len, CultureInfo.InvariantCulture, CompareOptions.None)), () => $"Compare({a}, {ia}, {b}, {ib}, {len}, Invariant)");
+                Diff.Same(() => Math.Sign(string.CompareOrdinal(a.Str, ia, b.Str, ib, len)), () => Math.Sign(Stringlet.CompareOrdinal(a.View, ia, b.View, ib, len)), () => $"CompareOrdinal({a}, {ia}, {b}, {ib}, {len})");
+            });
+        }, iter: 1500);
+        await Task.CompletedTask;
+    }
+
+    [Test]
+    public async Task NullOrdering()
+    {
+        await Assert.That(Stringlet.Compare(default, "a")).IsLessThan(0);
+        await Assert.That(Stringlet.Compare("a", default)).IsGreaterThan(0);
+        await Assert.That(Stringlet.Compare(default, default)).IsEqualTo(0);
+        await Assert.That(((Stringlet)"a").CompareTo((object?)null)).IsEqualTo(1);
+        await Assert.That(() => ((Stringlet)"a").CompareTo((object)42)).Throws<ArgumentException>();
+    }
+
+    [Test]
+    public async Task CaseInsensitiveDictionary()
+    {
+        var dict = new Dictionary<Stringlet, int>(StringletComparer.OrdinalIgnoreCase) { [new Stringlet("say Hello", 4, 5)] = 1 };
+        await Assert.That(dict.ContainsKey("HELLO")).IsTrue();
+        await Assert.That(dict["hello"]).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task ComparerMatchesStringComparer()
+    {
+        var pairs = new (StringletComparer, Func<StringComparer>)[]
+        {
+            (StringletComparer.Ordinal, () => StringComparer.Ordinal),
+            (StringletComparer.OrdinalIgnoreCase, () => StringComparer.OrdinalIgnoreCase),
+            (StringletComparer.InvariantCulture, () => StringComparer.InvariantCulture),
+            (StringletComparer.InvariantCultureIgnoreCase, () => StringComparer.InvariantCultureIgnoreCase),
+        };
+        Gen.Select(Inputs.Slice, Inputs.Slice).Sample(t =>
+        {
+            (Slice a, Slice b) = t;
+            foreach ((StringletComparer mine, Func<StringComparer> theirs) in pairs)
+            {
+                Diff.Same(() => Math.Sign(theirs().Compare(a.Str, b.Str)), () => Math.Sign(mine.Compare(a.View, b.View)), () => $"Compare {a} {b}");
+                Diff.Same(() => theirs().Equals(a.Str, b.Str), () => mine.Equals(a.View, b.View), () => $"Equals {a} {b}");
+                Diff.Same(() => theirs().GetHashCode(a.Str), () => mine.GetHashCode(a.View), () => $"GetHashCode {a}");
+            }
+            Diff.InCultures(() =>
+            {
+                Diff.Same(() => Math.Sign(StringComparer.CurrentCulture.Compare(a.Str, b.Str)), () => Math.Sign(StringletComparer.CurrentCulture.Compare(a.View, b.View)), () => $"CurrentCulture {a} {b}");
+                Diff.Same(() => StringComparer.CurrentCultureIgnoreCase.Equals(a.Str, b.Str), () => StringletComparer.CurrentCultureIgnoreCase.Equals(a.View, b.View), () => $"CurrentCultureIgnoreCase {a} {b}");
+            });
+        }, iter: 1000);
+        await Assert.That(StringletComparer.FromComparison(StringComparison.OrdinalIgnoreCase)).IsSameReferenceAs(StringletComparer.OrdinalIgnoreCase);
+        await Assert.That(StringletComparer.Create(CultureInfo.InvariantCulture, ignoreCase: true).Equals("a", "A")).IsTrue();
+        await Assert.That(StringletComparer.Ordinal.Equals((object)"ab", (object)new Stringlet("xab", 1, 2))).IsTrue();
+    }
+
+#if NET9_0_OR_GREATER && !STRINGLET_NETSTANDARD
+    [Test]
+    public async Task AlternateLookupWithStringKey()
+    {
+        var dict = new Dictionary<Stringlet, int>(StringletComparer.Ordinal) { [new Stringlet("xx apple yy", 3, 5)] = 7 };
+        Dictionary<Stringlet, int>.AlternateLookup<string> byString = dict.GetAlternateLookup<string>();
+        await Assert.That(byString.TryGetValue("apple", out int v)).IsTrue();
+        await Assert.That(v).IsEqualTo(7);
+        await Assert.That(byString.ContainsKey("Apple")).IsFalse();
+
+        var ci = new Dictionary<Stringlet, int>(StringletComparer.OrdinalIgnoreCase) { ["Apple"] = 1 };
+        await Assert.That(ci.GetAlternateLookup<string>().ContainsKey("APPLE")).IsTrue();
+        await Assert.That(ci.GetAlternateLookup<ReadOnlySpan<char>>().ContainsKey("aPPle".AsSpan())).IsTrue();
+
+        var culture = new Dictionary<Stringlet, int>(StringletComparer.InvariantCultureIgnoreCase) { ["Apple"] = 1 };
+        await Assert.That(culture.GetAlternateLookup<string>().ContainsKey("APPLE")).IsTrue();
+    }
+#endif
+}

@@ -1,0 +1,380 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+
+namespace Stringlets;
+
+/// <summary>
+/// A zero-copy, heap-storable view over a contiguous region of a <see cref="string"/>.
+/// Slicing operations (<see cref="Substring(int)"/>, <see cref="Trim()"/>, <see cref="Split(char[])"/>, ...)
+/// return new views over the same source string instead of allocating new strings.
+/// </summary>
+/// <remarks>
+/// A Stringlet keeps its whole source string alive. Use <see cref="Detach()"/> before storing a small
+/// slice of a large string for a long time.
+/// <para><c>default(Stringlet)</c> is the null state: it compares equal to <see langword="null"/>, and its
+/// members behave as if it were empty instead of throwing.</para>
+/// </remarks>
+[DebuggerDisplay("{DebuggerDisplay,nq}")]
+[StructLayout(LayoutKind.Auto)]
+public readonly partial struct Stringlet : IEnumerable<char>, IEquatable<Stringlet>, IComparable<Stringlet>, IComparable
+{
+    private readonly string? _value;
+    private readonly int _start;
+    private readonly int _length;
+
+    /// <summary>Represents the empty Stringlet. This field is read-only.</summary>
+    public static readonly Stringlet Empty = new(string.Empty);
+
+    #region Constructors
+
+    /// <summary>Creates a Stringlet that covers the whole of <paramref name="value"/>. A <see langword="null"/> value produces the null state.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public Stringlet(string? value)
+    {
+        _value = value;
+        _start = 0;
+        _length = value is null ? 0 : value.Length;
+    }
+
+    /// <summary>Creates a Stringlet over <paramref name="value"/> starting at <paramref name="startIndex"/> and running to its end.</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="startIndex"/> is outside <paramref name="value"/>.</exception>
+    public Stringlet(string value, int startIndex)
+    {
+        if (value is null) ThrowHelper.ThrowArgumentNull(nameof(value));
+        if ((uint)startIndex > (uint)value.Length) ThrowHelper.ThrowArgumentOutOfRange(nameof(startIndex));
+        _value = value;
+        _start = startIndex;
+        _length = value.Length - startIndex;
+    }
+
+    /// <summary>Creates a Stringlet over the region of <paramref name="value"/> described by <paramref name="startIndex"/> and <paramref name="length"/>.</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The region falls outside <paramref name="value"/>.</exception>
+    public Stringlet(string value, int startIndex, int length)
+    {
+        if (value is null) ThrowHelper.ThrowArgumentNull(nameof(value));
+        if ((uint)startIndex > (uint)value.Length) ThrowHelper.ThrowArgumentOutOfRange(nameof(startIndex));
+        if ((uint)length > (uint)(value.Length - startIndex)) ThrowHelper.ThrowArgumentOutOfRange(nameof(length));
+        _value = value;
+        _start = startIndex;
+        _length = length;
+    }
+
+    /// <summary>Creates a Stringlet over a new string made from the characters in <paramref name="value"/> (empty when <see langword="null"/>), like <c>new string(char[])</c>.</summary>
+    public Stringlet(char[]? value) : this(value is null || value.Length == 0 ? string.Empty : new string(value))
+    {
+    }
+
+    /// <summary>Creates a Stringlet over a new string made from a region of <paramref name="value"/>, like <c>new string(char[], int, int)</c>.</summary>
+    public Stringlet(char[] value, int startIndex, int length) : this(new string(value, startIndex, length))
+    {
+    }
+
+    /// <summary>Creates a Stringlet over a new string made of <paramref name="c"/> repeated <paramref name="count"/> times, like <c>new string(char, int)</c>.</summary>
+    public Stringlet(char c, int count) : this(new string(c, count))
+    {
+    }
+
+    /// <summary>Creates a Stringlet over a new string made from the characters in <paramref name="value"/>, like <c>new string(ReadOnlySpan&lt;char&gt;)</c>.</summary>
+    public Stringlet(ReadOnlySpan<char> value) : this(value.IsEmpty ? string.Empty : value.ToString())
+    {
+    }
+
+    /// <summary>Non-validating constructor; callers guarantee the region lies within <paramref name="value"/>.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private Stringlet(string? value, int start, int length, bool _)
+    {
+        _value = value;
+        _start = start;
+        _length = length;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static Stringlet CreateUnchecked(string? value, int start, int length) => new(value, start, length, false);
+
+    #endregion
+
+    #region Introspection
+
+    /// <summary>Gets the number of characters in this Stringlet.</summary>
+    public int Length
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get => _length;
+    }
+
+    /// <summary>Gets the string this Stringlet is a view over, or <see langword="null"/> for the null state.</summary>
+    public string? OriginalString
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get => _value;
+    }
+
+    /// <summary>Gets the offset of this view within <see cref="OriginalString"/>.</summary>
+    public int Start
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get => _start;
+    }
+
+    /// <summary>Gets whether this is the null state (for example <c>default(Stringlet)</c>).</summary>
+    public bool IsNull
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get => _value is null;
+    }
+
+    /// <summary>Gets whether this view covers the whole of <see cref="OriginalString"/>, in which case <see cref="ToString()"/> does not allocate.</summary>
+    public bool IsWholeString
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get => _value is not null && _length == _value.Length;
+    }
+
+    /// <summary>Gets the character at <paramref name="index"/> in this view.</summary>
+    /// <exception cref="IndexOutOfRangeException"><paramref name="index"/> is outside <c>[0, Length)</c>.</exception>
+    [IndexerName("Chars")]
+    public char this[int index]
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get
+        {
+            if ((uint)index >= (uint)_length) ThrowHelper.ThrowIndexOutOfRange();
+            return _value![_start + index];
+        }
+    }
+
+#if NET6_0_OR_GREATER
+    /// <summary>Gets the character at <paramref name="index"/> in this view.</summary>
+    [IndexerName("Chars")]
+    public char this[Index index] => this[index.GetOffset(_length)];
+
+    /// <summary>Gets a zero-copy view of the region <paramref name="range"/>.</summary>
+    [IndexerName("Chars")]
+    public Stringlet this[Range range]
+    {
+        get
+        {
+            (int offset, int length) = range.GetOffsetAndLength(_length);
+            return CreateUnchecked(_value, _start + offset, length);
+        }
+    }
+#endif
+
+    #endregion
+
+    #region Spans and slicing
+
+    /// <summary>Returns a span over the characters of this view.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public ReadOnlySpan<char> AsSpan() => _value is null ? default : _value.AsSpan(_start, _length);
+
+    /// <summary>Returns a span over the characters of this view starting at <paramref name="start"/>.</summary>
+    public ReadOnlySpan<char> AsSpan(int start)
+    {
+        if ((uint)start > (uint)_length) ThrowHelper.ThrowArgumentOutOfRange(nameof(start));
+        return _value is null ? default : _value.AsSpan(_start + start, _length - start);
+    }
+
+    /// <summary>Returns a span over a region of this view.</summary>
+    public ReadOnlySpan<char> AsSpan(int start, int length)
+    {
+        CheckRange(start, length);
+        return _value is null ? default : _value.AsSpan(_start + start, length);
+    }
+
+    /// <summary>Returns a <see cref="ReadOnlyMemory{T}"/> over the characters of this view.</summary>
+    public ReadOnlyMemory<char> AsMemory() => _value is null ? default : _value.AsMemory(_start, _length);
+
+    /// <summary>Returns a zero-copy view starting at <paramref name="start"/>.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public Stringlet Slice(int start)
+    {
+        if ((uint)start > (uint)_length) ThrowHelper.ThrowArgumentOutOfRange(nameof(start));
+        return CreateUnchecked(_value, _start + start, _length - start);
+    }
+
+    /// <summary>Returns a zero-copy view of a region of this view. Also enables C# range syntax (<c>s[1..^1]</c>).</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public Stringlet Slice(int start, int length)
+    {
+        CheckRange(start, length);
+        return CreateUnchecked(_value, _start + start, length);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void CheckRange(int start, int length)
+    {
+        if ((uint)start > (uint)_length) ThrowHelper.ThrowArgumentOutOfRange(nameof(start));
+        if ((uint)length > (uint)(_length - start)) ThrowHelper.ThrowArgumentOutOfRange(nameof(length));
+    }
+
+    /// <summary>Returns a view of characters <c>[start, start + length)</c> of this view without validation.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal Stringlet SliceUnchecked(int start, int length) => CreateUnchecked(_value, _start + start, length);
+
+    /// <summary>Returns a view of characters from <paramref name="start"/> to the end of this view without validation.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal Stringlet SliceUnchecked(int start) => CreateUnchecked(_value, _start + start, _length - start);
+
+    #endregion
+
+    #region Materialization and conversions
+
+    /// <summary>
+    /// Returns the characters of this view as a string. Returns <see cref="OriginalString"/> itself, without allocating,
+    /// when <see cref="IsWholeString"/> is true. Returns <see cref="string.Empty"/> for the null state.
+    /// </summary>
+    public override string ToString()
+    {
+        string? value = _value;
+        if (value is null) return string.Empty;
+        if (_length == value.Length) return value;
+        return value.Substring(_start, _length);
+    }
+
+    /// <summary>Returns the characters of this view as a string. The format provider is ignored, as with <see cref="string.ToString(IFormatProvider)"/>.</summary>
+    public string ToString(IFormatProvider? provider) => ToString();
+
+    /// <summary>Like <see cref="ToString()"/>, but returns <see langword="null"/> for the null state.</summary>
+    internal string? ToStringOrNull() => _value is null ? null : ToString();
+
+    /// <summary>Wraps <paramref name="value"/> without copying.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static implicit operator Stringlet(string? value) => new(value);
+
+    /// <summary>Materializes the view as a string (allocating unless it covers its whole source). The null state converts to <see langword="null"/>.</summary>
+    public static explicit operator string?(Stringlet value) => value.ToStringOrNull();
+
+    /// <summary>Returns a span over the characters of the view, without copying.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static implicit operator ReadOnlySpan<char>(Stringlet value) => value.AsSpan();
+
+    #endregion
+
+    #region Null and empty
+
+    /// <summary>Indicates whether <paramref name="value"/> is the null state or empty.</summary>
+    public static bool IsNullOrEmpty(Stringlet value) => value._length == 0;
+
+    /// <summary>Indicates whether <paramref name="value"/> is the null state, empty, or consists only of white-space characters.</summary>
+    public static bool IsNullOrWhiteSpace(Stringlet value)
+    {
+        ReadOnlySpan<char> span = value.AsSpan();
+        for (int i = 0; i < span.Length; i++)
+        {
+            if (!char.IsWhiteSpace(span[i])) return false;
+        }
+        return true;
+    }
+
+    #endregion
+
+    #region Detach
+
+    /// <summary>
+    /// Returns a Stringlet whose source is a new string holding exactly this view's characters, so the original
+    /// (possibly much larger) source string can be garbage collected. Returns this view unchanged when it already
+    /// covers its whole source, or is the null state.
+    /// </summary>
+    public Stringlet Detach()
+    {
+        if (_value is null || _length == _value.Length) return this;
+        return new Stringlet(_value.Substring(_start, _length));
+    }
+
+    /// <summary>
+    /// Detaches (see <see cref="Detach()"/>) only when the number of source characters this view keeps alive but does not use
+    /// (<c>OriginalString.Length - Length</c>) exceeds <paramref name="retainedThreshold"/>; otherwise returns this view unchanged.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="retainedThreshold"/> is negative.</exception>
+    public Stringlet Detach(int retainedThreshold)
+    {
+        if (retainedThreshold < 0) ThrowHelper.ThrowArgumentOutOfRange(nameof(retainedThreshold));
+        if (_value is null || _value.Length - _length <= retainedThreshold) return this;
+        return new Stringlet(_value.Substring(_start, _length));
+    }
+
+    #endregion
+
+    #region Enumeration
+
+    /// <summary>Returns a non-allocating enumerator over the characters of this view.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public Enumerator GetEnumerator() => new(this);
+
+    IEnumerator<char> IEnumerable<char>.GetEnumerator() => new Enumerator(this);
+
+    IEnumerator IEnumerable.GetEnumerator() => new Enumerator(this);
+
+    /// <summary>Enumerates the characters of a <see cref="Stringlet"/>.</summary>
+    public struct Enumerator : IEnumerator<char>
+    {
+        private readonly string? _value;
+        private readonly int _start;
+        private readonly int _end;
+        private int _index;
+
+        internal Enumerator(Stringlet s)
+        {
+            _value = s._value;
+            _start = s._start;
+            _end = s._start + s._length;
+            _index = s._start - 1;
+        }
+
+        /// <summary>Gets the current character.</summary>
+        public readonly char Current
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => _value![_index];
+        }
+
+        readonly object IEnumerator.Current => Current;
+
+        /// <summary>Advances to the next character.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public bool MoveNext()
+        {
+            int next = _index + 1;
+            if (next < _end)
+            {
+                _index = next;
+                return true;
+            }
+            _index = _end;
+            return false;
+        }
+
+        /// <summary>Resets the enumerator to before the first character.</summary>
+        public void Reset() => _index = _start - 1;
+
+        /// <inheritdoc />
+        public readonly void Dispose()
+        {
+        }
+    }
+
+    #endregion
+
+    #region Debugger
+
+    internal string DebuggerDisplay
+    {
+        get
+        {
+            if (_value is null) return "null";
+            // Thousands separators from the current culture, so large sources read as "1,000,006" (or "1.000.006").
+            var culture = System.Globalization.CultureInfo.CurrentCulture;
+            return "\"" + ToString() + "\" (" + _length.ToString("N0", culture)
+                + " of " + _value.Length.ToString("N0", culture) + " chars from source)";
+        }
+    }
+
+    #endregion
+}

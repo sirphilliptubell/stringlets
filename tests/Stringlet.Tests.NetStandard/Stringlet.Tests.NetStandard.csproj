@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Runs the shared test suite against the netstandard2.0 build of Stringlet on a modern runtime. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefineConstants>$(DefineConstants);STRINGLET_NETSTANDARD</DefineConstants>
+    <NoWarn>$(NoWarn);CA1307;CA1309;CA1310;CA1311;CA1304;CA1305;CA1862;CA1865;CA1866;CA1847;CA2249</NoWarn>
+    <RootNamespace>Stringlets.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Stringlet.Tests\**\*.cs" Exclude="..\Stringlet.Tests\obj\**;..\Stringlet.Tests\bin\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="TUnit" />
+    <PackageReference Include="CsCheck" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Stringlet\Stringlet.csproj" SetTargetFramework="TargetFramework=netstandard2.0" />
+  </ItemGroup>
+
+</Project>
