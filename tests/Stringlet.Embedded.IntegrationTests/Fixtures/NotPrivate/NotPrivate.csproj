@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Stringlet.Embedded" Version="$(StringletTestVersion)" />
+    <PackageReference Include="Stringlets.Embedded" Version="$(StringletTestVersion)" />
     <PackageReference Include="System.Memory" Version="4.6.3" />
   </ItemGroup>
 

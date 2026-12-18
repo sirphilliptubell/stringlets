@@ -77,7 +77,7 @@ internal static class KnownTypes
     public const string Stringlet = "Stringlets.Stringlet";
 
     /// <summary>
-    /// The Stringlet types in scope: the package's <c>Stringlets.Stringlet</c>, plus the copy Stringlet.Embedded
+    /// The Stringlet types in scope: the package's <c>Stringlets.Stringlet</c>, plus the copy Stringlets.Embedded
     /// compiled into this project under the namespace its MSBuild targets expose.
     /// </summary>
     public static ImmutableArray<INamedTypeSymbol> Stringlets(Compilation compilation, AnalyzerConfigOptions globalOptions)

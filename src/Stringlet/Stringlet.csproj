@@ -3,7 +3,7 @@
   <PropertyGroup>
     <TargetFrameworks>netstandard2.0;net6.0;net8.0;net10.0;net11.0</TargetFrameworks>
     <RootNamespace>Stringlets</RootNamespace>
-    <AssemblyName>Stringlet</AssemblyName>
+    <AssemblyName>Stringlets</AssemblyName>
     <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <!-- RS0026/RS0027 forbid several overloads with optional parameters; System.String's Split has exactly that shape,
@@ -16,7 +16,7 @@
 
   <PropertyGroup Label="Package">
     <IsPackable>true</IsPackable>
-    <PackageId>Stringlet</PackageId>
+    <PackageId>Stringlets</PackageId>
     <Description>A zero-copy string view: a readonly struct over a string + start + length with the System.String API. Substring, Split, Trim and friends slice without allocating, so switching `string` to `Stringlet` mostly compiles and allocates far less.</Description>
     <PackageTags>string;substring;span;slice;zero-copy;allocation;performance;view;split</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
@@ -32,11 +32,11 @@
 
   <ItemGroup Label="Package content">
     <None Include="../../README.md" Pack="true" PackagePath="/" Visible="false" />
-    <None Include="build/Stringlet.targets" Pack="true" PackagePath="build/" />
-    <None Include="buildTransitive/Stringlet.targets" Pack="true" PackagePath="buildTransitive/" />
+    <None Include="build/Stringlets.targets" Pack="true" PackagePath="build/" />
+    <None Include="buildTransitive/Stringlets.targets" Pack="true" PackagePath="buildTransitive/" />
     <!-- The analyzer and code fix ship inside this package (spec: "Bundled analyzer and code fix"). -->
     <ProjectReference Include="../Stringlet.Analyzers/Stringlet.Analyzers.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" SetTargetFramework="TargetFramework=netstandard2.0" />
-    <None Include="../Stringlet.Analyzers/bin/$(Configuration)/netstandard2.0/Stringlet.Analyzers.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+    <None Include="../Stringlet.Analyzers/bin/$(Configuration)/netstandard2.0/Stringlets.Analyzers.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
   </ItemGroup>
 
   <PropertyGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">

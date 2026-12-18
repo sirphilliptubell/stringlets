@@ -14,7 +14,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Stringlet.Embedded" Version="$(StringletTestVersion)" PrivateAssets="all" />
+    <PackageReference Include="Stringlets.Embedded" Version="$(StringletTestVersion)" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">

@@ -12,7 +12,7 @@ that vet each dependency.
 
 ## Decision
 
-The published Stringlet package (and the analyzer it ships) may depend only on NuGet packages published by
+The published Stringlets package (and the analyzer it ships) may depend only on NuGet packages published by
 Microsoft, such as `System.Memory` and `System.Runtime.CompilerServices.Unsafe`.
 
 This covers what ends up as a dependency of the package, i.e. what consumers get. It does not cover:

@@ -1,5 +1,5 @@
 <Project>
-  <!-- Stringlet.Embedded: settings the consumer may set in their project file (see README, "Embedding Stringlet"). -->
+  <!-- Stringlets.Embedded: settings the consumer may set in their project file (see README, "Embedding Stringlet"). -->
   <PropertyGroup>
     <!-- Namespace of the embedded types. Empty means the project's RootNamespace (or "Stringlets" if it has none). -->
     <StringletNamespace Condition="'$(StringletNamespace)' == ''"></StringletNamespace>

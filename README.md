@@ -8,7 +8,7 @@ and allocates far less.
 Unlike `ReadOnlySpan<char>`, a `Stringlet` can live in fields, collections, dictionary keys, async methods and LINQ.
 
 ```
-dotnet add package Stringlet
+dotnet add package Stringlets
 ```
 
 Targets `netstandard2.0`, `net6.0`, `net8.0`, `net10.0` and `net11.0`.
@@ -230,24 +230,24 @@ The package includes a Roslyn analyzer and code fix:
 ## Embedding Stringlet in your library
 
 If you publish a library, you may want Stringlet's zero-copy slicing inside it without your users getting an extra
-package dependency or seeing `Stringlet` in your API. The **Stringlet.Embedded** package does that: it compiles the
+package dependency or seeing `Stringlet` in your API. The **Stringlets.Embedded** package does that: it compiles the
 Stringlet source into *your* assembly as `internal` types, at build time.
 
 ### Step by step
 
 Using a small CSV library, `MyCsv`, as the example:
 
-1. **Add the package.** `dotnet add package Stringlet.Embedded` writes the reference below. Keep `PrivateAssets="all"`
-   if you type it by hand: without it, packages built from your project would depend on Stringlet.Embedded (the build
+1. **Add the package.** `dotnet add package Stringlets.Embedded` writes the reference below. Keep `PrivateAssets="all"`
+   if you type it by hand: without it, packages built from your project would depend on Stringlets.Embedded (the build
    warns with STRINGLET104).
 
    ```xml
-   <PackageReference Include="Stringlet.Embedded" Version="x.y.z" PrivateAssets="all" />
+   <PackageReference Include="Stringlets.Embedded" Version="x.y.z" PrivateAssets="all" />
    ```
 
 2. **On netstandard2.0 or .NET Framework, reference `System.Memory` yourself** (and `System.ValueTuple` on .NET
    Framework 4.6.x). The embedded code needs spans from it, and because *you* reference it, your package lists it as a
-   dependency so your users get it too. Stringlet.Embedded deliberately doesn't pull it in for you, because a hidden
+   dependency so your users get it too. Stringlets.Embedded deliberately doesn't pull it in for you, because a hidden
    reference would leave your users without it at run time.
 3. **Use C# 13 or later.** netstandard2.0 and .NET Framework projects default to C# 7.3; set `<LangVersion>13</LangVersion>`
    (or `latest`). Any .NET 8 SDK or Visual Studio 17.8 or later can compile it, whatever you target.
@@ -256,7 +256,7 @@ Using a small CSV library, `MyCsv`, as the example:
    `MyCsv.Internal`:
    - it can't collide with a `Stringlet` type of your own, or with another library that also embeds Stringlet and shares
      internals with yours (`InternalsVisibleTo`);
-   - it keeps the embedded copy visibly apart from the public `Stringlet` package if one of your projects uses that too;
+   - it keeps the embedded copy visibly apart from the public `Stringlets` package if one of your projects uses that too;
    - it makes the origin of the type obvious to anyone reading your code, and stays put if you rename your root namespace.
 
    The namespace is imported for you with a global using, so your code just writes `Stringlet`.
@@ -280,7 +280,7 @@ The resulting project file:
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Stringlet.Embedded" Version="x.y.z" PrivateAssets="all" />
+    <PackageReference Include="Stringlets.Embedded" Version="x.y.z" PrivateAssets="all" />
     <PackageReference Include="System.Memory" Version="4.6.3" />
   </ItemGroup>
 
@@ -312,7 +312,7 @@ public static class CsvParser
 ```
 
 This exact library is built, packed and used by a test application in the repository's integration tests, which also
-check that the application can't see `MyCsv.Internal.Stringlet` and can use the public `Stringlet` package alongside it.
+check that the application can't see `MyCsv.Internal.Stringlet` and can use the public `Stringlets` package alongside it.
 
 ### Settings
 
@@ -340,13 +340,13 @@ When one of the errors applies, no Stringlet source is added, so you see that on
 - The embedded copy behaves exactly like the package: the repository runs the whole test suite against it on
   .NET Framework 4.8, .NET 8 and .NET 10. The analyzer and `.AsSpan()` code fix come along and work under your namespace.
 - It adds about 70 KB to your assembly. Trimming removes unused members in apps that trim.
-- Use either `Stringlet` or `Stringlet.Embedded` in a given project, not both.
+- Use either `Stringlets` or `Stringlets.Embedded` in a given project, not both.
 - Supported targets: netstandard2.0 and 2.1, .NET Framework 4.6.2 and later, .NET 6 and later.
 
 ### Alternative: merge the compiled DLL
 
-If you'd rather not compile source into your project, reference the `Stringlet` package with `PrivateAssets="all"` and
-merge `Stringlet.dll` into your assembly after build with [ILRepack](https://github.com/gluck/il-repack) and its
+If you'd rather not compile source into your project, reference the `Stringlets` package with `PrivateAssets="all"` and
+merge `Stringlets.dll` into your assembly after build with [ILRepack](https://github.com/gluck/il-repack) and its
 `/internalize` option, which makes the merged types internal. This is a third-party post-build step: it can't rename the
 namespace, and you need to check that debugging symbols and SourceLink still work for your setup.
 

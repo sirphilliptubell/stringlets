@@ -1,11 +1,11 @@
-# Stringlet.Embedded
+# Stringlets.Embedded
 
 Compiles [Stringlet](https://github.com/sirphilliptubell/stringlet), a zero-copy string view with the `System.String`
 API, into your own library as `internal` types. Your package gets no Stringlet dependency, and your users never see
 Stringlet in your public API.
 
 ```xml
-<PackageReference Include="Stringlet.Embedded" Version="x.y.z" />
+<PackageReference Include="Stringlets.Embedded" Version="x.y.z" PrivateAssets="all" />
 ```
 
 Full instructions, settings and requirements: see

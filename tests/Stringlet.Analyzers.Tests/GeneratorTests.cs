@@ -12,7 +12,7 @@ using static Stringlets.Analyzers.Tests.GeneratorHarness;
 
 namespace Stringlets.Analyzers.Tests;
 
-/// <summary>Tests for the Stringlet.Embedded source generator (spec: stringlet-embedding).</summary>
+/// <summary>Tests for the Stringlets.Embedded source generator (spec: stringlet-embedding).</summary>
 public class GeneratorTests
 {
     private const string Consumer = """

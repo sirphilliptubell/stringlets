@@ -26,7 +26,7 @@ internal sealed record DotnetResult(int ExitCode, string Output)
 }
 
 /// <summary>
-/// Shared environment: an isolated NuGet cache, a local feed holding freshly packed Stringlet packages, and a scratch
+/// Shared environment: an isolated NuGet cache, a local feed holding freshly packed Stringlets packages, and a scratch
 /// folder where fixture projects are copied and built.
 /// </summary>
 internal static class IntegrationHarness
@@ -78,7 +78,7 @@ internal static class IntegrationHarness
         }
 
         // Fresh copies of the packages under test; everything else in the isolated cache is reused between runs.
-        foreach (string id in new[] { "stringlet", "stringlet.embedded", "mycsv" })
+        foreach (string id in new[] { "stringlets", "stringlets.embedded", "mycsv" })
         {
             TryDelete(Path.Combine(Packages, id));
         }

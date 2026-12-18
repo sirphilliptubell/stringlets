@@ -10,7 +10,7 @@ using Stringlets.Embedded;
 
 namespace Stringlets.Analyzers.Tests;
 
-/// <summary>Runs the Stringlet.Embedded generator on an in-memory compilation.</summary>
+/// <summary>Runs the Stringlets.Embedded generator on an in-memory compilation.</summary>
 public static class GeneratorHarness
 {
     public enum Target

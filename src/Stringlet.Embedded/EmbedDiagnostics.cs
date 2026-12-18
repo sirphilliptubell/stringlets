@@ -4,7 +4,7 @@ namespace Stringlets.Embedded;
 
 internal static class EmbedDiagnostics
 {
-    private const string Category = "Stringlet.Embedded";
+    private const string Category = "Stringlets.Embedded";
 
     /// <summary>Lowest C# version the embedded source compiles with (it uses <c>params ReadOnlySpan&lt;T&gt;</c>).</summary>
     public const int MinimumLanguageVersion = 13;

@@ -1,11 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    Runs the shared Stringlet test suite against a copy of Stringlet embedded by the Stringlet.Embedded generator,
+    Runs the shared Stringlet test suite against a copy of Stringlet embedded by the Stringlets.Embedded generator,
     as internal types in this assembly (spec: stringlet-embedding, "Same behaviour as the package").
     The props/targets are imported directly because the generator comes from a project reference, not the package.
   -->
-  <Import Project="..\..\src\Stringlet.Embedded\build\Stringlet.Embedded.props" />
+  <Import Project="..\..\src\Stringlet.Embedded\build\Stringlets.Embedded.props" />
 
   <PropertyGroup>
     <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
@@ -46,6 +46,6 @@
     <ProjectReference Include="..\..\src\Stringlet.Embedded\Stringlet.Embedded.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
-  <Import Project="..\..\src\Stringlet.Embedded\build\Stringlet.Embedded.targets" />
+  <Import Project="..\..\src\Stringlet.Embedded\build\Stringlets.Embedded.targets" />
 
 </Project>

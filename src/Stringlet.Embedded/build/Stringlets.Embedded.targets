@@ -19,11 +19,11 @@
   -->
   <Target Name="_StringletEmbeddedCheckPrivateAssets" BeforeTargets="CoreCompile">
     <ItemGroup>
-      <_StringletEmbeddedReference Include="@(PackageReference)" Condition="'%(Identity)' == 'Stringlet.Embedded'" />
+      <_StringletEmbeddedReference Include="@(PackageReference)" Condition="'%(Identity)' == 'Stringlets.Embedded'" />
       <_StringletEmbeddedNotPrivate Include="@(_StringletEmbeddedReference)"
                                     Condition="!$([System.String]::Copy('%(_StringletEmbeddedReference.PrivateAssets)').ToLowerInvariant().Contains('all'))" />
     </ItemGroup>
     <Warning Code="STRINGLET104" Condition="'@(_StringletEmbeddedNotPrivate)' != ''"
-             Text="Stringlet.Embedded is referenced without PrivateAssets=&quot;all&quot;, so packages built from this project will depend on it. Use &lt;PackageReference Include=&quot;Stringlet.Embedded&quot; Version=&quot;...&quot; PrivateAssets=&quot;all&quot; /&gt;." />
+             Text="Stringlets.Embedded is referenced without PrivateAssets=&quot;all&quot;, so packages built from this project will depend on it. Use &lt;PackageReference Include=&quot;Stringlets.Embedded&quot; Version=&quot;...&quot; PrivateAssets=&quot;all&quot; /&gt;." />
   </Target>
 </Project>

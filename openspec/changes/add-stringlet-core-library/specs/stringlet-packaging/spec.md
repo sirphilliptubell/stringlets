@@ -5,7 +5,7 @@ Defines how the Stringlet library is packaged, versioned, and published to NuGet
 ## ADDED Requirements
 
 ### Requirement: Package identity and targets
-The library SHALL be published to nuget.org as package ID `Stringlet`, containing builds for `netstandard2.0`, `net6.0`, `net8.0`, `net10.0`, and `net11.0`, with an identical public API across all targets except members gated on runtime features (`ISpanFormattable`, JSON converter, alternate lookup).
+The library SHALL be published to nuget.org as package ID `Stringlets` (assembly `Stringlets.dll`; namespace `Stringlets`; main type `Stringlet`), containing builds for `netstandard2.0`, `net6.0`, `net8.0`, `net10.0`, and `net11.0`, with an identical public API across all targets except members gated on runtime features (`ISpanFormattable`, JSON converter, alternate lookup).
 
 #### Scenario: Install on .NET Framework
 - **WHEN** a .NET Framework 4.8 project references the package
@@ -34,7 +34,7 @@ Versions SHALL be derived from git tags (starting at 0.1.0). Pushing a `v*` tag 
 
 #### Scenario: Tagged release
 - **WHEN** tag `v0.1.0` is pushed and CI passes
-- **THEN** `Stringlet 0.1.0` is published to nuget.org with its symbols package
+- **THEN** `Stringlets 0.1.0` is published to nuget.org with its symbols package
 
 #### Scenario: Failing tests block release
 - **WHEN** a test fails on any target in a tagged build

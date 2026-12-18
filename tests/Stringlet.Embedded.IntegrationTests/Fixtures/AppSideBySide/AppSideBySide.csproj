@@ -9,7 +9,7 @@
 
   <ItemGroup>
     <PackageReference Include="MyCsv" Version="$(StringletTestVersion)" />
-    <PackageReference Include="Stringlet" Version="$(StringletTestVersion)" />
+    <PackageReference Include="Stringlets" Version="$(StringletTestVersion)" />
   </ItemGroup>
 
 </Project>

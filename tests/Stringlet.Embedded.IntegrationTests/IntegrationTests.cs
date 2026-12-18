@@ -11,7 +11,7 @@ using static Stringlets.Embedded.IntegrationTests.IntegrationHarness;
 
 namespace Stringlets.Embedded.IntegrationTests;
 
-/// <summary>Builds real projects against the packed Stringlet.Embedded package (spec: stringlet-embedding).</summary>
+/// <summary>Builds real projects against the packed Stringlets.Embedded package (spec: stringlet-embedding).</summary>
 public class IntegrationTests
 {
     private static readonly Lazy<Task<(string Folder, DotnetResult Pack)>> s_myCsv = new(async () =>
@@ -47,7 +47,7 @@ public class IntegrationTests
         string dll = Path.Combine(folder, "bin", "Release", "netstandard2.0", "MyCsv.dll");
         await Assert.That(PublicTypes(dll)).IsEquivalentTo(new[] { "MyCsv.CsvParser" });
 
-        // Package dependencies: System.Memory only, no Stringlet package.
+        // Package dependencies: System.Memory only, no Stringlets package.
         using ZipArchive nupkg = ZipFile.OpenRead(Path.Combine(await FeedAsync(), $"MyCsv.{PackageVersion}.nupkg"));
         using Stream nuspecStream = nupkg.GetEntry("MyCsv.nuspec")!.Open();
         string[] dependencies = XDocument.Load(nuspecStream).Descendants().Where(e => e.Name.LocalName == "dependency")
@@ -66,8 +66,8 @@ public class IntegrationTests
         await Assert.That(run.Output).Contains("a|b|c");
         string assets = await File.ReadAllTextAsync(Path.Combine(folder, "obj", "project.assets.json"));
         await Assert.That(assets).Contains("\"MyCsv/");
-        await Assert.That(assets.Contains("\"Stringlet/", StringComparison.OrdinalIgnoreCase)).IsFalse();
-        await Assert.That(assets.Contains("\"Stringlet.Embedded/", StringComparison.OrdinalIgnoreCase)).IsFalse();
+        await Assert.That(assets.Contains("\"Stringlets/", StringComparison.OrdinalIgnoreCase)).IsFalse();
+        await Assert.That(assets.Contains("\"Stringlets.Embedded/", StringComparison.OrdinalIgnoreCase)).IsFalse();
     }
 
     [Test]

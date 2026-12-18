@@ -2,7 +2,7 @@ using System.Reflection;
 
 namespace Stringlets.Tests;
 
-/// <summary>Proves the shared suite in this project runs against the embedded copy, not the Stringlet package.</summary>
+/// <summary>Proves the shared suite in this project runs against the embedded copy, not the Stringlets package.</summary>
 public class EmbeddingTests
 {
     [Test]
@@ -21,6 +21,6 @@ public class EmbeddingTests
     {
         AssemblyName[] references = typeof(EmbeddingTests).Assembly.GetReferencedAssemblies();
 
-        await Assert.That(references.Any(r => r.Name == "Stringlet")).IsFalse();
+        await Assert.That(references.Any(r => r.Name == "Stringlets")).IsFalse();
     }
 }

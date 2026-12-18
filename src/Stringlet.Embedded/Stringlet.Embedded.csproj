@@ -4,13 +4,14 @@
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
     <RootNamespace>Stringlets.Embedded</RootNamespace>
+    <AssemblyName>Stringlets.Embedded</AssemblyName>
     <IsRoslynComponent>true</IsRoslynComponent>
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
   </PropertyGroup>
 
   <PropertyGroup Label="Package">
     <IsPackable>true</IsPackable>
-    <PackageId>Stringlet.Embedded</PackageId>
+    <PackageId>Stringlets.Embedded</PackageId>
     <Description>Compiles Stringlet (a zero-copy string view with the System.String API) into your own library as internal types, so your users get no extra package dependency and never see Stringlet in your public API.</Description>
     <PackageTags>string;substring;span;slice;zero-copy;source-generator;embedded;internal</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
@@ -27,12 +28,12 @@
 
   <ItemGroup Label="Package content">
     <None Include="README.md" Pack="true" PackagePath="/" />
-    <None Include="build/Stringlet.Embedded.props" Pack="true" PackagePath="build/" />
-    <None Include="build/Stringlet.Embedded.targets" Pack="true" PackagePath="build/" />
+    <None Include="build/Stringlets.Embedded.props" Pack="true" PackagePath="build/" />
+    <None Include="build/Stringlets.Embedded.targets" Pack="true" PackagePath="build/" />
     <None Include="$(OutputPath)$(AssemblyName).dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
     <!-- The analyzer and .AsSpan() code fix also work on the embedded copy. -->
     <ProjectReference Include="../Stringlet.Analyzers/Stringlet.Analyzers.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
-    <None Include="../Stringlet.Analyzers/bin/$(Configuration)/netstandard2.0/Stringlet.Analyzers.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+    <None Include="../Stringlet.Analyzers/bin/$(Configuration)/netstandard2.0/Stringlets.Analyzers.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
   </ItemGroup>
 
   <ItemGroup>

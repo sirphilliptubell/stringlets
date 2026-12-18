@@ -4,12 +4,12 @@
 
 Library authors (say, a small `MyCsv` parser) want Stringlet's zero-copy slicing inside their package without adding
 a package dependency their users can see, and without exposing `Stringlet` in their public API. Today the only way is
-to reference the `Stringlet` package, which shows up in their dependency graph and their users' dependency graphs.
+to reference the `Stringlets` package, which shows up in their dependency graph and their users' dependency graphs.
 A source-embedding package lets them use Stringlet as a private implementation detail with one line of project file.
 
 ## What Changes
 
-- New NuGet package **`Stringlet.Embedded`**, marked as a development dependency. It contains an incremental source
+- New NuGet package **`Stringlets.Embedded`**, marked as a development dependency. It contains an incremental source
   generator that adds the Stringlet source to the consuming project's compilation.
 - By default every embedded type is `internal` and lives in the consumer's root namespace, so nothing is visible to
   the consumer's users. Two MSBuild properties change that: `StringletNamespace` and `StringletAccessibility`
@@ -27,7 +27,7 @@ A source-embedding package lets them use Stringlet as a private implementation d
 - README gains an "Embedding Stringlet in your library" section, including ILRepack `/internalize` as a fallback for
   people who'd rather merge the compiled DLL.
 
-No change to the existing `Stringlet` package's API or behaviour.
+No change to the existing `Stringlets` package's API or behaviour.
 
 ## Capabilities
 
@@ -45,7 +45,7 @@ No change to the existing `Stringlet` package's API or behaviour.
 - New projects: `src/Stringlet.Embedded` (generator + packaging), test projects for the embedded matrix, and a sample
   netstandard2.0 consumer library used by tests.
 - `src/Stringlet.Analyzers`: look up the `Stringlet` type by the configured namespace as well as `Stringlets`.
-- CI and release workflows: build, test and pack the new package alongside `Stringlet`.
+- CI and release workflows: build, test and pack the new package alongside `Stringlets`.
 - README: new section. `Stringlet.slnx`: new projects.
 - Dependencies: the generator uses only `Microsoft.CodeAnalysis` (build-time, not flowed), consistent with ADR 0001.
   The embedded package declares no runtime dependencies; consumers on netstandard2.0 / .NET Framework reference

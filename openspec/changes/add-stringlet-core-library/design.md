@@ -126,3 +126,9 @@ Not applicable (new package). Release 0.x until the API settles; breaking change
 - `EnumerateSplit` reuses the first separator search instead of repeating it, and takes a direct path for the common case (single char, no trimming, no count limit), including the first `MoveNext`.
 - Measured and ruled out as causes of the remaining gap to a minimal hand-written enumerator: struct size, and the `try/finally` that `foreach` adds for `IDisposable` (a `while` loop over the same enumerator is no faster).
 - The remaining per-piece gap is inlining: a minimal enumerator with `NoInlining` on `MoveNext` is slower than `SplitEnumerator`. The general `MoveNext` is too large to inline, and splitting it into an inlined fast path plus an out-of-line general path measured worse. The enumerator is still allocation-free and faster than `string.Split`.
+
+### Package rename
+
+The package ID and assembly are `Stringlets` (and `Stringlets.Embedded` / `Stringlets.Analyzers`), matching the
+namespace. The main type keeps its name, `Stringlet`, and project folders keep theirs. An earlier pre-release was
+published as `Stringlet`; it is to be unlisted and deprecated on nuget.org in favour of `Stringlets`.

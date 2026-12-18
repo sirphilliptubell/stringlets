@@ -8,24 +8,24 @@ neither a Stringlet package dependency nor Stringlet types in the library's publ
 ## ADDED Requirements
 
 ### Requirement: Embedding package
-A package with ID `Stringlet.Embedded` SHALL add the Stringlet source to the compilation of any SDK-style C# project
+A package with ID `Stringlets.Embedded` SHALL add the Stringlet source to the compilation of any SDK-style C# project
 that references it. Referencing it SHALL take one `PackageReference` with `PrivateAssets="all"` (the form
 `dotnet add package` writes, since the package is a development dependency) and no other required configuration.
 
 #### Scenario: One-line embedding
-- **WHEN** a netstandard2.0 class library that already references `System.Memory` adds only `<PackageReference Include="Stringlet.Embedded" Version="x" PrivateAssets="all" />`
+- **WHEN** a netstandard2.0 class library that already references `System.Memory` adds only `<PackageReference Include="Stringlets.Embedded" Version="x" PrivateAssets="all" />`
 - **THEN** code in that library can declare and use `Stringlet` values, and the project builds
 
 #### Scenario: Not flowed to consumers
 - **WHEN** that library is packed
-- **THEN** its package lists no dependency on `Stringlet` or `Stringlet.Embedded`
+- **THEN** its package lists no dependency on `Stringlets` or `Stringlets.Embedded`
 
 ### Requirement: Warning when the reference would flow
-When `Stringlet.Embedded` is referenced without `PrivateAssets="all"`, the build SHALL report warning STRINGLET104
+When `Stringlets.Embedded` is referenced without `PrivateAssets="all"`, the build SHALL report warning STRINGLET104
 explaining that packages built from the project would depend on it, and showing the corrected reference.
 
 #### Scenario: Hand-written reference without PrivateAssets
-- **WHEN** a library references `Stringlet.Embedded` without `PrivateAssets` and is built
+- **WHEN** a library references `Stringlets.Embedded` without `PrivateAssets` and is built
 - **THEN** the build succeeds with warning STRINGLET104
 
 ### Requirement: Internal by default
@@ -41,7 +41,7 @@ By default every embedded type SHALL be `internal`, so no Stringlet type appears
 
 ### Requirement: Configurable accessibility
 The MSBuild property `StringletAccessibility` SHALL accept `internal` (default) or `public`. With `public`, the
-embedded types that are public in the `Stringlet` package SHALL be public in the consuming assembly. Any other value
+embedded types that are public in the `Stringlets` package SHALL be public in the consuming assembly. Any other value
 SHALL produce a build error naming the property and the allowed values.
 
 #### Scenario: Public on request
@@ -82,7 +82,7 @@ sets `<StringletImplicitUsing>false</StringletImplicitUsing>`.
 - **THEN** no global using is added
 
 ### Requirement: Same behaviour as the package
-For a given target framework, embedded Stringlet SHALL behave exactly like the `Stringlet` package build for the
+For a given target framework, embedded Stringlet SHALL behave exactly like the `Stringlets` package build for the
 closest matching target, including equality, hashing, splitting, casing and allocation behaviour.
 
 #### Scenario: Shared test suite
@@ -155,7 +155,7 @@ setting `StringletNamespace` explicitly to a namespace the library owns, and say
 
 #### Scenario: Namespace recommendation
 - **WHEN** a reader reads the embedding section
-- **THEN** it recommends setting `StringletNamespace` (for example `MyCsv.Internal`) and explains that this avoids clashes with the library's own types, with other libraries that embed Stringlet, and with the public `Stringlet` package
+- **THEN** it recommends setting `StringletNamespace` (for example `MyCsv.Internal`) and explains that this avoids clashes with the library's own types, with other libraries that embed Stringlet, and with the public `Stringlets` package
 
 ### Requirement: End-to-end verification
 The repository SHALL contain a test project that proves embedding works the way a real library and its users see it:
@@ -170,5 +170,5 @@ a sample library embeds Stringlet, is packed, and is consumed as a package by a 
 - **THEN** compilation fails because the type is inaccessible
 
 #### Scenario: Side by side with the public package
-- **WHEN** the sample application also references the `Stringlet` package and uses `Stringlets.Stringlet` itself
+- **WHEN** the sample application also references the `Stringlets` package and uses `Stringlets.Stringlet` itself
 - **THEN** it builds and runs, and both the application's and the library's Stringlet work

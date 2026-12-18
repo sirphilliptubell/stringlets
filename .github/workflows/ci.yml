@@ -37,7 +37,7 @@ jobs:
         run: dotnet build Stringlet.slnx -c Release
 
       # Runs every test project on every target: net8.0, net10.0, net11.0, the netstandard2.0 build, and net48 on Windows.
-      # Includes the Stringlet.Embedded tests: the shared suite against an embedded copy, the generator tests, and the
+      # Includes the Stringlets.Embedded tests: the shared suite against an embedded copy, the generator tests, and the
       # integration tests that pack both packages and build/run fixture projects (these need network for restores).
       - name: Test
         run: dotnet test --solution Stringlet.slnx -c Release --no-build

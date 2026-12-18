@@ -1,9 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Shipped inside the Stringlet package under analyzers/dotnet/cs (see Stringlet.csproj). -->
+  <!-- Shipped inside the Stringlets and Stringlets.Embedded packages under analyzers/dotnet/cs (see Stringlet.csproj). -->
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
     <RootNamespace>Stringlets.Analyzers</RootNamespace>
+    <AssemblyName>Stringlets.Analyzers</AssemblyName>
     <IsRoslynComponent>true</IsRoslynComponent>
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
     <IsPackable>false</IsPackable>

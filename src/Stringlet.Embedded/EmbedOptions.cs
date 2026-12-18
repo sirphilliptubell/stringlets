@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Stringlets.Embedded;
 
-/// <summary>MSBuild settings, as exposed by build/Stringlet.Embedded.targets through CompilerVisibleProperty.</summary>
+/// <summary>MSBuild settings, as exposed by build/Stringlets.Embedded.targets through CompilerVisibleProperty.</summary>
 internal sealed record EmbedOptions(string Namespace, string Accessibility, bool EmbedPolyfills, bool ImplicitUsing = true)
 {
     public const string DefaultNamespace = "Stringlets";

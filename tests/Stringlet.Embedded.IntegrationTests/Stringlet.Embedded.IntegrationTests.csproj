@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    End-to-end checks for Stringlet.Embedded (spec: stringlet-embedding): packs Stringlet and Stringlet.Embedded into a
+    End-to-end checks for Stringlets.Embedded (spec: stringlet-embedding): packs Stringlet and Stringlet.Embedded into a
     temporary feed, then builds, packs and runs the projects under Fixtures/ the way library authors and their users would.
     Slow (minutes) and needs network access for NuGet restores of third-party targeting packs.
   -->

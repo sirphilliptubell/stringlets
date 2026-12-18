@@ -55,7 +55,7 @@ consumer's preprocessor symbols (target framework) apply.
 strings and future code.
 
 ### 3. Options computed once in MSBuild, read by generator and analyzer
-`build/Stringlet.Embedded.props` declares the defaults; `build/Stringlet.Embedded.targets` computes
+`build/Stringlets.Embedded.props` declares the defaults; `build/Stringlets.Embedded.targets` computes
 `StringletEffectiveNamespace` (`StringletNamespace`, else `RootNamespace`, else `Stringlets`) and exposes it, plus
 `StringletAccessibility` and `StringletEmbedPolyfills`, via `CompilerVisibleProperty`. The generator and the analyzer
 both read `build_property.StringletEffectiveNamespace`, so the defaulting rule lives in one place. The global using is
@@ -97,17 +97,17 @@ output is not visible to ours, so this can't be detected automatically).
 ### 7. Verification layers
 - **Generator unit tests** (in the analyzer test project, using `CSharpGeneratorDriver`): accessibility and namespace
   rewriting, each guard diagnostic, polyfill skipping, generated header, and STRINGLET001 under a renamed namespace.
-- **Embedded test suite** (`tests/Stringlet.Embedded.Tests`, net48;net8.0;net10.0): links the existing
+- **Embedded test suite** (`tests/Stringlets.Embedded.Tests`, net48;net8.0;net10.0): links the existing
   `tests/Stringlet.Tests` sources and gets Stringlet from the generator (project reference as `Analyzer` plus a direct
   import of the package's props/targets) with `StringletNamespace=Stringlets`, so the same tests run unchanged against
   internal embedded types. Guard tests in the project prove the copy under test is internal and compiled in.
-- **Integration tests** (`tests/Stringlet.Embedded.IntegrationTests`): pack both packages to a temp feed and
+- **Integration tests** (`tests/Stringlets.Embedded.IntegrationTests`): pack both packages to a temp feed and
   `dotnet build`/`pack` small fixture projects: a netstandard2.0 "MyCsv" library (public surface and nuspec
   dependencies checked), a strict consumer, the default-LangVersion and missing-`System.Memory` failures, polyfill
   opt-out, two libraries sharing internals, and builds for netstandard2.1, net7.0 and net9.0.
 - **End-to-end fixture** (same project): a sample application consumes the packed "MyCsv" package exactly as a
   user would. It checks the app runs, that no Stringlet package is in its restored graph, that touching MyCsv's
-  embedded `Stringlet` is a compile error (CS0122), and that the app can use the public `Stringlet` package alongside.
+  embedded `Stringlet` is a compile error (CS0122), and that the app can use the public `Stringlets` package alongside.
 
 ### 8. Namespace guidance
 The default (the project's root namespace) is safe for most cases, but the README recommends setting
@@ -125,14 +125,14 @@ the type obvious when reading the library's code, and stays stable if the root n
   embedded test suite and generator tests run in CI on every push.
 - [Integration tests are slow and need network for older targeting packs] → isolated NuGet cache reused between runs,
   small fixtures, run in parallel; they run with the rest of the solution's tests in CI.
-- [Consumer references both `Stringlet` and `Stringlet.Embedded`] → types don't clash (different namespaces by
+- [Consumer references both `Stringlet` and `Stringlets.Embedded`] → types don't clash (different namespaces by
   default); the analyzer may load twice. README advises using one or the other.
 - [Embedded copy adds to the consumer's assembly size] → stated in the README; trimming removes unused members in apps.
 
 ## Migration Plan
 
 New package only; nothing changes for existing `Stringlet` users. Release: the existing tag workflow packs and pushes
-both packages. Rollback: unlist `Stringlet.Embedded` on nuget.org.
+both packages. Rollback: unlist `Stringlets.Embedded` on nuget.org.
 
 ## Resolved during implementation
 
