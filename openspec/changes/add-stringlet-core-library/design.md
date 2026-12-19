@@ -132,3 +132,11 @@ Not applicable (new package). Release 0.x until the API settles; breaking change
 The package ID and assembly are `Stringlets` (and `Stringlets.Embedded` / `Stringlets.Analyzers`), matching the
 namespace. The main type keeps its name, `Stringlet`, and project folders keep theirs. An earlier pre-release was
 published as `Stringlet`; it is to be unlisted and deprecated on nuget.org in favour of `Stringlets`.
+
+### Ordinal casing depends on the OS's ICU
+
+.NET 11's `ToUpperOrdinal`/`ToLowerOrdinal` take their data from the operating system's ICU, so .NET 11 itself returns
+different results on machines with different ICU versions for characters only newer Unicode versions case (for
+example U+019B -> U+A7DC, Unicode 16). The generated table used on older targets therefore matches .NET 11 except for
+such characters. The exhaustive test allows a difference only where one side maps the character and the other leaves it
+unchanged. The table should be regenerated on the newest ICU available, so it is not behind.

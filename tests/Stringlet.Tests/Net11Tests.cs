@@ -91,16 +91,16 @@ public class Net11Tests
     [Test]
     public async Task OrdinalCasingTableMatchesRuntimeForEveryCharacter()
     {
-        // The table is what targets older than .NET 11 use; it must reproduce .NET 11 exactly. In ICU mode the runtime
-        // takes its casing from the OS's ICU, which can be older than the ICU the table was generated with (e.g. Linux
-        // CI images). Then the runtime leaves characters cased by newer Unicode unchanged, and only those may differ.
-        // A runtime mapping the table lacks always fails: that means the table is stale.
+        // The table is what targets older than .NET 11 use; it must reproduce .NET 11. In ICU mode the runtime takes its
+        // casing from the OS's ICU, so .NET 11 itself differs between machines on characters that only newer Unicode
+        // versions give a case mapping (e.g. U+019B -> U+A7DC in Unicode 16). Those may differ, in either direction:
+        // one side maps the character and the other leaves it unchanged. Any other difference fails.
         var mismatches = new System.Collections.Generic.List<string>();
-        int olderIcu = 0;
+        int unicodeVersionGap = 0;
         void Check(int value, int table, int runtime, string direction)
         {
             if (table == runtime) return;
-            if (runtime == value) olderIcu++;
+            if (table == value || runtime == value) unicodeVersionGap++;
             else mismatches.Add($"{direction} U+{value:X4}: table U+{table:X4}, runtime U+{runtime:X4}");
         }
         for (int c = 0; c <= 0xFFFF; c++)
@@ -114,7 +114,7 @@ public class Net11Tests
             Check(v, OrdinalCasing.MapSupplementary(v, false), Rune.ToLowerOrdinal(new Rune(v)).Value, "lower");
         }
         await Assert.That(mismatches).IsEmpty();
-        if (olderIcu > 0) return; // The comparison below would hit the same newer-Unicode characters.
+        if (unicodeVersionGap > 0) return; // The comparison below would hit the same characters.
 
         Gen.OneOf(Inputs.Slice, RuneSlices).Sample(s =>
         {

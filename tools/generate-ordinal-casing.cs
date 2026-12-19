@@ -1,7 +1,9 @@
 // Regenerates src/Stringlet/Internal/OrdinalCasing.Data.cs from the running runtime's ordinal casing.
 // Run with a .NET 11 SDK from the repo root:
 //   dotnet run tools/generate-ordinal-casing.cs -- src/Stringlet/Internal/OrdinalCasing.Data.cs
-// OrdinalCasingTableMatchesRuntimeForEveryCharacter (tests, net11) fails when the table is stale.
+// OrdinalCasingTableMatchesRuntimeForEveryCharacter (tests, net11) fails when the table is stale. .NET takes ordinal
+// casing from the OS's ICU, so generate on the machine with the newest ICU available (e.g. a current Linux image):
+// the test tolerates characters cased only by a newer or older Unicode version, so the table should be the newest.
 using System;
 using System.Collections.Generic;
 using System.Linq;
