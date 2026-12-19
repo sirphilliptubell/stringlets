@@ -623,3 +623,22 @@ Stringlets.ValueStringletBuilder.TryGetRuneAt(int index, out System.Text.Rune va
 Stringlets.ValueStringletBuilder.ValueStringletBuilder() -> void
 Stringlets.ValueStringletBuilder.ValueStringletBuilder(int initialCapacity) -> void
 Stringlets.ValueStringletBuilder.ValueStringletBuilder(System.Span<char> initialBuffer) -> void
+Stringlets.Casing
+Stringlets.Casing.Unchanged = 0 -> Stringlets.Casing
+Stringlets.Casing.Upper = 1 -> Stringlets.Casing
+Stringlets.Casing.Lower = 2 -> Stringlets.Casing
+Stringlets.Casing.UpperInvariant = 3 -> Stringlets.Casing
+Stringlets.Casing.LowerInvariant = 4 -> Stringlets.Casing
+Stringlets.Casing.UpperAscii = 5 -> Stringlets.Casing
+Stringlets.Casing.LowerAscii = 6 -> Stringlets.Casing
+Stringlets.Stringlet.ToString(Stringlets.Casing casing) -> string!
+Stringlets.Stringlet.CopyTo(System.Span<char> destination, Stringlets.Casing casing) -> void
+Stringlets.Stringlet.TryCopyTo(System.Span<char> destination, Stringlets.Casing casing) -> bool
+Stringlets.StringletBuilder.Append(string? value, Stringlets.Casing casing) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Append(Stringlets.Stringlet value, Stringlets.Casing casing) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Insert(int index, string? value, Stringlets.Casing casing) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Insert(int index, Stringlets.Stringlet value, Stringlets.Casing casing) -> Stringlets.StringletBuilder!
+Stringlets.ValueStringletBuilder.Append(string? value, Stringlets.Casing casing) -> void
+Stringlets.ValueStringletBuilder.Append(Stringlets.Stringlet value, Stringlets.Casing casing) -> void
+Stringlets.ValueStringletBuilder.Insert(int index, string? value, Stringlets.Casing casing) -> void
+Stringlets.ValueStringletBuilder.Insert(int index, Stringlets.Stringlet value, Stringlets.Casing casing) -> void

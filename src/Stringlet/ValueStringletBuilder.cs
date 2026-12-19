@@ -182,6 +182,28 @@ public ref struct ValueStringletBuilder
     /// <summary>Appends <paramref name="value"/>.</summary>
     public void Append(Stringlet value) => AppendSpan(value.AsSpan());
 
+    /// <summary>Appends <paramref name="value"/> converted as <paramref name="casing"/> specifies.</summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="casing"/> is not a defined value.</exception>
+    public void Append(string? value, Casing casing) => AppendCased(value.AsSpan(), casing);
+
+    /// <summary>Appends <paramref name="value"/> converted as <paramref name="casing"/> specifies.</summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="casing"/> is not a defined value.</exception>
+    public void Append(Stringlet value, Casing casing) => AppendCased(value.AsSpan(), casing);
+
+    private void AppendCased(ReadOnlySpan<char> value, Casing casing)
+    {
+        CasingCore.Validate(casing);
+        if (value.IsEmpty) return;
+        if (casing == Casing.Unchanged)
+        {
+            AppendSpan(value);
+            return;
+        }
+        EnsureFree(value.Length);
+        CasingCore.Convert(value, _chars.Slice(_pos, value.Length), casing, CasingCore.CultureOf(casing));
+        _pos += value.Length;
+    }
+
     /// <summary>Appends <paramref name="count"/> characters of <paramref name="value"/> starting at <paramref name="startIndex"/>.</summary>
     public void Append(string? value, int startIndex, int count)
     {
@@ -699,6 +721,24 @@ public ref struct ValueStringletBuilder
     {
         CheckInsertIndex(index);
         InsertSpan(index, value.AsSpan());
+    }
+
+    /// <summary>Inserts <paramref name="value"/> at <paramref name="index"/>, converted as <paramref name="casing"/> specifies.</summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="casing"/> is not a defined value.</exception>
+    public void Insert(int index, string? value, Casing casing) => InsertCased(index, value.AsSpan(), casing);
+
+    /// <summary>Inserts <paramref name="value"/> at <paramref name="index"/>, converted as <paramref name="casing"/> specifies.</summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="casing"/> is not a defined value.</exception>
+    public void Insert(int index, Stringlet value, Casing casing) => InsertCased(index, value.AsSpan(), casing);
+
+    private void InsertCased(int index, ReadOnlySpan<char> value, Casing casing)
+    {
+        CheckInsertIndex(index);
+        CasingCore.Validate(casing);
+        if (value.IsEmpty) return;
+        // A string's characters never live in this builder's buffer, so the gap can be written directly.
+        if (casing == Casing.Unchanged) value.CopyTo(OpenGap(index, value.Length));
+        else CasingCore.Convert(value, OpenGap(index, value.Length), casing, CasingCore.CultureOf(casing));
     }
 
     /// <summary>Inserts <paramref name="count"/> copies of <paramref name="value"/> at <paramref name="index"/>.</summary>

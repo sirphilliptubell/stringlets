@@ -26,6 +26,7 @@ Targets `netstandard2.0`, `net6.0`, `net8.0`, `net10.0` and `net11.0`.
 - [Building strings: `StringletBuilder`](#building-strings-stringletbuilder)
   - [`ValueStringletBuilder`](#valuestringletbuilder)
   - [Which builder?](#which-builder)
+- [Changing case: `Casing`](#changing-case-casing)
 - [Interop](#interop)
 - [Analyzer](#analyzer)
 - [Embedding Stringlet in your library](#embedding-stringlet-in-your-library)
@@ -284,6 +285,68 @@ words the two are on par: the 90 KB result lands on the large object heap, and G
 very short pieces costs 1–2 ns more per call than `StringBuilder`, because the builder checks that the last piece is
 still open for writing. That's the gap in the "10,000 words" row once `StringBuilder` is reused. Same environment as
 [Benchmarks](#benchmarks), `BuilderBenchmarks` and `BuilderFormattingBenchmarks` in the benchmark project.
+
+## Changing case: `Casing`
+
+`ToUpperInvariant()` and friends return a `Stringlet`. When you want a `string` or want the text in a builder, pass a
+`Casing` where the text is copied instead, and the conversion happens in that same copy:
+
+```csharp
+Stringlet line = new Stringlet("  Content-Type: text/html  ").Trim();
+Stringlet name = line.Substring(0, 12);
+Console.WriteLine(name.ToString(Casing.LowerInvariant)); // content-type
+
+Span<char> buffer = stackalloc char[32];
+name.CopyTo(buffer, Casing.UpperAscii);
+Console.WriteLine(buffer.Slice(0, name.Length).ToString()); // CONTENT-TYPE
+
+var b = new StringletBuilder();
+b.Append(name, Casing.LowerInvariant).Append(": ").Append(line.Substring(14), Casing.UpperInvariant);
+Console.WriteLine(b.ToString()); // content-type: TEXT/HTML
+```
+
+- `ToString(Casing)` allocates the result once. It returns the original string, allocating nothing, when the view
+  covers the whole string and is already in that case.
+- `CopyTo(Span<char>, Casing)` and `TryCopyTo(Span<char>, Casing)` convert into your buffer and allocate nothing.
+- Both builders have `Append(value, Casing)` and `Insert(index, value, Casing)` for `string` and `Stringlet`. The
+  text is converted as it is copied in, so no intermediate string is made.
+
+| Value | Converts like |
+|---|---|
+| `Unchanged` | no conversion (the default) |
+| `Upper`, `Lower` | `ToUpper()`/`ToLower()` with the current culture, read at the call |
+| `UpperInvariant`, `LowerInvariant` | `ToUpperInvariant()`/`ToLowerInvariant()` |
+| `UpperAscii`, `LowerAscii` | ASCII letters only; every other character is copied as is |
+
+`Upper` and `Lower` follow the current culture (in Turkish, `"i"` uppercases to `"İ"`); use the invariant or ASCII
+values for identifiers, keys and protocol text. A builder copies text appended with a casing other than `Unchanged`
+rather than referencing it, since its characters differ from the source's.
+
+Uppercasing a whole-string view, compared with `string.ToUpperInvariant()` on an equivalent string and with the
+two-step `ToUpperInvariant().ToString()`. "Mixed" text has an accented letter in one char of eight:
+
+| Text | `string.ToUpperInvariant()` | `ToUpperInvariant().ToString()` | `ToString(Casing.UpperInvariant)` | `ToString(Casing.UpperAscii)` |
+|---|---:|---:|---:|---:|
+| 16 chars, ASCII | 22 ns | 34 ns | 37 ns | 33 ns |
+| 256 chars, ASCII | 67 ns | 90 ns | 80 ns | 76 ns |
+| 4,096 chars, ASCII | 739 ns | 936 ns | 793 ns | 791 ns |
+| 256 chars, mixed | 1,776 ns | 1,786 ns | 1,774 ns | 408 ns |
+| 4,096 chars, mixed | 28.7 μs | 28.4 μs | 28.5 μs | 4.5 μs |
+
+Every column allocates only the result. `string.ToUpperInvariant()` stays ahead on ASCII text: it starts from a string
+and needs no view or casing checks. Against the two-step conversion, `ToString(Casing)` wins from a few hundred chars
+up and costs a few nanoseconds more on very short text. Slices of a longer string give the same times. `UpperAscii`
+is the fast choice for identifiers and protocol text, which never need culture rules.
+
+| 1,000 × 40-char slices, uppercased | Time | Allocated |
+|---|---:|---:|
+| `StringBuilder.Append(s.ToString().ToUpperInvariant())` | 54.9 μs | 281 KB |
+| `StringBuilder`, then `ToString().ToUpperInvariant()` | 23.9 μs | 156 KB |
+| `StringletBuilder.Append(s, Casing.UpperInvariant)` | 18.0 μs | 78 KB |
+| `ValueStringletBuilder.Append(s, Casing.UpperInvariant)` | 23.1 μs | 78 KB |
+
+Same environment as [Benchmarks](#benchmarks), `CasingBenchmarks` and `BuilderCasingBenchmarks` in the benchmark
+project.
 
 ## Interop
 

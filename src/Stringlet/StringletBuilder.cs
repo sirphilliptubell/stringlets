@@ -2,6 +2,7 @@ using System;
 using System.Buffers;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -518,6 +519,31 @@ public sealed partial class StringletBuilder : IDisposable
             }
             int n = Math.Min(free, value.Length);
             value.Slice(0, n).CopyTo(_chunk.AsSpan(_chunkPos));
+            CommitChunkRange(n);
+            if (n == value.Length) return;
+            value = value.Slice(n);
+        }
+    }
+
+    /// <summary>
+    /// Copies <paramref name="value"/> into pooled chunks, converted as <paramref name="casing"/> specifies. A piece that
+    /// spans two chunks is never split inside a surrogate pair, so each pair is converted whole.
+    /// </summary>
+    internal void AppendCased(ReadOnlySpan<char> value, Casing casing)
+    {
+        if (value.IsEmpty) return;
+        EnsureCanGrow(value.Length);
+        CultureInfo? culture = CasingCore.CultureOf(casing);
+        while (true)
+        {
+            int n = Math.Min(ChunkFree, value.Length);
+            if (n < value.Length && n > 0 && char.IsHighSurrogate(value[n - 1])) n--;
+            if (n == 0)
+            {
+                RentChunk(value.Length);
+                continue;
+            }
+            CasingCore.Convert(value.Slice(0, n), _chunk.AsSpan(_chunkPos, n), casing, culture);
             CommitChunkRange(n);
             if (n == value.Length) return;
             value = value.Slice(n);

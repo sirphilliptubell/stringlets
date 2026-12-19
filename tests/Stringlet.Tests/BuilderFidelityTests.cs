@@ -72,6 +72,10 @@ internal static class BuilderOps
     private static BuilderOp Mutation(string name, Action<StringBuilder> oracle, Action<StringletBuilder> builder) =>
         Op(name, sb => { oracle(sb); return null; }, b => { builder(b); return null; });
 
+    /// <summary>Pieces with case pairs, including supplementary-plane letters, long enough to cross chunk boundaries.</summary>
+    private static readonly Gen<Slice> CasingPiece =
+        Gen.String[CasingOracle.Char, 0, 120].SelectMany(src => Gen.Int[0, src.Length].SelectMany(a => Gen.Int[0, src.Length - a].Select(n => new Slice(src, a, n))));
+
     private static readonly Gen<BuilderOp> Appends = Gen.OneOf(
         Piece.Select(p => Mutation($"Append(string {p})", sb => sb.Append(p.Str), b => b.Append(p.Str))),
         Piece.Select(p => Mutation($"Append(Stringlet {p})", sb => sb.Append(p.Str), b => b.Append(p.View))),
@@ -93,7 +97,10 @@ internal static class BuilderOps
         Gen.Select(Index, Count).Select((i, n) => Mutation($"Append(itself, {i}, {n})", sb => sb.Append(sb, i, n), b => b.Append(b, i, n))),
 #endif
         Piece.Select(p => Mutation($"Append(StringBuilder {p})", sb => sb.Append(new StringBuilder(p.Str)), b => b.Append(new StringBuilder(p.Str)))),
-        Gen.Const(Mutation("Append(itself)", sb => sb.Append(sb), b => b.Append(b))));
+        Gen.Const(Mutation("Append(itself)", sb => sb.Append(sb), b => b.Append(b))),
+        Gen.Select(CasingPiece, CasingOracle.Values).Select((p, c) => Mutation($"Append(string {p}, Casing.{c})", sb => sb.Append(CasingOracle.Apply(p.Str, c)), b => b.Append(p.Str, c))),
+        Gen.Select(CasingPiece, CasingOracle.Values).Select((p, c) => Mutation($"Append(Stringlet {p}, Casing.{c})", sb => sb.Append(CasingOracle.Apply(p.Str, c)), b => b.Append(p.View, c))),
+        CasingOracle.Values.Select(c => Mutation($"Append((string)null, Casing.{c})", sb => sb.Append((string?)null), b => b.Append((string?)null, c))));
 
     private static readonly Gen<BuilderOp> Values = Gen.OneOf(
         Gen.Int.Select(v => Mutation($"Append(int {v})", sb => sb.Append(v), b => b.Append(v))),
@@ -149,7 +156,9 @@ internal static class BuilderOps
         Gen.Select(Index, Piece).Select((i, p) => Mutation($"Insert({i}, object Stringlet {p})", sb => sb.Insert(i, (object)p.Str), b => b.Insert(i, (object)p.View))),
         Gen.Select(Index, Piece).Select((i, p) => Mutation($"Insert({i}, char[] {p})", sb => sb.Insert(i, p.Str.ToCharArray()), b => b.Insert(i, p.Str.ToCharArray()))),
         Gen.Select(Index, Piece).Select((i, p) => Mutation($"Insert({i}, span {p})", sb => sb.Insert(i, p.Str), b => b.Insert(i, p.Str.AsSpan()))),
-        Gen.Select(Index, Piece, Index, Count).Select((i, p, s, n) => Mutation($"Insert({i}, char[] {p}, {s}, {n})", sb => sb.Insert(i, p.Str.ToCharArray(), s, n), b => b.Insert(i, p.Str.ToCharArray(), s, n))));
+        Gen.Select(Index, Piece, Index, Count).Select((i, p, s, n) => Mutation($"Insert({i}, char[] {p}, {s}, {n})", sb => sb.Insert(i, p.Str.ToCharArray(), s, n), b => b.Insert(i, p.Str.ToCharArray(), s, n))),
+        Gen.Select(Index, CasingPiece, CasingOracle.Values).Select((i, p, c) => Mutation($"Insert({i}, string {p}, Casing.{c})", sb => sb.Insert(i, CasingOracle.Apply(p.Str, c)), b => b.Insert(i, p.Str, c))),
+        Gen.Select(Index, CasingPiece, CasingOracle.Values).Select((i, p, c) => Mutation($"Insert({i}, Stringlet {p}, Casing.{c})", sb => sb.Insert(i, CasingOracle.Apply(p.Str, c)), b => b.Insert(i, p.View, c))));
 
     private static readonly Gen<BuilderOp> Edits = Gen.OneOf(
         Gen.Select(Index, Count).Select((s, n) => Mutation($"Remove({s}, {n})", sb => sb.Remove(s, n), b => b.Remove(s, n))),
@@ -337,6 +346,10 @@ public class ValueBuilderFidelityTests
             sb => sb.Append(string.Join(", ", x.Str, y.Str)),
             (ref ValueStringletBuilder b) => { b.AppendJoin(", ", x.View, y.View); return null; })),
         Gen.Select(Index, Piece).Select((i, p) => Mutation($"Insert({i}, {p})", sb => sb.Insert(i, p.Str), (ref ValueStringletBuilder b) => { b.Insert(i, p.View); return null; })),
+        Gen.Select(Piece, CasingOracle.Values).Select((p, c) => Mutation($"Append(Stringlet {p}, Casing.{c})", sb => sb.Append(CasingOracle.Apply(p.Str, c)), (ref ValueStringletBuilder b) => { b.Append(p.View, c); return null; })),
+        Gen.Select(Piece, CasingOracle.Values).Select((p, c) => Mutation($"Append(string {p}, Casing.{c})", sb => sb.Append(CasingOracle.Apply(p.Str, c)), (ref ValueStringletBuilder b) => { b.Append(p.Str, c); return null; })),
+        Gen.Select(Index, Piece, CasingOracle.Values).Select((i, p, c) => Mutation($"Insert({i}, {p}, Casing.{c})", sb => sb.Insert(i, CasingOracle.Apply(p.Str, c)), (ref ValueStringletBuilder b) => { b.Insert(i, p.View, c); return null; })),
+        Gen.Select(Index, Piece, CasingOracle.Values).Select((i, p, c) => Mutation($"Insert({i}, string {p}, Casing.{c})", sb => sb.Insert(i, CasingOracle.Apply(p.Str, c)), (ref ValueStringletBuilder b) => { b.Insert(i, p.Str, c); return null; })),
         Gen.Select(Index, Piece, Gen.Int[-1, 3]).Select((i, p, n) => Mutation($"Insert({i}, {p}, {n})", sb => sb.Insert(i, p.Str, n), (ref ValueStringletBuilder b) => { b.Insert(i, p.Str, n); return null; })),
         Gen.Select(Index, Gen.Int).Select((i, v) => Mutation($"Insert({i}, int {v})", sb => sb.Insert(i, v), (ref ValueStringletBuilder b) => { b.Insert(i, v); return null; })),
         Gen.Select(Index, Count).Select((s, n) => Mutation($"Remove({s}, {n})", sb => sb.Remove(s, n), (ref ValueStringletBuilder b) => { b.Remove(s, n); return null; })),

@@ -101,7 +101,7 @@ public class GeneratorTests
             .Select(t => t.Name).Distinct().OrderBy(n => n, StringComparer.Ordinal).ToArray();
         await Assert.That(publicTypes).IsEquivalentTo(new[]
         {
-            "LineEnumerable", "LineEnumerator", "RuneEnumerator", "SplitEnumerable", "SplitEnumerator",
+            "Casing", "LineEnumerable", "LineEnumerator", "RuneEnumerator", "SplitEnumerable", "SplitEnumerator",
             "Stringlet", "StringletBuilder", "StringletBuilderRuneEnumerator", "StringletComparer", "StringletJsonConverter",
             "ValueStringletBuilder",
         });

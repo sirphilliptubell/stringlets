@@ -67,4 +67,31 @@ public class BuilderOverloadTests
         var b = new StringletBuilder().Append("abc string def").Replace(S, L).Insert(2, S).AppendJoin(",", S, L);
         await Assert.That(b.ToString()).IsEqualTo(expected.ToString());
     }
+    /// <summary>
+    /// spec: stringlet-builder, "Casing overload resolution": the casing overloads leave existing <c>int</c> calls alone.
+    /// A literal 0 converts to any enum, so <c>Append(s, 0)</c> picks the casing overload, which then acts like <c>Append(s)</c>.
+    /// </summary>
+    [Test]
+    public async Task CasingOverloadsKeepIntBindings()
+    {
+        var b = new StringletBuilder("..");
+        b.Insert(0, "ab", 0).Insert(0, L, 0).Insert(1, "ab", 2).Insert(1, L, 1);
+        await Assert.That(b.ToString()).IsEqualTo(new StringBuilder("..").Insert(0, "ab", 0).Insert(0, "Stringlet", 0).Insert(1, "ab", 2).Insert(1, "Stringlet", 1).ToString());
+
+        var c = new StringletBuilder().Append(S, 0).Append(L, 0).Append("lit", Casing.UpperInvariant).Append(L, Casing.LowerInvariant).Insert(0, S, Casing.UpperAscii).Insert(0, L, Casing.Unchanged);
+        await Assert.That(c.ToString()).IsEqualTo("StringletSTRINGstringStringletLITstringlet");
+
+        await Assert.That(Build()).IsEqualTo("StringletSTRINGstringStringletLITstringlet");
+
+        static string Build()
+        {
+            var v = new ValueStringletBuilder(stackalloc char[8]);
+            v.Append(S, 0); v.Append(L, 0); v.Append("lit", Casing.UpperInvariant); v.Append(L, Casing.LowerInvariant);
+            v.Insert(0, S, Casing.UpperAscii); v.Insert(0, L, Casing.Unchanged);
+            v.Insert(0, "ab", 0); v.Insert(0, L, 0);
+            string text = v.ToString();
+            v.Dispose();
+            return text;
+        }
+    }
 }

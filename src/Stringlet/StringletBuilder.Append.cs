@@ -24,6 +24,32 @@ public sealed partial class StringletBuilder
         return this;
     }
 
+    /// <summary>
+    /// Appends <paramref name="value"/> converted as <paramref name="casing"/> specifies. The conversion happens now, while
+    /// the text is copied into the builder; <see cref="Casing.Unchanged"/> behaves exactly like <see cref="Append(string)"/>.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="casing"/> is not a defined value.</exception>
+    public StringletBuilder Append(string? value, Casing casing)
+    {
+        CasingCore.Validate(casing);
+        if (casing == Casing.Unchanged) return Append(value);
+        if (value is not null) AppendCased(value.AsSpan(), casing);
+        return this;
+    }
+
+    /// <summary>
+    /// Appends <paramref name="value"/> converted as <paramref name="casing"/> specifies. The conversion happens now, while
+    /// the text is copied into the builder; <see cref="Casing.Unchanged"/> behaves exactly like <see cref="Append(Stringlet)"/>.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="casing"/> is not a defined value.</exception>
+    public StringletBuilder Append(Stringlet value, Casing casing)
+    {
+        CasingCore.Validate(casing);
+        if (casing == Casing.Unchanged) return Append(value);
+        AppendCased(value.AsSpan(), casing);
+        return this;
+    }
+
     /// <summary>Appends <paramref name="count"/> characters of <paramref name="value"/> starting at <paramref name="startIndex"/>.</summary>
     public StringletBuilder Append(string? value, int startIndex, int count)
     {

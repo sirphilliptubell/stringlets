@@ -502,6 +502,59 @@ public readonly partial struct Stringlet
 #endif
     }
 
+    /// <summary>
+    /// Returns the characters of this view as a string, converted as <paramref name="casing"/> specifies, allocating at
+    /// most one string. Returns <see cref="OriginalString"/> itself, without allocating, when this view covers the whole
+    /// string and the conversion changes nothing. Returns <see cref="string.Empty"/> for the null state.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="casing"/> is not a defined value.</exception>
+    public string ToString(Casing casing)
+    {
+        CasingCore.Validate(casing);
+        if (casing == Casing.Unchanged || _length == 0) return ToString();
+        CultureInfo? culture = CasingCore.CultureOf(casing);
+        int first = CasingCore.IndexOfFirstChange(AsSpan(), casing, culture);
+        if (first < 0) return ToString();
+#if NET6_0_OR_GREATER
+        return string.Create(_length, (view: this, first, casing, culture), static (destination, state) =>
+            state.view.FillCased(destination, state.first, state.casing, state.culture));
+#else
+        string result = new('\0', _length);
+        FillCased(MemoryMarshal.AsMemory(result.AsMemory()).Span, first, casing, culture);
+        return result;
+#endif
+    }
+
+    private void FillCased(Span<char> destination, int first, Casing casing, CultureInfo? culture)
+    {
+        ReadOnlySpan<char> source = AsSpan();
+        source.Slice(0, first).CopyTo(destination);
+        CasingCore.Convert(source.Slice(first), destination.Slice(first), casing, culture);
+    }
+
+    /// <summary>Copies the characters of this view into <paramref name="destination"/>, converted as <paramref name="casing"/> specifies.</summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="casing"/> is not a defined value.</exception>
+    /// <exception cref="ArgumentException"><paramref name="destination"/> is too short.</exception>
+    public void CopyTo(Span<char> destination, Casing casing)
+    {
+        CasingCore.Validate(casing);
+        if ((uint)_length > (uint)destination.Length) ThrowHelper.ThrowArgument("Destination is too short.", nameof(destination));
+        CasingCore.Convert(AsSpan(), destination, casing, CasingCore.CultureOf(casing));
+    }
+
+    /// <summary>
+    /// Copies the characters of this view into <paramref name="destination"/>, converted as <paramref name="casing"/>
+    /// specifies, if it is long enough; otherwise returns false and leaves it unchanged.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="casing"/> is not a defined value.</exception>
+    public bool TryCopyTo(Span<char> destination, Casing casing)
+    {
+        CasingCore.Validate(casing);
+        if ((uint)_length > (uint)destination.Length) return false;
+        CasingCore.Convert(AsSpan(), destination, casing, CasingCore.CultureOf(casing));
+        return true;
+    }
+
     #endregion
 
     #region Normalization

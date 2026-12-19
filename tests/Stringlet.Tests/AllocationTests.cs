@@ -212,5 +212,54 @@ public class AllocationTests
         Sink.Use(v.Length);
         v.Dispose();
     });
+    private static readonly string Mixed = "xxThe Quick Brown Fox jumps over the lazy dog, again and again and again and again and again!!xx";
+    private static readonly StringletBuilder ReusedForCasing = new();
+
+    [Test]
+    public async Task CasedToStringAllocatesOnlyTheResult()
+    {
+        // spec: casing-conversion, "Cased string materialization".
+        var slice = new Stringlet(Mixed, 2, Mixed.Length - 4);
+        long stringBytes = Allocations.Measure(() => GC.KeepAlive(new string('x', slice.Length)));
+        await Assert.That(Allocations.Measure(() => GC.KeepAlive(slice.ToString(Casing.UpperInvariant)))).IsEqualTo(stringBytes);
+        await Assert.That(Allocations.Measure(() => GC.KeepAlive(slice.ToString(Casing.Lower)))).IsEqualTo(stringBytes);
+        await Assert.That(Allocations.Measure(() => GC.KeepAlive(slice.ToString(Casing.UpperAscii)))).IsEqualTo(stringBytes);
+    }
+
+    [Test]
+    public Task CasingWithoutAllocation() => AssertNoAllocation(() =>
+    {
+        // spec: casing-conversion, unchanged whole strings and copies into a caller's buffer.
+        GC.KeepAlive(new Stringlet("already lower").ToString(Casing.LowerInvariant));
+        GC.KeepAlive(new Stringlet("ALREADY UPPER").ToString(Casing.UpperAscii));
+        Span<char> buffer = stackalloc char[128];
+        View.CopyTo(buffer, Casing.UpperInvariant);
+        View.CopyTo(buffer, Casing.Lower);
+        Sink.Use(View.TryCopyTo(buffer, Casing.LowerAscii));
+    });
+
+    [Test]
+    public Task BuilderCasingAppendsWithoutAllocation() => AssertNoAllocation(() =>
+    {
+        // spec: stringlet-builder, "Casing append allocation and referencing".
+        ReusedForCasing.Clear();
+        for (int i = 0; i < 20; i++)
+        {
+            ReusedForCasing.Append(Mixed, Casing.Unchanged).Append(View, Casing.UpperInvariant).Append("abc", Casing.Upper);
+            ReusedForCasing.Insert(3, View, Casing.LowerAscii);
+        }
+        Sink.Use(ReusedForCasing.Length);
+    });
+
+    [Test]
+    public Task ValueBuilderCasingWithoutAllocation() => AssertNoAllocation(() =>
+    {
+        var v = new ValueStringletBuilder(stackalloc char[512]);
+        v.Append(View, Casing.UpperInvariant);
+        v.Append("abc", Casing.Lower);
+        v.Insert(2, View, Casing.LowerAscii);
+        Sink.Use(v.Length);
+        v.Dispose();
+    });
 }
 #endif

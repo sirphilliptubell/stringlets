@@ -31,6 +31,35 @@ public sealed partial class StringletBuilder
         return this;
     }
 
+    /// <summary>Inserts <paramref name="value"/> at <paramref name="index"/>, converted as <paramref name="casing"/> specifies.</summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="casing"/> is not a defined value.</exception>
+    public StringletBuilder Insert(int index, string? value, Casing casing)
+    {
+        CheckInsertIndex(index);
+        CasingCore.Validate(casing);
+        if (casing == Casing.Unchanged) return Insert(index, value);
+        return InsertCased(index, value.AsSpan(), casing);
+    }
+
+    /// <summary>Inserts <paramref name="value"/> at <paramref name="index"/>, converted as <paramref name="casing"/> specifies.</summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="casing"/> is not a defined value.</exception>
+    public StringletBuilder Insert(int index, Stringlet value, Casing casing)
+    {
+        CheckInsertIndex(index);
+        CasingCore.Validate(casing);
+        if (casing == Casing.Unchanged) return Insert(index, value);
+        return InsertCased(index, value.AsSpan(), casing);
+    }
+
+    private StringletBuilder InsertCased(int index, ReadOnlySpan<char> value, Casing casing)
+    {
+        if (value.IsEmpty) return this;
+        int at = BeginInsert(index);
+        try { AppendCased(value, casing); }
+        finally { EndInsert(at); }
+        return this;
+    }
+
     /// <summary>Inserts <paramref name="count"/> copies of <paramref name="value"/> at <paramref name="index"/>.</summary>
     public StringletBuilder Insert(int index, string? value, int count)
     {
