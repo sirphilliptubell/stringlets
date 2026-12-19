@@ -2,7 +2,7 @@ name: Release
 
 # Publishes to nuget.org when a version tag (v1.2.3) is pushed, using NuGet Trusted Publishing (OIDC, no stored API key).
 # One-time setup on nuget.org: Account > Trusted Publishing > add a policy for repository owner "sirphilliptubell",
-# repository "stringlet", workflow file "release.yml". Then set the repository secret NUGET_USER to the nuget.org
+# repository "stringlets", workflow file "release.yml". Then set the repository secret NUGET_USER to the nuget.org
 # account name. Run the workflow manually (workflow_dispatch) to do everything except the push (dry run).
 
 on:

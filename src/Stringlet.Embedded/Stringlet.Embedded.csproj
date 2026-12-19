@@ -16,7 +16,7 @@
     <PackageTags>string;substring;span;slice;zero-copy;source-generator;embedded;internal</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageProjectUrl>https://github.com/sirphilliptubell/stringlet</PackageProjectUrl>
+    <PackageProjectUrl>https://github.com/sirphilliptubell/stringlets</PackageProjectUrl>
     <!-- A build-time tool: consumers get PrivateAssets="all" by default, so it never flows to their users. -->
     <DevelopmentDependency>true</DevelopmentDependency>
     <IncludeBuildOutput>false</IncludeBuildOutput>

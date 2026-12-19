@@ -1,6 +1,6 @@
 # Stringlets.Embedded
 
-Compiles [Stringlet](https://github.com/sirphilliptubell/stringlet), a zero-copy string view with the `System.String`
+Compiles [Stringlet](https://github.com/sirphilliptubell/stringlets), a zero-copy string view with the `System.String`
 API, into your own library as `internal` types. Your package gets no Stringlet dependency, and your users never see
 Stringlet in your public API.
 
@@ -9,5 +9,5 @@ Stringlet in your public API.
 ```
 
 Full instructions, settings and requirements: see
-["Embedding Stringlet in your library"](https://github.com/sirphilliptubell/stringlet#embedding-stringlet-in-your-library)
+["Embedding Stringlet in your library"](https://github.com/sirphilliptubell/stringlets#embedding-stringlet-in-your-library)
 in the Stringlet README.

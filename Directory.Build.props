@@ -10,7 +10,7 @@
     <AnalysisLevel>latest</AnalysisLevel>
     <Authors>Sir Phillip Tubell</Authors>
     <Copyright>Copyright (c) Sir Phillip Tubell</Copyright>
-    <RepositoryUrl>https://github.com/sirphilliptubell/stringlet</RepositoryUrl>
+    <RepositoryUrl>https://github.com/sirphilliptubell/stringlets</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <IsPackable>false</IsPackable>

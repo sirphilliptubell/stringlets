@@ -21,7 +21,7 @@
     <PackageTags>string;substring;span;slice;zero-copy;allocation;performance;view;split</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageProjectUrl>https://github.com/sirphilliptubell/stringlet</PackageProjectUrl>
+    <PackageProjectUrl>https://github.com/sirphilliptubell/stringlets</PackageProjectUrl>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
@@ -35,7 +35,7 @@
     <None Include="build/Stringlets.targets" Pack="true" PackagePath="build/" />
     <None Include="buildTransitive/Stringlets.targets" Pack="true" PackagePath="buildTransitive/" />
     <!-- The analyzer and code fix ship inside this package (spec: "Bundled analyzer and code fix"). -->
-    <ProjectReference Include="../Stringlet.Analyzers/Stringlet.Analyzers.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" SetTargetFramework="TargetFramework=netstandard2.0" />
+    <ProjectReference Include="../Stringlet.Analyzers/Stringlet.Analyzers.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
     <None Include="../Stringlet.Analyzers/bin/$(Configuration)/netstandard2.0/Stringlets.Analyzers.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
   </ItemGroup>
 
