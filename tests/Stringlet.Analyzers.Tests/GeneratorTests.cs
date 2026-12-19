@@ -102,7 +102,8 @@ public class GeneratorTests
         await Assert.That(publicTypes).IsEquivalentTo(new[]
         {
             "LineEnumerable", "LineEnumerator", "RuneEnumerator", "SplitEnumerable", "SplitEnumerator",
-            "Stringlet", "StringletComparer", "StringletJsonConverter",
+            "Stringlet", "StringletBuilder", "StringletBuilderRuneEnumerator", "StringletComparer", "StringletJsonConverter",
+            "ValueStringletBuilder",
         });
         await Assert.That(result.Output.GetTypeByMetadataName("MyCsv.SplitArray")!.DeclaredAccessibility).IsEqualTo(Accessibility.Internal);
     }
@@ -208,6 +209,8 @@ public class GeneratorTests
             "System.Diagnostics.CodeAnalysis.NotNullAttribute",
             "System.Diagnostics.CodeAnalysis.NotNullIfNotNullAttribute",
             "System.Diagnostics.CodeAnalysis.NotNullWhenAttribute",
+            "System.Runtime.CompilerServices.InterpolatedStringHandlerArgumentAttribute",
+            "System.Runtime.CompilerServices.InterpolatedStringHandlerAttribute",
             "System.Runtime.CompilerServices.OverloadResolutionPriorityAttribute",
         });
     }
@@ -252,6 +255,8 @@ public class GeneratorTests
         namespace System.Runtime.CompilerServices
         {
             [AttributeUsage(AttributeTargets.Method | AttributeTargets.Constructor | AttributeTargets.Property, Inherited = false)] internal sealed class OverloadResolutionPriorityAttribute : Attribute { public OverloadResolutionPriorityAttribute(int priority) { } }
+            [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct, Inherited = false)] internal sealed class InterpolatedStringHandlerAttribute : Attribute { }
+            [AttributeUsage(AttributeTargets.Parameter, Inherited = false)] internal sealed class InterpolatedStringHandlerArgumentAttribute : Attribute { public InterpolatedStringHandlerArgumentAttribute(string argument) { } public InterpolatedStringHandlerArgumentAttribute(params string[] arguments) { } }
         }
         """;
 

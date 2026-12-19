@@ -23,6 +23,9 @@ Targets `netstandard2.0`, `net6.0`, `net8.0`, `net10.0` and `net11.0`.
 - [Null semantics](#null-semantics)
 - [Equality, hashing and dictionaries](#equality-hashing-and-dictionaries)
 - [Memory retention and `Detach`](#memory-retention-and-detach)
+- [Building strings: `StringletBuilder`](#building-strings-stringletbuilder)
+  - [`ValueStringletBuilder`](#valuestringletbuilder)
+  - [Which builder?](#which-builder)
 - [Interop](#interop)
 - [Analyzer](#analyzer)
 - [Embedding Stringlet in your library](#embedding-stringlet-in-your-library)
@@ -187,6 +190,100 @@ Console.WriteLine(small.IsWholeString);        // True
 In the debugger a Stringlet shows how much of its source it uses. For `needle` above that is
 `"needle" (6 of 1,000,006 chars from source)`, a quick hint that it may be worth detaching. Numbers use
 your current culture's digit grouping.
+
+## Building strings: `StringletBuilder`
+
+`StringletBuilder` mirrors `System.Text.StringBuilder`, with `Stringlet` overloads beside the `string` ones. Text of
+32 characters or more is *referenced*, not copied: the builder remembers which source and range it came from.
+Shorter text, characters and numbers are copied into pooled chunks. `ToString()` allocates the result once and copies
+each piece into it, so a builder of long slices does one copy where `StringBuilder` does two.
+
+```csharp
+string log = "2026-12-18 10:30:00 [ERROR] Disk full on /var/data, retrying in 5 seconds";
+Stringlet message = new Stringlet(log).Substring(28);
+
+var b = new StringletBuilder();
+b.Append("error: ").Append(message).Append(" - ").Append(3).Append(" attempts");
+b.Append($" at {new Stringlet(log, 11, 8)}");
+Console.WriteLine(b.ToString()); // error: Disk full on /var/data, retrying in 5 seconds - 3 attempts at 10:30:00
+
+b.Replace("Disk", "Volume").Insert(0, "[1] ");
+Console.WriteLine(b.Length); // 83
+```
+
+Everything `StringBuilder` has is there: `Append` for every type, `AppendLine`, `AppendFormat`, `AppendJoin`,
+interpolated appends, `Insert`, `Remove`, `Replace`, the indexer, `Length`, `Capacity`, `CopyTo`, `GetChunks`,
+`Equals`, and the .NET 11 rune members and `MoveChunks` on every target. Results, exceptions and parameter names
+match `StringBuilder`'s (a model-based test checks this against random edit sequences). On top of that:
+
+- `ToStringlet()` and `ToStringlet(start, length)`. A builder holding a single piece returns a view of the original
+  source and allocates nothing.
+- `Clear()` keeps the pooled buffers, so a builder you reuse settles at zero allocations apart from `ToString`.
+  `Dispose()` hands them back to the pool, and the builder still works after it.
+- Edits never touch a referenced source: writing into a referenced range copies that part first.
+
+Not mirrored: `Append(char*, int)`, which would need unsafe code (and make embedding consumers enable it). Pass a span
+instead.
+
+**Memory retention.** Like a `Stringlet`, a referenced piece keeps its whole source string alive until the builder
+is cleared or disposed, or the piece is removed. `ToString()` gives you an independent string. Memory from
+`GetChunks()` is valid only until the builder is next modified.
+
+### `ValueStringletBuilder`
+
+A `ref struct` for hot paths. It builds in a buffer you give it, usually `stackalloc`, and moves to pooled arrays if it
+outgrows that. It copies everything it's given. A build that fits the buffer allocates only the result string.
+
+```csharp
+Stringlet name = new Stringlet("id=customer-42;").Slice(3, 11);
+
+var v = new ValueStringletBuilder(stackalloc char[128]);
+try
+{
+    v.Append(name);
+    v.Append(':');
+    v.Append(1234.5);
+    v.Append($" [{name.Length} chars]");
+    Console.WriteLine(v.ToString()); // customer-42:1234.5 [11 chars]
+}
+finally
+{
+    v.Dispose();
+}
+```
+
+It has the same append, insert, remove and replace members, plus `AsSpan()` and `TryCopyTo`. They return `void`
+rather than the builder, because chaining on a copy of a struct would lose writes. Don't declare it with `using`: that
+makes the variable read-only. Pass it to helpers by `ref`.
+
+### Which builder?
+
+- **`StringletBuilder`** when you assemble text from slices of larger strings (parsing, templating, rewriting files),
+  when the result is long, or when you reuse one builder for many results.
+- **`ValueStringletBuilder`** for short results built in one method, such as formatting a key or a log line, where
+  even one builder object is too many.
+- **`StringBuilder`** is still fine when most of what you append is short text or numbers. For that mix the builders
+  perform about the same.
+
+**Benchmarks** (append every piece, then `ToString`; "reused" clears and refills one builder; time, then allocated)
+
+| Content | `StringBuilder` | `StringBuilder` reused | `StringletBuilder` | `StringletBuilder` reused | `ValueStringletBuilder` |
+|---|---:|---:|---:|---:|---:|
+| 100 × 1,000-char slices | 132.0 μs, 400 KB | 75.2 μs, 195 KB | 68.7 μs, 195 KB | 67.6 μs, 195 KB | 79.9 μs, 195 KB |
+| 1,000 × 40-char slices | 14.2 μs, 162 KB | 10.3 μs, 78 KB | 11.8 μs, 78 KB | 11.2 μs, 78 KB | 16.2 μs, 78 KB |
+| 10,000 words | 107.8 μs, 183 KB | 63.6 μs, 88 KB | 104.7 μs, 88 KB | 102.4 μs, 88 KB | 90.3 μs, 88 KB |
+
+| Workload (1,000 lines) | `StringBuilder` | `StringletBuilder` | `ValueStringletBuilder` |
+|---|---:|---:|---:|
+| Mixed text and numbers | 154.7 μs, 119 KB | 161.4 μs, 55 KB | 163.2 μs, 55 KB |
+| Interpolation | 164.9 μs, 85 KB | 170.1 μs, 38 KB | 182.2 μs, 37 KB |
+
+`ToString()` alone takes 72 μs against `StringBuilder`'s 95 μs for the large slices, and 6.7 μs against 4.5 μs for
+the 40-char slices. Each referenced piece is a separate copy, while `StringBuilder` copies a few large chunks. For many
+words the two are on par: the 90 KB result lands on the large object heap, and GC noise dominates. Appending many
+very short pieces costs 1–2 ns more per call than `StringBuilder`, because the builder checks that the last piece is
+still open for writing. That's the gap in the "10,000 words" row once `StringBuilder` is reused. Same environment as
+[Benchmarks](#benchmarks), `BuilderBenchmarks` and `BuilderFormattingBenchmarks` in the benchmark project.
 
 ## Interop
 

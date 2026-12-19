@@ -5,6 +5,8 @@ abstract Stringlets.StringletComparer.GetHashCode(Stringlets.Stringlet obj) -> i
 override Stringlets.Stringlet.Equals(object? obj) -> bool
 override Stringlets.Stringlet.GetHashCode() -> int
 override Stringlets.Stringlet.ToString() -> string!
+override Stringlets.StringletBuilder.ToString() -> string!
+override Stringlets.ValueStringletBuilder.ToString() -> string!
 static readonly Stringlets.Stringlet.Empty -> Stringlets.Stringlet
 static Stringlets.Stringlet.Compare(Stringlets.Stringlet strA, int indexA, Stringlets.Stringlet strB, int indexB, int length) -> int
 static Stringlets.Stringlet.Compare(Stringlets.Stringlet strA, int indexA, Stringlets.Stringlet strB, int indexB, int length, bool ignoreCase) -> int
@@ -79,6 +81,7 @@ static Stringlets.Stringlet.operator +(Stringlets.Stringlet left, Stringlets.Str
 static Stringlets.Stringlet.operator ==(string? left, Stringlets.Stringlet right) -> bool
 static Stringlets.Stringlet.operator ==(Stringlets.Stringlet left, string? right) -> bool
 static Stringlets.Stringlet.operator ==(Stringlets.Stringlet left, Stringlets.Stringlet right) -> bool
+static Stringlets.StringletBuilder.MoveChunks(Stringlets.StringletBuilder! source) -> Stringlets.StringletBuilder!
 static Stringlets.StringletComparer.Create(System.Globalization.CultureInfo! culture, bool ignoreCase) -> Stringlets.StringletComparer!
 static Stringlets.StringletComparer.Create(System.Globalization.CultureInfo! culture, System.Globalization.CompareOptions options) -> Stringlets.StringletComparer!
 static Stringlets.StringletComparer.CurrentCulture.get -> Stringlets.StringletComparer!
@@ -256,7 +259,304 @@ Stringlets.Stringlet.TrimStart(char trimChar) -> Stringlets.Stringlet
 Stringlets.Stringlet.TrimStart(params char[]? trimChars) -> Stringlets.Stringlet
 Stringlets.Stringlet.TrimStart(params System.ReadOnlySpan<char> trimChars) -> Stringlets.Stringlet
 Stringlets.Stringlet.TryCopyTo(System.Span<char> destination) -> bool
+Stringlets.StringletBuilder
+Stringlets.StringletBuilder.Append(bool value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Append(byte value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Append(char value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Append(char value, int repeatCount) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Append(char[]? value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Append(char[]? value, int startIndex, int charCount) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Append(decimal value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Append(double value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Append(float value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Append(int value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Append(long value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Append(object? value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Append(ref Stringlets.StringletBuilder.AppendInterpolatedStringHandler handler) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Append(sbyte value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Append(short value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Append(string? value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Append(string? value, int startIndex, int count) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Append(Stringlets.Stringlet value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Append(Stringlets.Stringlet value, int startIndex, int count) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Append(Stringlets.StringletBuilder? value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Append(Stringlets.StringletBuilder? value, int startIndex, int count) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Append(System.IFormatProvider? provider, ref Stringlets.StringletBuilder.AppendInterpolatedStringHandler handler) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Append(System.ReadOnlyMemory<char> value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Append(System.ReadOnlySpan<char> value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Append(System.Text.StringBuilder? value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Append(System.Text.StringBuilder? value, int startIndex, int count) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Append(uint value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Append(ulong value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Append(ushort value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendFormat(string! format, object? arg0) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendFormat(string! format, object? arg0, object? arg1) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendFormat(string! format, object? arg0, object? arg1, object? arg2) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendFormat(string! format, params object?[]! args) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendFormat(string! format, params System.ReadOnlySpan<object?> args) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendFormat(Stringlets.Stringlet format, object? arg0) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendFormat(Stringlets.Stringlet format, object? arg0, object? arg1) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendFormat(Stringlets.Stringlet format, object? arg0, object? arg1, object? arg2) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendFormat(Stringlets.Stringlet format, params object?[]! args) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendFormat(Stringlets.Stringlet format, params System.ReadOnlySpan<object?> args) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendFormat(System.IFormatProvider? provider, string! format, object? arg0) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendFormat(System.IFormatProvider? provider, string! format, object? arg0, object? arg1) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendFormat(System.IFormatProvider? provider, string! format, object? arg0, object? arg1, object? arg2) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendFormat(System.IFormatProvider? provider, string! format, params object?[]! args) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendFormat(System.IFormatProvider? provider, string! format, params System.ReadOnlySpan<object?> args) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendFormat(System.IFormatProvider? provider, Stringlets.Stringlet format, object? arg0) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendFormat(System.IFormatProvider? provider, Stringlets.Stringlet format, object? arg0, object? arg1) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendFormat(System.IFormatProvider? provider, Stringlets.Stringlet format, object? arg0, object? arg1, object? arg2) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendFormat(System.IFormatProvider? provider, Stringlets.Stringlet format, params object?[]! args) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendFormat(System.IFormatProvider? provider, Stringlets.Stringlet format, params System.ReadOnlySpan<object?> args) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendInterpolatedStringHandler
+Stringlets.StringletBuilder.AppendInterpolatedStringHandler.AppendFormatted(object? value, int alignment = 0, string? format = null) -> void
+Stringlets.StringletBuilder.AppendInterpolatedStringHandler.AppendFormatted(string? value) -> void
+Stringlets.StringletBuilder.AppendInterpolatedStringHandler.AppendFormatted(string? value, int alignment = 0, string? format = null) -> void
+Stringlets.StringletBuilder.AppendInterpolatedStringHandler.AppendFormatted(Stringlets.Stringlet value) -> void
+Stringlets.StringletBuilder.AppendInterpolatedStringHandler.AppendFormatted(Stringlets.Stringlet value, int alignment = 0, string? format = null) -> void
+Stringlets.StringletBuilder.AppendInterpolatedStringHandler.AppendFormatted(System.ReadOnlySpan<char> value) -> void
+Stringlets.StringletBuilder.AppendInterpolatedStringHandler.AppendFormatted(System.ReadOnlySpan<char> value, int alignment = 0, string? format = null) -> void
+Stringlets.StringletBuilder.AppendInterpolatedStringHandler.AppendFormatted<T>(T value) -> void
+Stringlets.StringletBuilder.AppendInterpolatedStringHandler.AppendFormatted<T>(T value, int alignment) -> void
+Stringlets.StringletBuilder.AppendInterpolatedStringHandler.AppendFormatted<T>(T value, int alignment, string? format) -> void
+Stringlets.StringletBuilder.AppendInterpolatedStringHandler.AppendFormatted<T>(T value, string? format) -> void
+Stringlets.StringletBuilder.AppendInterpolatedStringHandler.AppendInterpolatedStringHandler() -> void
+Stringlets.StringletBuilder.AppendInterpolatedStringHandler.AppendInterpolatedStringHandler(int literalLength, int formattedCount, Stringlets.StringletBuilder! stringBuilder) -> void
+Stringlets.StringletBuilder.AppendInterpolatedStringHandler.AppendInterpolatedStringHandler(int literalLength, int formattedCount, Stringlets.StringletBuilder! stringBuilder, System.IFormatProvider? provider) -> void
+Stringlets.StringletBuilder.AppendInterpolatedStringHandler.AppendLiteral(string! value) -> void
+Stringlets.StringletBuilder.AppendJoin(char separator, params object?[]! values) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendJoin(char separator, params string?[]! values) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendJoin(char separator, params Stringlets.Stringlet[]! values) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendJoin(char separator, params System.ReadOnlySpan<object?> values) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendJoin(char separator, params System.ReadOnlySpan<string?> values) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendJoin(char separator, params System.ReadOnlySpan<Stringlets.Stringlet> values) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendJoin(string? separator, params object?[]! values) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendJoin(string? separator, params string?[]! values) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendJoin(string? separator, params Stringlets.Stringlet[]! values) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendJoin(string? separator, params System.ReadOnlySpan<object?> values) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendJoin(string? separator, params System.ReadOnlySpan<string?> values) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendJoin(string? separator, params System.ReadOnlySpan<Stringlets.Stringlet> values) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendJoin(Stringlets.Stringlet separator, params object?[]! values) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendJoin(Stringlets.Stringlet separator, params string?[]! values) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendJoin(Stringlets.Stringlet separator, params Stringlets.Stringlet[]! values) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendJoin(Stringlets.Stringlet separator, params System.ReadOnlySpan<object?> values) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendJoin(Stringlets.Stringlet separator, params System.ReadOnlySpan<string?> values) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendJoin(Stringlets.Stringlet separator, params System.ReadOnlySpan<Stringlets.Stringlet> values) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendJoin<T>(char separator, System.Collections.Generic.IEnumerable<T>! values) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendJoin<T>(string? separator, System.Collections.Generic.IEnumerable<T>! values) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendJoin<T>(Stringlets.Stringlet separator, System.Collections.Generic.IEnumerable<T>! values) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendLine() -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendLine(ref Stringlets.StringletBuilder.AppendInterpolatedStringHandler handler) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendLine(string? value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendLine(Stringlets.Stringlet value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.AppendLine(System.IFormatProvider? provider, ref Stringlets.StringletBuilder.AppendInterpolatedStringHandler handler) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Capacity.get -> int
+Stringlets.StringletBuilder.Capacity.set -> void
+Stringlets.StringletBuilder.ChunkEnumerator
+Stringlets.StringletBuilder.ChunkEnumerator.ChunkEnumerator() -> void
+Stringlets.StringletBuilder.ChunkEnumerator.Current.get -> System.ReadOnlyMemory<char>
+Stringlets.StringletBuilder.ChunkEnumerator.GetEnumerator() -> Stringlets.StringletBuilder.ChunkEnumerator
+Stringlets.StringletBuilder.ChunkEnumerator.MoveNext() -> bool
+Stringlets.StringletBuilder.Clear() -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.CopyTo(int sourceIndex, char[]! destination, int destinationIndex, int count) -> void
+Stringlets.StringletBuilder.CopyTo(int sourceIndex, System.Span<char> destination, int count) -> void
+Stringlets.StringletBuilder.Dispose() -> void
+Stringlets.StringletBuilder.EnsureCapacity(int capacity) -> int
+Stringlets.StringletBuilder.Equals(Stringlets.StringletBuilder? sb) -> bool
+Stringlets.StringletBuilder.Equals(System.ReadOnlySpan<char> span) -> bool
+Stringlets.StringletBuilder.GetChunks() -> Stringlets.StringletBuilder.ChunkEnumerator
+Stringlets.StringletBuilder.Insert(int index, bool value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Insert(int index, byte value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Insert(int index, char value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Insert(int index, char[]? value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Insert(int index, char[]? value, int startIndex, int charCount) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Insert(int index, decimal value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Insert(int index, double value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Insert(int index, float value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Insert(int index, int value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Insert(int index, long value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Insert(int index, object? value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Insert(int index, sbyte value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Insert(int index, short value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Insert(int index, string? value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Insert(int index, string? value, int count) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Insert(int index, Stringlets.Stringlet value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Insert(int index, Stringlets.Stringlet value, int count) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Insert(int index, System.ReadOnlySpan<char> value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Insert(int index, uint value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Insert(int index, ulong value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Insert(int index, ushort value) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Length.get -> int
+Stringlets.StringletBuilder.Length.set -> void
+Stringlets.StringletBuilder.MaxCapacity.get -> int
+Stringlets.StringletBuilder.Remove(int startIndex, int length) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Replace(char oldChar, char newChar) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Replace(char oldChar, char newChar, int startIndex, int count) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Replace(string! oldValue, string? newValue) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Replace(string! oldValue, string? newValue, int startIndex, int count) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Replace(Stringlets.Stringlet oldValue, Stringlets.Stringlet newValue) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Replace(Stringlets.Stringlet oldValue, Stringlets.Stringlet newValue, int startIndex, int count) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Replace(System.ReadOnlySpan<char> oldValue, System.ReadOnlySpan<char> newValue) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Replace(System.ReadOnlySpan<char> oldValue, System.ReadOnlySpan<char> newValue, int startIndex, int count) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.StringletBuilder() -> void
+Stringlets.StringletBuilder.StringletBuilder(int capacity) -> void
+Stringlets.StringletBuilder.StringletBuilder(int capacity, int maxCapacity) -> void
+Stringlets.StringletBuilder.StringletBuilder(string? value) -> void
+Stringlets.StringletBuilder.StringletBuilder(string? value, int capacity) -> void
+Stringlets.StringletBuilder.StringletBuilder(string? value, int startIndex, int length, int capacity) -> void
+Stringlets.StringletBuilder.StringletBuilder(Stringlets.Stringlet value) -> void
+Stringlets.StringletBuilder.StringletBuilder(Stringlets.Stringlet value, int capacity) -> void
+Stringlets.StringletBuilder.StringletBuilder(Stringlets.Stringlet value, int startIndex, int length, int capacity) -> void
+Stringlets.StringletBuilder.this[int index].get -> char
+Stringlets.StringletBuilder.this[int index].set -> void
+Stringlets.StringletBuilder.ToString(int startIndex, int length) -> string!
+Stringlets.StringletBuilder.ToStringlet() -> Stringlets.Stringlet
+Stringlets.StringletBuilder.ToStringlet(int startIndex, int length) -> Stringlets.Stringlet
 Stringlets.StringletComparer
 Stringlets.StringletComparer.Compare(object? x, object? y) -> int
 Stringlets.StringletComparer.Equals(object? x, object? y) -> bool
 Stringlets.StringletComparer.GetHashCode(object! obj) -> int
+Stringlets.ValueStringletBuilder
+Stringlets.ValueStringletBuilder.Append(bool value) -> void
+Stringlets.ValueStringletBuilder.Append(byte value) -> void
+Stringlets.ValueStringletBuilder.Append(char value) -> void
+Stringlets.ValueStringletBuilder.Append(char value, int repeatCount) -> void
+Stringlets.ValueStringletBuilder.Append(char[]? value) -> void
+Stringlets.ValueStringletBuilder.Append(char[]? value, int startIndex, int charCount) -> void
+Stringlets.ValueStringletBuilder.Append(decimal value) -> void
+Stringlets.ValueStringletBuilder.Append(double value) -> void
+Stringlets.ValueStringletBuilder.Append(float value) -> void
+Stringlets.ValueStringletBuilder.Append(int value) -> void
+Stringlets.ValueStringletBuilder.Append(long value) -> void
+Stringlets.ValueStringletBuilder.Append(object? value) -> void
+Stringlets.ValueStringletBuilder.Append(ref Stringlets.ValueStringletBuilder.AppendInterpolatedStringHandler handler) -> void
+Stringlets.ValueStringletBuilder.Append(sbyte value) -> void
+Stringlets.ValueStringletBuilder.Append(scoped System.ReadOnlySpan<char> value) -> void
+Stringlets.ValueStringletBuilder.Append(short value) -> void
+Stringlets.ValueStringletBuilder.Append(string? value) -> void
+Stringlets.ValueStringletBuilder.Append(string? value, int startIndex, int count) -> void
+Stringlets.ValueStringletBuilder.Append(Stringlets.Stringlet value) -> void
+Stringlets.ValueStringletBuilder.Append(Stringlets.Stringlet value, int startIndex, int count) -> void
+Stringlets.ValueStringletBuilder.Append(Stringlets.StringletBuilder? value) -> void
+Stringlets.ValueStringletBuilder.Append(Stringlets.StringletBuilder? value, int startIndex, int count) -> void
+Stringlets.ValueStringletBuilder.Append(System.IFormatProvider? provider, ref Stringlets.ValueStringletBuilder.AppendInterpolatedStringHandler handler) -> void
+Stringlets.ValueStringletBuilder.Append(System.ReadOnlyMemory<char> value) -> void
+Stringlets.ValueStringletBuilder.Append(System.Text.StringBuilder? value) -> void
+Stringlets.ValueStringletBuilder.Append(System.Text.StringBuilder? value, int startIndex, int count) -> void
+Stringlets.ValueStringletBuilder.Append(uint value) -> void
+Stringlets.ValueStringletBuilder.Append(ulong value) -> void
+Stringlets.ValueStringletBuilder.Append(ushort value) -> void
+Stringlets.ValueStringletBuilder.AppendFormat(string! format, object? arg0) -> void
+Stringlets.ValueStringletBuilder.AppendFormat(string! format, object? arg0, object? arg1) -> void
+Stringlets.ValueStringletBuilder.AppendFormat(string! format, object? arg0, object? arg1, object? arg2) -> void
+Stringlets.ValueStringletBuilder.AppendFormat(string! format, params object?[]! args) -> void
+Stringlets.ValueStringletBuilder.AppendFormat(string! format, params System.ReadOnlySpan<object?> args) -> void
+Stringlets.ValueStringletBuilder.AppendFormat(Stringlets.Stringlet format, object? arg0) -> void
+Stringlets.ValueStringletBuilder.AppendFormat(Stringlets.Stringlet format, object? arg0, object? arg1) -> void
+Stringlets.ValueStringletBuilder.AppendFormat(Stringlets.Stringlet format, object? arg0, object? arg1, object? arg2) -> void
+Stringlets.ValueStringletBuilder.AppendFormat(Stringlets.Stringlet format, params object?[]! args) -> void
+Stringlets.ValueStringletBuilder.AppendFormat(Stringlets.Stringlet format, params System.ReadOnlySpan<object?> args) -> void
+Stringlets.ValueStringletBuilder.AppendFormat(System.IFormatProvider? provider, string! format, object? arg0) -> void
+Stringlets.ValueStringletBuilder.AppendFormat(System.IFormatProvider? provider, string! format, object? arg0, object? arg1) -> void
+Stringlets.ValueStringletBuilder.AppendFormat(System.IFormatProvider? provider, string! format, object? arg0, object? arg1, object? arg2) -> void
+Stringlets.ValueStringletBuilder.AppendFormat(System.IFormatProvider? provider, string! format, params object?[]! args) -> void
+Stringlets.ValueStringletBuilder.AppendFormat(System.IFormatProvider? provider, string! format, params System.ReadOnlySpan<object?> args) -> void
+Stringlets.ValueStringletBuilder.AppendFormat(System.IFormatProvider? provider, Stringlets.Stringlet format, object? arg0) -> void
+Stringlets.ValueStringletBuilder.AppendFormat(System.IFormatProvider? provider, Stringlets.Stringlet format, object? arg0, object? arg1) -> void
+Stringlets.ValueStringletBuilder.AppendFormat(System.IFormatProvider? provider, Stringlets.Stringlet format, object? arg0, object? arg1, object? arg2) -> void
+Stringlets.ValueStringletBuilder.AppendFormat(System.IFormatProvider? provider, Stringlets.Stringlet format, params object?[]! args) -> void
+Stringlets.ValueStringletBuilder.AppendFormat(System.IFormatProvider? provider, Stringlets.Stringlet format, params System.ReadOnlySpan<object?> args) -> void
+Stringlets.ValueStringletBuilder.AppendInterpolatedStringHandler
+Stringlets.ValueStringletBuilder.AppendInterpolatedStringHandler.AppendFormatted(object? value, int alignment = 0, string? format = null) -> void
+Stringlets.ValueStringletBuilder.AppendInterpolatedStringHandler.AppendFormatted(scoped System.ReadOnlySpan<char> value) -> void
+Stringlets.ValueStringletBuilder.AppendInterpolatedStringHandler.AppendFormatted(scoped System.ReadOnlySpan<char> value, int alignment = 0, string? format = null) -> void
+Stringlets.ValueStringletBuilder.AppendInterpolatedStringHandler.AppendFormatted(string? value) -> void
+Stringlets.ValueStringletBuilder.AppendInterpolatedStringHandler.AppendFormatted(string? value, int alignment = 0, string? format = null) -> void
+Stringlets.ValueStringletBuilder.AppendInterpolatedStringHandler.AppendFormatted(Stringlets.Stringlet value) -> void
+Stringlets.ValueStringletBuilder.AppendInterpolatedStringHandler.AppendFormatted(Stringlets.Stringlet value, int alignment = 0, string? format = null) -> void
+Stringlets.ValueStringletBuilder.AppendInterpolatedStringHandler.AppendFormatted<T>(T value) -> void
+Stringlets.ValueStringletBuilder.AppendInterpolatedStringHandler.AppendFormatted<T>(T value, int alignment) -> void
+Stringlets.ValueStringletBuilder.AppendInterpolatedStringHandler.AppendFormatted<T>(T value, int alignment, string? format) -> void
+Stringlets.ValueStringletBuilder.AppendInterpolatedStringHandler.AppendFormatted<T>(T value, string? format) -> void
+Stringlets.ValueStringletBuilder.AppendInterpolatedStringHandler.AppendInterpolatedStringHandler() -> void
+Stringlets.ValueStringletBuilder.AppendInterpolatedStringHandler.AppendInterpolatedStringHandler(int literalLength, int formattedCount) -> void
+Stringlets.ValueStringletBuilder.AppendInterpolatedStringHandler.AppendInterpolatedStringHandler(int literalLength, int formattedCount, System.IFormatProvider? provider) -> void
+Stringlets.ValueStringletBuilder.AppendInterpolatedStringHandler.AppendLiteral(string! value) -> void
+Stringlets.ValueStringletBuilder.AppendJoin(char separator, params object?[]! values) -> void
+Stringlets.ValueStringletBuilder.AppendJoin(char separator, params string?[]! values) -> void
+Stringlets.ValueStringletBuilder.AppendJoin(char separator, params Stringlets.Stringlet[]! values) -> void
+Stringlets.ValueStringletBuilder.AppendJoin(char separator, params System.ReadOnlySpan<object?> values) -> void
+Stringlets.ValueStringletBuilder.AppendJoin(char separator, params System.ReadOnlySpan<string?> values) -> void
+Stringlets.ValueStringletBuilder.AppendJoin(char separator, params System.ReadOnlySpan<Stringlets.Stringlet> values) -> void
+Stringlets.ValueStringletBuilder.AppendJoin(string? separator, params object?[]! values) -> void
+Stringlets.ValueStringletBuilder.AppendJoin(string? separator, params string?[]! values) -> void
+Stringlets.ValueStringletBuilder.AppendJoin(string? separator, params Stringlets.Stringlet[]! values) -> void
+Stringlets.ValueStringletBuilder.AppendJoin(string? separator, params System.ReadOnlySpan<object?> values) -> void
+Stringlets.ValueStringletBuilder.AppendJoin(string? separator, params System.ReadOnlySpan<string?> values) -> void
+Stringlets.ValueStringletBuilder.AppendJoin(string? separator, params System.ReadOnlySpan<Stringlets.Stringlet> values) -> void
+Stringlets.ValueStringletBuilder.AppendJoin(Stringlets.Stringlet separator, params object?[]! values) -> void
+Stringlets.ValueStringletBuilder.AppendJoin(Stringlets.Stringlet separator, params string?[]! values) -> void
+Stringlets.ValueStringletBuilder.AppendJoin(Stringlets.Stringlet separator, params Stringlets.Stringlet[]! values) -> void
+Stringlets.ValueStringletBuilder.AppendJoin(Stringlets.Stringlet separator, params System.ReadOnlySpan<object?> values) -> void
+Stringlets.ValueStringletBuilder.AppendJoin(Stringlets.Stringlet separator, params System.ReadOnlySpan<string?> values) -> void
+Stringlets.ValueStringletBuilder.AppendJoin(Stringlets.Stringlet separator, params System.ReadOnlySpan<Stringlets.Stringlet> values) -> void
+Stringlets.ValueStringletBuilder.AppendJoin<T>(char separator, System.Collections.Generic.IEnumerable<T>! values) -> void
+Stringlets.ValueStringletBuilder.AppendJoin<T>(string? separator, System.Collections.Generic.IEnumerable<T>! values) -> void
+Stringlets.ValueStringletBuilder.AppendJoin<T>(Stringlets.Stringlet separator, System.Collections.Generic.IEnumerable<T>! values) -> void
+Stringlets.ValueStringletBuilder.AppendLine() -> void
+Stringlets.ValueStringletBuilder.AppendLine(ref Stringlets.ValueStringletBuilder.AppendInterpolatedStringHandler handler) -> void
+Stringlets.ValueStringletBuilder.AppendLine(string? value) -> void
+Stringlets.ValueStringletBuilder.AppendLine(Stringlets.Stringlet value) -> void
+Stringlets.ValueStringletBuilder.AppendLine(System.IFormatProvider? provider, ref Stringlets.ValueStringletBuilder.AppendInterpolatedStringHandler handler) -> void
+Stringlets.ValueStringletBuilder.AsSpan() -> System.ReadOnlySpan<char>
+Stringlets.ValueStringletBuilder.AsSpan(int start) -> System.ReadOnlySpan<char>
+Stringlets.ValueStringletBuilder.AsSpan(int start, int length) -> System.ReadOnlySpan<char>
+Stringlets.ValueStringletBuilder.Capacity.get -> int
+Stringlets.ValueStringletBuilder.Clear() -> void
+Stringlets.ValueStringletBuilder.CopyTo(int sourceIndex, char[]! destination, int destinationIndex, int count) -> void
+Stringlets.ValueStringletBuilder.CopyTo(int sourceIndex, scoped System.Span<char> destination, int count) -> void
+Stringlets.ValueStringletBuilder.Dispose() -> void
+Stringlets.ValueStringletBuilder.EnsureCapacity(int capacity) -> int
+Stringlets.ValueStringletBuilder.Equals(scoped System.ReadOnlySpan<char> span) -> bool
+Stringlets.ValueStringletBuilder.Insert(int index, bool value) -> void
+Stringlets.ValueStringletBuilder.Insert(int index, byte value) -> void
+Stringlets.ValueStringletBuilder.Insert(int index, char value) -> void
+Stringlets.ValueStringletBuilder.Insert(int index, char[]? value) -> void
+Stringlets.ValueStringletBuilder.Insert(int index, char[]? value, int startIndex, int charCount) -> void
+Stringlets.ValueStringletBuilder.Insert(int index, decimal value) -> void
+Stringlets.ValueStringletBuilder.Insert(int index, double value) -> void
+Stringlets.ValueStringletBuilder.Insert(int index, float value) -> void
+Stringlets.ValueStringletBuilder.Insert(int index, int value) -> void
+Stringlets.ValueStringletBuilder.Insert(int index, long value) -> void
+Stringlets.ValueStringletBuilder.Insert(int index, object? value) -> void
+Stringlets.ValueStringletBuilder.Insert(int index, sbyte value) -> void
+Stringlets.ValueStringletBuilder.Insert(int index, scoped System.ReadOnlySpan<char> value) -> void
+Stringlets.ValueStringletBuilder.Insert(int index, short value) -> void
+Stringlets.ValueStringletBuilder.Insert(int index, string? value) -> void
+Stringlets.ValueStringletBuilder.Insert(int index, string? value, int count) -> void
+Stringlets.ValueStringletBuilder.Insert(int index, Stringlets.Stringlet value) -> void
+Stringlets.ValueStringletBuilder.Insert(int index, Stringlets.Stringlet value, int count) -> void
+Stringlets.ValueStringletBuilder.Insert(int index, uint value) -> void
+Stringlets.ValueStringletBuilder.Insert(int index, ulong value) -> void
+Stringlets.ValueStringletBuilder.Insert(int index, ushort value) -> void
+Stringlets.ValueStringletBuilder.Length.get -> int
+Stringlets.ValueStringletBuilder.Length.set -> void
+Stringlets.ValueStringletBuilder.Remove(int startIndex, int length) -> void
+Stringlets.ValueStringletBuilder.Replace(char oldChar, char newChar) -> void
+Stringlets.ValueStringletBuilder.Replace(char oldChar, char newChar, int startIndex, int count) -> void
+Stringlets.ValueStringletBuilder.Replace(scoped System.ReadOnlySpan<char> oldValue, scoped System.ReadOnlySpan<char> newValue) -> void
+Stringlets.ValueStringletBuilder.Replace(scoped System.ReadOnlySpan<char> oldValue, scoped System.ReadOnlySpan<char> newValue, int startIndex, int count) -> void
+Stringlets.ValueStringletBuilder.Replace(string! oldValue, string? newValue) -> void
+Stringlets.ValueStringletBuilder.Replace(string! oldValue, string? newValue, int startIndex, int count) -> void
+Stringlets.ValueStringletBuilder.Replace(Stringlets.Stringlet oldValue, Stringlets.Stringlet newValue) -> void
+Stringlets.ValueStringletBuilder.Replace(Stringlets.Stringlet oldValue, Stringlets.Stringlet newValue, int startIndex, int count) -> void
+Stringlets.ValueStringletBuilder.this[int index].get -> char
+Stringlets.ValueStringletBuilder.this[int index].set -> void
+Stringlets.ValueStringletBuilder.ToString(int startIndex, int length) -> string!
+Stringlets.ValueStringletBuilder.ToStringlet() -> Stringlets.Stringlet
+Stringlets.ValueStringletBuilder.ToStringlet(int startIndex, int length) -> Stringlets.Stringlet
+Stringlets.ValueStringletBuilder.TryCopyTo(scoped System.Span<char> destination, out int charsWritten) -> bool
+Stringlets.ValueStringletBuilder.ValueStringletBuilder() -> void
+Stringlets.ValueStringletBuilder.ValueStringletBuilder(int initialCapacity) -> void
+Stringlets.ValueStringletBuilder.ValueStringletBuilder(System.Span<char> initialBuffer) -> void

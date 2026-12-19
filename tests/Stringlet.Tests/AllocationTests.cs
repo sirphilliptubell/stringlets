@@ -128,5 +128,89 @@ public class AllocationTests
         });
         await Assert.That(allocated).IsEqualTo(0);
     }
+
+    private static readonly StringletBuilder Reused = new();
+    private static readonly StringletBuilder ReusedForSingleSource = new();
+    private static readonly DateTime When = new(2026, 12, 18, 10, 30, 0, DateTimeKind.Utc);
+
+    private sealed class CountingWriter : System.IO.TextWriter
+    {
+        public override System.Text.Encoding Encoding => System.Text.Encoding.Unicode;
+
+        public override void Write(ReadOnlySpan<char> buffer) => Sink.Use(buffer.Length);
+    }
+
+    private static readonly CountingWriter Writer = new();
+
+    [Test]
+    public async Task BuilderChunksWithoutAllocation()
+    {
+        using var filled = new StringletBuilder();
+        filled.Append(Source).Append(',').Append(View).Append(42);
+        await AssertNoAllocation(() =>
+        {
+            foreach (ReadOnlyMemory<char> chunk in filled.GetChunks()) Writer.Write(chunk.Span);
+        });
+    }
+
+    [Test]
+    public Task BuilderReuseAfterClear() => AssertNoAllocation(() =>
+    {
+        // spec: stringlet-builder, "Pooled reuse": a cleared builder rebuilds similar text without allocating.
+        Reused.Clear();
+        for (int i = 0; i < 20; i++)
+        {
+            Reused.Append(View).Append(',').Append(i).Append(Source).Append('\n');
+            Reused.Append($"[{View}|{i,4}]");
+            Reused.Append($"{View}: {i,5} at {When:O}");
+        }
+        Reused.Insert(10, View).Replace('a', 'b').Remove(3, 2);
+        Sink.Use(Reused.Length);
+    });
+
+    [Test]
+    public async Task BuilderToStringAllocatesOnlyTheResult()
+    {
+        var b = new StringletBuilder();
+        for (int i = 0; i < 50; i++) b.Append(View).Append(i).Append(Source);
+        long stringBytes = Allocations.Measure(() => GC.KeepAlive(new string('x', b.Length)));
+        long allocated = Allocations.Measure(() => GC.KeepAlive(b.ToString()));
+        await Assert.That(allocated).IsEqualTo(stringBytes);
+    }
+
+    [Test]
+    public Task BuilderSingleSourceResults() => AssertNoAllocation(() =>
+    {
+        // spec: stringlet-builder, "Single-source results without allocation".
+        ReusedForSingleSource.Clear();
+        ReusedForSingleSource.Append(Source);
+        GC.KeepAlive(ReusedForSingleSource.ToString());
+        ReusedForSingleSource.Clear();
+        ReusedForSingleSource.Append(View);
+        GC.KeepAlive(ReusedForSingleSource.ToStringlet().OriginalString);
+    });
+
+    [Test]
+    public Task ValueBuilderInStackBuffer() => AssertNoAllocation(() =>
+    {
+        var v = new ValueStringletBuilder(stackalloc char[256]);
+        v.Append(View);
+        v.Append(',');
+        v.Append(42);
+        v.Append($"[{View}|{3.5,6:F1}]");
+        v.Insert(3, View);
+        v.Replace(View, (Stringlet)"x");
+        Sink.Use(v.Length);
+        v.Dispose();
+    });
+
+    [Test]
+    public Task ValueBuilderGrowsIntoThePool() => AssertNoAllocation(() =>
+    {
+        var v = new ValueStringletBuilder(stackalloc char[16]);
+        for (int i = 0; i < 40; i++) v.Append(Source);
+        Sink.Use(v.Length);
+        v.Dispose();
+    });
 }
 #endif
