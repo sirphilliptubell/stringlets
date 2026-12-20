@@ -1,0 +1,37 @@
+using System;
+
+namespace Stringlets;
+
+// UTF-8 output. Results match Encoding.UTF8: an unpaired surrogate encodes as U+FFFD (EF BF BD).
+#if NET8_0_OR_GREATER
+public readonly partial struct Stringlet : IUtf8SpanFormattable
+#else
+public readonly partial struct Stringlet
+#endif
+{
+    /// <summary>Returns the number of bytes this view encodes to in UTF-8.</summary>
+    public int GetUtf8ByteCount() => Utf8Core.GetByteCount(AsSpan());
+
+    /// <summary>
+    /// Encodes this view as UTF-8 into <paramref name="destination"/> if it fits; otherwise returns false, sets
+    /// <paramref name="bytesWritten"/> to 0 and leaves the destination unchanged.
+    /// </summary>
+    public bool TryEncodeToUtf8(Span<byte> destination, out int bytesWritten) => Utf8Core.TryEncode(AsSpan(), destination, out bytesWritten);
+
+    /// <summary>Encodes this view as UTF-8 into <paramref name="destination"/> and returns the number of bytes written.</summary>
+    /// <exception cref="ArgumentException"><paramref name="destination"/> is too short; it is left unchanged.</exception>
+    public int EncodeToUtf8(Span<byte> destination)
+    {
+        if (!Utf8Core.TryEncode(AsSpan(), destination, out int written)) ThrowHelper.ThrowArgument("Destination is too short.", nameof(destination));
+        return written;
+    }
+
+    /// <summary>Encodes this view as UTF-8 into a new array of exactly the right size.</summary>
+    public byte[] ToUtf8Bytes() => Utf8Core.ToArray(AsSpan());
+
+#if NET8_0_OR_GREATER
+    /// <summary>Encodes the characters of the view as UTF-8 into <paramref name="utf8Destination"/>; <paramref name="format"/> is ignored.</summary>
+    bool IUtf8SpanFormattable.TryFormat(Span<byte> utf8Destination, out int bytesWritten, ReadOnlySpan<char> format, IFormatProvider? provider) =>
+        Utf8Core.TryEncode(AsSpan(), utf8Destination, out bytesWritten);
+#endif
+}

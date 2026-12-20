@@ -107,6 +107,27 @@ public ref struct ValueStringletBuilder
     /// <summary>Returns the text as a new string.</summary>
     public override readonly string ToString() => StringFactory.FromSpan(_chars.Slice(0, _pos));
 
+    /// <summary>Returns the number of bytes the text encodes to in UTF-8 (an unpaired surrogate counts as U+FFFD).</summary>
+    public readonly int GetUtf8ByteCount() => Utf8Core.GetByteCount(_chars.Slice(0, _pos));
+
+    /// <summary>
+    /// Encodes the text as UTF-8 into <paramref name="destination"/> if it fits; otherwise returns false, sets
+    /// <paramref name="bytesWritten"/> to 0 and leaves the destination unchanged.
+    /// </summary>
+    public readonly bool TryEncodeToUtf8(scoped Span<byte> destination, out int bytesWritten) =>
+        Utf8Core.TryEncode(_chars.Slice(0, _pos), destination, out bytesWritten);
+
+    /// <summary>Encodes the text as UTF-8 into <paramref name="destination"/> and returns the number of bytes written.</summary>
+    /// <exception cref="ArgumentException"><paramref name="destination"/> is too short; it is left unchanged.</exception>
+    public readonly int EncodeToUtf8(scoped Span<byte> destination)
+    {
+        if (!Utf8Core.TryEncode(_chars.Slice(0, _pos), destination, out int written)) ThrowHelper.ThrowArgument("Destination is too short.", nameof(destination));
+        return written;
+    }
+
+    /// <summary>Encodes the text as UTF-8 into a new array of exactly the right size.</summary>
+    public readonly byte[] ToUtf8Bytes() => Utf8Core.ToArray(_chars.Slice(0, _pos));
+
     /// <summary>Returns <paramref name="length"/> characters starting at <paramref name="startIndex"/> as a new string.</summary>
     public readonly string ToString(int startIndex, int length)
     {

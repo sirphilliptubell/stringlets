@@ -28,6 +28,7 @@ Targets `netstandard2.0`, `net6.0`, `net8.0`, `net10.0` and `net11.0`.
   - [`ValueStringletBuilder`](#valuestringletbuilder)
   - [Which builder?](#which-builder)
 - [Changing case: `Casing`](#changing-case-casing)
+- [UTF-8 output](#utf-8-output)
 - [Interop](#interop)
 - [Analyzer](#analyzer)
 - [Embedding Stringlet in your library](#embedding-stringlet-in-your-library)
@@ -403,11 +404,68 @@ is the fast choice for identifiers and protocol text, which never need culture r
 Same environment as [Benchmarks](#benchmarks), `CasingBenchmarks` and `BuilderCasingBenchmarks` in the benchmark
 project.
 
+## UTF-8 output
+
+Turn a Stringlet, or a builder's text, into UTF-8 bytes without making a string first:
+
+```csharp
+Stringlet word = new Stringlet("un café noir", 3, 4);
+int count = word.GetUtf8ByteCount();                // 5
+byte[] bytes = word.ToUtf8Bytes();                  // 63 61 66 C3 A9
+
+Span<byte> buffer = stackalloc byte[64];
+if (word.TryEncodeToUtf8(buffer, out int written)) { /* buffer[..written] */ }
+
+System.Text.Unicode.Utf8.TryWrite(buffer, $"[{word}]", out written); // .NET 8+: encoded straight into the bytes
+```
+
+- `GetUtf8ByteCount()`, `TryEncodeToUtf8(Span<byte>, out int)`, `EncodeToUtf8(Span<byte>)` and `ToUtf8Bytes()` are
+  on `Stringlet`, `StringletBuilder` and `ValueStringletBuilder`, on every target.
+- The bytes are always the ones `Encoding.UTF8` produces. An unpaired surrogate (half of an emoji, say, left by a
+  slice) becomes U+FFFD, `EF BF BD`. A builder encodes its text as a whole, so a surrogate pair split across two
+  appends still encodes as one character.
+- `TryEncodeToUtf8` leaves the buffer untouched when it is too short; `EncodeToUtf8` throws `ArgumentException`.
+- `ToUtf8Bytes()` allocates only the result, sized exactly. The other members allocate nothing, and a
+  `StringletBuilder` never builds its string to encode it.
+- On .NET 8 and later, Stringlet implements `IUtf8SpanFormattable`, so `Utf8.TryWrite` and other UTF-8 formatters
+  take it directly. As with `ISpanFormattable`, a format string is ignored.
+
+On net6.0 and later, `Encoding.UTF8.GetBytes(s.AsSpan(), buffer)` already works; these members add the same on
+netstandard2.0 (where `Encoding` has no span overloads), builders, `Utf8.TryWrite`, and exactly sized arrays.
+
+Encoding a slice of a longer string. "Mixed" text has an accented letter in one char of eight; allocations are in
+parentheses:
+
+| Text | `Encoding.UTF8.GetBytes(s.ToString())` | `s.ToUtf8Bytes()` | `Encoding.UTF8.GetBytes(s.AsSpan(), buf)` | `s.TryEncodeToUtf8(buf, out n)` |
+|---|---:|---:|---:|---:|
+| 8 chars, ASCII | 24.8 ns (72 B) | 18.9 ns (32 B) | 7.2 ns | 7.3 ns |
+| 8 chars, mixed | 30.6 ns (80 B) | 29.7 ns (40 B) | 13.4 ns | 16.9 ns |
+| 64 chars, ASCII | 53.7 ns (240 B) | 29.1 ns (88 B) | 10.9 ns | 12.7 ns |
+| 64 chars, mixed | 95.7 ns (256 B) | 75.9 ns (104 B) | 41.6 ns | 45.3 ns |
+
+| `Utf8.TryWrite(buf, $"[{s}]", out n)` | 8 chars, ASCII | 64 chars, ASCII | 64 chars, mixed |
+|---|---:|---:|---:|
+| hole `s.ToString()` | 19.1 ns (40 B) | 31.2 ns (152 B) | 63.7 ns (152 B) |
+| hole `s` | 11.9 ns | 16.1 ns | 53.7 ns |
+
+| `StringletBuilder` of 100 × 40-char slices, mixed | Time | Allocated |
+|---|---:|---:|
+| `Encoding.UTF8.GetBytes(b.ToString())` | 4.26 μs | 12,584 B |
+| `b.ToUtf8Bytes()` | 4.92 μs | 4,560 B |
+| `b.TryEncodeToUtf8(buf, out n)` | 4.28 μs | 0 B |
+
+`ToUtf8Bytes()` skips the intermediate string, so on a Stringlet it is as fast or faster and allocates less than going
+through `ToString()`. `TryEncodeToUtf8` is within a few nanoseconds of calling `Encoding` on the span directly. A
+builder's `ToUtf8Bytes()` takes a little longer than `GetBytes(ToString())` but allocates about a third as much, and
+`TryEncodeToUtf8` matches it without allocating. Same environment as [Benchmarks](#benchmarks), `Utf8Benchmarks` and
+`BuilderUtf8Benchmarks` in the benchmark project.
+
 ## Interop
 
 Stringlet converts implicitly to `ReadOnlySpan<char>`, and implements `IFormattable` (and `ISpanFormattable` on
-net6.0+), so interpolation like `$"{s}"` writes the characters without creating a string. A `System.Text.Json`
-converter is included on net6.0+ (a null Stringlet serializes as `null`).
+net6.0+, `IUtf8SpanFormattable` on net8.0+; see [UTF-8 output](#utf-8-output)), so interpolation like `$"{s}"` writes
+the characters without creating a string. A `System.Text.Json` converter is included on net6.0+ (a null Stringlet
+serializes as `null`).
 
 | BCL call (net6.0+) | Works as |
 |---|---|

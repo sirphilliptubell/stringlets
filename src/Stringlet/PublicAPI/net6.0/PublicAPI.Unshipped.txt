@@ -657,3 +657,15 @@ static Stringlets.StringletCollectionExtensions.GetValueOrDefault<TValue>(this S
 static Stringlets.StringletCollectionExtensions.TryGetValue<TValue>(this System.Collections.Concurrent.ConcurrentDictionary<string!, TValue>! dictionary, Stringlets.Stringlet key, out TValue value) -> bool
 static Stringlets.StringletCollectionExtensions.TryGetValue<TValue>(this System.Collections.Generic.Dictionary<string!, TValue>! dictionary, Stringlets.Stringlet key, out TValue value) -> bool
 static Stringlets.StringletCollectionExtensions.TryGetValue<TValue>(this System.Collections.Generic.IReadOnlyDictionary<string!, TValue>! dictionary, Stringlets.Stringlet key, out TValue value) -> bool
+Stringlets.Stringlet.GetUtf8ByteCount() -> int
+Stringlets.Stringlet.TryEncodeToUtf8(System.Span<byte> destination, out int bytesWritten) -> bool
+Stringlets.Stringlet.EncodeToUtf8(System.Span<byte> destination) -> int
+Stringlets.Stringlet.ToUtf8Bytes() -> byte[]!
+Stringlets.StringletBuilder.GetUtf8ByteCount() -> int
+Stringlets.StringletBuilder.TryEncodeToUtf8(System.Span<byte> destination, out int bytesWritten) -> bool
+Stringlets.StringletBuilder.EncodeToUtf8(System.Span<byte> destination) -> int
+Stringlets.StringletBuilder.ToUtf8Bytes() -> byte[]!
+Stringlets.ValueStringletBuilder.GetUtf8ByteCount() -> int
+Stringlets.ValueStringletBuilder.TryEncodeToUtf8(scoped System.Span<byte> destination, out int bytesWritten) -> bool
+Stringlets.ValueStringletBuilder.EncodeToUtf8(scoped System.Span<byte> destination) -> int
+Stringlets.ValueStringletBuilder.ToUtf8Bytes() -> byte[]!
