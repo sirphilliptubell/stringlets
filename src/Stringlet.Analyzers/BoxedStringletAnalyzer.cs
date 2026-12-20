@@ -72,41 +72,6 @@ public sealed class BoxedStringletAnalyzer : DiagnosticAnalyzer
     }
 }
 
-internal static class KnownTypes
-{
-    public const string Stringlet = "Stringlets.Stringlet";
-
-    /// <summary>
-    /// The Stringlet types in scope: the package's <c>Stringlets.Stringlet</c>, plus the copy Stringlets.Embedded
-    /// compiled into this project under the namespace its MSBuild targets expose.
-    /// </summary>
-    public static ImmutableArray<INamedTypeSymbol> Stringlets(Compilation compilation, AnalyzerConfigOptions globalOptions)
-    {
-        var builder = ImmutableArray.CreateBuilder<INamedTypeSymbol>();
-        Add(Stringlet);
-        if (globalOptions.TryGetValue("build_property.StringletEffectiveNamespace", out string? ns) && !string.IsNullOrWhiteSpace(ns))
-        {
-            Add(ns.Trim() + ".Stringlet");
-        }
-
-        return builder.ToImmutable();
-
-        void Add(string metadataName)
-        {
-            foreach (INamedTypeSymbol type in compilation.GetTypesByMetadataName(metadataName))
-            {
-                if (compilation.IsSymbolAccessibleWithin(type, compilation.Assembly) && !builder.Contains(type, SymbolEqualityComparer.Default))
-                {
-                    builder.Add(type);
-                }
-            }
-        }
-    }
-
-    public static bool IsStringlet(ITypeSymbol? type, ImmutableArray<INamedTypeSymbol> stringlets) =>
-        type is not null && stringlets.Contains((type as INamedTypeSymbol)!, SymbolEqualityComparer.Default);
-}
-
 internal static class SpanOverloads
 {
     /// <summary>True when the method group has an overload identical except for <c>ReadOnlySpan&lt;char&gt;</c> at <paramref name="ordinal"/> (plus optional trailing parameters).</summary>

@@ -101,16 +101,5 @@ public sealed class AsSpanCodeFixProvider : CodeFixProvider
 
     private static SyntaxNode Wrap(SyntaxNode root, IReadOnlyCollection<ArgumentSyntax> arguments) =>
         root.ReplaceNodes(arguments, (original, _) =>
-        {
-            ExpressionSyntax expression = original.Expression.WithoutTrivia();
-            if (expression is not (IdentifierNameSyntax or MemberAccessExpressionSyntax or InvocationExpressionSyntax
-                or ElementAccessExpressionSyntax or ParenthesizedExpressionSyntax or ThisExpressionSyntax or LiteralExpressionSyntax))
-            {
-                expression = SyntaxFactory.ParenthesizedExpression(expression);
-            }
-
-            ExpressionSyntax asSpan = SyntaxFactory.InvocationExpression(
-                SyntaxFactory.MemberAccessExpression(SyntaxKind.SimpleMemberAccessExpression, expression, SyntaxFactory.IdentifierName("AsSpan")));
-            return original.WithExpression(asSpan.WithTriviaFrom(original.Expression));
-        });
+            original.WithExpression(StringletConversions.AsSpan(original.Expression).WithTriviaFrom(original.Expression)));
 }

@@ -6,3 +6,5 @@
 Rule ID | Category | Severity | Notes
 --------|----------|----------|-------
 STRINGLET001 | Performance | Warning | BoxedStringletAnalyzer
+STRINGLET002 | Performance | Info | NeedlessToStringAnalyzer
+STRINGLET003 | Usage | Info | IgnoredFormatAnalyzer

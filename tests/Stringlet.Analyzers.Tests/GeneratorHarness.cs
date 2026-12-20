@@ -87,7 +87,7 @@ public static class GeneratorHarness
             .Select(p => (MetadataReference)MetadataReference.CreateFromFile(p))
             .ToImmutableArray();
 
-    private static IEnumerable<MetadataReference> References(Target target)
+    internal static IEnumerable<MetadataReference> References(Target target)
     {
         string refs = Path.Combine(AppContext.BaseDirectory, "refs");
         return target switch

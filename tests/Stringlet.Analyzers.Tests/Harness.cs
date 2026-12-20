@@ -38,22 +38,47 @@ internal static class Harness
         return project.AddDocument("Test.cs", Usings + body);
     }
 
-    public static async Task<(ImmutableArray<Diagnostic> Analyzer, ImmutableArray<Diagnostic> Errors)> DiagnoseAsync(Document document)
+    /// <summary>Runs <paramref name="analyzer"/> (STRINGLET001's by default) and returns its diagnostics and the compiler errors.</summary>
+    public static async Task<(ImmutableArray<Diagnostic> Analyzer, ImmutableArray<Diagnostic> Errors)> DiagnoseAsync(Document document, DiagnosticAnalyzer? analyzer = null)
     {
         Compilation compilation = (await document.Project.GetCompilationAsync())!;
-        ImmutableArray<Diagnostic> analyzer = await compilation
-            .WithAnalyzers(ImmutableArray.Create<DiagnosticAnalyzer>(new BoxedStringletAnalyzer()))
+        ImmutableArray<Diagnostic> diagnostics = await compilation
+            .WithAnalyzers(ImmutableArray.Create(analyzer ?? new BoxedStringletAnalyzer()), document.Project.AnalyzerOptions)
             .GetAnalyzerDiagnosticsAsync();
         ImmutableArray<Diagnostic> errors = compilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error).ToImmutableArray();
-        return (analyzer, errors);
+        return (diagnostics, errors);
+    }
+
+    /// <summary>
+    /// A document whose project compiles Stringlet the way Stringlets.Embedded does, under <c>MyCsv.Text</c>, for
+    /// <paramref name="target"/>; <paramref name="source"/> is the whole file and should import <c>MyCsv.Text</c>.
+    /// </summary>
+    public static Document CreateEmbeddedDocument(string source, GeneratorHarness.Target target = GeneratorHarness.Target.Net10)
+    {
+        GeneratorHarness.Result generated = GeneratorHarness.Run(source, GeneratorHarness.Props(("StringletEffectiveNamespace", "MyCsv.Text")), target);
+        var workspace = new AdhocWorkspace();
+        Project project = workspace.AddProject("MyCsv", LanguageNames.CSharp)
+            .WithParseOptions(new CSharpParseOptions(LanguageVersion.Latest, preprocessorSymbols: GeneratorHarness.Symbols(target)))
+            .WithCompilationOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable)
+                .WithSpecificDiagnosticOptions(new Dictionary<string, ReportDiagnostic> { ["CS1701"] = ReportDiagnostic.Suppress, ["CS1702"] = ReportDiagnostic.Suppress }))
+            .WithMetadataReferences(GeneratorHarness.References(target));
+        foreach (SyntaxTree tree in generated.Generated)
+        {
+            project = project.AddDocument(Path.GetFileName(tree.FilePath), tree.ToString()).Project;
+        }
+
+        project = project.AddAnalyzerConfigDocument(".globalconfig",
+            Microsoft.CodeAnalysis.Text.SourceText.From("is_global = true\nbuild_property.StringletEffectiveNamespace = MyCsv.Text\n"),
+            filePath: "/MyCsv/.globalconfig").Project;
+        return project.AddDocument("Use.cs", source);
     }
 
     /// <summary>Applies the single offered fix for <paramref name="diagnostic"/> and returns the fixed document (or null when none is offered).</summary>
-    public static async Task<Document?> FixAsync(Document document, Diagnostic diagnostic)
+    public static async Task<Document?> FixAsync(Document document, Diagnostic diagnostic, CodeFixProvider? provider = null)
     {
         var actions = new List<CodeAction>();
         var context = new CodeFixContext(document, diagnostic, (action, _) => actions.Add(action), CancellationToken.None);
-        await new AsSpanCodeFixProvider().RegisterCodeFixesAsync(context);
+        await (provider ?? new AsSpanCodeFixProvider()).RegisterCodeFixesAsync(context);
         if (actions.Count == 0)
         {
             return null;
