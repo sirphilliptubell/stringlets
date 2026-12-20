@@ -715,3 +715,15 @@ Stringlets.Stringlet.Split(System.Text.RegularExpressions.Regex! regex, int coun
 Stringlets.StringletRegexExtensions
 static Stringlets.StringletRegexExtensions.Count(this System.Text.RegularExpressions.Regex! regex, Stringlets.Stringlet input) -> int
 static Stringlets.StringletRegexExtensions.IsMatch(this System.Text.RegularExpressions.Regex! regex, Stringlets.Stringlet input) -> bool
+Stringlets.StringletPool
+Stringlets.StringletPool.Clear() -> void
+Stringlets.StringletPool.Count.get -> int
+Stringlets.StringletPool.GetOrAdd(Stringlets.Stringlet value) -> string!
+Stringlets.StringletPool.GetOrAdd(System.ReadOnlySpan<char> value) -> string!
+Stringlets.StringletPool.GetOrAdd(string? value) -> string!
+Stringlets.StringletPool.StringletPool() -> void
+Stringlets.StringletPool.StringletPool(System.StringComparison comparisonType) -> void
+Stringlets.StringletPool.StringletPool(int capacity, System.StringComparison comparisonType = System.StringComparison.Ordinal) -> void
+Stringlets.StringletPool.TryGetValue(Stringlets.Stringlet value, out string! actualValue) -> bool
+static Stringlets.StringletCollectionExtensions.TryGetValue(this System.Collections.Frozen.FrozenSet<string!>! set, Stringlets.Stringlet item, out string! actualValue) -> bool
+static Stringlets.StringletCollectionExtensions.TryGetValue(this System.Collections.Generic.HashSet<string!>! set, Stringlets.Stringlet item, out string! actualValue) -> bool

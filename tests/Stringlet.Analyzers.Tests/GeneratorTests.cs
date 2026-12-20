@@ -104,7 +104,7 @@ public class GeneratorTests
             "Casing", "LineEnumerable", "LineEnumerator", "RegexMatchEnumerable", "RegexMatchEnumerator", "RegexSplitEnumerable",
             "RegexSplitEnumerator", "RuneEnumerator", "SplitEnumerable", "SplitEnumerator",
             "Stringlet", "StringletBuilder", "StringletBuilderRuneEnumerator", "StringletCollectionExtensions", "StringletComparer",
-            "StringletJsonConverter", "StringletRegexExtensions", "ValueStringletBuilder",
+            "StringletJsonConverter", "StringletPool", "StringletRegexExtensions", "ValueStringletBuilder",
         });
         await Assert.That(result.Output.GetTypeByMetadataName("MyCsv.SplitArray")!.DeclaredAccessibility).IsEqualTo(Accessibility.Internal);
     }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using CsCheck;
 #if NET8_0_OR_GREATER
 using System.Collections.Frozen;
@@ -171,6 +172,70 @@ public class StringCollectionLookupTests
         await Assert.That(checks).IsGreaterThan(0);
     }
 
+#if NET8_0_OR_GREATER && !STRINGLET_NETSTANDARD
+    // The set's instance, or the exception, identified by reference rather than by value.
+    private static string Instance(Func<(bool Found, string? Value)> f) => Outcome(() =>
+    {
+        (bool found, string? value) = f();
+        return found + ":" + (value is null ? "null" : RuntimeHelpers.GetHashCode(value).ToString());
+    });
+
+    [Test]
+    public async Task SetTryGetValueMatchesStringLookups()
+    {
+        int checks = 0;
+        Cases.Sample(c =>
+        {
+            foreach ((string name, StringComparer? comparer) in Comparers)
+            {
+                var hash = new HashSet<string>(c.Keys, comparer);
+                FrozenSet<string> frozen = c.Keys.ToFrozenSet(comparer);
+                string? probe = c.Probe.Str;
+                Stringlet view = c.Probe.View;
+                Check("HashSet", Instance(() => (hash.TryGetValue(probe!, out string? v), v)), Instance(() => (hash.TryGetValue(view, out string? v), v)));
+                Check("FrozenSet", Instance(() => (frozen.TryGetValue(probe!, out string? v), v)), Instance(() => (frozen.TryGetValue(view, out string? v), v)));
+
+                void Check(string shape, string expected, string actual)
+                {
+                    if (expected != actual) throw new InvalidOperationException($"{shape}, {name}, {c.Probe}: expected {expected}, got {actual}");
+                    checks++;
+                }
+            }
+        }, iter: 300);
+        await Assert.That(checks).IsGreaterThan(0);
+    }
+
+    [Test]
+    public async Task SetTryGetValueReturnsTheSetsInstance()
+    {
+        string sat = new string('s', 1) + "at";
+        var set = new HashSet<string> { sat };
+        Stringlet slice = new("the cat sat", 8, 3);
+        await Assert.That(set.TryGetValue(slice, out string? actual)).IsTrue();
+        await Assert.That(ReferenceEquals(actual, sat)).IsTrue();
+        await Assert.That(set.ToFrozenSet().TryGetValue(slice, out string? frozenActual)).IsTrue();
+        await Assert.That(ReferenceEquals(frozenActual, sat)).IsTrue();
+    }
+
+    [Test]
+    public async Task SetTryGetValueHonorsTheComparer()
+    {
+        string sat = new string('S', 1) + "at";
+        var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { sat };
+        await Assert.That(set.TryGetValue(new Stringlet("THE SAT", 4, 3), out string? actual)).IsTrue();
+        await Assert.That(ReferenceEquals(actual, sat)).IsTrue();
+    }
+
+    [Test]
+    public async Task SetTryGetValueMissingItem()
+    {
+        var set = new HashSet<string> { "cat" };
+        await Assert.That(set.TryGetValue(new Stringlet("a dog", 2, 3), out string? actual)).IsFalse();
+        await Assert.That(actual).IsNull();
+        await Assert.That(set.ToFrozenSet().TryGetValue(new Stringlet("a dog", 2, 3), out _)).IsFalse();
+    }
+#endif
+
     [Test]
     public async Task SliceAndWholeStringFindTheKey()
     {
@@ -242,6 +307,10 @@ public class StringCollectionLookupTests
         await Assert.That(withNull.Contains(none)).IsTrue();
         await Assert.That(new HashSet<string> { "a" }.Contains(none)).IsFalse();
 #if NET8_0_OR_GREATER && !STRINGLET_NETSTANDARD
+        await Assert.That(withNull.TryGetValue(none, out string? nullInstance) && nullInstance is null).IsTrue();
+        await Assert.That(new HashSet<string> { "a" }.TryGetValue(none, out _)).IsFalse();
+#endif
+#if NET8_0_OR_GREATER && !STRINGLET_NETSTANDARD
         await Assert.That(() => dict.ToFrozenDictionary().ContainsKey(none)).Throws<ArgumentNullException>();
         await Assert.That(((IReadOnlySet<string>)withNull).Contains(none)).IsTrue();
 #endif
@@ -255,6 +324,10 @@ public class StringCollectionLookupTests
         await Assert.That(() => ((ConcurrentDictionary<string, int>)null!).ContainsKey(key)).Throws<ArgumentNullException>();
         await Assert.That(() => ((IReadOnlyDictionary<string, int>)null!).GetValueOrDefault(key)).Throws<ArgumentNullException>();
         await Assert.That(() => ((HashSet<string>)null!).Contains(key)).Throws<ArgumentNullException>();
+#if NET8_0_OR_GREATER && !STRINGLET_NETSTANDARD
+        await Assert.That(() => ((HashSet<string>)null!).TryGetValue(key, out _)).Throws<ArgumentNullException>();
+        await Assert.That(() => ((FrozenSet<string>)null!).TryGetValue(key, out _)).Throws<ArgumentNullException>();
+#endif
 #if NET8_0_OR_GREATER && !STRINGLET_NETSTANDARD
         await Assert.That(() => ((FrozenDictionary<string, int>)null!).ContainsKey(key)).Throws<ArgumentNullException>();
         await Assert.That(() => ((FrozenSet<string>)null!).Contains(key)).Throws<ArgumentNullException>();
@@ -285,7 +358,8 @@ public class StringCollectionLookupTests
         ImmutableDictionary<string, int> immutable = dict.ToImmutableDictionary();
         ImmutableHashSet<string> immutableSet = set.ToImmutableHashSet();
         all = all && sortedSet.Contains(k) && immutable.ContainsKey(k) && immutableSet.Contains(k)
-            && dict.ToFrozenDictionary().ContainsKey(k) && set.ToFrozenSet().Contains(k);
+            && dict.ToFrozenDictionary().ContainsKey(k) && set.ToFrozenSet().Contains(k)
+            && set.TryGetValue(k, out string? fromSet) && fromSet == "a" && set.ToFrozenSet().TryGetValue(k, out _);
 #endif
         await Assert.That(all).IsTrue();
     }
@@ -309,7 +383,11 @@ public class StringCollectionLookupTests
     public Task WholeStringLookupsDoNotAllocate() => AssertNoAllocation(() =>
     {
         Stringlet whole = WholeKey;
-        return Keywords.TryGetValue(whole, out int v) && Keywords.ContainsKey(whole) && KeywordSet.Contains(whole) && v == 3;
+        return Keywords.TryGetValue(whole, out int v) && Keywords.ContainsKey(whole) && KeywordSet.Contains(whole) && v == 3
+#if !STRINGLET_NETSTANDARD
+            && KeywordSet.TryGetValue(whole, out _)
+#endif
+            ;
     });
 
     [Test]
@@ -337,7 +415,8 @@ public class StringCollectionLookupTests
         {
             Stringlet slice = Query.Slice(23, 5); // "where"
             bool found = Keywords.TryGetValue(slice, out int v) && KeywordsIgnoreCase.ContainsKey(slice) && concurrent.ContainsKey(slice)
-                && frozen.GetValueOrDefault(slice) == 3 && KeywordSet.Contains(slice) && frozenSet.Contains(slice) && v == 3;
+                && frozen.GetValueOrDefault(slice) == 3 && KeywordSet.Contains(slice) && frozenSet.Contains(slice) && v == 3
+                && KeywordSet.TryGetValue(slice, out _) && frozenSet.TryGetValue(slice, out _);
             return found;
         });
     }

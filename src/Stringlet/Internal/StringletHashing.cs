@@ -91,6 +91,12 @@ internal static class StringletHashing
 
     public static int GetHashCode(string value, int start, int length) => GetHashCode(value.AsSpan(start, length));
 
+    /// <summary>True when the runtime's own span hashes, plain and by comparison, were bound (.NET Core 3.0+ runtimes).</summary>
+    internal static bool HasRuntimeSpanHashes => SelectedStrategy == Strategy.SpanApi && s_spanComparisonHasher is not null;
+
+    /// <summary>The runtime's <c>string.GetHashCode(ReadOnlySpan&lt;char&gt;, StringComparison)</c>. Only valid when <see cref="HasRuntimeSpanHashes"/>.</summary>
+    internal static int RuntimeHash(ReadOnlySpan<char> value, StringComparison comparisonType) => s_spanComparisonHasher!(value, comparisonType);
+
     public static int GetHashCode(ReadOnlySpan<char> value) => SelectedStrategy switch
     {
         Strategy.SpanApi => s_spanHasher!(value),

@@ -24,6 +24,7 @@ Targets `netstandard2.0`, `net6.0`, `net8.0`, `net10.0` and `net11.0`.
 - [Equality, hashing and dictionaries](#equality-hashing-and-dictionaries)
   - [Looking up string-keyed collections](#looking-up-string-keyed-collections)
 - [Memory retention and `Detach`](#memory-retention-and-detach)
+- [String pooling: `StringletPool`](#string-pooling-stringletpool)
 - [Building strings: `StringletBuilder`](#building-strings-stringletbuilder)
   - [`ValueStringletBuilder`](#valuestringletbuilder)
   - [Which builder?](#which-builder)
@@ -196,7 +197,10 @@ foreach (Stringlet word in query.Split(' '))
   `ConcurrentDictionary<string, T>`, `FrozenDictionary<string, T>` (net8.0 and later builds) and
   `IReadOnlyDictionary<string, T>`.
 - **Sets:** `Contains`, on `HashSet<string>`, `FrozenSet<string>` (net8.0 and later builds) and `IReadOnlySet<string>`
-  (net6.0 and later builds).
+  (net6.0 and later builds). `TryGetValue(item, out string actualValue)` returns the set's own instance, on
+  `HashSet<string>` (net6.0 and later builds; netstandard2.0 has no `HashSet<T>.TryGetValue`) and `FrozenSet<string>`
+  (net8.0 and later builds). To get one shared string per distinct token, see
+  [String pooling](#string-pooling-stringletpool).
 - **Results:** always the same as looking up `(string)key` with the collection's own comparer. The null state is
   looked up as a null string, so dictionaries throw `ArgumentNullException` for it.
 - **Other collections:** the interface overloads also cover `SortedDictionary`, `ReadOnlyDictionary`, `SortedSet` and
@@ -248,6 +252,52 @@ Console.WriteLine(small.IsWholeString);        // True
 In the debugger a Stringlet shows how much of its source it uses. For `needle` above that is
 `"needle" (6 of 1,000,006 chars from source)`, a quick hint that it may be worth detaching. Numbers use
 your current culture's digit grouping.
+
+## String pooling: `StringletPool`
+
+A parser that keeps what it reads, such as CSV headers, JSON property names or log levels stored in records, holds a
+new copy of the same text for every `ToString()`. `StringletPool` hands out one shared string per distinct value
+instead:
+
+```csharp
+var pool = new StringletPool();
+Stringlet log = "INFO started; WARN disk low; INFO done";
+
+var levels = new List<string>();
+foreach (Stringlet entry in log.Split("; "))
+{
+    levels.Add(pool.GetOrAdd(entry.Slice(0, 4)));
+}
+
+Console.WriteLine(string.Join(",", levels));             // INFO,WARN,INFO
+Console.WriteLine(ReferenceEquals(levels[0], levels[2])); // True
+Console.WriteLine(pool.Count);                           // 2
+```
+
+- **`GetOrAdd`** takes a Stringlet, a `string` or a `ReadOnlySpan<char>`, and returns the pooled string, adding one if
+  none is there. **`TryGetValue`** looks up without adding. There are also `Count` and `Clear()`.
+- **What gets stored:** a string, or a Stringlet that covers its whole string, is stored as that instance, like
+  `string.Intern`. A slice is stored as a new string holding only its characters, so the pool never keeps a large
+  source string alive.
+- **Comparison:** ordinal by default. `new StringletPool(StringComparison.OrdinalIgnoreCase)` keeps the first spelling
+  it saw: `"Content-Type"` then `"content-type"` both return `"Content-Type"`.
+- **Empty values** and the null state return `string.Empty` and aren't stored.
+- **Allocation:** a lookup that finds its value never allocates, on every target.
+- **Limits:** the pool has no size limit and is not thread-safe. Clear or replace a pool fed untrusted input, and lock
+  around a pool shared across threads. For a fixed-size, thread-safe pool, use CommunityToolkit's
+  [`StringPool`](https://learn.microsoft.com/dotnet/communitytoolkit/high-performance/stringpool) with `s.AsSpan()`.
+
+**Pooling is slower than allocating.** Creating a short string costs about 10 ns, and finding one in a table costs
+more. Use a pool when the strings are kept: the heap then holds one copy per distinct value, and the garbage collector
+has less to promote and scan. For strings used once and dropped, `ToString()` is faster.
+
+Time per token on .NET 10, for 10,000 slices of 6–24 characters with every value already pooled:
+
+| Method | 50 distinct | 5,000 distinct | Allocated |
+|---|---:|---:|---:|
+| `token.ToString()` | 9.9 ns | 10.0 ns | 52 B |
+| `pool.GetOrAdd(token)` | 24.8 ns | 29.1 ns | 0 |
+| `HashSet<string>` with a span alternate lookup (.NET 9 and later only) | 25.0 ns | 26.5 ns | 0 |
 
 ## Building strings: `StringletBuilder`
 
