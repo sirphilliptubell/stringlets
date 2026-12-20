@@ -63,6 +63,7 @@ public class ReadmeSnippetTests
             using System.Globalization;
             using System.Linq;
             using System.Text;
+            using System.Text.RegularExpressions;
             using Stringlets;
 
             public static class Snippet

@@ -29,6 +29,7 @@ Targets `netstandard2.0`, `net6.0`, `net8.0`, `net10.0` and `net11.0`.
   - [Which builder?](#which-builder)
 - [Changing case: `Casing`](#changing-case-casing)
 - [UTF-8 output](#utf-8-output)
+- [Regular expressions](#regular-expressions)
 - [Interop](#interop)
 - [Analyzer](#analyzer)
 - [Embedding Stringlet in your library](#embedding-stringlet-in-your-library)
@@ -459,6 +460,49 @@ through `ToString()`. `TryEncodeToUtf8` is within a few nanoseconds of calling `
 builder's `ToUtf8Bytes()` takes a little longer than `GetBytes(ToString())` but allocates about a third as much, and
 `TryEncodeToUtf8` matches it without allocating. Same environment as [Benchmarks](#benchmarks), `Utf8Benchmarks` and
 `BuilderUtf8Benchmarks` in the benchmark project.
+
+## Regular expressions
+
+Find matches or split by a regex, getting each result as a view over the same source string:
+
+```csharp
+var word = new Regex(@"\w+");
+var comma = new Regex(@"\s*,\s*");
+Stringlet line = new Stringlet("tags: red , green,blue;", 6, 16);
+
+foreach (Stringlet tag in line.EnumerateSplit(comma)) Console.WriteLine(tag); // red, then green, then blue
+Console.WriteLine(line.EnumerateMatches(word).Count()); // 3
+Console.WriteLine(word.IsMatch(line));                  // True
+Console.WriteLine(word.Count(line));                    // 3
+```
+
+- `EnumerateMatches(regex)` yields the matches in the order `Regex.Matches` gives them. `EnumerateSplit(regex[, count])`
+  and `Split(regex[, count])` yield the text between matches, the same pieces as .NET 9's `Regex.EnumerateSplits`.
+  Unlike `Regex.Split`, they don't insert captured groups.
+- The view is the whole input: `^`, `\A`, `\b` and lookbehinds see nothing outside it, exactly as if you had called
+  `ToString()` first. Every `RegexOptions` value works, including `RightToLeft`. A null-state view is searched as empty.
+- Both return structs implementing `IEnumerable<Stringlet>`, like `EnumerateSplit` with separators. `foreach` doesn't
+  allocate, and LINQ, fields and async methods work too.
+- `regex.IsMatch(s)` and `regex.Count(s)` work on every target. On net8.0 and later they bind to the runtime's span
+  overloads.
+- On net8.0 and later nothing is allocated per match. On netstandard2.0 and net6.0 the runtime has no span regex API,
+  so each match allocates a `Match`, but the text is still never copied.
+- There are no overloads taking a pattern string. `Regex` caches parsed patterns only for its own static methods, so
+  keep a `Regex` in a `static readonly` field, or use `[GeneratedRegex]`.
+
+Matching `\w+` and splitting on `\s*,\s*` (both compiled) in a 1,000-char slice:
+
+| | Time | Allocated |
+|---|---:|---:|
+| `regex.Matches(s.ToString())` | 22.7 μs | 54,376 B |
+| runtime `regex.EnumerateMatches(s.AsSpan())`, index and length only | 10.1 μs | 0 B |
+| `s.EnumerateMatches(regex)` | 10.8 μs | 0 B |
+| `regex.Split(s.ToString())` | 7.0 μs | 9,760 B |
+| runtime `regex.EnumerateSplits(s.AsSpan())`, ranges only | 5.2 μs | 0 B |
+| `s.EnumerateSplit(regex)` | 5.5 μs | 0 B |
+
+The runtime's span enumerators are `ref struct`s that yield positions; the Stringlet versions cost about 5–7% more and
+yield views you can keep. Same environment as [Benchmarks](#benchmarks), `RegexBenchmarks` in the benchmark project.
 
 ## Interop
 

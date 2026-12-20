@@ -689,3 +689,29 @@ Stringlets.ValueStringletBuilder.GetUtf8ByteCount() -> int
 Stringlets.ValueStringletBuilder.TryEncodeToUtf8(scoped System.Span<byte> destination, out int bytesWritten) -> bool
 Stringlets.ValueStringletBuilder.EncodeToUtf8(scoped System.Span<byte> destination) -> int
 Stringlets.ValueStringletBuilder.ToUtf8Bytes() -> byte[]!
+Stringlets.RegexMatchEnumerable
+Stringlets.RegexMatchEnumerable.GetEnumerator() -> Stringlets.RegexMatchEnumerator
+Stringlets.RegexMatchEnumerable.RegexMatchEnumerable() -> void
+Stringlets.RegexMatchEnumerator
+Stringlets.RegexMatchEnumerator.Current.get -> Stringlets.Stringlet
+Stringlets.RegexMatchEnumerator.Dispose() -> void
+Stringlets.RegexMatchEnumerator.MoveNext() -> bool
+Stringlets.RegexMatchEnumerator.RegexMatchEnumerator() -> void
+Stringlets.RegexMatchEnumerator.Reset() -> void
+Stringlets.RegexSplitEnumerable
+Stringlets.RegexSplitEnumerable.GetEnumerator() -> Stringlets.RegexSplitEnumerator
+Stringlets.RegexSplitEnumerable.RegexSplitEnumerable() -> void
+Stringlets.RegexSplitEnumerator
+Stringlets.RegexSplitEnumerator.Current.get -> Stringlets.Stringlet
+Stringlets.RegexSplitEnumerator.Dispose() -> void
+Stringlets.RegexSplitEnumerator.MoveNext() -> bool
+Stringlets.RegexSplitEnumerator.RegexSplitEnumerator() -> void
+Stringlets.RegexSplitEnumerator.Reset() -> void
+Stringlets.Stringlet.EnumerateMatches(System.Text.RegularExpressions.Regex! regex) -> Stringlets.RegexMatchEnumerable
+Stringlets.Stringlet.EnumerateSplit(System.Text.RegularExpressions.Regex! regex) -> Stringlets.RegexSplitEnumerable
+Stringlets.Stringlet.EnumerateSplit(System.Text.RegularExpressions.Regex! regex, int count) -> Stringlets.RegexSplitEnumerable
+Stringlets.Stringlet.Split(System.Text.RegularExpressions.Regex! regex) -> Stringlets.Stringlet[]!
+Stringlets.Stringlet.Split(System.Text.RegularExpressions.Regex! regex, int count) -> Stringlets.Stringlet[]!
+Stringlets.StringletRegexExtensions
+static Stringlets.StringletRegexExtensions.Count(this System.Text.RegularExpressions.Regex! regex, Stringlets.Stringlet input) -> int
+static Stringlets.StringletRegexExtensions.IsMatch(this System.Text.RegularExpressions.Regex! regex, Stringlets.Stringlet input) -> bool

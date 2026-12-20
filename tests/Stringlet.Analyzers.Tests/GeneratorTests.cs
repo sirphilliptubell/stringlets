@@ -101,9 +101,10 @@ public class GeneratorTests
             .Select(t => t.Name).Distinct().OrderBy(n => n, StringComparer.Ordinal).ToArray();
         await Assert.That(publicTypes).IsEquivalentTo(new[]
         {
-            "Casing", "LineEnumerable", "LineEnumerator", "RuneEnumerator", "SplitEnumerable", "SplitEnumerator",
+            "Casing", "LineEnumerable", "LineEnumerator", "RegexMatchEnumerable", "RegexMatchEnumerator", "RegexSplitEnumerable",
+            "RegexSplitEnumerator", "RuneEnumerator", "SplitEnumerable", "SplitEnumerator",
             "Stringlet", "StringletBuilder", "StringletBuilderRuneEnumerator", "StringletCollectionExtensions", "StringletComparer",
-            "StringletJsonConverter", "ValueStringletBuilder",
+            "StringletJsonConverter", "StringletRegexExtensions", "ValueStringletBuilder",
         });
         await Assert.That(result.Output.GetTypeByMetadataName("MyCsv.SplitArray")!.DeclaredAccessibility).IsEqualTo(Accessibility.Internal);
     }
