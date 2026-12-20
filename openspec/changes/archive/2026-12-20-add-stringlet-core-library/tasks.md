@@ -68,8 +68,8 @@
 - [x] 9.1 Add `build/` and `buildTransitive/Stringlet.targets` with the `StringletImplicitUsing` global using; verify via a sample consumer project that `Stringlet s = "x";` compiles without `using` and fails to resolve when opted out
 - [x] 9.2 Configure package metadata (ID `Stringlet`, MIT, README, icon optional, SourceLink, snupkg, XML docs); verify `dotnet pack` output contains all five TFMs, the targets files, the analyzer under `analyzers/dotnet/cs`, README, and passes `dotnet validate package` / Package Validation
 - [x] 9.3 Verify a Native AOT publish of a net10.0 sample consumer produces no warnings from Stringlet
-- [ ] 9.4 Add `.github/workflows/ci.yml` (Windows + Linux, all TFMs, net48 x86/x64 on Windows); verify it runs green on a pushed branch
-- [ ] 9.5 Add `.github/workflows/release.yml` (on `v*` tag: test, pack, NuGet Trusted Publishing via OIDC); verify with a dry-run job (`--dry-run`/pack-only) and document the one-time nuget.org trusted-publisher setup in README
+- [x] 9.4 Add `.github/workflows/ci.yml` (Windows + Linux, all TFMs, net48 x86/x64 on Windows); verify it runs green on a pushed branch (green on `main` for every push since v0.1.0: Windows and Linux jobs, net48 x86 and x64 on Windows)
+- [x] 9.5 Add `.github/workflows/release.yml` (on `v*` tag: test, pack, NuGet Trusted Publishing via OIDC); verify with a dry-run job (`--dry-run`/pack-only) and document the one-time nuget.org trusted-publisher setup in README (verified by real publishes of v0.1.0–v0.7.0 rather than a dry run; the one-time setup is documented at the top of `release.yml` instead of the README, which is also the NuGet package page)
 
 ## 10. Benchmarks and README (spec: stringlet-benchmarks)
 
@@ -81,7 +81,7 @@
 
 ## 11. Integration checks
 
-- [ ] 11.1 Run full test suite across all TFMs and both OSes in CI; verify green
+- [x] 11.1 Run full test suite across all TFMs and both OSes in CI; verify green (CI runs every test project on every target on both OSes)
 - [x] 11.2 Run `openspec validate add-stringlet-core-library --strict`; verify no errors
 
 ## Workflow follow-up
