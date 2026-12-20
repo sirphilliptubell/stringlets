@@ -33,6 +33,7 @@ Targets `netstandard2.0`, `net6.0`, `net8.0`, `net10.0` and `net11.0`.
 - [UTF-8 output](#utf-8-output)
 - [Regular expressions](#regular-expressions)
 - [Interop](#interop)
+  - [From `ReadOnlyMemory<char>`](#from-readonlymemorychar)
 - [Analyzer](#analyzer)
 - [Embedding Stringlet in your library](#embedding-stringlet-in-your-library)
 - [netstandard2.0 notes](#netstandard20-notes)
@@ -144,6 +145,7 @@ do (for example `Replace` with no match), so no-op calls never allocate.
 | `TrySplitFirst(sep, out before, out after)`, `TrySplitLast(...)` | Split once at the first or last separator, without index arithmetic. Ordinal by default. |
 | `RemovePrefix(p)`, `RemoveSuffix(s)`, `TryRemovePrefix(p, out rest)`, `TryRemoveSuffix(...)` | Remove one prefix or suffix when it is there. Ordinal by default. |
 | `Stringlet.ReadLines(...)`, `ReadLinesAsync(...)` | Read a file or `TextReader` line by line, as views over shared blocks ([Reading lines](#reading-lines)). |
+| `Stringlet.TryCreate(memory, out s)`, `Stringlet.Create(memory)` | Turn a `ReadOnlyMemory<char>` back into a view without copying when it is a region of a string ([Interop](#interop)). |
 
 ### .NET 11 members on every target
 
@@ -642,6 +644,28 @@ characters through `ToString()`:
 ```cs
 sb.Append(number); // error CS0121: ambiguous between Append(object) and Append(ReadOnlySpan<char>)
 ```
+
+### From `ReadOnlyMemory<char>`
+
+When a `ReadOnlyMemory<char>` is a region of a string (from `string.AsMemory()`, `Stringlet.AsMemory()` and many
+parsers), `Stringlet.TryCreate` gives a view over that same region without copying. It also succeeds for empty memory,
+and returns false for other memory, such as memory over a `char[]`. `Stringlet.Create` always works: it is zero-copy
+when `TryCreate` is, and copies the characters into a new string otherwise. Memory has no null state, so a null
+Stringlet comes back as empty.
+
+```csharp
+string line = "GET /index.html HTTP/1.1";
+ReadOnlyMemory<char> path = line.AsMemory(4, 11);
+Stringlet.TryCreate(path, out Stringlet view);
+Console.WriteLine(view); // /index.html
+Console.WriteLine(view.Start); // 4 (same string, no copy)
+Console.WriteLine(Stringlet.TryCreate(new[] { 'a', 'b' }.AsMemory(), out _)); // False
+Console.WriteLine(Stringlet.Create(new[] { 'a', 'b' }.AsMemory())); // ab (copied)
+```
+
+A `Microsoft.Extensions.Primitives.StringSegment` converts without a package dependency:
+`seg.HasValue ? new Stringlet(seg.Buffer, seg.Offset, seg.Length) : default`. A default segment has a null `Buffer`,
+which the constructor rejects; the check maps it to the null state instead.
 
 ## Analyzer
 

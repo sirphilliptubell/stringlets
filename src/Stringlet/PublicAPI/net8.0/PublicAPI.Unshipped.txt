@@ -753,3 +753,5 @@ Stringlets.Stringlet.TrySplitFirst(char separator, out Stringlets.Stringlet befo
 Stringlets.Stringlet.TrySplitLast(Stringlets.Stringlet separator, System.StringComparison comparisonType, out Stringlets.Stringlet before, out Stringlets.Stringlet after) -> bool
 Stringlets.Stringlet.TrySplitLast(Stringlets.Stringlet separator, out Stringlets.Stringlet before, out Stringlets.Stringlet after) -> bool
 Stringlets.Stringlet.TrySplitLast(char separator, out Stringlets.Stringlet before, out Stringlets.Stringlet after) -> bool
+static Stringlets.Stringlet.Create(System.ReadOnlyMemory<char> value) -> Stringlets.Stringlet
+static Stringlets.Stringlet.TryCreate(System.ReadOnlyMemory<char> value, out Stringlets.Stringlet result) -> bool

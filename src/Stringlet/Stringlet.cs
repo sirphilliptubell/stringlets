@@ -97,6 +97,47 @@ public readonly partial struct Stringlet : IEnumerable<char>, IEquatable<Stringl
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static Stringlet CreateUnchecked(string? value, int start, int length) => new(value, start, length, false);
 
+    /// <summary>
+    /// Tries to create a Stringlet over <paramref name="value"/> without copying: succeeds when the memory is a region of a
+    /// string (the result is a view over that same region) or when it is empty.
+    /// </summary>
+    /// <param name="value">The characters to view.</param>
+    /// <param name="result">
+    /// A view over the memory's string region; <see cref="Empty"/> for empty memory not backed by a string; otherwise the
+    /// null state.
+    /// </param>
+    /// <returns><see langword="true"/> when no copy is needed; <see langword="false"/> when the memory is non-empty and not backed by a string.</returns>
+    /// <remarks>
+    /// The view keeps its whole source string alive; see <see cref="Detach()"/>. <see cref="ReadOnlyMemory{T}"/> has no
+    /// null state, so a null Stringlet passed through <see cref="AsMemory"/> comes back as empty.
+    /// </remarks>
+    public static bool TryCreate(ReadOnlyMemory<char> value, out Stringlet result)
+    {
+        if (MemoryMarshal.TryGetString(value, out string? text, out int start, out int length))
+        {
+            result = CreateUnchecked(text, start, length);
+            return true;
+        }
+        if (value.IsEmpty)
+        {
+            result = Empty;
+            return true;
+        }
+        result = default;
+        return false;
+    }
+
+    /// <summary>
+    /// Creates a Stringlet from <paramref name="value"/>: a view over the same region without copying when
+    /// <see cref="TryCreate(ReadOnlyMemory{char}, out Stringlet)"/> succeeds, otherwise a Stringlet over a new string
+    /// holding a copy of the characters.
+    /// </summary>
+    /// <remarks>
+    /// <see cref="ReadOnlyMemory{T}"/> has no null state, so a null Stringlet passed through <see cref="AsMemory"/> comes
+    /// back as empty.
+    /// </remarks>
+    public static Stringlet Create(ReadOnlyMemory<char> value) => TryCreate(value, out Stringlet result) ? result : new Stringlet(value.Span);
+
     #endregion
 
     #region Introspection

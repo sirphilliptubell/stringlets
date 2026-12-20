@@ -94,6 +94,20 @@ public class AllocationTests
         Sink.Use(n);
     });
 
+    private static readonly char[] Chars = { 'a', 'b', 'c' };
+
+    /// <summary>Spec stringlet-interop: creating from string-backed memory, or failing on array-backed memory, allocates nothing.</summary>
+    [Test]
+    public Task CreateFromMemory() => AssertNoAllocation(() =>
+    {
+        int n = 0;
+        ReadOnlyMemory<char> memory = View.AsMemory();
+        if (Stringlet.TryCreate(memory, out Stringlet s)) n += s.Length;
+        n += Stringlet.Create(memory.Slice(3, 5)).Length;
+        if (!Stringlet.TryCreate(Chars.AsMemory(1), out s)) n += s.Length;
+        Sink.Use(n);
+    });
+
     /// <summary>Spec line-reading, "Allocation does not grow per line": same length, 10 lines versus 2,000 lines.</summary>
     [Test]
     public async Task ReadLinesAllocationDoesNotGrowPerLine()
