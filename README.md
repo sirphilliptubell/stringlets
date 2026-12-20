@@ -22,6 +22,7 @@ Targets `netstandard2.0`, `net6.0`, `net8.0`, `net10.0` and `net11.0`.
   - [.NET 11 members on every target](#net-11-members-on-every-target)
 - [Null semantics](#null-semantics)
 - [Equality, hashing and dictionaries](#equality-hashing-and-dictionaries)
+  - [Looking up string-keyed collections](#looking-up-string-keyed-collections)
 - [Memory retention and `Detach`](#memory-retention-and-detach)
 - [Building strings: `StringletBuilder`](#building-strings-stringletbuilder)
   - [`ValueStringletBuilder`](#valuestringletbuilder)
@@ -171,8 +172,62 @@ foreach (Stringlet word in "the cat and The hat".Split(' ')) counts[word] = coun
 Console.WriteLine(counts["THE"]); // 2
 ```
 
-On .NET 9 and later the comparers also support alternate lookup, so you can look up a `Dictionary<Stringlet, T>`
+On .NET 10 and later the comparers also support alternate lookup, so you can look up a `Dictionary<Stringlet, T>`
 with a `string` or `ReadOnlySpan<char>` key without creating a Stringlet.
+
+### Looking up string-keyed collections
+
+When the collection is keyed by `string` (a keyword table, a config object, another library's API), extension methods
+in namespace `Stringlets` look it up by a Stringlet directly, without `ToString()`:
+
+```csharp
+var keywords = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase) { ["select"] = 1, ["from"] = 2 };
+Stringlet query = "SELECT name FROM users";
+
+foreach (Stringlet word in query.Split(' '))
+{
+    if (keywords.TryGetValue(word, out int id)) Console.WriteLine($"{word}: {id}"); // SELECT: 1, FROM: 2
+}
+```
+
+- **Dictionaries:** `TryGetValue`, `ContainsKey` and both `GetValueOrDefault` overloads, on `Dictionary<string, T>`,
+  `ConcurrentDictionary<string, T>`, `FrozenDictionary<string, T>` (net8.0 and later builds) and
+  `IReadOnlyDictionary<string, T>`.
+- **Sets:** `Contains`, on `HashSet<string>`, `FrozenSet<string>` (net8.0 and later builds) and `IReadOnlySet<string>`
+  (net6.0 and later builds).
+- **Results:** always the same as looking up `(string)key` with the collection's own comparer. The null state is
+  looked up as a null string, so dictionaries throw `ArgumentNullException` for it.
+- **Other collections:** the interface overloads also cover `SortedDictionary`, `ReadOnlyDictionary`, `SortedSet` and
+  the immutable collections. A `Dictionary`, `HashSet`, `ConcurrentDictionary` or frozen collection held through the
+  interface is looked up as fast as through its own type.
+
+When a lookup allocates:
+
+| Key | .NET 10 and later | Earlier targets (including .NET 9 apps) |
+|---|---|---|
+| Stringlet covering its whole string | No allocation | No allocation |
+| Slice, collection with the default, ordinal or culture comparer | No allocation | Converted with `ToString()` |
+| Slice, collection with a custom comparer, or a sorted or immutable collection | Converted with `ToString()` | Converted with `ToString()` |
+
+If you control the collection and need slice lookups without allocation on every target, key it by Stringlet instead:
+`new Dictionary<Stringlet, T>(StringletComparer.Ordinal)`.
+
+Time per lookup in a 100-key `Dictionary<string, int>` on .NET 10, with slice keys of 8 and 32 chars, half of them
+hits:
+
+| Lookup | 8 chars, ordinal | 32 chars, ordinal | 8 chars, ignore case | 32 chars, ignore case | Allocated |
+|---|---:|---:|---:|---:|---:|
+| `dict.TryGetValue(slice.ToString(), …)` | 20.6 ns | 30.9 ns | 32.0 ns | 49.3 ns | 40–88 B |
+| `dict.TryGetValue(slice, …)` | 19.0 ns | 23.2 ns | 32.4 ns | 40.9 ns | 0 |
+| The same, through `IReadOnlyDictionary` | 20.2 ns | 24.8 ns | 31.7 ns | 42.1 ns | 0 |
+| A held `GetAlternateLookup<ReadOnlySpan<char>>()` | 13.8 ns | 18.6 ns | 25.9 ns | 36.5 ns | 0 |
+| `Dictionary<Stringlet, int>` | 16.1 ns | 36.4 ns | 24.6 ns | 44.4 ns | 0 |
+
+The extension methods remove the allocation and are as fast or faster than `ToString()`, and the gap grows with key
+length. Each call checks whether the dictionary's comparer supports span lookup, which costs about 5 ns. In a hot loop
+over one dictionary, hold the alternate lookup yourself to skip that check. `Dictionary<string, T>` hashes its keys
+with a faster non-randomized hash than `Stringlet.GetHashCode()`, so a string-keyed dictionary beats a Stringlet-keyed
+one on longer keys.
 
 ## Memory retention and `Detach`
 

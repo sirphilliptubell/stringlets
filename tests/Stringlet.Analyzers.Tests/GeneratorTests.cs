@@ -102,8 +102,8 @@ public class GeneratorTests
         await Assert.That(publicTypes).IsEquivalentTo(new[]
         {
             "Casing", "LineEnumerable", "LineEnumerator", "RuneEnumerator", "SplitEnumerable", "SplitEnumerator",
-            "Stringlet", "StringletBuilder", "StringletBuilderRuneEnumerator", "StringletComparer", "StringletJsonConverter",
-            "ValueStringletBuilder",
+            "Stringlet", "StringletBuilder", "StringletBuilderRuneEnumerator", "StringletCollectionExtensions", "StringletComparer",
+            "StringletJsonConverter", "ValueStringletBuilder",
         });
         await Assert.That(result.Output.GetTypeByMetadataName("MyCsv.SplitArray")!.DeclaredAccessibility).IsEqualTo(Accessibility.Internal);
     }
@@ -206,6 +206,7 @@ public class GeneratorTests
         await Assert.That(EmbeddedSource.PolyfillTypes).IsEquivalentTo(new[]
         {
             "System.Diagnostics.CodeAnalysis.DoesNotReturnAttribute",
+            "System.Diagnostics.CodeAnalysis.MaybeNullWhenAttribute",
             "System.Diagnostics.CodeAnalysis.NotNullAttribute",
             "System.Diagnostics.CodeAnalysis.NotNullIfNotNullAttribute",
             "System.Diagnostics.CodeAnalysis.NotNullWhenAttribute",
@@ -249,6 +250,7 @@ public class GeneratorTests
         {
             [AttributeUsage(AttributeTargets.Method, Inherited = false)] internal sealed class DoesNotReturnAttribute : Attribute { }
             [AttributeUsage(AttributeTargets.Parameter, Inherited = false)] internal sealed class NotNullWhenAttribute : Attribute { public NotNullWhenAttribute(bool returnValue) { } }
+            [AttributeUsage(AttributeTargets.Parameter, Inherited = false)] internal sealed class MaybeNullWhenAttribute : Attribute { public MaybeNullWhenAttribute(bool returnValue) { } }
             [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field | AttributeTargets.Parameter | AttributeTargets.ReturnValue, Inherited = false)] internal sealed class NotNullAttribute : Attribute { }
             [AttributeUsage(AttributeTargets.Parameter | AttributeTargets.Property | AttributeTargets.ReturnValue, AllowMultiple = true, Inherited = false)] internal sealed class NotNullIfNotNullAttribute : Attribute { public NotNullIfNotNullAttribute(string parameterName) { } }
         }

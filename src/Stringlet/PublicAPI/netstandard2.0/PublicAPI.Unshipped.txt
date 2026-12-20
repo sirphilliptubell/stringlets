@@ -579,3 +579,17 @@ Stringlets.ValueStringletBuilder.Append(string? value, Stringlets.Casing casing)
 Stringlets.ValueStringletBuilder.Append(Stringlets.Stringlet value, Stringlets.Casing casing) -> void
 Stringlets.ValueStringletBuilder.Insert(int index, string? value, Stringlets.Casing casing) -> void
 Stringlets.ValueStringletBuilder.Insert(int index, Stringlets.Stringlet value, Stringlets.Casing casing) -> void
+Stringlets.StringletCollectionExtensions
+static Stringlets.StringletCollectionExtensions.Contains(this System.Collections.Generic.HashSet<string!>! set, Stringlets.Stringlet item) -> bool
+static Stringlets.StringletCollectionExtensions.ContainsKey<TValue>(this System.Collections.Concurrent.ConcurrentDictionary<string!, TValue>! dictionary, Stringlets.Stringlet key) -> bool
+static Stringlets.StringletCollectionExtensions.ContainsKey<TValue>(this System.Collections.Generic.Dictionary<string!, TValue>! dictionary, Stringlets.Stringlet key) -> bool
+static Stringlets.StringletCollectionExtensions.ContainsKey<TValue>(this System.Collections.Generic.IReadOnlyDictionary<string!, TValue>! dictionary, Stringlets.Stringlet key) -> bool
+static Stringlets.StringletCollectionExtensions.GetValueOrDefault<TValue>(this System.Collections.Concurrent.ConcurrentDictionary<string!, TValue>! dictionary, Stringlets.Stringlet key) -> TValue?
+static Stringlets.StringletCollectionExtensions.GetValueOrDefault<TValue>(this System.Collections.Concurrent.ConcurrentDictionary<string!, TValue>! dictionary, Stringlets.Stringlet key, TValue defaultValue) -> TValue
+static Stringlets.StringletCollectionExtensions.GetValueOrDefault<TValue>(this System.Collections.Generic.Dictionary<string!, TValue>! dictionary, Stringlets.Stringlet key) -> TValue?
+static Stringlets.StringletCollectionExtensions.GetValueOrDefault<TValue>(this System.Collections.Generic.Dictionary<string!, TValue>! dictionary, Stringlets.Stringlet key, TValue defaultValue) -> TValue
+static Stringlets.StringletCollectionExtensions.GetValueOrDefault<TValue>(this System.Collections.Generic.IReadOnlyDictionary<string!, TValue>! dictionary, Stringlets.Stringlet key) -> TValue?
+static Stringlets.StringletCollectionExtensions.GetValueOrDefault<TValue>(this System.Collections.Generic.IReadOnlyDictionary<string!, TValue>! dictionary, Stringlets.Stringlet key, TValue defaultValue) -> TValue
+static Stringlets.StringletCollectionExtensions.TryGetValue<TValue>(this System.Collections.Concurrent.ConcurrentDictionary<string!, TValue>! dictionary, Stringlets.Stringlet key, out TValue value) -> bool
+static Stringlets.StringletCollectionExtensions.TryGetValue<TValue>(this System.Collections.Generic.Dictionary<string!, TValue>! dictionary, Stringlets.Stringlet key, out TValue value) -> bool
+static Stringlets.StringletCollectionExtensions.TryGetValue<TValue>(this System.Collections.Generic.IReadOnlyDictionary<string!, TValue>! dictionary, Stringlets.Stringlet key, out TValue value) -> bool
