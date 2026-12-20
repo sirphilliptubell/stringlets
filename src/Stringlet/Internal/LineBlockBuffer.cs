@@ -1,0 +1,134 @@
+using System;
+using System.Buffers;
+
+namespace Stringlets;
+
+/// <summary>
+/// The block logic behind <c>Stringlet.ReadLines</c> (spec: line-reading, design D1). The caller fills <see cref="Buffer"/>
+/// from a reader until <see cref="NeedsData"/> is false, then calls <see cref="Publish"/>, which turns every complete line
+/// in the buffer into one string and moves the partial last line to the front. <see cref="TryNextLine"/> then yields the
+/// lines of that string as views. Lines end at CR, LF or CRLF, as with <c>TextReader.ReadLine</c>.
+/// </summary>
+internal sealed class LineBlockBuffer : IDisposable
+{
+    private char[]? _buffer;
+    private int _capacity;
+    private int _count;
+    private bool _endOfInput;
+
+    private string? _block;
+    private int _position;
+
+    public LineBlockBuffer(int blockSize)
+    {
+        _capacity = blockSize;
+        _buffer = ArrayPool<char>.Shared.Rent(blockSize);
+    }
+
+    /// <summary>The array to read into, at <see cref="Count"/> for up to <see cref="Free"/> characters.</summary>
+    public char[] Buffer => _buffer ?? throw new ObjectDisposedException(nameof(LineBlockBuffer));
+
+    /// <summary>The number of characters read and not yet published.</summary>
+    public int Count => _count;
+
+    /// <summary>The number of characters to read next.</summary>
+    public int Free => _capacity - _count;
+
+    /// <summary>Whether the buffer still has room and the reader hasn't reported the end of its input.</summary>
+    public bool NeedsData => !_endOfInput && _count < _capacity;
+
+    /// <summary>Whether every line has been yielded.</summary>
+    public bool Finished => _endOfInput && _count == 0 && _block is null;
+
+    /// <summary>Records a read of <paramref name="charsRead"/> characters; 0 marks the end of the input.</summary>
+    public void Advance(int charsRead)
+    {
+        if (charsRead <= 0) _endOfInput = true;
+        else _count += charsRead;
+    }
+
+    /// <summary>Returns the next line of the current block, if any is left.</summary>
+    public bool TryNextLine(out Stringlet line)
+    {
+        string? block = _block;
+        if (block is null)
+        {
+            line = default;
+            return false;
+        }
+
+        int start = _position;
+        ReadOnlySpan<char> rest = block.AsSpan(start);
+        int index = rest.IndexOfAny('\r', '\n');
+        if (index < 0)
+        {
+            // Only the final block can end without a terminator, and it holds at least one character here.
+            line = Stringlet.CreateUnchecked(block, start, rest.Length);
+            _block = null;
+            return true;
+        }
+
+        line = Stringlet.CreateUnchecked(block, start, index);
+        int next = start + index + 1;
+        // A block never ends between CR and LF (see Publish), so the LF of a CRLF is always in this block.
+        if (rest[index] == '\r' && next < block.Length && block[next] == '\n') next++;
+        if (next >= block.Length) _block = null;
+        else _position = next;
+        return true;
+    }
+
+    /// <summary>
+    /// Makes the complete lines read so far into the current block, once <see cref="NeedsData"/> is false and the previous
+    /// block has been read. If the full buffer holds no complete line, doubles the buffer instead, so the caller reads more.
+    /// </summary>
+    public void Publish()
+    {
+        char[] buffer = Buffer;
+        if (_count == 0) return; // End of input with nothing pending: Finished is now true.
+
+        int blockLength;
+        if (_endOfInput)
+        {
+            blockLength = _count;
+        }
+        else
+        {
+            ReadOnlySpan<char> filled = buffer.AsSpan(0, _count);
+            int last = filled.LastIndexOfAny('\r', '\n');
+            // A CR in the last position may be the first half of a CRLF; hold it back until the next read shows.
+            if (last == _count - 1 && filled[last] == '\r') last = filled.Slice(0, last).LastIndexOfAny('\r', '\n');
+            if (last < 0)
+            {
+                Grow();
+                return;
+            }
+            blockLength = last + 1;
+        }
+
+        _block = new string(buffer, 0, blockLength);
+        _position = 0;
+        _count -= blockLength;
+        if (_count > 0) Array.Copy(buffer, blockLength, buffer, 0, _count);
+    }
+
+    private void Grow()
+    {
+        char[] old = Buffer;
+        int capacity = _capacity > int.MaxValue / 2 ? int.MaxValue : _capacity * 2;
+        if (capacity == _capacity) ThrowHelper.ThrowOutOfMemory();
+        char[] larger = ArrayPool<char>.Shared.Rent(capacity);
+        Array.Copy(old, larger, _count);
+        _buffer = larger;
+        _capacity = capacity;
+        ArrayPool<char>.Shared.Return(old);
+    }
+
+    /// <summary>Returns the buffer to the pool. Lines already yielded stay valid: they are views over their own strings.</summary>
+    public void Dispose()
+    {
+        char[]? buffer = _buffer;
+        _buffer = null;
+        _block = null;
+        if (buffer is not null) ArrayPool<char>.Shared.Return(buffer);
+    }
+}

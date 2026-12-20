@@ -25,6 +25,7 @@ Targets `netstandard2.0`, `net6.0`, `net8.0`, `net10.0` and `net11.0`.
   - [Looking up string-keyed collections](#looking-up-string-keyed-collections)
 - [Memory retention and `Detach`](#memory-retention-and-detach)
 - [String pooling: `StringletPool`](#string-pooling-stringletpool)
+- [Reading lines](#reading-lines)
 - [Building strings: `StringletBuilder`](#building-strings-stringletbuilder)
   - [`ValueStringletBuilder`](#valuestringletbuilder)
   - [Which builder?](#which-builder)
@@ -140,6 +141,7 @@ do (for example `Replace` with no match), so no-op calls never allocate.
 | `AsSpan()`, `AsMemory()` | Hand the characters to span-based APIs. |
 | `EnumerateSplit(...)`, `EnumerateLines()` | Allocation-free streaming versions of `Split` and line splitting. |
 | `Detach()`, `Detach(threshold)` | Copy a small view out of a large string so the large one can be collected. |
+| `Stringlet.ReadLines(...)`, `ReadLinesAsync(...)` | Read a file or `TextReader` line by line, as views over shared blocks ([Reading lines](#reading-lines)). |
 
 ### .NET 11 members on every target
 
@@ -298,6 +300,61 @@ Time per token on .NET 10, for 10,000 slices of 6–24 characters with every val
 | `token.ToString()` | 9.9 ns | 10.0 ns | 52 B |
 | `pool.GetOrAdd(token)` | 24.8 ns | 29.1 ns | 0 |
 | `HashSet<string>` with a span alternate lookup (.NET 9 and later only) | 25.0 ns | 26.5 ns | 0 |
+
+## Reading lines
+
+Read a file or a `TextReader` line by line, getting each line as a Stringlet. Text is read in blocks of about 32,000
+characters, each block becomes one string, and every line is a view into its block, instead of a new string per line
+as with `File.ReadLines`:
+
+```csharp
+string path = System.IO.Path.GetTempFileName();
+System.IO.File.WriteAllText(path, "INFO started\nERROR disk full\nINFO done\n");
+
+int errors = 0;
+foreach (Stringlet line in Stringlet.ReadLines(path))
+{
+    if (line.StartsWith("ERROR ", StringComparison.Ordinal)) errors++;
+}
+Console.WriteLine(errors); // 1
+
+var reader = new System.IO.StringReader("a\r\nb\n\nc");
+Console.WriteLine(Stringlet.ReadLines(reader).Count()); // 4
+System.IO.File.Delete(path);
+```
+
+- **Lines are the ones `File.ReadLines` and `TextReader.ReadLine()` give:** they end at CR, LF or CRLF, and a
+  terminator at the end of the text doesn't add an empty line. `EnumerateLines()`, which splits text already in memory,
+  also ends lines at NEL, LS, PS and FF, and yields a final empty line after a trailing terminator.
+- **Overloads:** `ReadLines(path)` and `ReadLines(path, encoding)` open the file when enumeration starts (detecting
+  the encoding from a byte order mark, UTF-8 otherwise, as `File.ReadLines` does) and close it when enumeration ends;
+  each enumeration reads the file again. `ReadLines(reader)` and `ReadLines(reader, blockSize)` read a reader you own:
+  it isn't disposed, and the result can be enumerated once.
+- **Async:** `ReadLinesAsync` has the same four overloads with a `CancellationToken`, returning
+  `IAsyncEnumerable<Stringlet>`. It is in the net6.0 and later builds only; on netstandard2.0 it would need an extra
+  package dependency.
+- **Memory retention:** a line you keep holds its whole block alive, about 64 KB. Lines you store for a long time
+  should be [detached](#memory-retention-and-detach) or [pooled](#string-pooling-stringletpool). A smaller
+  `blockSize` keeps less alive per line, at the cost of more, smaller strings. The default keeps each block off the
+  large object heap; only a line longer than the block makes a bigger one.
+
+Reading every line of a UTF-8 file and summing the line lengths, on .NET 10; time, then allocated:
+
+| Method | *Moby-Dick* (1.2 MB) | Log (200k lines, 16 MB) |
+|---|---:|---:|
+| `File.ReadLines(path)` | 2.34 ms, 2.74 MB | 26.0 ms, 36.7 MB |
+| `File.ReadAllText(path)`, then `EnumerateLines()` | 4.15 ms, 4.68 MB | 51.0 ms, 64.6 MB |
+| `Stringlet.ReadLines(path)` | 2.02 ms, 2.33 MB | 22.9 ms, 32.2 MB |
+| `File.ReadLinesAsync(path)` | 8.10 ms, 4.31 MB | 108.0 ms, 51.2 MB |
+| `Stringlet.ReadLinesAsync(path)` | 7.56 ms, 2.34 MB | 100.4 ms, 32.3 MB |
+
+`Stringlet.ReadLines` is 12–14% faster than `File.ReadLines` and allocates 12–15% less. The saving in bytes is modest
+because the characters still have to live in strings; what goes away is the per-string overhead and one object per
+line, so the garbage collector tracks one string per block instead of thousands. Reading the whole file first is
+slowest, and puts the file on the large object heap. Async reading costs about four times as much as synchronous
+reading for both, which is the cost of asynchronous file I/O rather than of splitting lines. Blocks of 8K and 16K
+characters measured the same as the default. Same environment as [Benchmarks](#benchmarks), `LineReadingBenchmarks`
+in the benchmark project.
 
 ## Building strings: `StringletBuilder`
 

@@ -727,3 +727,11 @@ Stringlets.StringletPool.StringletPool(int capacity, System.StringComparison com
 Stringlets.StringletPool.TryGetValue(Stringlets.Stringlet value, out string! actualValue) -> bool
 static Stringlets.StringletCollectionExtensions.TryGetValue(this System.Collections.Frozen.FrozenSet<string!>! set, Stringlets.Stringlet item, out string! actualValue) -> bool
 static Stringlets.StringletCollectionExtensions.TryGetValue(this System.Collections.Generic.HashSet<string!>! set, Stringlets.Stringlet item, out string! actualValue) -> bool
+static Stringlets.Stringlet.ReadLines(System.IO.TextReader! reader) -> System.Collections.Generic.IEnumerable<Stringlets.Stringlet>!
+static Stringlets.Stringlet.ReadLines(System.IO.TextReader! reader, int blockSize) -> System.Collections.Generic.IEnumerable<Stringlets.Stringlet>!
+static Stringlets.Stringlet.ReadLines(string! path) -> System.Collections.Generic.IEnumerable<Stringlets.Stringlet>!
+static Stringlets.Stringlet.ReadLines(string! path, System.Text.Encoding! encoding) -> System.Collections.Generic.IEnumerable<Stringlets.Stringlet>!
+static Stringlets.Stringlet.ReadLinesAsync(System.IO.TextReader! reader, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Stringlets.Stringlet>!
+static Stringlets.Stringlet.ReadLinesAsync(System.IO.TextReader! reader, int blockSize, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Stringlets.Stringlet>!
+static Stringlets.Stringlet.ReadLinesAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Stringlets.Stringlet>!
+static Stringlets.Stringlet.ReadLinesAsync(string! path, System.Text.Encoding! encoding, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<Stringlets.Stringlet>!

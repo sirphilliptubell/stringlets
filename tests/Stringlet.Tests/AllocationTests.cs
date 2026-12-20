@@ -75,6 +75,30 @@ public class AllocationTests
         });
     }
 
+    /// <summary>Spec line-reading, "Allocation does not grow per line": same length, 10 lines versus 2,000 lines.</summary>
+    [Test]
+    public async Task ReadLinesAllocationDoesNotGrowPerLine()
+    {
+        const int Length = 8_000;
+        static string Lines(int count)
+        {
+            int width = Length / count - 1;
+            return string.Concat(System.Linq.Enumerable.Repeat(new string('x', width) + "\n", count));
+        }
+
+        static long Measure(string text) => Allocations.Measure(() =>
+        {
+            int n = 0;
+            foreach (Stringlet line in Stringlet.ReadLines(new System.IO.StringReader(text))) n += line.Length;
+            Sink.Use(n);
+        });
+
+        string few = Lines(10), many = Lines(2_000);
+        await Assert.That(few.Length).IsEqualTo(Length);
+        await Assert.That(many.Length).IsEqualTo(Length);
+        await Assert.That(Math.Abs(Measure(few) - Measure(many))).IsLessThan(1_024);
+    }
+
     [Test]
     public Task EqualityAndHashing() => AssertNoAllocation(() =>
     {
