@@ -75,6 +75,25 @@ public class AllocationTests
         });
     }
 
+    /// <summary>Specs split-once and affix-removal: found and not-found splits and removals on a slice allocate nothing.</summary>
+    [Test]
+    public Task SplitOnceAndAffixRemoval() => AssertNoAllocation(() =>
+    {
+        int n = 0;
+        if (View.TrySplitFirst(',', out Stringlet a, out Stringlet b)) n += a.Length + b.Length;
+        if (!View.TrySplitFirst('#', out a, out b)) n += a.Length + b.Length;
+        if (View.TrySplitLast("o", out a, out b)) n += a.Length + b.Length;
+        if (!View.TrySplitLast("##", out a, out b)) n += a.Length + b.Length;
+        if (View.TrySplitFirst("QUICK", StringComparison.OrdinalIgnoreCase, out a, out b)) n += a.Length + b.Length;
+        if (View.TrySplitLast("FOX", StringComparison.OrdinalIgnoreCase, out a, out b)) n += a.Length + b.Length;
+        n += View.RemovePrefix('T').Length + View.RemoveSuffix('z').Length;
+        n += View.RemovePrefix("The ").Length + View.RemoveSuffix("lazy").Length;
+        n += View.RemovePrefix("the ", StringComparison.OrdinalIgnoreCase).Length;
+        if (View.TryRemovePrefix("The", out a)) n += a.Length;
+        if (!View.TryRemoveSuffix("##", StringComparison.OrdinalIgnoreCase, out a)) n += a.Length;
+        Sink.Use(n);
+    });
+
     /// <summary>Spec line-reading, "Allocation does not grow per line": same length, 10 lines versus 2,000 lines.</summary>
     [Test]
     public async Task ReadLinesAllocationDoesNotGrowPerLine()

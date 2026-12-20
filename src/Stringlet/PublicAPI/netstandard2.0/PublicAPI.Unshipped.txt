@@ -645,3 +645,21 @@ static Stringlets.Stringlet.ReadLines(System.IO.TextReader! reader) -> System.Co
 static Stringlets.Stringlet.ReadLines(System.IO.TextReader! reader, int blockSize) -> System.Collections.Generic.IEnumerable<Stringlets.Stringlet>!
 static Stringlets.Stringlet.ReadLines(string! path) -> System.Collections.Generic.IEnumerable<Stringlets.Stringlet>!
 static Stringlets.Stringlet.ReadLines(string! path, System.Text.Encoding! encoding) -> System.Collections.Generic.IEnumerable<Stringlets.Stringlet>!
+Stringlets.Stringlet.RemovePrefix(Stringlets.Stringlet prefix) -> Stringlets.Stringlet
+Stringlets.Stringlet.RemovePrefix(Stringlets.Stringlet prefix, System.StringComparison comparisonType) -> Stringlets.Stringlet
+Stringlets.Stringlet.RemovePrefix(char prefix) -> Stringlets.Stringlet
+Stringlets.Stringlet.RemoveSuffix(Stringlets.Stringlet suffix) -> Stringlets.Stringlet
+Stringlets.Stringlet.RemoveSuffix(Stringlets.Stringlet suffix, System.StringComparison comparisonType) -> Stringlets.Stringlet
+Stringlets.Stringlet.RemoveSuffix(char suffix) -> Stringlets.Stringlet
+Stringlets.Stringlet.TryRemovePrefix(Stringlets.Stringlet prefix, System.StringComparison comparisonType, out Stringlets.Stringlet rest) -> bool
+Stringlets.Stringlet.TryRemovePrefix(Stringlets.Stringlet prefix, out Stringlets.Stringlet rest) -> bool
+Stringlets.Stringlet.TryRemovePrefix(char prefix, out Stringlets.Stringlet rest) -> bool
+Stringlets.Stringlet.TryRemoveSuffix(Stringlets.Stringlet suffix, System.StringComparison comparisonType, out Stringlets.Stringlet rest) -> bool
+Stringlets.Stringlet.TryRemoveSuffix(Stringlets.Stringlet suffix, out Stringlets.Stringlet rest) -> bool
+Stringlets.Stringlet.TryRemoveSuffix(char suffix, out Stringlets.Stringlet rest) -> bool
+Stringlets.Stringlet.TrySplitFirst(Stringlets.Stringlet separator, System.StringComparison comparisonType, out Stringlets.Stringlet before, out Stringlets.Stringlet after) -> bool
+Stringlets.Stringlet.TrySplitFirst(Stringlets.Stringlet separator, out Stringlets.Stringlet before, out Stringlets.Stringlet after) -> bool
+Stringlets.Stringlet.TrySplitFirst(char separator, out Stringlets.Stringlet before, out Stringlets.Stringlet after) -> bool
+Stringlets.Stringlet.TrySplitLast(Stringlets.Stringlet separator, System.StringComparison comparisonType, out Stringlets.Stringlet before, out Stringlets.Stringlet after) -> bool
+Stringlets.Stringlet.TrySplitLast(Stringlets.Stringlet separator, out Stringlets.Stringlet before, out Stringlets.Stringlet after) -> bool
+Stringlets.Stringlet.TrySplitLast(char separator, out Stringlets.Stringlet before, out Stringlets.Stringlet after) -> bool

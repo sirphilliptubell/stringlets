@@ -41,38 +41,38 @@ Targets `netstandard2.0`, `net6.0`, `net8.0`, `net10.0` and `net11.0`.
 
 ## Quick start
 
-This example parses an HTTP request line the way you would with `string`, but every piece is a view into
-the original text, so nothing is copied until `ToString()` is called:
+This example parses an HTTP request line. Every piece is a view into the original text, so nothing is copied until
+`ToString()` is called:
 
 ```csharp
 string request = "GET /api/orders/42?expand=items&currency=EUR HTTP/1.1";
 Stringlet line = request;  // implicit conversion, no copy
 
-// Same method names as string, but each returns a Stringlet view, not a new string.
-var method = line.Substring(0, line.IndexOf(' '));       // Stringlet "GET"
-var target = line.Substring(method.Length + 1,
-                            line.LastIndexOf(' ') - method.Length - 1);
+// Split once at the first or last separator: both sides are Stringlet views, not new strings.
+line.TrySplitFirst(' ', out var method, out var rest);   // "GET", then the rest of the line
+rest.TrySplitLast(' ', out var target, out var version); // "/api/orders/42?expand=items&currency=EUR", "HTTP/1.1"
 
-// Slicing a slice still points into `request`.
-int q = target.IndexOf('?');
-var path = target.Substring(0, q);                        // Stringlet "/api/orders/42"
-var query = target.Substring(q + 1);                      // Stringlet "expand=items&currency=EUR"
-var orderId = path.Substring(path.LastIndexOf('/') + 1); // Stringlet "42"
+// Splitting a view still points into `request`.
+target.TrySplitFirst('?', out var path, out var query);  // "/api/orders/42", "expand=items&currency=EUR"
+path.TrySplitLast('/', out _, out var orderId);          // "42"
 
 // Compare against strings in place (ordinal).
 Console.WriteLine(method == "GET");          // True
+Console.WriteLine(version == "HTTP/1.1");    // True
 Console.WriteLine(path.StartsWith("/api/")); // True
 
 // Converts to ReadOnlySpan<char>, so span APIs take it directly.
 Console.WriteLine(int.Parse(orderId) + 1);   // 43
 
 // EnumerateSplit: yields slices one at a time, no array.
-foreach (var pair in query.EnumerateSplit('&'))           // each pair is a Stringlet
+foreach (var pair in query.EnumerateSplit('&'))
 {
-    int eq = pair.IndexOf('=');
-    if (pair.Substring(0, eq) == "currency")
-        Console.WriteLine(pair.Substring(eq + 1)); // EUR
+    if (pair.TrySplitFirst('=', out var key, out var value) && key == "currency")
+        Console.WriteLine(value); // EUR
 }
+
+// The familiar string members work too, and also return views.
+Console.WriteLine(line.Substring(0, line.IndexOf(' ')) == method); // True
 
 // Nothing was copied: same string object, "42" starts at index 16.
 Console.WriteLine(ReferenceEquals(orderId.OriginalString, request)); // True
@@ -141,6 +141,8 @@ do (for example `Replace` with no match), so no-op calls never allocate.
 | `AsSpan()`, `AsMemory()` | Hand the characters to span-based APIs. |
 | `EnumerateSplit(...)`, `EnumerateLines()` | Allocation-free streaming versions of `Split` and line splitting. |
 | `Detach()`, `Detach(threshold)` | Copy a small view out of a large string so the large one can be collected. |
+| `TrySplitFirst(sep, out before, out after)`, `TrySplitLast(...)` | Split once at the first or last separator, without index arithmetic. Ordinal by default. |
+| `RemovePrefix(p)`, `RemoveSuffix(s)`, `TryRemovePrefix(p, out rest)`, `TryRemoveSuffix(...)` | Remove one prefix or suffix when it is there. Ordinal by default. |
 | `Stringlet.ReadLines(...)`, `ReadLinesAsync(...)` | Read a file or `TextReader` line by line, as views over shared blocks ([Reading lines](#reading-lines)). |
 
 ### .NET 11 members on every target

@@ -1,0 +1,229 @@
+using System;
+using System.Runtime.CompilerServices;
+
+namespace Stringlets;
+
+// Split-once and affix-removal helpers (specs: split-once, affix-removal). These are additions beyond System.String,
+// ordinal by default, and accept only Ordinal and OrdinalIgnoreCase. Ordinal work never allocates; on netstandard2.0,
+// OrdinalIgnoreCase on a partial view goes through the runtime's string methods, as the other search members do.
+public readonly partial struct Stringlet
+{
+    #region TrySplitFirst / TrySplitLast
+
+    /// <summary>
+    /// Splits this view at the first occurrence of <paramref name="separator"/> (ordinal): <paramref name="before"/> and
+    /// <paramref name="after"/> are the views on either side of it. When it doesn't occur, returns <see langword="false"/>,
+    /// with <paramref name="before"/> this view and <paramref name="after"/> the empty view at its end.
+    /// </summary>
+    public bool TrySplitFirst(char separator, out Stringlet before, out Stringlet after) =>
+        SplitAt(AsSpan().IndexOf(separator), 1, out before, out after);
+
+    /// <summary>
+    /// Splits this view at the first occurrence of <paramref name="separator"/> (ordinal): <paramref name="before"/> and
+    /// <paramref name="after"/> are the views on either side of it. When it doesn't occur, returns <see langword="false"/>,
+    /// with <paramref name="before"/> this view and <paramref name="after"/> the empty view at its end. An empty separator
+    /// matches at the start.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="separator"/> is the null state.</exception>
+    public bool TrySplitFirst(Stringlet separator, out Stringlet before, out Stringlet after) =>
+        TrySplitFirst(separator, StringComparison.Ordinal, out before, out after);
+
+    /// <summary>
+    /// Splits this view at the first occurrence of <paramref name="separator"/>, compared with
+    /// <paramref name="comparisonType"/>, which must be <see cref="StringComparison.Ordinal"/> or
+    /// <see cref="StringComparison.OrdinalIgnoreCase"/>. See <see cref="TrySplitFirst(Stringlet, out Stringlet, out Stringlet)"/>.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="separator"/> is the null state.</exception>
+    /// <exception cref="ArgumentException"><paramref name="comparisonType"/> is not Ordinal or OrdinalIgnoreCase.</exception>
+    public bool TrySplitFirst(Stringlet separator, StringComparison comparisonType, out Stringlet before, out Stringlet after)
+    {
+        if (separator._value is null) ThrowHelper.ThrowArgumentNull(nameof(separator));
+        CheckOrdinalComparison(comparisonType);
+        int index = separator._length == 0 ? 0 : FindOrdinal(separator, comparisonType, last: false);
+        return SplitAt(index, separator._length, out before, out after);
+    }
+
+    /// <summary>
+    /// Splits this view at the last occurrence of <paramref name="separator"/> (ordinal). See
+    /// <see cref="TrySplitFirst(char, out Stringlet, out Stringlet)"/>.
+    /// </summary>
+    public bool TrySplitLast(char separator, out Stringlet before, out Stringlet after) =>
+        SplitAt(AsSpan().LastIndexOf(separator), 1, out before, out after);
+
+    /// <summary>
+    /// Splits this view at the last occurrence of <paramref name="separator"/> (ordinal). See
+    /// <see cref="TrySplitFirst(Stringlet, out Stringlet, out Stringlet)"/>. An empty separator matches at the end.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="separator"/> is the null state.</exception>
+    public bool TrySplitLast(Stringlet separator, out Stringlet before, out Stringlet after) =>
+        TrySplitLast(separator, StringComparison.Ordinal, out before, out after);
+
+    /// <summary>
+    /// Splits this view at the last occurrence of <paramref name="separator"/>, compared with
+    /// <paramref name="comparisonType"/>, which must be <see cref="StringComparison.Ordinal"/> or
+    /// <see cref="StringComparison.OrdinalIgnoreCase"/>. See <see cref="TrySplitLast(Stringlet, out Stringlet, out Stringlet)"/>.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="separator"/> is the null state.</exception>
+    /// <exception cref="ArgumentException"><paramref name="comparisonType"/> is not Ordinal or OrdinalIgnoreCase.</exception>
+    public bool TrySplitLast(Stringlet separator, StringComparison comparisonType, out Stringlet before, out Stringlet after)
+    {
+        if (separator._value is null) ThrowHelper.ThrowArgumentNull(nameof(separator));
+        CheckOrdinalComparison(comparisonType);
+        int index = separator._length == 0 ? _length : FindOrdinal(separator, comparisonType, last: true);
+        return SplitAt(index, separator._length, out before, out after);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private bool SplitAt(int index, int separatorLength, out Stringlet before, out Stringlet after)
+    {
+        if (index < 0)
+        {
+            before = this;
+            after = SliceUnchecked(_length, 0);
+            return false;
+        }
+        before = SliceUnchecked(0, index);
+        after = SliceUnchecked(index + separatorLength);
+        return true;
+    }
+
+    /// <summary>The index of a non-empty <paramref name="value"/> in this view, or -1.</summary>
+    private int FindOrdinal(Stringlet value, StringComparison comparisonType, bool last)
+    {
+        ReadOnlySpan<char> source = AsSpan();
+        if (comparisonType == StringComparison.Ordinal)
+            return last ? source.LastIndexOf(value.AsSpan()) : source.IndexOf(value.AsSpan());
+#if NET6_0_OR_GREATER
+        return last ? source.LastIndexOf(value.AsSpan(), comparisonType) : source.IndexOf(value.AsSpan(), comparisonType);
+#else
+        return last ? LastIndexOf(value, comparisonType) : IndexOf(value, comparisonType);
+#endif
+    }
+
+    #endregion
+
+    #region RemovePrefix / RemoveSuffix
+
+    /// <summary>Returns this view without its first character when that is <paramref name="prefix"/>; otherwise this view.</summary>
+    public Stringlet RemovePrefix(char prefix) => _length != 0 && _value![_start] == prefix ? SliceUnchecked(1) : this;
+
+    /// <summary>
+    /// Returns this view without <paramref name="prefix"/> when it starts with it (ordinal); otherwise this view. Only one
+    /// occurrence is removed.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="prefix"/> is the null state.</exception>
+    public Stringlet RemovePrefix(Stringlet prefix) => RemovePrefix(prefix, StringComparison.Ordinal);
+
+    /// <summary>
+    /// Returns this view without <paramref name="prefix"/> when it starts with it, compared with
+    /// <paramref name="comparisonType"/> (Ordinal or OrdinalIgnoreCase); otherwise this view.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="prefix"/> is the null state.</exception>
+    /// <exception cref="ArgumentException"><paramref name="comparisonType"/> is not Ordinal or OrdinalIgnoreCase.</exception>
+    public Stringlet RemovePrefix(Stringlet prefix, StringComparison comparisonType)
+    {
+        TryRemovePrefix(prefix, comparisonType, out Stringlet rest);
+        return rest;
+    }
+
+    /// <summary>Returns this view without its last character when that is <paramref name="suffix"/>; otherwise this view.</summary>
+    public Stringlet RemoveSuffix(char suffix) =>
+        _length != 0 && _value![_start + _length - 1] == suffix ? SliceUnchecked(0, _length - 1) : this;
+
+    /// <summary>
+    /// Returns this view without <paramref name="suffix"/> when it ends with it (ordinal); otherwise this view. Only one
+    /// occurrence is removed.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="suffix"/> is the null state.</exception>
+    public Stringlet RemoveSuffix(Stringlet suffix) => RemoveSuffix(suffix, StringComparison.Ordinal);
+
+    /// <summary>
+    /// Returns this view without <paramref name="suffix"/> when it ends with it, compared with
+    /// <paramref name="comparisonType"/> (Ordinal or OrdinalIgnoreCase); otherwise this view.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="suffix"/> is the null state.</exception>
+    /// <exception cref="ArgumentException"><paramref name="comparisonType"/> is not Ordinal or OrdinalIgnoreCase.</exception>
+    public Stringlet RemoveSuffix(Stringlet suffix, StringComparison comparisonType)
+    {
+        TryRemoveSuffix(suffix, comparisonType, out Stringlet rest);
+        return rest;
+    }
+
+    /// <summary>
+    /// Returns whether this view starts with <paramref name="prefix"/>, and sets <paramref name="rest"/> to the view without
+    /// it, or to this view when it doesn't.
+    /// </summary>
+    public bool TryRemovePrefix(char prefix, out Stringlet rest)
+    {
+        rest = RemovePrefix(prefix);
+        return rest._length != _length;
+    }
+
+    /// <summary>
+    /// Returns whether this view starts with <paramref name="prefix"/> (ordinal), and sets <paramref name="rest"/> to the
+    /// view without it, or to this view when it doesn't. An empty prefix is always present.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="prefix"/> is the null state.</exception>
+    public bool TryRemovePrefix(Stringlet prefix, out Stringlet rest) => TryRemovePrefix(prefix, StringComparison.Ordinal, out rest);
+
+    /// <summary>
+    /// Returns whether this view starts with <paramref name="prefix"/>, compared with <paramref name="comparisonType"/>
+    /// (Ordinal or OrdinalIgnoreCase), and sets <paramref name="rest"/> to the view without it, or to this view when it
+    /// doesn't.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="prefix"/> is the null state.</exception>
+    /// <exception cref="ArgumentException"><paramref name="comparisonType"/> is not Ordinal or OrdinalIgnoreCase.</exception>
+    public bool TryRemovePrefix(Stringlet prefix, StringComparison comparisonType, out Stringlet rest)
+    {
+        if (prefix._value is null) ThrowHelper.ThrowArgumentNull(nameof(prefix));
+        CheckOrdinalComparison(comparisonType);
+        bool present = comparisonType == StringComparison.Ordinal
+            ? AsSpan().StartsWith(prefix.AsSpan())
+            : StartsWith(prefix, comparisonType);
+        rest = present ? SliceUnchecked(prefix._length) : this;
+        return present;
+    }
+
+    /// <summary>
+    /// Returns whether this view ends with <paramref name="suffix"/>, and sets <paramref name="rest"/> to the view without
+    /// it, or to this view when it doesn't.
+    /// </summary>
+    public bool TryRemoveSuffix(char suffix, out Stringlet rest)
+    {
+        rest = RemoveSuffix(suffix);
+        return rest._length != _length;
+    }
+
+    /// <summary>
+    /// Returns whether this view ends with <paramref name="suffix"/> (ordinal), and sets <paramref name="rest"/> to the view
+    /// without it, or to this view when it doesn't. An empty suffix is always present.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="suffix"/> is the null state.</exception>
+    public bool TryRemoveSuffix(Stringlet suffix, out Stringlet rest) => TryRemoveSuffix(suffix, StringComparison.Ordinal, out rest);
+
+    /// <summary>
+    /// Returns whether this view ends with <paramref name="suffix"/>, compared with <paramref name="comparisonType"/>
+    /// (Ordinal or OrdinalIgnoreCase), and sets <paramref name="rest"/> to the view without it, or to this view when it
+    /// doesn't.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="suffix"/> is the null state.</exception>
+    /// <exception cref="ArgumentException"><paramref name="comparisonType"/> is not Ordinal or OrdinalIgnoreCase.</exception>
+    public bool TryRemoveSuffix(Stringlet suffix, StringComparison comparisonType, out Stringlet rest)
+    {
+        if (suffix._value is null) ThrowHelper.ThrowArgumentNull(nameof(suffix));
+        CheckOrdinalComparison(comparisonType);
+        bool present = comparisonType == StringComparison.Ordinal
+            ? AsSpan().EndsWith(suffix.AsSpan())
+            : EndsWith(suffix, comparisonType);
+        rest = present ? SliceUnchecked(0, _length - suffix._length) : this;
+        return present;
+    }
+
+    #endregion
+
+    private static void CheckOrdinalComparison(StringComparison comparisonType)
+    {
+        if (comparisonType is not (StringComparison.Ordinal or StringComparison.OrdinalIgnoreCase))
+            ThrowHelper.ThrowArgument("Only StringComparison.Ordinal and StringComparison.OrdinalIgnoreCase are supported.", nameof(comparisonType));
+    }
+}
