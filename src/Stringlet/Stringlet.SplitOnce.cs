@@ -16,6 +16,14 @@ public readonly partial struct Stringlet
     /// <paramref name="after"/> are the views on either side of it. When it doesn't occur, returns <see langword="false"/>,
     /// with <paramref name="before"/> this view and <paramref name="after"/> the empty view at its end.
     /// </summary>
+    /// <example>
+    /// <code>
+    /// Stringlet line = "key=value=x";
+    /// Console.WriteLine(line.TrySplitFirst('=', out Stringlet key, out Stringlet value)); // True
+    /// Console.WriteLine(key); // key
+    /// Console.WriteLine(value); // value=x
+    /// </code>
+    /// </example>
     public bool TrySplitFirst(char separator, out Stringlet before, out Stringlet after) =>
         SplitAt(AsSpan().IndexOf(separator), 1, out before, out after);
 
@@ -48,6 +56,14 @@ public readonly partial struct Stringlet
     /// Splits this view at the last occurrence of <paramref name="separator"/> (ordinal). See
     /// <see cref="TrySplitFirst(char, out Stringlet, out Stringlet)"/>.
     /// </summary>
+    /// <example>
+    /// <code>
+    /// Stringlet file = "archive.tar.gz";
+    /// Console.WriteLine(file.TrySplitLast('.', out Stringlet name, out Stringlet extension)); // True
+    /// Console.WriteLine(name); // archive.tar
+    /// Console.WriteLine(extension); // gz
+    /// </code>
+    /// </example>
     public bool TrySplitLast(char separator, out Stringlet before, out Stringlet after) =>
         SplitAt(AsSpan().LastIndexOf(separator), 1, out before, out after);
 
@@ -109,6 +125,12 @@ public readonly partial struct Stringlet
     /// Returns the view before the first occurrence of <paramref name="separator"/>, or this view when it doesn't occur:
     /// the <c>before</c> result of <see cref="TrySplitFirst(char, out Stringlet, out Stringlet)"/>.
     /// </summary>
+    /// <example>
+    /// <code>
+    /// Console.WriteLine("key=value".AsStringlet().Before('=')); // key
+    /// Console.WriteLine("no separator".AsStringlet().Before('=')); // no separator
+    /// </code>
+    /// </example>
     public Stringlet Before(char separator)
     {
         TrySplitFirst(separator, out Stringlet before, out _);
@@ -138,6 +160,12 @@ public readonly partial struct Stringlet
     /// Returns the view after the first occurrence of <paramref name="separator"/>, or the empty view at the end of this
     /// view when it doesn't occur: the <c>after</c> result of <see cref="TrySplitFirst(char, out Stringlet, out Stringlet)"/>.
     /// </summary>
+    /// <example>
+    /// <code>
+    /// Console.WriteLine("key=value".AsStringlet().After('=')); // value
+    /// Console.WriteLine("no separator".AsStringlet().After('=').Length); // 0
+    /// </code>
+    /// </example>
     public Stringlet After(char separator)
     {
         TrySplitFirst(separator, out _, out Stringlet after);
@@ -169,6 +197,11 @@ public readonly partial struct Stringlet
     /// Returns the view before the last occurrence of <paramref name="separator"/>, or this view when it doesn't occur:
     /// the <c>before</c> result of <see cref="TrySplitLast(char, out Stringlet, out Stringlet)"/>.
     /// </summary>
+    /// <example>
+    /// <code>
+    /// Console.WriteLine("docs/api/index.md".AsStringlet().BeforeLast('/')); // docs/api
+    /// </code>
+    /// </example>
     public Stringlet BeforeLast(char separator)
     {
         TrySplitLast(separator, out Stringlet before, out _);
@@ -198,6 +231,11 @@ public readonly partial struct Stringlet
     /// Returns the view after the last occurrence of <paramref name="separator"/>, or the empty view at the end of this
     /// view when it doesn't occur: the <c>after</c> result of <see cref="TrySplitLast(char, out Stringlet, out Stringlet)"/>.
     /// </summary>
+    /// <example>
+    /// <code>
+    /// Console.WriteLine("docs/api/index.md".AsStringlet().AfterLast('/')); // index.md
+    /// </code>
+    /// </example>
     public Stringlet AfterLast(char separator)
     {
         TrySplitLast(separator, out _, out Stringlet after);
@@ -230,6 +268,12 @@ public readonly partial struct Stringlet
     #region RemovePrefix / RemoveSuffix
 
     /// <summary>Returns this view without its first character when that is <paramref name="prefix"/>; otherwise this view.</summary>
+    /// <example>
+    /// <code>
+    /// Console.WriteLine("Bearer abc123".AsStringlet().RemovePrefix("Bearer ")); // abc123
+    /// Console.WriteLine("abc123".AsStringlet().RemovePrefix("Bearer ")); // abc123
+    /// </code>
+    /// </example>
     public Stringlet RemovePrefix(char prefix) => _length != 0 && _value![_start] == prefix ? SliceUnchecked(1) : this;
 
     /// <summary>
@@ -252,6 +296,11 @@ public readonly partial struct Stringlet
     }
 
     /// <summary>Returns this view without its last character when that is <paramref name="suffix"/>; otherwise this view.</summary>
+    /// <example>
+    /// <code>
+    /// Console.WriteLine("report.txt".AsStringlet().RemoveSuffix(".txt")); // report
+    /// </code>
+    /// </example>
     public Stringlet RemoveSuffix(char suffix) =>
         _length != 0 && _value![_start + _length - 1] == suffix ? SliceUnchecked(0, _length - 1) : this;
 
@@ -278,6 +327,12 @@ public readonly partial struct Stringlet
     /// Returns whether this view starts with <paramref name="prefix"/>, and sets <paramref name="rest"/> to the view without
     /// it, or to this view when it doesn't.
     /// </summary>
+    /// <example>
+    /// <code>
+    /// Console.WriteLine("v1.2".AsStringlet().TryRemovePrefix('v', out Stringlet version)); // True
+    /// Console.WriteLine(version); // 1.2
+    /// </code>
+    /// </example>
     public bool TryRemovePrefix(char prefix, out Stringlet rest)
     {
         rest = RemovePrefix(prefix);
@@ -313,6 +368,12 @@ public readonly partial struct Stringlet
     /// Returns whether this view ends with <paramref name="suffix"/>, and sets <paramref name="rest"/> to the view without
     /// it, or to this view when it doesn't.
     /// </summary>
+    /// <example>
+    /// <code>
+    /// Console.WriteLine("10px".AsStringlet().TryRemoveSuffix("px", out Stringlet number)); // True
+    /// Console.WriteLine(number); // 10
+    /// </code>
+    /// </example>
     public bool TryRemoveSuffix(char suffix, out Stringlet rest)
     {
         rest = RemoveSuffix(suffix);

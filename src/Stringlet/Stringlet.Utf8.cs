@@ -10,16 +10,34 @@ public readonly partial struct Stringlet
 #endif
 {
     /// <summary>Returns the number of bytes this view encodes to in UTF-8.</summary>
+    /// <example>
+    /// <code>
+    /// Console.WriteLine("héllo".AsStringlet().GetUtf8ByteCount()); // 6
+    /// </code>
+    /// </example>
     public int GetUtf8ByteCount() => Utf8Core.GetByteCount(AsSpan());
 
     /// <summary>
     /// Encodes this view as UTF-8 into <paramref name="destination"/> if it fits; otherwise returns false, sets
     /// <paramref name="bytesWritten"/> to 0 and leaves the destination unchanged.
     /// </summary>
+    /// <example>
+    /// <code>
+    /// Console.WriteLine("héllo".AsStringlet().TryEncodeToUtf8(new byte[4], out int written)); // False
+    /// Console.WriteLine("héllo".AsStringlet().TryEncodeToUtf8(new byte[8], out written)); // True
+    /// Console.WriteLine(written); // 6
+    /// </code>
+    /// </example>
     public bool TryEncodeToUtf8(Span<byte> destination, out int bytesWritten) => Utf8Core.TryEncode(AsSpan(), destination, out bytesWritten);
 
     /// <summary>Encodes this view as UTF-8 into <paramref name="destination"/> and returns the number of bytes written.</summary>
     /// <exception cref="ArgumentException"><paramref name="destination"/> is too short; it is left unchanged.</exception>
+    /// <example>
+    /// <code>
+    /// byte[] buffer = new byte[16];
+    /// Console.WriteLine("héllo".AsStringlet().EncodeToUtf8(buffer)); // 6
+    /// </code>
+    /// </example>
     public int EncodeToUtf8(Span<byte> destination)
     {
         if (!Utf8Core.TryEncode(AsSpan(), destination, out int written)) ThrowHelper.ThrowArgument("Destination is too short.", nameof(destination));
@@ -27,6 +45,11 @@ public readonly partial struct Stringlet
     }
 
     /// <summary>Encodes this view as UTF-8 into a new array of exactly the right size.</summary>
+    /// <example>
+    /// <code>
+    /// Console.WriteLine("hé".AsStringlet().ToUtf8Bytes().Length); // 3
+    /// </code>
+    /// </example>
     public byte[] ToUtf8Bytes() => Utf8Core.ToArray(AsSpan());
 
 #if NET8_0_OR_GREATER

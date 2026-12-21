@@ -16,6 +16,12 @@ public readonly partial struct Stringlet
     /// or the empty view at the end of this view when either is missing. Nested delimiters are not balanced:
     /// <c>"[a[b]c]".Between('[', ']')</c> is <c>"a[b"</c>.
     /// </summary>
+    /// <example>
+    /// <code>
+    /// Console.WriteLine("max(a, b)".AsStringlet().Between('(', ')')); // a, b
+    /// Console.WriteLine("max".AsStringlet().Between('(', ')').Length); // 0
+    /// </code>
+    /// </example>
     public Stringlet Between(char left, char right)
     {
         TryBetween(left, right, out Stringlet result);
@@ -47,6 +53,13 @@ public readonly partial struct Stringlet
     /// Returns <see langword="false"/> when either is missing; <paramref name="result"/> is always what
     /// <see cref="Between(char, char)"/> returns: the empty view at the end of this view when not found.
     /// </summary>
+    /// <example>
+    /// <code>
+    /// Stringlet html = "&lt;b&gt;bold&lt;/b&gt;";
+    /// Console.WriteLine(html.TryBetween("&lt;b&gt;", "&lt;/b&gt;", out Stringlet inner)); // True
+    /// Console.WriteLine(inner); // bold
+    /// </code>
+    /// </example>
     public bool TryBetween(char left, char right, out Stringlet result) => TryBetweenFrom(0, left, right, out result, out _);
 
     /// <summary>
@@ -123,6 +136,12 @@ public readonly partial struct Stringlet
     /// the search resumes where its <paramref name="right"/> ends, and a <paramref name="left"/> with no
     /// <paramref name="right"/> after it ends the sequence. <c>foreach</c> doesn't allocate.
     /// </summary>
+    /// <example>
+    /// <code>
+    /// Stringlet template = "Dear {title} {name},";
+    /// Console.WriteLine(string.Join(",", template.EnumerateBetween('{', '}'))); // title,name
+    /// </code>
+    /// </example>
     public BetweenEnumerable EnumerateBetween(char left, char right) => new(this, left, right);
 
     /// <summary>

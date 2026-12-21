@@ -9,6 +9,12 @@ namespace Stringlets;
 /// <see cref="Upper"/> and <see cref="Lower"/> depend on <see cref="System.Globalization.CultureInfo.CurrentCulture"/>
 /// (in Turkish, "i" uppercases to "İ"). Use the invariant or ASCII values for identifiers, keys and protocol text.
 /// </remarks>
+/// <example>
+/// <code>
+/// var builder = new StringletBuilder().Append("id: ").Append("abc", Casing.UpperInvariant);
+/// Console.WriteLine(builder); // id: ABC
+/// </code>
+/// </example>
 public enum Casing : byte
 {
     /// <summary>The text is copied as is.</summary>

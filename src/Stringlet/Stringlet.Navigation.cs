@@ -14,6 +14,12 @@ public readonly partial struct Stringlet
     /// position 0 when this view starts at the start, and the null state for the null state.
     /// </summary>
     /// <remarks>Equal Stringlets can have different surroundings; a copy made by <see cref="Detach()"/> has none.</remarks>
+    /// <example>
+    /// <code>
+    /// Stringlet two = "one two three".AsStringlet(4, 3);
+    /// Console.WriteLine(two.Preceding); // "one "
+    /// </code>
+    /// </example>
     public Stringlet Preceding
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -25,6 +31,12 @@ public readonly partial struct Stringlet
     /// the end when this view ends at the end, and the null state for the null state.
     /// </summary>
     /// <remarks>Equal Stringlets can have different surroundings; a copy made by <see cref="Detach()"/> has none.</remarks>
+    /// <example>
+    /// <code>
+    /// Stringlet two = "one two three".AsStringlet(4, 3);
+    /// Console.WriteLine(two.Following); // " three"
+    /// </code>
+    /// </example>
     public Stringlet Following
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -40,6 +52,13 @@ public readonly partial struct Stringlet
     /// which <see cref="Through"/>, <see cref="Until"/> and <see cref="GapTo"/> require. False when either is the null
     /// state, and for equal text in different string objects.
     /// </summary>
+    /// <example>
+    /// <code>
+    /// Stringlet pair = "key=value";
+    /// Console.WriteLine(pair.Before('=').SharesSourceWith(pair.After('='))); // True
+    /// Console.WriteLine(pair.SharesSourceWith("key=value".ToUpper())); // False
+    /// </code>
+    /// </example>
     public bool SharesSourceWith(Stringlet other) => _value is not null && ReferenceEquals(_value, other._value);
 
     #endregion
@@ -56,6 +75,12 @@ public readonly partial struct Stringlet
     /// from <see cref="ReadLines(System.IO.TextReader)"/> are numbered within their block, and copies (<see cref="Detach()"/>,
     /// pools, dictionaries) and the null state are on line 0.
     /// </remarks>
+    /// <example>
+    /// <code>
+    /// Stringlet text = "first\nsecond\nthird";
+    /// Console.WriteLine(text.After("second\n").GetLineIndex()); // 2
+    /// </code>
+    /// </example>
     public int GetLineIndex() => GetLinePosition().LineIndex;
 
     /// <summary>
@@ -64,6 +89,13 @@ public readonly partial struct Stringlet
     /// before this view (or since the start of the string). Add 1 to each for the one-based numbers editors show.
     /// </summary>
     /// <remarks><inheritdoc cref="GetLineIndex" path="/remarks"/></remarks>
+    /// <example>
+    /// <code>
+    /// Stringlet text = "a = 1\nb = oops";
+    /// Stringlet bad = text.Slice(text.IndexOf("oops"), 4);
+    /// Console.WriteLine(bad.GetLinePosition()); // (1, 4)
+    /// </code>
+    /// </example>
     public (int LineIndex, int ColumnIndex) GetLinePosition()
     {
         if (_value is null) return (0, 0);
@@ -96,6 +128,13 @@ public readonly partial struct Stringlet
     /// <exception cref="ArgumentNullException"><paramref name="other"/> is the null state.</exception>
     /// <exception cref="ArgumentException"><paramref name="other"/> is over a different string object.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="other"/> ends before this view starts.</exception>
+    /// <example>
+    /// <code>
+    /// Stringlet code = "if (x) { y }";
+    /// Stringlet open = code.Slice(3, 1), close = code.Slice(5, 1);
+    /// Console.WriteLine(open.Through(close)); // (x)
+    /// </code>
+    /// </example>
     public Stringlet Through(Stringlet other) => RangeOrThrow(other, RangeKind.Through);
 
     /// <summary>
@@ -104,6 +143,13 @@ public readonly partial struct Stringlet
     /// <exception cref="ArgumentNullException"><paramref name="other"/> is the null state.</exception>
     /// <exception cref="ArgumentException"><paramref name="other"/> is over a different string object.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="other"/> starts before this view starts.</exception>
+    /// <example>
+    /// <code>
+    /// Stringlet code = "if (x) { y }";
+    /// Stringlet open = code.Slice(3, 1), close = code.Slice(5, 1);
+    /// Console.WriteLine(open.Until(close)); // (x
+    /// </code>
+    /// </example>
     public Stringlet Until(Stringlet other) => RangeOrThrow(other, RangeKind.Until);
 
     /// <summary>
@@ -112,24 +158,52 @@ public readonly partial struct Stringlet
     /// <exception cref="ArgumentNullException"><paramref name="other"/> is the null state.</exception>
     /// <exception cref="ArgumentException"><paramref name="other"/> is over a different string object.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="other"/> starts before this view ends.</exception>
+    /// <example>
+    /// <code>
+    /// Stringlet pair = "name: value";
+    /// Console.WriteLine($"[{pair.Before(':').GapTo(pair.After(' '))}]"); // [: ]
+    /// </code>
+    /// </example>
     public Stringlet GapTo(Stringlet other) => RangeOrThrow(other, RangeKind.Gap);
 
     /// <summary>
     /// Like <see cref="Through"/>, but returns <see langword="false"/>, with <paramref name="result"/> the null state,
     /// instead of throwing: when either view is the null state, they are over different strings, or out of order.
     /// </summary>
+    /// <example>
+    /// <code>
+    /// Stringlet pair = "a-b";
+    /// Console.WriteLine(pair.Left(1).TryThrough(pair.Right(1), out Stringlet all)); // True
+    /// Console.WriteLine(all); // a-b
+    /// Console.WriteLine(pair.TryThrough("other", out _)); // False (not the same source string)
+    /// </code>
+    /// </example>
     public bool TryThrough(Stringlet other, out Stringlet result) => TryRange(other, RangeKind.Through, out result);
 
     /// <summary>
     /// Like <see cref="Until"/>, but returns <see langword="false"/>, with <paramref name="result"/> the null state,
     /// instead of throwing: when either view is the null state, they are over different strings, or out of order.
     /// </summary>
+    /// <example>
+    /// <code>
+    /// Stringlet pair = "a-b";
+    /// Console.WriteLine(pair.Left(1).TryUntil(pair.Right(1), out Stringlet head)); // True
+    /// Console.WriteLine(head); // a-
+    /// </code>
+    /// </example>
     public bool TryUntil(Stringlet other, out Stringlet result) => TryRange(other, RangeKind.Until, out result);
 
     /// <summary>
     /// Like <see cref="GapTo"/>, but returns <see langword="false"/>, with <paramref name="result"/> the null state,
     /// instead of throwing: when either view is the null state, they are over different strings, or out of order.
     /// </summary>
+    /// <example>
+    /// <code>
+    /// Stringlet pair = "left|right";
+    /// Console.WriteLine(pair.Before('|').TryGapTo(pair.After('|'), out Stringlet gap)); // True
+    /// Console.WriteLine(gap); // |
+    /// </code>
+    /// </example>
     public bool TryGapTo(Stringlet other, out Stringlet result) => TryRange(other, RangeKind.Gap, out result);
 
     private enum RangeKind { Through, Until, Gap }

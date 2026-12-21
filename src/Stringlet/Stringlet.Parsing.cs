@@ -27,6 +27,13 @@ public readonly partial struct Stringlet
     /// The <see cref="TryParse(out int)"/> overloads differ only by the result type, so declare it (<c>out byte n</c>, not
     /// <c>out var n</c>). The null state parses like an empty view.
     /// </remarks>
+    /// <example>
+    /// <code>
+    /// Console.WriteLine("42".AsStringlet().TryParse(out int answer)); // True
+    /// Console.WriteLine(answer); // 42
+    /// Console.WriteLine("4x".AsStringlet().TryParse(out int _)); // False
+    /// </code>
+    /// </example>
     public bool TryParse(out byte result) => TryParse(NumberStyles.Integer, out result);
 
     /// <summary>Tries to parse this view as a <see cref="byte"/> with invariant culture, without allocating.</summary>
@@ -49,6 +56,11 @@ public readonly partial struct Stringlet
     /// <summary>Parses this view as a <see cref="byte"/> with invariant culture and <see cref="NumberStyles.Integer"/>, like <c>byte.Parse(s, CultureInfo.InvariantCulture)</c>.</summary>
     /// <exception cref="FormatException">The view is not a valid integer.</exception>
     /// <exception cref="OverflowException">The value is outside the range of <see cref="byte"/>.</exception>
+    /// <example>
+    /// <code>
+    /// Console.WriteLine("255".AsStringlet().ParseByte()); // 255
+    /// </code>
+    /// </example>
     public byte ParseByte() => ParseByte(NumberStyles.Integer);
 
     /// <summary>Parses this view as a <see cref="byte"/> with invariant culture.</summary>
@@ -102,6 +114,11 @@ public readonly partial struct Stringlet
     /// <summary>Parses this view as a <see cref="sbyte"/> with invariant culture and <see cref="NumberStyles.Integer"/>, like <c>sbyte.Parse(s, CultureInfo.InvariantCulture)</c>.</summary>
     /// <exception cref="FormatException">The view is not a valid integer.</exception>
     /// <exception cref="OverflowException">The value is outside the range of <see cref="sbyte"/>.</exception>
+    /// <example>
+    /// <code>
+    /// Console.WriteLine("-8".AsStringlet().ParseSByte()); // -8
+    /// </code>
+    /// </example>
     public sbyte ParseSByte() => ParseSByte(NumberStyles.Integer);
 
     /// <summary>Parses this view as a <see cref="sbyte"/> with invariant culture.</summary>
@@ -155,6 +172,11 @@ public readonly partial struct Stringlet
     /// <summary>Parses this view as an <see cref="short"/> with invariant culture and <see cref="NumberStyles.Integer"/>, like <c>short.Parse(s, CultureInfo.InvariantCulture)</c>.</summary>
     /// <exception cref="FormatException">The view is not a valid integer.</exception>
     /// <exception cref="OverflowException">The value is outside the range of <see cref="short"/>.</exception>
+    /// <example>
+    /// <code>
+    /// Console.WriteLine("-1234".AsStringlet().ParseInt16()); // -1234
+    /// </code>
+    /// </example>
     public short ParseInt16() => ParseInt16(NumberStyles.Integer);
 
     /// <summary>Parses this view as an <see cref="short"/> with invariant culture.</summary>
@@ -208,6 +230,11 @@ public readonly partial struct Stringlet
     /// <summary>Parses this view as an <see cref="ushort"/> with invariant culture and <see cref="NumberStyles.Integer"/>, like <c>ushort.Parse(s, CultureInfo.InvariantCulture)</c>.</summary>
     /// <exception cref="FormatException">The view is not a valid integer.</exception>
     /// <exception cref="OverflowException">The value is outside the range of <see cref="ushort"/>.</exception>
+    /// <example>
+    /// <code>
+    /// Console.WriteLine("65535".AsStringlet().ParseUInt16()); // 65535
+    /// </code>
+    /// </example>
     public ushort ParseUInt16() => ParseUInt16(NumberStyles.Integer);
 
     /// <summary>Parses this view as an <see cref="ushort"/> with invariant culture.</summary>
@@ -261,6 +288,11 @@ public readonly partial struct Stringlet
     /// <summary>Parses this view as an <see cref="int"/> with invariant culture and <see cref="NumberStyles.Integer"/>, like <c>int.Parse(s, CultureInfo.InvariantCulture)</c>.</summary>
     /// <exception cref="FormatException">The view is not a valid integer.</exception>
     /// <exception cref="OverflowException">The value is outside the range of <see cref="int"/>.</exception>
+    /// <example>
+    /// <code>
+    /// Console.WriteLine("id=42".AsStringlet().After('=').ParseInt32()); // 42
+    /// </code>
+    /// </example>
     public int ParseInt32() => ParseInt32(NumberStyles.Integer);
 
     /// <summary>Parses this view as an <see cref="int"/> with invariant culture.</summary>
@@ -314,6 +346,11 @@ public readonly partial struct Stringlet
     /// <summary>Parses this view as an <see cref="uint"/> with invariant culture and <see cref="NumberStyles.Integer"/>, like <c>uint.Parse(s, CultureInfo.InvariantCulture)</c>.</summary>
     /// <exception cref="FormatException">The view is not a valid integer.</exception>
     /// <exception cref="OverflowException">The value is outside the range of <see cref="uint"/>.</exception>
+    /// <example>
+    /// <code>
+    /// Console.WriteLine("4000000000".AsStringlet().ParseUInt32()); // 4000000000
+    /// </code>
+    /// </example>
     public uint ParseUInt32() => ParseUInt32(NumberStyles.Integer);
 
     /// <summary>Parses this view as an <see cref="uint"/> with invariant culture.</summary>
@@ -367,6 +404,11 @@ public readonly partial struct Stringlet
     /// <summary>Parses this view as an <see cref="long"/> with invariant culture and <see cref="NumberStyles.Integer"/>, like <c>long.Parse(s, CultureInfo.InvariantCulture)</c>.</summary>
     /// <exception cref="FormatException">The view is not a valid integer.</exception>
     /// <exception cref="OverflowException">The value is outside the range of <see cref="long"/>.</exception>
+    /// <example>
+    /// <code>
+    /// Console.WriteLine("-9000000000".AsStringlet().ParseInt64()); // -9000000000
+    /// </code>
+    /// </example>
     public long ParseInt64() => ParseInt64(NumberStyles.Integer);
 
     /// <summary>Parses this view as an <see cref="long"/> with invariant culture.</summary>
@@ -420,6 +462,11 @@ public readonly partial struct Stringlet
     /// <summary>Parses this view as an <see cref="ulong"/> with invariant culture and <see cref="NumberStyles.Integer"/>, like <c>ulong.Parse(s, CultureInfo.InvariantCulture)</c>.</summary>
     /// <exception cref="FormatException">The view is not a valid integer.</exception>
     /// <exception cref="OverflowException">The value is outside the range of <see cref="ulong"/>.</exception>
+    /// <example>
+    /// <code>
+    /// Console.WriteLine("18000000000000000000".AsStringlet().ParseUInt64()); // 18000000000000000000
+    /// </code>
+    /// </example>
     public ulong ParseUInt64() => ParseUInt64(NumberStyles.Integer);
 
     /// <summary>Parses this view as an <see cref="ulong"/> with invariant culture.</summary>
@@ -458,6 +505,12 @@ public readonly partial struct Stringlet
 
     /// <summary>Parses this view as a <see cref="Guid"/>, accepting what <c>Guid.Parse</c> accepts (the D, N, B, P and X formats).</summary>
     /// <exception cref="FormatException">The view is not a valid GUID.</exception>
+    /// <example>
+    /// <code>
+    /// Stringlet id = "0f8fad5b-d9cb-469f-a165-70867728950e";
+    /// Console.WriteLine(id.ParseGuid() == new Guid("0f8fad5b-d9cb-469f-a165-70867728950e")); // True
+    /// </code>
+    /// </example>
     public Guid ParseGuid()
     {
 #if NET6_0_OR_GREATER

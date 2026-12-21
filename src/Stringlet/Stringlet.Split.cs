@@ -108,6 +108,12 @@ public readonly partial struct Stringlet
     #region EnumerateSplit
 
     /// <summary>Lazily splits at each <paramref name="separator"/> without allocating. Produces the same pieces as <see cref="Split(char, StringSplitOptions)"/>.</summary>
+    /// <example>
+    /// <code>
+    /// Stringlet csv = "a,b,,c";
+    /// Console.WriteLine(string.Join("|", csv.EnumerateSplit(','))); // a|b||c
+    /// </code>
+    /// </example>
     public SplitEnumerable EnumerateSplit(char separator, StringSplitOptions options = StringSplitOptions.None) =>
         EnumerateSplit(separator, int.MaxValue, options);
 

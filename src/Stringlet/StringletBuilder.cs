@@ -20,6 +20,14 @@ namespace Stringlets;
 /// <see cref="Clear"/> and <see cref="Dispose"/> return pooled buffers, so a reused builder allocates only its results.
 /// Like <see cref="System.Text.StringBuilder"/>, an instance is not thread-safe.
 /// </remarks>
+/// <example>
+/// <code>
+/// string source = "The quick brown fox";
+/// var builder = new StringletBuilder();
+/// builder.Append(source.AsStringlet(4, 5)).Append(' ').Append(source.AsStringlet(16));
+/// Console.WriteLine(builder); // quick fox
+/// </code>
+/// </example>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed partial class StringletBuilder : IDisposable
 {
@@ -246,6 +254,13 @@ public sealed partial class StringletBuilder : IDisposable
     /// Returns the text as a <see cref="Stringlet"/>. When the whole text is one piece of a referenced string, the
     /// result views that string without allocating; otherwise it views a new string.
     /// </summary>
+    /// <example>
+    /// <code>
+    /// var builder = new StringletBuilder().Append("ab").Append("cd");
+    /// Stringlet text = builder.ToStringlet();
+    /// Console.WriteLine(text); // abcd
+    /// </code>
+    /// </example>
     public Stringlet ToStringlet()
     {
         if (_count == 1 && _segments[0].Source is string s) return Stringlet.CreateUnchecked(s, _segments[0].Start, _segments[0].Length);

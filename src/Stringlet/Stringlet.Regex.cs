@@ -14,6 +14,12 @@ public readonly partial struct Stringlet
     /// match; on earlier targets each match allocates a <see cref="Match"/>, but the text is never copied.
     /// </summary>
     /// <exception cref="ArgumentNullException"><paramref name="regex"/> is null.</exception>
+    /// <example>
+    /// <code>
+    /// Stringlet text = "a1 b22 c333";
+    /// Console.WriteLine(string.Join(",", text.EnumerateMatches(new Regex(@"\d+")))); // 1,22,333
+    /// </code>
+    /// </example>
     public RegexMatchEnumerable EnumerateMatches(Regex regex)
     {
         if (regex is null) ThrowHelper.ThrowArgumentNull(nameof(regex));
@@ -250,6 +256,14 @@ public struct RegexSplitEnumerator : IEnumerator<Stringlet>
 /// <see cref="Regex.IsMatch(string)"/> and <c>Count</c> for a <see cref="Stringlet"/> input on every target. On net8.0
 /// and later the runtime's span overloads are chosen for <c>regex.IsMatch(s)</c>, with the same result.
 /// </summary>
+/// <example>
+/// <code>
+/// var digits = new Regex(@"\d+");
+/// Stringlet text = "a1 b22 c333";
+/// Console.WriteLine(digits.Count(text)); // 3
+/// Console.WriteLine(digits.IsMatch(text.Left(1))); // False
+/// </code>
+/// </example>
 public static class StringletRegexExtensions
 {
     /// <summary>Returns whether <paramref name="regex"/> matches in <paramref name="input"/>, treated as the whole input.</summary>

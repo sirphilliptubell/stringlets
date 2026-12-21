@@ -41,6 +41,17 @@ namespace Stringlets;
 /// enumeration is allowed; adding a key invalidates enumerators.
 /// </para>
 /// </remarks>
+/// <example>
+/// <code>
+/// var counts = new StringletDictionary&lt;int&gt;();
+/// Stringlet fruit = "apple,banana,apple";
+/// foreach (Stringlet word in fruit.EnumerateSplit(','))
+/// {
+///     counts[word] = counts.TryGetValue(word, out int n) ? n + 1 : 1;
+/// }
+/// Console.WriteLine(counts["apple"]); // 2
+/// </code>
+/// </example>
 [DebuggerDisplay("Count = {Count}")]
 [DebuggerTypeProxy(typeof(StringletDictionaryDebugView<>))]
 public sealed class StringletDictionary<TValue> : IDictionary<Stringlet, TValue>, IReadOnlyDictionary<Stringlet, TValue>
@@ -136,6 +147,12 @@ public sealed class StringletDictionary<TValue> : IDictionary<Stringlet, TValue>
     }
 
     /// <summary>How keys are compared: <see cref="StringComparison.Ordinal"/> or <see cref="StringComparison.OrdinalIgnoreCase"/>.</summary>
+    /// <example>
+    /// <code>
+    /// var headers = new StringletDictionary&lt;string&gt;(StringComparison.OrdinalIgnoreCase);
+    /// Console.WriteLine(headers.ComparisonType); // OrdinalIgnoreCase
+    /// </code>
+    /// </example>
     public StringComparison ComparisonType => _ignoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
 
     /// <summary>The number of keys in the dictionary.</summary>
@@ -230,6 +247,13 @@ public sealed class StringletDictionary<TValue> : IDictionary<Stringlet, TValue>
     /// the dictionary was constructed with a <c>retainedThreshold</c> and the key was copied on adding.
     /// </summary>
     /// <exception cref="ArgumentNullException"><paramref name="key"/> is the null state.</exception>
+    /// <example>
+    /// <code>
+    /// var headers = new StringletDictionary&lt;int&gt;(StringComparison.OrdinalIgnoreCase) { ["Content-Type"] = 1 };
+    /// Console.WriteLine(headers.TryGetKey("content-type", out Stringlet key)); // True
+    /// Console.WriteLine(key); // Content-Type
+    /// </code>
+    /// </example>
     public bool TryGetKey(Stringlet key, out Stringlet actualKey)
     {
         ThrowIfNull(key);

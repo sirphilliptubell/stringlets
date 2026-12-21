@@ -18,6 +18,14 @@ namespace Stringlets;
 /// <para><c>default(Stringlet)</c> is the null state: it compares equal to <see langword="null"/>, and its
 /// members behave as if it were empty instead of throwing.</para>
 /// </remarks>
+/// <example>
+/// <code>
+/// string request = "GET /index.html HTTP/1.1";
+/// Stringlet path = request.AsStringlet().After(' ').Before(' '); // a view; nothing is copied
+/// Console.WriteLine(path); // /index.html
+/// Console.WriteLine(path.Start); // 4
+/// </code>
+/// </example>
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 [StructLayout(LayoutKind.Auto)]
 public readonly partial struct Stringlet : IEnumerable<char>, IEquatable<Stringlet>, IComparable<Stringlet>, IComparable
@@ -111,6 +119,13 @@ public readonly partial struct Stringlet : IEnumerable<char>, IEquatable<Stringl
     /// The view keeps its whole source string alive; see <see cref="Detach()"/>. <see cref="ReadOnlyMemory{T}"/> has no
     /// null state, so a null Stringlet passed through <see cref="AsMemory"/> comes back as empty.
     /// </remarks>
+    /// <example>
+    /// <code>
+    /// ReadOnlyMemory&lt;char&gt; memory = "hello world".AsMemory(6);
+    /// Console.WriteLine(Stringlet.TryCreate(memory, out Stringlet world)); // True
+    /// Console.WriteLine(world); // world
+    /// </code>
+    /// </example>
     public static bool TryCreate(ReadOnlyMemory<char> value, out Stringlet result)
     {
         if (MemoryMarshal.TryGetString(value, out string? text, out int start, out int length))
@@ -150,6 +165,12 @@ public readonly partial struct Stringlet : IEnumerable<char>, IEquatable<Stringl
     }
 
     /// <summary>Gets the string this Stringlet is a view over, or <see langword="null"/> for the null state.</summary>
+    /// <example>
+    /// <code>
+    /// Stringlet world = "hello world".AsStringlet(6);
+    /// Console.WriteLine(world.OriginalString); // hello world
+    /// </code>
+    /// </example>
     public string? OriginalString
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -157,6 +178,12 @@ public readonly partial struct Stringlet : IEnumerable<char>, IEquatable<Stringl
     }
 
     /// <summary>Gets the offset of this view within <see cref="OriginalString"/>.</summary>
+    /// <example>
+    /// <code>
+    /// Stringlet world = "hello world".AsStringlet(6);
+    /// Console.WriteLine(world.Start); // 6
+    /// </code>
+    /// </example>
     public int Start
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -164,6 +191,12 @@ public readonly partial struct Stringlet : IEnumerable<char>, IEquatable<Stringl
     }
 
     /// <summary>Gets whether this is the null state (for example <c>default(Stringlet)</c>).</summary>
+    /// <example>
+    /// <code>
+    /// Console.WriteLine(default(Stringlet).IsNull); // True
+    /// Console.WriteLine("".AsStringlet().IsNull); // False
+    /// </code>
+    /// </example>
     public bool IsNull
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -171,6 +204,13 @@ public readonly partial struct Stringlet : IEnumerable<char>, IEquatable<Stringl
     }
 
     /// <summary>Gets whether this view covers the whole of <see cref="OriginalString"/>, in which case <see cref="ToString()"/> does not allocate.</summary>
+    /// <example>
+    /// <code>
+    /// Stringlet text = "abc";
+    /// Console.WriteLine(text.IsWholeString); // True
+    /// Console.WriteLine(text.Left(2).IsWholeString); // False
+    /// </code>
+    /// </example>
     public bool IsWholeString
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -268,6 +308,12 @@ public readonly partial struct Stringlet : IEnumerable<char>, IEquatable<Stringl
     /// <paramref name="count"/> characters, unlike <see cref="Slice(int, int)"/>, which throws past the end.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="count"/> is negative.</exception>
+    /// <example>
+    /// <code>
+    /// Console.WriteLine("abcde".AsStringlet().Left(2)); // ab
+    /// Console.WriteLine("abc".AsStringlet().Left(10)); // abc
+    /// </code>
+    /// </example>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Stringlet Left(int count)
     {
@@ -280,6 +326,12 @@ public readonly partial struct Stringlet : IEnumerable<char>, IEquatable<Stringl
     /// <paramref name="count"/> characters, unlike <see cref="Slice(int)"/>, which throws past the end.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="count"/> is negative.</exception>
+    /// <example>
+    /// <code>
+    /// Console.WriteLine("abcde".AsStringlet().Right(2)); // de
+    /// Console.WriteLine("abc".AsStringlet().Right(10)); // abc
+    /// </code>
+    /// </example>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Stringlet Right(int count)
     {
@@ -347,6 +399,14 @@ public readonly partial struct Stringlet : IEnumerable<char>, IEquatable<Stringl
     /// (possibly much larger) source string can be garbage collected. Returns this view unchanged when it already
     /// covers its whole source, or is the null state.
     /// </summary>
+    /// <example>
+    /// <code>
+    /// string page = new string('x', 10_000) + "id=42";
+    /// Stringlet id = page.AsStringlet().After('=').Detach(); // no longer keeps page alive
+    /// Console.WriteLine(id); // 42
+    /// Console.WriteLine(id.IsWholeString); // True
+    /// </code>
+    /// </example>
     public Stringlet Detach()
     {
         if (_value is null || _length == _value.Length) return this;

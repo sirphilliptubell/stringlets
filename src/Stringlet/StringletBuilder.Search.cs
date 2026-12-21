@@ -12,6 +12,13 @@ public sealed partial class StringletBuilder
     #region Contains / IndexOf / LastIndexOf
 
     /// <summary>Returns whether the text contains <paramref name="value"/>.</summary>
+    /// <example>
+    /// <code>
+    /// var builder = new StringletBuilder().Append("Hello, ").Append("World");
+    /// Console.WriteLine(builder.Contains("world")); // False
+    /// Console.WriteLine(builder.Contains("world", StringComparison.OrdinalIgnoreCase)); // True
+    /// </code>
+    /// </example>
     public bool Contains(char value) => IndexOf(value) >= 0;
 
     /// <summary>Returns whether the text contains <paramref name="value"/> (ordinal).</summary>
@@ -24,6 +31,13 @@ public sealed partial class StringletBuilder
     public bool Contains(Stringlet value, StringComparison comparisonType) => IndexOf(value, 0, comparisonType) >= 0;
 
     /// <summary>Returns the index of the first <paramref name="value"/> in the text, or -1.</summary>
+    /// <example>
+    /// <code>
+    /// var builder = new StringletBuilder().Append("Hello, ").Append("World");
+    /// Console.WriteLine(builder.IndexOf("o, W")); // 4
+    /// Console.WriteLine(builder.IndexOf("WORLD", StringComparison.OrdinalIgnoreCase)); // 7
+    /// </code>
+    /// </example>
     public int IndexOf(char value) => IndexOf(value, 0);
 
     /// <summary>Returns the index of the first <paramref name="value"/> at or after <paramref name="startIndex"/>, or -1.</summary>
@@ -80,6 +94,12 @@ public sealed partial class StringletBuilder
     }
 
     /// <summary>Returns the index of the last <paramref name="value"/> in the text, or -1.</summary>
+    /// <example>
+    /// <code>
+    /// var builder = new StringletBuilder().Append("Hello, ").Append("World");
+    /// Console.WriteLine(builder.LastIndexOf('o')); // 8
+    /// </code>
+    /// </example>
     public int LastIndexOf(char value) => _length == 0 ? -1 : LastIndexOf(value, _length - 1);
 
     /// <summary>Returns the index of the last <paramref name="value"/> at or before <paramref name="startIndex"/>, or -1.</summary>
@@ -141,6 +161,12 @@ public sealed partial class StringletBuilder
     /// which is culture-sensitive.
     /// </summary>
     /// <exception cref="ArgumentNullException"><paramref name="value"/> is the null state.</exception>
+    /// <example>
+    /// <code>
+    /// var builder = new StringletBuilder().Append("Content-Type: ").Append("text/plain");
+    /// Console.WriteLine(builder.StartsWith("content-type", StringComparison.OrdinalIgnoreCase)); // True
+    /// </code>
+    /// </example>
     public bool StartsWith(Stringlet value) => StartsWith(value, StringComparison.Ordinal);
 
     /// <summary>Returns whether the text starts with <paramref name="value"/>, compared with <paramref name="comparisonType"/> (Ordinal or OrdinalIgnoreCase).</summary>
@@ -157,6 +183,12 @@ public sealed partial class StringletBuilder
     /// is culture-sensitive.
     /// </summary>
     /// <exception cref="ArgumentNullException"><paramref name="value"/> is the null state.</exception>
+    /// <example>
+    /// <code>
+    /// var builder = new StringletBuilder().Append("report").Append(".TXT");
+    /// Console.WriteLine(builder.EndsWith(".txt", StringComparison.OrdinalIgnoreCase)); // True
+    /// </code>
+    /// </example>
     public bool EndsWith(Stringlet value) => EndsWith(value, StringComparison.Ordinal);
 
     /// <summary>Returns whether the text ends with <paramref name="value"/>, compared with <paramref name="comparisonType"/> (Ordinal or OrdinalIgnoreCase).</summary>

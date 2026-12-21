@@ -6,6 +6,12 @@ using System.Text.Json.Serialization;
 namespace Stringlets;
 
 /// <summary>Serializes a <see cref="Stringlet"/> as a JSON string, and the null state as JSON <c>null</c>.</summary>
+/// <example>
+/// <code>
+/// string json = System.Text.Json.JsonSerializer.Serialize(new { Name = "Ada".AsStringlet() });
+/// Console.WriteLine(json); // {"Name":"Ada"}
+/// </code>
+/// </example>
 public sealed class StringletJsonConverter : JsonConverter<Stringlet>
 {
     /// <inheritdoc />

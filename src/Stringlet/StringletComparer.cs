@@ -9,6 +9,12 @@ namespace Stringlets;
 /// Compares <see cref="Stringlet"/> values by content, mirroring <see cref="StringComparer"/>. Results match the
 /// corresponding <see cref="StringComparer"/> applied to the equivalent strings. The null state sorts before everything else.
 /// </summary>
+/// <example>
+/// <code>
+/// var names = new HashSet&lt;Stringlet&gt;(StringletComparer.OrdinalIgnoreCase) { "Ada" };
+/// Console.WriteLine(names.Contains("ADA")); // True
+/// </code>
+/// </example>
 public abstract class StringletComparer : IComparer<Stringlet>, IEqualityComparer<Stringlet>, IComparer, IEqualityComparer
 {
     private static readonly StringletComparer s_ordinal = new OrdinalStringletComparer(ignoreCase: false);

@@ -19,6 +19,14 @@ namespace Stringlets;
 /// across threads must synchronize access.
 /// </para>
 /// </remarks>
+/// <example>
+/// <code>
+/// var pool = new StringletPool();
+/// Stringlet pair = "red,red";
+/// string first = pool.GetOrAdd(pair.Before(',')), second = pool.GetOrAdd(pair.After(','));
+/// Console.WriteLine(ReferenceEquals(first, second)); // True
+/// </code>
+/// </example>
 public sealed class StringletPool
 {
     private const int DefaultCapacity = 16;

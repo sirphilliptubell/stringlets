@@ -30,3 +30,7 @@ schema: spec-driven
 #     archive:
 #       guidance:
 #         - Summarize the archive outcome before finishing
+
+rules:
+  tasks:
+    - When a change adds a public member or type, include a task to add its <example> to the XML docs (see the api-doc-examples spec); ExampleCoverageTests lists any addition still missing one.

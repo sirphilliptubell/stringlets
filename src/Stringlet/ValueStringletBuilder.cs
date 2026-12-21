@@ -18,6 +18,15 @@ namespace Stringlets;
 /// <c>using</c>: a <c>using</c> variable is read-only, so appends would go to a copy. Mutating members return
 /// <see langword="void"/> rather than the builder, because a returned copy of a struct would not see later changes.
 /// </remarks>
+/// <example>
+/// <code>
+/// var builder = new ValueStringletBuilder(stackalloc char[64]);
+/// builder.Append("id=");
+/// builder.Append(42);
+/// Console.WriteLine(builder.ToString()); // id=42
+/// builder.Dispose();
+/// </code>
+/// </example>
 public ref struct ValueStringletBuilder
 {
     private char[]? _rented;
@@ -88,6 +97,14 @@ public ref struct ValueStringletBuilder
     }
 
     /// <summary>Returns the text. Valid until the builder is next modified or disposed.</summary>
+    /// <example>
+    /// <code>
+    /// var builder = new ValueStringletBuilder(stackalloc char[16]);
+    /// builder.Append("abc");
+    /// Console.WriteLine(builder.AsSpan(1).ToString()); // bc
+    /// builder.Dispose();
+    /// </code>
+    /// </example>
     public readonly ReadOnlySpan<char> AsSpan() => _chars.Slice(0, _pos);
 
     /// <summary>Returns the text from <paramref name="start"/>. Valid until the builder is next modified or disposed.</summary>
@@ -108,17 +125,41 @@ public ref struct ValueStringletBuilder
     public override readonly string ToString() => StringFactory.FromSpan(_chars.Slice(0, _pos));
 
     /// <summary>Returns the number of bytes the text encodes to in UTF-8 (an unpaired surrogate counts as U+FFFD).</summary>
+    /// <example>
+    /// <code>
+    /// var builder = new ValueStringletBuilder(stackalloc char[16]);
+    /// builder.Append("hé");
+    /// Console.WriteLine(builder.GetUtf8ByteCount()); // 3
+    /// builder.Dispose();
+    /// </code>
+    /// </example>
     public readonly int GetUtf8ByteCount() => Utf8Core.GetByteCount(_chars.Slice(0, _pos));
 
     /// <summary>
     /// Encodes the text as UTF-8 into <paramref name="destination"/> if it fits; otherwise returns false, sets
     /// <paramref name="bytesWritten"/> to 0 and leaves the destination unchanged.
     /// </summary>
+    /// <example>
+    /// <code>
+    /// var builder = new ValueStringletBuilder(stackalloc char[16]);
+    /// builder.Append("hé");
+    /// Console.WriteLine(builder.TryEncodeToUtf8(new byte[2], out int written)); // False
+    /// builder.Dispose();
+    /// </code>
+    /// </example>
     public readonly bool TryEncodeToUtf8(scoped Span<byte> destination, out int bytesWritten) =>
         Utf8Core.TryEncode(_chars.Slice(0, _pos), destination, out bytesWritten);
 
     /// <summary>Encodes the text as UTF-8 into <paramref name="destination"/> and returns the number of bytes written.</summary>
     /// <exception cref="ArgumentException"><paramref name="destination"/> is too short; it is left unchanged.</exception>
+    /// <example>
+    /// <code>
+    /// var builder = new ValueStringletBuilder(stackalloc char[16]);
+    /// builder.Append("hé");
+    /// Console.WriteLine(builder.EncodeToUtf8(new byte[8])); // 3
+    /// builder.Dispose();
+    /// </code>
+    /// </example>
     public readonly int EncodeToUtf8(scoped Span<byte> destination)
     {
         if (!Utf8Core.TryEncode(_chars.Slice(0, _pos), destination, out int written)) ThrowHelper.ThrowArgument("Destination is too short.", nameof(destination));
@@ -126,6 +167,14 @@ public ref struct ValueStringletBuilder
     }
 
     /// <summary>Encodes the text as UTF-8 into a new array of exactly the right size.</summary>
+    /// <example>
+    /// <code>
+    /// var builder = new ValueStringletBuilder(stackalloc char[16]);
+    /// builder.Append("hé");
+    /// Console.WriteLine(builder.ToUtf8Bytes().Length); // 3
+    /// builder.Dispose();
+    /// </code>
+    /// </example>
     public readonly byte[] ToUtf8Bytes() => Utf8Core.ToArray(_chars.Slice(0, _pos));
 
     /// <summary>Returns <paramref name="length"/> characters starting at <paramref name="startIndex"/> as a new string.</summary>
@@ -136,6 +185,15 @@ public ref struct ValueStringletBuilder
     }
 
     /// <summary>Returns the text as a <see cref="Stringlet"/> over a new string.</summary>
+    /// <example>
+    /// <code>
+    /// var builder = new ValueStringletBuilder(stackalloc char[16]);
+    /// builder.Append("abc");
+    /// Stringlet text = builder.ToStringlet();
+    /// builder.Dispose();
+    /// Console.WriteLine(text); // abc
+    /// </code>
+    /// </example>
     public readonly Stringlet ToStringlet() => new(ToString());
 
     /// <summary>Returns part of the text as a <see cref="Stringlet"/> over a new string.</summary>
@@ -191,6 +249,14 @@ public ref struct ValueStringletBuilder
     #region Searching (additions beyond StringBuilder: ordinal by default, Ordinal and OrdinalIgnoreCase only)
 
     /// <summary>Returns whether the text contains <paramref name="value"/>.</summary>
+    /// <example>
+    /// <code>
+    /// var builder = new ValueStringletBuilder(stackalloc char[32]);
+    /// builder.Append("Hello, World");
+    /// Console.WriteLine(builder.Contains("world", StringComparison.OrdinalIgnoreCase)); // True
+    /// builder.Dispose();
+    /// </code>
+    /// </example>
     public readonly bool Contains(char value) => _chars.Slice(0, _pos).IndexOf(value) >= 0;
 
     /// <summary>Returns whether the text contains <paramref name="value"/> (ordinal).</summary>
@@ -203,6 +269,14 @@ public ref struct ValueStringletBuilder
     public readonly bool Contains(Stringlet value, StringComparison comparisonType) => IndexOf(value, 0, comparisonType) >= 0;
 
     /// <summary>Returns the index of the first <paramref name="value"/> in the text, or -1.</summary>
+    /// <example>
+    /// <code>
+    /// var builder = new ValueStringletBuilder(stackalloc char[32]);
+    /// builder.Append("Hello, World");
+    /// Console.WriteLine(builder.IndexOf("WORLD", StringComparison.OrdinalIgnoreCase)); // 7
+    /// builder.Dispose();
+    /// </code>
+    /// </example>
     public readonly int IndexOf(char value) => _chars.Slice(0, _pos).IndexOf(value);
 
     /// <summary>Returns the index of the first <paramref name="value"/> at or after <paramref name="startIndex"/>, or -1.</summary>
@@ -234,6 +308,14 @@ public ref struct ValueStringletBuilder
     }
 
     /// <summary>Returns the index of the last <paramref name="value"/> in the text, or -1.</summary>
+    /// <example>
+    /// <code>
+    /// var builder = new ValueStringletBuilder(stackalloc char[32]);
+    /// builder.Append("Hello, World");
+    /// Console.WriteLine(builder.LastIndexOf('o')); // 8
+    /// builder.Dispose();
+    /// </code>
+    /// </example>
     public readonly int LastIndexOf(char value) => _chars.Slice(0, _pos).LastIndexOf(value);
 
     /// <summary>Returns the index of the last <paramref name="value"/> at or before <paramref name="startIndex"/>, or -1.</summary>
@@ -266,6 +348,14 @@ public ref struct ValueStringletBuilder
 
     /// <summary>Returns whether the text starts with <paramref name="value"/> (ordinal, unlike <c>string.StartsWith(string)</c>).</summary>
     /// <exception cref="ArgumentNullException"><paramref name="value"/> is the null state.</exception>
+    /// <example>
+    /// <code>
+    /// var builder = new ValueStringletBuilder(stackalloc char[32]);
+    /// builder.Append("Hello, World");
+    /// Console.WriteLine(builder.StartsWith("HELLO", StringComparison.OrdinalIgnoreCase)); // True
+    /// builder.Dispose();
+    /// </code>
+    /// </example>
     public readonly bool StartsWith(Stringlet value) => StartsWith(value, StringComparison.Ordinal);
 
     /// <summary>Returns whether the text starts with <paramref name="value"/>, compared with <paramref name="comparisonType"/> (Ordinal or OrdinalIgnoreCase).</summary>
@@ -279,6 +369,14 @@ public ref struct ValueStringletBuilder
 
     /// <summary>Returns whether the text ends with <paramref name="value"/> (ordinal, unlike <c>string.EndsWith(string)</c>).</summary>
     /// <exception cref="ArgumentNullException"><paramref name="value"/> is the null state.</exception>
+    /// <example>
+    /// <code>
+    /// var builder = new ValueStringletBuilder(stackalloc char[32]);
+    /// builder.Append("Hello, World");
+    /// Console.WriteLine(builder.EndsWith("World")); // True
+    /// builder.Dispose();
+    /// </code>
+    /// </example>
     public readonly bool EndsWith(Stringlet value) => EndsWith(value, StringComparison.Ordinal);
 
     /// <summary>Returns whether the text ends with <paramref name="value"/>, compared with <paramref name="comparisonType"/> (Ordinal or OrdinalIgnoreCase).</summary>

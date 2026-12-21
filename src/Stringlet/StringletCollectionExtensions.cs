@@ -17,6 +17,14 @@ namespace Stringlets;
 /// alternate lookup. Otherwise the key is converted to a string first. The null state is looked up as a null string,
 /// so dictionaries throw <see cref="ArgumentNullException"/> for it and sets answer as they would for null.
 /// </summary>
+/// <example>
+/// <code>
+/// var ages = new Dictionary&lt;string, int&gt; { ["ada"] = 36 };
+/// Stringlet key = "name=ada".AsStringlet().After('=');
+/// Console.WriteLine(ages.TryGetValue(key, out int age)); // True (no string allocated for the lookup)
+/// Console.WriteLine(age); // 36
+/// </code>
+/// </example>
 public static class StringletCollectionExtensions
 {
     // Dictionary<string, TValue>

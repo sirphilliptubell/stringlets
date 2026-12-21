@@ -34,6 +34,12 @@ public readonly partial struct Stringlet
     /// <para>The sequence can be enumerated once. The reader is not disposed.</para>
     /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="reader"/> is <see langword="null"/>.</exception>
+    /// <example>
+    /// <code>
+    /// using var reader = new StringReader("one\ntwo\r\nthree");
+    /// Console.WriteLine(string.Join(",", Stringlet.ReadLines(reader))); // one,two,three
+    /// </code>
+    /// </example>
     public static IEnumerable<Stringlet> ReadLines(TextReader reader) => ReadLines(reader, DefaultReadLinesBlockSize);
 
     /// <summary>
@@ -101,6 +107,16 @@ public readonly partial struct Stringlet
     /// <remarks>Cancellation is checked before each read, through <paramref name="cancellationToken"/> and through the token
     /// passed to <c>GetAsyncEnumerator</c>.</remarks>
     /// <exception cref="ArgumentNullException"><paramref name="reader"/> is <see langword="null"/>.</exception>
+    /// <example>
+    /// <code>
+    /// var lines = new List&lt;string&gt;();
+    /// await foreach (Stringlet line in Stringlet.ReadLinesAsync(new StringReader("one\ntwo")))
+    /// {
+    ///     lines.Add(line.ToString());
+    /// }
+    /// Console.WriteLine(string.Join(",", lines)); // one,two
+    /// </code>
+    /// </example>
     public static IAsyncEnumerable<Stringlet> ReadLinesAsync(TextReader reader, CancellationToken cancellationToken = default) =>
         ReadLinesAsync(reader, DefaultReadLinesBlockSize, cancellationToken);
 
