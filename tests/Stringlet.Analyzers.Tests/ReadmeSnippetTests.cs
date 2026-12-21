@@ -10,24 +10,35 @@ using Microsoft.CodeAnalysis.CSharp;
 namespace Stringlets.Analyzers.Tests;
 
 /// <summary>
-/// Every <c>```csharp</c> block in README.md must compile against Stringlet and run; a <c>Console.WriteLine(x); // value</c>
-/// comment is an assertion on the printed value. Blocks fenced as <c>```cs</c> are deliberately non-compiling examples.
+/// Every <c>```csharp</c> block in README.md and in the guides directly under docs/ must compile against Stringlet and
+/// run; a <c>Console.WriteLine(x); // value</c> comment is an assertion on the printed value. Blocks fenced as
+/// <c>```cs</c> are deliberately non-compiling examples.
 /// </summary>
 public class ReadmeSnippetTests
 {
     private static readonly Regex Fence = new(@"^```csharp\r?\n(.*?)^```", RegexOptions.Singleline | RegexOptions.Multiline);
     private static readonly Regex Claim = new(@"^(\s*)Console\.WriteLine\((.*)\);\s*//\s*(.+?)\s*$", RegexOptions.Multiline);
 
-    public static IEnumerable<Func<(int Index, string Code)>> Snippets()
+    public static IEnumerable<Func<(string File, int Index, string Code)>> Snippets()
     {
-        string readme = File.ReadAllText(Path.Combine(FindRepoRoot(), "README.md"));
-        MatchCollection matches = Fence.Matches(readme);
-        if (matches.Count < 5) throw new InvalidOperationException("README snippets not found");
-        for (int i = 0; i < matches.Count; i++)
+        string root = FindRepoRoot();
+        var files = new List<string> { Path.Combine(root, "README.md") };
+        files.AddRange(Directory.GetFiles(Path.Combine(root, "docs"), "*.md").OrderBy(f => f, StringComparer.Ordinal));
+
+        int total = 0;
+        foreach (string file in files)
         {
-            (int, string) snippet = (i + 1, matches[i].Groups[1].Value);
-            yield return () => snippet;
+            MatchCollection matches = Fence.Matches(File.ReadAllText(file));
+            total += matches.Count;
+            for (int i = 0; i < matches.Count; i++)
+            {
+                (string, int, string) snippet = (Path.GetFileName(file), i + 1, matches[i].Groups[1].Value);
+                yield return () => snippet;
+            }
         }
+
+        // The guides hold most of the snippets; a count this low means the files or the fences were not found.
+        if (total < 15) throw new InvalidOperationException("documentation snippets not found");
     }
 
     private static string FindRepoRoot()
@@ -48,7 +59,7 @@ public class ReadmeSnippetTests
 
     [Test]
     [MethodDataSource(nameof(Snippets))]
-    public async Task CompilesRunsAndPrintsWhatItClaims(int index, string code)
+    public async Task CompilesRunsAndPrintsWhatItClaims(string file, int index, string code)
     {
         var checks = new List<string>();
         string body = Claim.Replace(code, m =>
@@ -91,7 +102,7 @@ public class ReadmeSnippetTests
         using var pe = new MemoryStream();
         var emit = compilation.Emit(pe);
         var errors = emit.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).Select(d => d.ToString()).ToList();
-        await Assert.That(errors).IsEmpty().Because($"README snippet #{index} must compile");
+        await Assert.That(errors).IsEmpty().Because($"{file} snippet #{index} must compile");
 
         Type snippet = System.Reflection.Assembly.Load(pe.ToArray()).GetType("Snippet")!;
         snippet.GetMethod("Run")!.Invoke(null, null);

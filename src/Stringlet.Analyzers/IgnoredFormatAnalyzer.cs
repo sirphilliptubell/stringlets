@@ -24,7 +24,7 @@ public sealed class IgnoredFormatAnalyzer : DiagnosticAnalyzer
         defaultSeverity: DiagnosticSeverity.Info,
         isEnabledByDefault: true,
         description: "Stringlet, like string, ignores format strings when formatting. Remove the specifier, or transform the text explicitly (for example ToUpperInvariant()).",
-        helpLinkUri: "https://github.com/sirphilliptubell/stringlets#analyzer");
+        helpLinkUri: "https://github.com/sirphilliptubell/stringlets/blob/main/docs/analyzers.md");
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(Rule);
 

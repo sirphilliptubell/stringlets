@@ -1,0 +1,46 @@
+# Platform notes
+
+What differs between the package's targets: `netstandard2.0` (used by .NET Framework and by runtimes older than .NET 6),
+`net6.0`, `net8.0`, `net10.0` and `net11.0`. Back to the [README](../README.md).
+
+Results never differ: every member returns what `string` returns on the runtime it is running on. What differs is
+which members exist and where a call allocates.
+
+## Members that need a newer target
+
+| Member | Available from | Why |
+|---|---|---|
+| `Rune` overloads (`Contains`, `IndexOf`, `Split`, `Trim`, `Replace`...) | net6.0 | `Rune` does not exist on netstandard2.0. |
+| `ReadLinesAsync` | net6.0 | `IAsyncEnumerable` would need an extra package dependency on netstandard2.0. |
+| `System.Text.Json` converter | net6.0 | `System.Text.Json` would be an extra package dependency on netstandard2.0. |
+| `ISpanFormattable` (allocation-free `$"{s}"`) | net6.0 | The interface first appeared in .NET 6. |
+| `IUtf8SpanFormattable` (`Utf8.TryWrite`) | net8.0 | The interface first appeared in .NET 8. |
+| Extension methods on `FrozenDictionary` and `FrozenSet` | net8.0 | The frozen collections first appeared in .NET 8. |
+| Extension methods on `IReadOnlySet<string>`, `HashSet<string>.TryGetValue` | net6.0 | Neither exists on netstandard2.0. |
+| Allocation-free slice lookups in string-keyed collections | net10.0 | See [Looking up string-keyed collections](collections.md#looking-up-string-keyed-collections). |
+| Alternate lookup on `StringletComparer` | net10.0 | The same. |
+
+An app picks the newest build that is not newer than its own framework, so a .NET 9 app gets the net8.0 build.
+
+Everything else is on every target, including the members `String` gained in .NET 11
+([.NET 11 members on every target](migrating.md#net-11-members-on-every-target)).
+
+## netstandard2.0 and .NET Framework
+
+- **Ordinal operations never allocate,** as on every target.
+- **Culture-sensitive and `OrdinalIgnoreCase` operations on a partial view, and all string `LastIndexOf` overloads,**
+  create a temporary string and call the runtime's own `string` method. This keeps results identical to the running
+  runtime, .NET Framework included.
+- **BCL methods have no span overloads** on .NET Framework, so `int.Parse(s)` and similar calls don't compile there.
+  Use Stringlet's own [`TryParse` and `Parse*` members](migrating.md#parsing-numbers-and-guids) for integers and GUIDs,
+  and `s.ToString()` for the rest.
+- **Regular expressions** allocate a `Match` per match on netstandard2.0 and net6.0, because the runtime has no span
+  regex API there. The text is still never copied.
+- **`GetHashCode()` still equals `string.GetHashCode()`.** On .NET Core runtimes it binds the runtime's span hash. On
+  .NET Framework it uses a port of the framework's default (non-randomized) hash, checked against the runtime at
+  startup, and falls back to hashing a temporary string if the check fails (for example with randomized string hashing
+  enabled).
+- **Parsing** (`TryParse`, `Parse*`) uses a port of modern .NET's integer and `Guid` parsing, so a netstandard2.0
+  library gets the same results on every runtime. On .NET Framework this differs from the framework's own
+  `Guid.TryParse` in one case: for an X-format GUID (`{0x…,…}`) whose byte parts contain an invalid character or more
+  than 8 digits, .NET Framework throws, while Stringlet returns false. No integer differences were found.

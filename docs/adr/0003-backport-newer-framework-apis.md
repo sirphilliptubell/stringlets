@@ -16,7 +16,7 @@ When we mirror a member that a newer framework added, we also implement it on ev
 possible, with the same behaviour as on the newer framework.
 
 "Possible" means the member's parameter and return types exist on that target. If they don't (for example `Rune`
-overloads on `netstandard2.0`), the member is left out there and the README says which targets have it.
+overloads on `netstandard2.0`), the member is left out there and the documentation says which targets have it.
 
 ## Consequences
 
@@ -25,4 +25,4 @@ overloads on `netstandard2.0`), the member is left out there and the README says
 - Older targets sometimes need our own implementation instead of delegating (for example ordinal casing tables),
   and that implementation must still meet [ADR 0002](0002-performance-parity-with-bcl.md) and match the newer
   framework's results, which the tests check differentially.
-- The README lists such members and their availability (see ".NET 11 members on every target").
+- [Platform notes](../platform-notes.md) lists such members and their availability.

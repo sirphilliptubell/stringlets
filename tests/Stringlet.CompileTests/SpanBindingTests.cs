@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace Stringlets.CompileTests;
 
 /// <summary>
-/// The BCL interop matrix from the README (spec: "BCL span-overload compatibility", "Span-or-object BCL overloads").
+/// The BCL interop matrix from docs/migrating.md (spec: "BCL span-overload compatibility", "Span-or-object BCL overloads").
 /// Span-only APIs take a Stringlet directly; APIs that also have an object overload need .AsSpan() (a direct call is a
 /// CS0121 ambiguity error, which the bundled code fix rewrites). On .NET Framework those span overloads do not exist.
 /// </summary>

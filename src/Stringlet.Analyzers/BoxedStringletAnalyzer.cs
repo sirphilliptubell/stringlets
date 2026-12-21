@@ -24,7 +24,7 @@ public sealed class BoxedStringletAnalyzer : DiagnosticAnalyzer
         defaultSeverity: DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
         description: "Passing a Stringlet to an object parameter boxes it, and the callee usually calls ToString(), which allocates a copy of the characters. Call AsSpan() to use the span overload.",
-        helpLinkUri: "https://github.com/sirphilliptubell/stringlets#analyzer");
+        helpLinkUri: "https://github.com/sirphilliptubell/stringlets/blob/main/docs/analyzers.md");
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(Rule);
 

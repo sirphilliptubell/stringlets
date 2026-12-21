@@ -9,5 +9,5 @@ Stringlet in your public API.
 ```
 
 Full instructions, settings and requirements: see
-["Embedding Stringlet in your library"](https://github.com/sirphilliptubell/stringlets#embedding-stringlet-in-your-library)
-in the Stringlet README.
+["Embedding Stringlet in your library"](https://github.com/sirphilliptubell/stringlets/blob/main/docs/embedding.md).
+For what Stringlet itself does, see the [Stringlet README](https://github.com/sirphilliptubell/stringlets#readme).

@@ -32,7 +32,7 @@ public sealed class NeedlessToStringAnalyzer : DiagnosticAnalyzer
         defaultSeverity: DiagnosticSeverity.Info,
         isEnabledByDefault: true,
         description: "ToString() and the string cast allocate a copy of the characters. This call has an overload, or this interpolated string has a handler, that takes the Stringlet or its span directly.",
-        helpLinkUri: "https://github.com/sirphilliptubell/stringlets#analyzer");
+        helpLinkUri: "https://github.com/sirphilliptubell/stringlets/blob/main/docs/analyzers.md");
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(Rule);
 

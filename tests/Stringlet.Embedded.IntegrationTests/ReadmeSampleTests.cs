@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace Stringlets.Embedded.IntegrationTests;
 
 /// <summary>
-/// The README's embedding samples must be the MyCsv fixture that the integration tests build, pack and consume,
+/// The embedding guide's samples (docs/embedding.md) must be the MyCsv fixture that the integration tests build, pack and consume,
 /// so what readers copy is what is verified.
 /// </summary>
 public class ReadmeSampleTests
@@ -21,14 +21,14 @@ public class ReadmeSampleTests
     public async Task ReadmeSamplesMatchTheTestedFixture()
     {
         string root = IntegrationHarness.RepoRoot;
-        string readme = await File.ReadAllTextAsync(Path.Combine(root, "README.md"));
+        string readme = await File.ReadAllTextAsync(Path.Combine(root, "docs", "embedding.md"));
         Match[] samples = Sample.Matches(readme).ToArray();
         await Assert.That(samples.Length).IsEqualTo(2);
 
         foreach (Match sample in samples)
         {
             string fixturePath = Path.Combine(root, "tests", "Stringlet.Embedded.IntegrationTests", "Fixtures", sample.Groups["file"].Value);
-            // The fixture also sets a package id and version for the tests; the README shows a placeholder version.
+            // The fixture also sets a package id and version for the tests; the guide shows a placeholder version.
             string[] fixture = Lines(await File.ReadAllTextAsync(fixturePath))
                 .Where(l => !l.Contains("<PackageId>", StringComparison.Ordinal) && !l.Contains("<Version>", StringComparison.Ordinal))
                 .Select(l => l.Replace("$(StringletTestVersion)", "x.y.z", StringComparison.Ordinal))
