@@ -768,3 +768,52 @@ Stringlets.Stringlet.TryParse(out ulong result) -> bool
 Stringlets.Stringlet.TryParse(out ushort result) -> bool
 Stringlets.Stringlet.ParseGuid() -> System.Guid
 Stringlets.Stringlet.TryParse(out System.Guid result) -> bool
+Stringlets.StringletDictionary<TValue>
+Stringlets.StringletDictionary<TValue>.Add(Stringlets.Stringlet key, TValue value) -> void
+Stringlets.StringletDictionary<TValue>.Clear() -> void
+Stringlets.StringletDictionary<TValue>.ComparisonType.get -> System.StringComparison
+Stringlets.StringletDictionary<TValue>.ContainsKey(Stringlets.Stringlet key) -> bool
+Stringlets.StringletDictionary<TValue>.ContainsKey(System.ReadOnlySpan<char> key) -> bool
+Stringlets.StringletDictionary<TValue>.ContainsValue(TValue value) -> bool
+Stringlets.StringletDictionary<TValue>.Count.get -> int
+Stringlets.StringletDictionary<TValue>.EnsureCapacity(int capacity) -> int
+Stringlets.StringletDictionary<TValue>.Enumerator
+Stringlets.StringletDictionary<TValue>.Enumerator.Current.get -> System.Collections.Generic.KeyValuePair<Stringlets.Stringlet, TValue>
+Stringlets.StringletDictionary<TValue>.Enumerator.Dispose() -> void
+Stringlets.StringletDictionary<TValue>.Enumerator.Enumerator() -> void
+Stringlets.StringletDictionary<TValue>.Enumerator.MoveNext() -> bool
+Stringlets.StringletDictionary<TValue>.GetEnumerator() -> Stringlets.StringletDictionary<TValue>.Enumerator
+Stringlets.StringletDictionary<TValue>.KeyCollection
+Stringlets.StringletDictionary<TValue>.KeyCollection.CopyTo(Stringlets.Stringlet[]! array, int index) -> void
+Stringlets.StringletDictionary<TValue>.KeyCollection.Count.get -> int
+Stringlets.StringletDictionary<TValue>.KeyCollection.Enumerator
+Stringlets.StringletDictionary<TValue>.KeyCollection.Enumerator.Current.get -> Stringlets.Stringlet
+Stringlets.StringletDictionary<TValue>.KeyCollection.Enumerator.Dispose() -> void
+Stringlets.StringletDictionary<TValue>.KeyCollection.Enumerator.Enumerator() -> void
+Stringlets.StringletDictionary<TValue>.KeyCollection.Enumerator.MoveNext() -> bool
+Stringlets.StringletDictionary<TValue>.KeyCollection.GetEnumerator() -> Stringlets.StringletDictionary<TValue>.KeyCollection.Enumerator
+Stringlets.StringletDictionary<TValue>.Keys.get -> Stringlets.StringletDictionary<TValue>.KeyCollection!
+Stringlets.StringletDictionary<TValue>.Remove(Stringlets.Stringlet key) -> bool
+Stringlets.StringletDictionary<TValue>.Remove(Stringlets.Stringlet key, out TValue value) -> bool
+Stringlets.StringletDictionary<TValue>.StringletDictionary() -> void
+Stringlets.StringletDictionary<TValue>.StringletDictionary(int capacity, System.StringComparison comparisonType = System.StringComparison.Ordinal) -> void
+Stringlets.StringletDictionary<TValue>.StringletDictionary(int capacity, System.StringComparison comparisonType, int retainedThreshold) -> void
+Stringlets.StringletDictionary<TValue>.StringletDictionary(System.StringComparison comparisonType) -> void
+Stringlets.StringletDictionary<TValue>.this[Stringlets.Stringlet key].get -> TValue
+Stringlets.StringletDictionary<TValue>.this[Stringlets.Stringlet key].set -> void
+Stringlets.StringletDictionary<TValue>.TrimExcess() -> void
+Stringlets.StringletDictionary<TValue>.TrimExcess(int capacity) -> void
+Stringlets.StringletDictionary<TValue>.TryAdd(Stringlets.Stringlet key, TValue value) -> bool
+Stringlets.StringletDictionary<TValue>.TryGetKey(Stringlets.Stringlet key, out Stringlets.Stringlet actualKey) -> bool
+Stringlets.StringletDictionary<TValue>.TryGetValue(Stringlets.Stringlet key, out TValue value) -> bool
+Stringlets.StringletDictionary<TValue>.TryGetValue(System.ReadOnlySpan<char> key, out TValue value) -> bool
+Stringlets.StringletDictionary<TValue>.ValueCollection
+Stringlets.StringletDictionary<TValue>.ValueCollection.CopyTo(TValue[]! array, int index) -> void
+Stringlets.StringletDictionary<TValue>.ValueCollection.Count.get -> int
+Stringlets.StringletDictionary<TValue>.ValueCollection.Enumerator
+Stringlets.StringletDictionary<TValue>.ValueCollection.Enumerator.Current.get -> TValue
+Stringlets.StringletDictionary<TValue>.ValueCollection.Enumerator.Dispose() -> void
+Stringlets.StringletDictionary<TValue>.ValueCollection.Enumerator.Enumerator() -> void
+Stringlets.StringletDictionary<TValue>.ValueCollection.Enumerator.MoveNext() -> bool
+Stringlets.StringletDictionary<TValue>.ValueCollection.GetEnumerator() -> Stringlets.StringletDictionary<TValue>.ValueCollection.Enumerator
+Stringlets.StringletDictionary<TValue>.Values.get -> Stringlets.StringletDictionary<TValue>.ValueCollection!

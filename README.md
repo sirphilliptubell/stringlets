@@ -22,6 +22,7 @@ Targets `netstandard2.0`, `net6.0`, `net8.0`, `net10.0` and `net11.0`.
   - [.NET 11 members on every target](#net-11-members-on-every-target)
 - [Null semantics](#null-semantics)
 - [Equality, hashing and dictionaries](#equality-hashing-and-dictionaries)
+  - [`StringletDictionary`](#stringletdictionary)
   - [Looking up string-keyed collections](#looking-up-string-keyed-collections)
 - [Memory retention and `Detach`](#memory-retention-and-detach)
 - [String pooling: `StringletPool`](#string-pooling-stringletpool)
@@ -147,6 +148,7 @@ do (for example `Replace` with no match), so no-op calls never allocate.
 | `RemovePrefix(p)`, `RemoveSuffix(s)`, `TryRemovePrefix(p, out rest)`, `TryRemoveSuffix(...)` | Remove one prefix or suffix when it is there. Ordinal by default. |
 | `Stringlet.ReadLines(...)`, `ReadLinesAsync(...)` | Read a file or `TextReader` line by line, as views over shared blocks ([Reading lines](#reading-lines)). |
 | `Stringlet.TryCreate(memory, out s)`, `Stringlet.Create(memory)` | Turn a `ReadOnlyMemory<char>` back into a view without copying when it is a region of a string ([Interop](#interop)). |
+| `StringletDictionary<TValue>` | A dictionary keyed by Stringlet: slice and span lookups without allocating on every target, the speed and hash-flooding protection of `Dictionary<string, T>`, and optional detaching of added keys ([`StringletDictionary`](#stringletdictionary)). |
 | `s.TryParse(out int n)`, `s.ParseInt32()`, … `s.TryParse(out Guid g)`, `s.ParseGuid()` | Parse integers (decimal or hex) and GUIDs with invariant culture, without allocating, on every target including .NET Framework ([Parsing numbers and GUIDs](#parsing-numbers-and-guids)). |
 
 ### .NET 11 members on every target
@@ -186,6 +188,49 @@ Console.WriteLine(counts["THE"]); // 2
 On .NET 10 and later the comparers also support alternate lookup, so you can look up a `Dictionary<Stringlet, T>`
 with a `string` or `ReadOnlySpan<char>` key without creating a Stringlet.
 
+`Dictionary<Stringlet, T>` hashes every key with `Stringlet.GetHashCode()`. On .NET Core that is the randomized
+string hash, which is slower than the hash `Dictionary<string, T>` uses on long keys. On .NET Framework it is the
+framework's non-randomized hash, without the protection `Dictionary<string, T>` has against keys chosen to collide.
+For a dictionary you look up by slices, prefer `StringletDictionary<TValue>`.
+
+### `StringletDictionary`
+
+`StringletDictionary<TValue>` is a dictionary keyed by Stringlet, built for looking up slices:
+
+```csharp
+var keywords = new StringletDictionary<int>(StringComparison.OrdinalIgnoreCase) { ["select"] = 1, ["from"] = 2 };
+Stringlet query = "SELECT name FROM users";
+int found = 0;
+foreach (Stringlet word in query.EnumerateSplit(' '))
+{
+    if (keywords.TryGetValue(word, out int id)) found += id;
+}
+Console.WriteLine(found); // 3
+```
+
+- **Results:** the same as a `Dictionary<string, TValue>` with `StringComparer.Ordinal` (the default) or
+  `StringComparer.OrdinalIgnoreCase`, the two comparisons it supports. A null-state key throws
+  `ArgumentNullException`, as a null string key does.
+- **No allocation:** lookups by Stringlet or `ReadOnlySpan<char>`, `ContainsKey`, `Remove`, updating a value and
+  `foreach` allocate nothing, on every target.
+- **Hashing:** like `Dictionary<string, T>`, it starts with a fast non-randomized hash. If one chain of colliding keys
+  grows past 100 entries, a sign that someone chose the keys to collide (hash flooding), it rehashes every key with a
+  randomized hash, seeded per process, for the rest of its life. That is the runtime's own randomized string hash on
+  .NET Core, and SipHash-1-3 on .NET Framework.
+- **Memory:** keys keep their source strings alive. Pass a `retainedThreshold` and each key the dictionary adds is
+  stored as `key.Detach(retainedThreshold)`. Lookups and value updates never copy, and `TryGetKey` returns the key as
+  stored.
+- **Threading:** not thread-safe, like `Dictionary`. As in modern .NET, setting a value or removing a key while
+  enumerating is allowed; adding a key is not.
+
+```csharp
+string file = new string('x', 1_000_000) + "needle";
+var index = new StringletDictionary<int>(0, StringComparison.Ordinal, retainedThreshold: 1_000);
+index.Add(new Stringlet(file, 1_000_000, 6), 1);  // stores a copy of "needle", not a view of the 1 MB string
+index.TryGetKey("needle", out Stringlet stored);
+Console.WriteLine(stored.IsWholeString); // True
+```
+
 ### Looking up string-keyed collections
 
 When the collection is keyed by `string` (a keyword table, a config object, another library's API), extension methods
@@ -223,25 +268,49 @@ When a lookup allocates:
 | Slice, collection with the default, ordinal or culture comparer | No allocation | Converted with `ToString()` |
 | Slice, collection with a custom comparer, or a sorted or immutable collection | Converted with `ToString()` | Converted with `ToString()` |
 
-If you control the collection and need slice lookups without allocation on every target, key it by Stringlet instead:
-`new Dictionary<Stringlet, T>(StringletComparer.Ordinal)`.
+If you control the collection and need slice lookups without allocation on every target, use
+[`StringletDictionary<TValue>`](#stringletdictionary) instead.
 
-Time per lookup in a 100-key `Dictionary<string, int>` on .NET 10, with slice keys of 8 and 32 chars, half of them
+Which to use depends on the framework your app runs on, because span lookup into a string-keyed collection
+(`GetAlternateLookup`) first appeared in .NET 9, and this package's extension methods use it only in its .NET 10 build
+(a .NET 9 app gets the .NET 8 build):
+
+| App runs on | Looking up slices without allocating |
+|---|---|
+| .NET 10 and later | The extension methods. In a hot loop over one collection, hold `GetAlternateLookup<ReadOnlySpan<char>>()` yourself (fastest). |
+| .NET 9 | Hold `dict.GetAlternateLookup<ReadOnlySpan<char>>()` yourself and look up `slice.AsSpan()`; the extension methods convert slices with `ToString()` here. |
+| .NET 8 and earlier, .NET Framework, other netstandard2.0 runtimes | `StringletDictionary<TValue>`. A string-keyed collection cannot be searched by a slice on these runtimes, so its lookups need `ToString()`. |
+
+```csharp
+var keywords = new Dictionary<string, int> { ["select"] = 1, ["from"] = 2 };
+var lookup = keywords.GetAlternateLookup<ReadOnlySpan<char>>(); // .NET 9 and later
+Stringlet query = "select name from users";
+int found = 0;
+foreach (Stringlet word in query.EnumerateSplit(' '))
+{
+    if (lookup.TryGetValue(word.AsSpan(), out int id)) found += id;
+}
+Console.WriteLine(found); // 3
+```
+
+Time per lookup in a 100-key dictionary on .NET 10, with slice keys of 8 and 32 chars, half of them
 hits:
 
 | Lookup | 8 chars, ordinal | 32 chars, ordinal | 8 chars, ignore case | 32 chars, ignore case | Allocated |
 |---|---:|---:|---:|---:|---:|
-| `dict.TryGetValue(slice.ToString(), …)` | 20.6 ns | 30.9 ns | 32.0 ns | 49.3 ns | 40–88 B |
-| `dict.TryGetValue(slice, …)` | 19.0 ns | 23.2 ns | 32.4 ns | 40.9 ns | 0 |
-| The same, through `IReadOnlyDictionary` | 20.2 ns | 24.8 ns | 31.7 ns | 42.1 ns | 0 |
-| A held `GetAlternateLookup<ReadOnlySpan<char>>()` | 13.8 ns | 18.6 ns | 25.9 ns | 36.5 ns | 0 |
-| `Dictionary<Stringlet, int>` | 16.1 ns | 36.4 ns | 24.6 ns | 44.4 ns | 0 |
+| `dict.TryGetValue(slice.ToString(), …)` | 19.8 ns | 28.5 ns | 33.6 ns | 46.6 ns | 40–88 B |
+| `dict.TryGetValue(slice, …)` | 18.1 ns | 22.7 ns | 31.0 ns | 40.2 ns | 0 |
+| The same, through `IReadOnlyDictionary` | 19.9 ns | 24.6 ns | 32.1 ns | 41.2 ns | 0 |
+| A held `GetAlternateLookup<ReadOnlySpan<char>>()` | 13.0 ns | 18.3 ns | 24.5 ns | 35.9 ns | 0 |
+| `Dictionary<Stringlet, int>` | 15.9 ns | 34.7 ns | 24.1 ns | 43.7 ns | 0 |
+| `StringletDictionary<int>` | 9.7 ns | 17.6 ns | 18.0 ns | 23.4 ns | 0 |
 
 The extension methods remove the allocation and are as fast or faster than `ToString()`, and the gap grows with key
 length. Each call checks whether the dictionary's comparer supports span lookup, which costs about 5 ns. In a hot loop
 over one dictionary, hold the alternate lookup yourself to skip that check. `Dictionary<string, T>` hashes its keys
-with a faster non-randomized hash than `Stringlet.GetHashCode()`, so a string-keyed dictionary beats a Stringlet-keyed
-one on longer keys.
+with a faster non-randomized hash than `Stringlet.GetHashCode()`, so it beats `Dictionary<Stringlet, T>` on longer
+keys. `StringletDictionary<TValue>` uses the same kind of hash and needs no
+span-lookup check or span conversion, so it is the fastest of all here, ignoring case most of all.
 
 ## Memory retention and `Detach`
 
@@ -256,6 +325,9 @@ Stringlet small = needle.Detach();             // copies "needle"; the 1 MB stri
 Stringlet maybe = needle.Detach(100_000);      // copies only if it keeps more than 100k unused characters alive
 Console.WriteLine(small.IsWholeString);        // True
 ```
+
+To store keys in a dictionary, `StringletDictionary<TValue>` can detach them for you as it adds them; see
+[`StringletDictionary`](#stringletdictionary).
 
 In the debugger a Stringlet shows how much of its source it uses. For `needle` above that is
 `"needle" (6 of 1,000,006 chars from source)`, a quick hint that it may be worth detaching. Numbers use
