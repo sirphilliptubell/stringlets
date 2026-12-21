@@ -3,9 +3,10 @@ using System.Runtime.CompilerServices;
 
 namespace Stringlets;
 
-// Split-once and affix-removal helpers (specs: split-once, affix-removal). These are additions beyond System.String,
-// ordinal by default, and accept only Ordinal and OrdinalIgnoreCase. Ordinal work never allocates; on netstandard2.0,
-// OrdinalIgnoreCase on a partial view goes through the runtime's string methods, as the other search members do.
+// Split-once, Before/After and affix-removal helpers (specs: split-once, affix-removal). These are additions beyond
+// System.String, ordinal by default, and accept only Ordinal and OrdinalIgnoreCase. Ordinal work never allocates; on
+// netstandard2.0, OrdinalIgnoreCase on a partial view goes through the runtime's string methods, as the other search
+// members do.
 public readonly partial struct Stringlet
 {
     #region TrySplitFirst / TrySplitLast
@@ -98,6 +99,130 @@ public readonly partial struct Stringlet
 #else
         return last ? LastIndexOf(value, comparisonType) : IndexOf(value, comparisonType);
 #endif
+    }
+
+    #endregion
+
+    #region Before / After / BeforeLast / AfterLast
+
+    /// <summary>
+    /// Returns the view before the first occurrence of <paramref name="separator"/>, or this view when it doesn't occur:
+    /// the <c>before</c> result of <see cref="TrySplitFirst(char, out Stringlet, out Stringlet)"/>.
+    /// </summary>
+    public Stringlet Before(char separator)
+    {
+        TrySplitFirst(separator, out Stringlet before, out _);
+        return before;
+    }
+
+    /// <summary>
+    /// Returns the view before the first occurrence of <paramref name="separator"/> (ordinal), or this view when it
+    /// doesn't occur: the <c>before</c> result of <see cref="TrySplitFirst(Stringlet, out Stringlet, out Stringlet)"/>.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="separator"/> is the null state.</exception>
+    public Stringlet Before(Stringlet separator) => Before(separator, StringComparison.Ordinal);
+
+    /// <summary>
+    /// Returns the view before the first occurrence of <paramref name="separator"/>, compared with
+    /// <paramref name="comparisonType"/> (Ordinal or OrdinalIgnoreCase), or this view when it doesn't occur.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="separator"/> is the null state.</exception>
+    /// <exception cref="ArgumentException"><paramref name="comparisonType"/> is not Ordinal or OrdinalIgnoreCase.</exception>
+    public Stringlet Before(Stringlet separator, StringComparison comparisonType)
+    {
+        TrySplitFirst(separator, comparisonType, out Stringlet before, out _);
+        return before;
+    }
+
+    /// <summary>
+    /// Returns the view after the first occurrence of <paramref name="separator"/>, or the empty view at the end of this
+    /// view when it doesn't occur: the <c>after</c> result of <see cref="TrySplitFirst(char, out Stringlet, out Stringlet)"/>.
+    /// </summary>
+    public Stringlet After(char separator)
+    {
+        TrySplitFirst(separator, out _, out Stringlet after);
+        return after;
+    }
+
+    /// <summary>
+    /// Returns the view after the first occurrence of <paramref name="separator"/> (ordinal), or the empty view at the end
+    /// of this view when it doesn't occur: the <c>after</c> result of
+    /// <see cref="TrySplitFirst(Stringlet, out Stringlet, out Stringlet)"/>.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="separator"/> is the null state.</exception>
+    public Stringlet After(Stringlet separator) => After(separator, StringComparison.Ordinal);
+
+    /// <summary>
+    /// Returns the view after the first occurrence of <paramref name="separator"/>, compared with
+    /// <paramref name="comparisonType"/> (Ordinal or OrdinalIgnoreCase), or the empty view at the end of this view when it
+    /// doesn't occur.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="separator"/> is the null state.</exception>
+    /// <exception cref="ArgumentException"><paramref name="comparisonType"/> is not Ordinal or OrdinalIgnoreCase.</exception>
+    public Stringlet After(Stringlet separator, StringComparison comparisonType)
+    {
+        TrySplitFirst(separator, comparisonType, out _, out Stringlet after);
+        return after;
+    }
+
+    /// <summary>
+    /// Returns the view before the last occurrence of <paramref name="separator"/>, or this view when it doesn't occur:
+    /// the <c>before</c> result of <see cref="TrySplitLast(char, out Stringlet, out Stringlet)"/>.
+    /// </summary>
+    public Stringlet BeforeLast(char separator)
+    {
+        TrySplitLast(separator, out Stringlet before, out _);
+        return before;
+    }
+
+    /// <summary>
+    /// Returns the view before the last occurrence of <paramref name="separator"/> (ordinal), or this view when it doesn't
+    /// occur: the <c>before</c> result of <see cref="TrySplitLast(Stringlet, out Stringlet, out Stringlet)"/>.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="separator"/> is the null state.</exception>
+    public Stringlet BeforeLast(Stringlet separator) => BeforeLast(separator, StringComparison.Ordinal);
+
+    /// <summary>
+    /// Returns the view before the last occurrence of <paramref name="separator"/>, compared with
+    /// <paramref name="comparisonType"/> (Ordinal or OrdinalIgnoreCase), or this view when it doesn't occur.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="separator"/> is the null state.</exception>
+    /// <exception cref="ArgumentException"><paramref name="comparisonType"/> is not Ordinal or OrdinalIgnoreCase.</exception>
+    public Stringlet BeforeLast(Stringlet separator, StringComparison comparisonType)
+    {
+        TrySplitLast(separator, comparisonType, out Stringlet before, out _);
+        return before;
+    }
+
+    /// <summary>
+    /// Returns the view after the last occurrence of <paramref name="separator"/>, or the empty view at the end of this
+    /// view when it doesn't occur: the <c>after</c> result of <see cref="TrySplitLast(char, out Stringlet, out Stringlet)"/>.
+    /// </summary>
+    public Stringlet AfterLast(char separator)
+    {
+        TrySplitLast(separator, out _, out Stringlet after);
+        return after;
+    }
+
+    /// <summary>
+    /// Returns the view after the last occurrence of <paramref name="separator"/> (ordinal), or the empty view at the end
+    /// of this view when it doesn't occur: the <c>after</c> result of
+    /// <see cref="TrySplitLast(Stringlet, out Stringlet, out Stringlet)"/>.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="separator"/> is the null state.</exception>
+    public Stringlet AfterLast(Stringlet separator) => AfterLast(separator, StringComparison.Ordinal);
+
+    /// <summary>
+    /// Returns the view after the last occurrence of <paramref name="separator"/>, compared with
+    /// <paramref name="comparisonType"/> (Ordinal or OrdinalIgnoreCase), or the empty view at the end of this view when it
+    /// doesn't occur.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="separator"/> is the null state.</exception>
+    /// <exception cref="ArgumentException"><paramref name="comparisonType"/> is not Ordinal or OrdinalIgnoreCase.</exception>
+    public Stringlet AfterLast(Stringlet separator, StringComparison comparisonType)
+    {
+        TrySplitLast(separator, comparisonType, out _, out Stringlet after);
+        return after;
     }
 
     #endregion

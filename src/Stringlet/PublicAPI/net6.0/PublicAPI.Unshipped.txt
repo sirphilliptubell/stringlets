@@ -817,3 +817,24 @@ Stringlets.StringletDictionary<TValue>.ValueCollection.Enumerator.Enumerator() -
 Stringlets.StringletDictionary<TValue>.ValueCollection.Enumerator.MoveNext() -> bool
 Stringlets.StringletDictionary<TValue>.ValueCollection.GetEnumerator() -> Stringlets.StringletDictionary<TValue>.ValueCollection.Enumerator
 Stringlets.StringletDictionary<TValue>.Values.get -> Stringlets.StringletDictionary<TValue>.ValueCollection!
+Stringlets.Stringlet.After(char separator) -> Stringlets.Stringlet
+Stringlets.Stringlet.After(Stringlets.Stringlet separator) -> Stringlets.Stringlet
+Stringlets.Stringlet.After(Stringlets.Stringlet separator, System.StringComparison comparisonType) -> Stringlets.Stringlet
+Stringlets.Stringlet.AfterLast(char separator) -> Stringlets.Stringlet
+Stringlets.Stringlet.AfterLast(Stringlets.Stringlet separator) -> Stringlets.Stringlet
+Stringlets.Stringlet.AfterLast(Stringlets.Stringlet separator, System.StringComparison comparisonType) -> Stringlets.Stringlet
+Stringlets.Stringlet.Before(char separator) -> Stringlets.Stringlet
+Stringlets.Stringlet.Before(Stringlets.Stringlet separator) -> Stringlets.Stringlet
+Stringlets.Stringlet.Before(Stringlets.Stringlet separator, System.StringComparison comparisonType) -> Stringlets.Stringlet
+Stringlets.Stringlet.BeforeLast(char separator) -> Stringlets.Stringlet
+Stringlets.Stringlet.BeforeLast(Stringlets.Stringlet separator) -> Stringlets.Stringlet
+Stringlets.Stringlet.BeforeLast(Stringlets.Stringlet separator, System.StringComparison comparisonType) -> Stringlets.Stringlet
+Stringlets.Stringlet.Between(Stringlets.Stringlet other) -> Stringlets.Stringlet
+Stringlets.Stringlet.Following.get -> Stringlets.Stringlet
+Stringlets.Stringlet.Preceding.get -> Stringlets.Stringlet
+Stringlets.Stringlet.SharesSourceWith(Stringlets.Stringlet other) -> bool
+Stringlets.Stringlet.Through(Stringlets.Stringlet other) -> Stringlets.Stringlet
+Stringlets.Stringlet.TryBetween(Stringlets.Stringlet other, out Stringlets.Stringlet result) -> bool
+Stringlets.Stringlet.TryThrough(Stringlets.Stringlet other, out Stringlets.Stringlet result) -> bool
+Stringlets.Stringlet.TryUntil(Stringlets.Stringlet other, out Stringlets.Stringlet result) -> bool
+Stringlets.Stringlet.Until(Stringlets.Stringlet other) -> Stringlets.Stringlet

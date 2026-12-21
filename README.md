@@ -19,6 +19,7 @@ Targets `netstandard2.0`, `net6.0`, `net8.0`, `net10.0` and `net11.0`.
 - [Migrating from `string`](#migrating-from-string)
   - [Members that create new text](#members-that-create-new-text)
   - [Additions beyond `System.String`](#additions-beyond-systemstring)
+  - [Slices relative to the source](#slices-relative-to-the-source)
   - [.NET 11 members on every target](#net-11-members-on-every-target)
 - [Null semantics](#null-semantics)
 - [Equality, hashing and dictionaries](#equality-hashing-and-dictionaries)
@@ -146,10 +147,61 @@ do (for example `Replace` with no match), so no-op calls never allocate.
 | `Detach()`, `Detach(threshold)` | Copy a small view out of a large string so the large one can be collected. |
 | `TrySplitFirst(sep, out before, out after)`, `TrySplitLast(...)` | Split once at the first or last separator, without index arithmetic. Ordinal by default. |
 | `RemovePrefix(p)`, `RemoveSuffix(s)`, `TryRemovePrefix(p, out rest)`, `TryRemoveSuffix(...)` | Remove one prefix or suffix when it is there. Ordinal by default. |
+| `Before(sep)`, `After(sep)`, `BeforeLast(sep)`, `AfterLast(sep)` | The text before or after the first or last separator, as one value you can chain. Ordinal by default ([Slices relative to the source](#slices-relative-to-the-source)). |
+| `Preceding`, `Following` | The source string's text before and after this view ([Slices relative to the source](#slices-relative-to-the-source)). |
+| `a.Through(b)`, `a.Until(b)`, `a.Between(b)`, `TryThrough(...)`, `SharesSourceWith(b)` | The range from one slice to another of the same string ([Slices relative to the source](#slices-relative-to-the-source)). |
 | `Stringlet.ReadLines(...)`, `ReadLinesAsync(...)` | Read a file or `TextReader` line by line, as views over shared blocks ([Reading lines](#reading-lines)). |
 | `Stringlet.TryCreate(memory, out s)`, `Stringlet.Create(memory)` | Turn a `ReadOnlyMemory<char>` back into a view without copying when it is a region of a string ([Interop](#interop)). |
 | `StringletDictionary<TValue>` | A dictionary keyed by Stringlet: slice and span lookups without allocating on every target, the speed and hash-flooding protection of `Dictionary<string, T>`, and optional detaching of added keys ([`StringletDictionary`](#stringletdictionary)). |
 | `s.TryParse(out int n)`, `s.ParseInt32()`, … `s.TryParse(out Guid g)`, `s.ParseGuid()` | Parse integers (decimal or hex) and GUIDs with invariant culture, without allocating, on every target including .NET Framework ([Parsing numbers and GUIDs](#parsing-numbers-and-guids)). |
+
+### Slices relative to the source
+
+`Before`, `After`, `BeforeLast` and `AfterLast` return one side of a separator, so they chain where `TrySplitFirst`
+needs two `out` variables. They return what `TrySplitFirst` and `TrySplitLast` return as `before` and `after`: when the
+separator is missing, `Before` gives the whole view and `After` an empty one. Like `TrySplitFirst`, they accept only
+`Ordinal` (the default) and `OrdinalIgnoreCase`.
+
+```csharp
+Stringlet a = "The quick Brown fox";
+Stringlet b = a.Substring(4);                                           // "quick Brown fox"
+Console.WriteLine(b.Before("brown", StringComparison.OrdinalIgnoreCase).Trim()); // quick
+Console.WriteLine(b.Before("brown") == b);                              // True (ordinal: no match)
+Console.WriteLine(((Stringlet)"archive.tar.gz").AfterLast('.'));       // gz
+```
+
+A Stringlet also knows where it sits in its source string, which `Substring` forgets. `Preceding` and `Following`
+are the source's text before and after the view, and for two slices of the same string, `a.Through(b)` runs from the
+start of `a` to the end of `b`, `a.Until(b)` to the start of `b`, and `a.Between(b)` from the end of `a` to the start
+of `b`. None of them copy.
+
+```csharp
+Stringlet text = "The quick brown fox jumps";
+Stringlet quick = text.Slice(4, 5), fox = text.Slice(16, 3);
+Console.WriteLine($"[{quick.Preceding}]");     // [The ]
+Console.WriteLine(quick.Following.Length);     // 16
+Console.WriteLine(quick.Through(fox));         // quick brown fox
+Console.WriteLine(quick.Between(fox).Trim());  // brown
+Console.WriteLine(quick.Following.Through(fox).Length); // 10
+```
+
+These members depend on where a Stringlet came from, not only on its text, so two equal Stringlets can give different
+results:
+
+- **Copies have no surroundings.** `Detach()`, a [`StringletPool`](#string-pooling-stringletpool) and a
+  [`StringletDictionary`](#stringletdictionary) that detaches keys make new strings, whose `Preceding` and
+  `Following` are empty.
+- **The range methods need the same string object.** Slices of different strings, even with equal text, throw
+  `ArgumentException`; slices in the wrong order throw `ArgumentOutOfRangeException`. Lines from
+  [`ReadLines`](#reading-lines) can come from different block strings, so when you can't be sure, use `TryThrough`,
+  `TryUntil` and `TryBetween`, which return `false` instead, or check `SharesSourceWith` first:
+
+```csharp
+Stringlet first = "id=42", second = new string("id=42".ToCharArray());
+Console.WriteLine(first.SharesSourceWith(second));            // False
+Console.WriteLine(first.TryThrough(second, out Stringlet _)); // False
+Console.WriteLine(first.Slice(0, 2).TryBetween(first.Slice(3), out Stringlet eq) && eq == "="); // True
+```
 
 ### .NET 11 members on every target
 
@@ -415,6 +467,9 @@ System.IO.File.Delete(path);
   should be [detached](#memory-retention-and-detach) or [pooled](#string-pooling-stringletpool). A smaller
   `blockSize` keeps less alive per line, at the cost of more, smaller strings. The default keeps each block off the
   large object heap; only a line longer than the block makes a bigger one.
+- **Lines from different blocks:** two lines can be views over different block strings, so combining them with
+  [`Through`, `Until` or `Between`](#slices-relative-to-the-source) needs the `Try` forms or a `SharesSourceWith`
+  check.
 
 Reading every line of a UTF-8 file and summing the line lengths, on .NET 10; time, then allocated:
 
