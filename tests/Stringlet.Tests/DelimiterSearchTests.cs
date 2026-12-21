@@ -196,4 +196,81 @@ public class DelimiterSearchTests
         if (found != (all.Count > 0) || (found && !SameView(all[0], tried)))
             throw new InvalidOperationException("EnumerateBetween first element " + context);
     }, iter: 5000);
+
+    // --- Keep (spec: delimiter-search, "Keeping delimiters") ---
+
+    [Test]
+    public async Task KeepScenarios()
+    {
+        Stringlet za = "za bz";
+        await Assert.That(za.Between("a", "b", Keep.Left).ToString()).IsEqualTo("a ");
+        await Assert.That(za.Between("a", "b", Keep.Right).ToString()).IsEqualTo(" b");
+        Stringlet call = "f(x)";
+        Stringlet both = call.Between('(', ')', Keep.Both);
+        await Assert.That(both == "(x)" && both.Start == 1 && ReferenceEquals(both.OriginalString, call.OriginalString)).IsTrue();
+        await Assert.That(call.Between('(', ')', Keep.None) == "x" && call.Between('(', ')') == "x").IsTrue();
+        await Assert.That(string.Join(",", "{a} {b}".AsStringlet().EnumerateBetween('{', '}', Keep.Both))).IsEqualTo("{a},{b}");
+        await Assert.That(string.Join(",", "{a} {b}".AsStringlet().EnumerateBetween("{", "}", Keep.Left))).IsEqualTo("{a,{b");
+        Stringlet html = "<B>bold</B>";
+        await Assert.That(html.Between("<b>", "</b>", StringComparison.OrdinalIgnoreCase, Keep.Both).ToString()).IsEqualTo("<B>bold</B>");
+        Stringlet open = "f(x";
+        await Assert.That(open.TryBetween('(', ')', Keep.Both, out Stringlet missing)).IsFalse();
+        await Assert.That(missing.Length == 0 && missing.Start == 3 && !missing.IsNull).IsTrue();
+        await Assert.That(open.TryBetween("(", ")", Keep.Both, out _)).IsFalse();
+    }
+
+    [Test]
+    public async Task KeepArgument()
+    {
+        Stringlet call = "f(x)";
+        await Assert.That(Assert.Throws<ArgumentOutOfRangeException>(() => call.Between('(', ')', (Keep)4)).ParamName).IsEqualTo("keep");
+        await Assert.That(Assert.Throws<ArgumentOutOfRangeException>(() => call.TryBetween("(", ")", (Keep)255, out _)).ParamName).IsEqualTo("keep");
+        await Assert.That(Assert.Throws<ArgumentOutOfRangeException>(() => call.EnumerateBetween('(', ')', (Keep)8)).ParamName).IsEqualTo("keep");
+        // The other arguments are checked first, as in the overloads without Keep.
+        await Assert.That(Assert.Throws<ArgumentNullException>(() => call.Between(default, ")", (Keep)4)).ParamName).IsEqualTo("left");
+        await Assert.That(Assert.Throws<ArgumentException>(() => call.EnumerateBetween("", ")", Keep.Both)).ParamName).IsEqualTo("left");
+    }
+
+    private static readonly Gen<Keep> Keeps = Gen.Int[0, 3].Select(k => (Keep)k);
+
+    [Test]
+    public void KeepWidensByTheMatchedDelimiters() => Gen.Select(Inputs_, Keeps).Sample((c, keep) =>
+    {
+        StringComparison comparison = c.IgnoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        Stringlet view = c.Slice.View;
+        string text = c.Slice.Str;
+        string context = $"{c.Slice} left={Slice.Escape(c.Left)} right={Slice.Escape(c.Right)} {comparison} {keep}";
+        Stringlet Widened((int Start, int Length, int Next) m)
+        {
+            int first = (keep & Keep.Left) != 0 ? m.Start - c.Left.Length : m.Start;
+            int end = (keep & Keep.Right) != 0 ? m.Next : m.Start + m.Length;
+            return new Stringlet(c.Slice.Source, c.Slice.Start + first, end - first);
+        }
+
+        var model = Model(text, 0, c.Left, c.Right, comparison);
+        Stringlet expected = model is { } m ? Widened(m) : new Stringlet(c.Slice.Source, c.Slice.Start + c.Slice.Length, 0);
+        bool found = view.TryBetween(c.Left, c.Right, comparison, keep, out Stringlet tried);
+        if (found != model.HasValue || !SameView(tried, expected) || !SameView(view.Between(c.Left, c.Right, comparison, keep), expected))
+            throw new InvalidOperationException("Between with Keep " + context);
+        if (!c.IgnoreCase && !SameView(view.Between(c.Left, c.Right, keep), expected))
+            throw new InvalidOperationException("ordinal overload with Keep " + context);
+        if (!c.IgnoreCase && c.Left.Length == 1 && c.Right.Length == 1)
+        {
+            if (view.TryBetween(c.Left[0], c.Right[0], keep, out Stringlet byChar) != found || !SameView(byChar, expected) ||
+                !SameView(view.Between(c.Left[0], c.Right[0], keep), expected))
+                throw new InvalidOperationException("char overload with Keep " + context);
+        }
+
+        if (c.Left.Length == 0 || c.Right.Length == 0) return;
+        var all = new List<Stringlet>();
+        foreach (Stringlet s in view.EnumerateBetween(c.Left, c.Right, comparison, keep)) all.Add(s);
+        int position = 0, i = 0;
+        while (Model(text, position, c.Left, c.Right, comparison) is { } next)
+        {
+            if (i >= all.Count || !SameView(all[i], Widened(next))) throw new InvalidOperationException($"EnumerateBetween element {i} " + context);
+            i++;
+            position = next.Next;
+        }
+        if (i != all.Count) throw new InvalidOperationException("EnumerateBetween count " + context);
+    }, iter: 5000);
 }

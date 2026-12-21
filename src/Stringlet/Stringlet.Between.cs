@@ -60,7 +60,7 @@ public readonly partial struct Stringlet
     /// Console.WriteLine(inner); // bold
     /// </code>
     /// </example>
-    public bool TryBetween(char left, char right, out Stringlet result) => TryBetweenFrom(0, left, right, out result, out _);
+    public bool TryBetween(char left, char right, out Stringlet result) => TryBetweenFrom(0, left, right, Keep.None, out result, out _);
 
     /// <summary>
     /// Finds the text between <paramref name="left"/> and <paramref name="right"/> (ordinal). Returns
@@ -81,11 +81,93 @@ public readonly partial struct Stringlet
     public bool TryBetween(Stringlet left, Stringlet right, StringComparison comparisonType, out Stringlet result)
     {
         CheckDelimiters(left, right, comparisonType);
-        return TryBetweenFrom(0, left, right, comparisonType, out result, out _);
+        return TryBetweenFrom(0, left, right, comparisonType, Keep.None, out result, out _);
     }
 
-    /// <summary>The match starting the search at <paramref name="start"/>; <paramref name="next"/> is where the match's <c>right</c> ends.</summary>
-    internal bool TryBetweenFrom(int start, char left, char right, out Stringlet result, out int next)
+    /// <summary>
+    /// Returns the text between the first <paramref name="left"/> and the first <paramref name="right"/> after it, as
+    /// <see cref="Between(char, char)"/> does, widened to include the delimiters <paramref name="keep"/> names. When
+    /// either is missing, returns the empty view at the end of this view.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="keep"/> is not a combination of <see cref="Keep.Left"/> and <see cref="Keep.Right"/>.</exception>
+    /// <example>
+    /// <code>
+    /// Console.WriteLine("za bz".AsStringlet().Between('a', 'b', Keep.Left)); // "a "
+    /// Console.WriteLine("f(x)".AsStringlet().Between('(', ')', Keep.Both)); // (x)
+    /// </code>
+    /// </example>
+    public Stringlet Between(char left, char right, Keep keep)
+    {
+        TryBetween(left, right, keep, out Stringlet result);
+        return result;
+    }
+
+    /// <summary>
+    /// Returns the text between <paramref name="left"/> and <paramref name="right"/> (ordinal), as
+    /// <see cref="Between(Stringlet, Stringlet)"/> does, widened to include the delimiters <paramref name="keep"/> names.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="left"/> or <paramref name="right"/> is the null state.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="keep"/> is not a combination of <see cref="Keep.Left"/> and <see cref="Keep.Right"/>.</exception>
+    public Stringlet Between(Stringlet left, Stringlet right, Keep keep) => Between(left, right, StringComparison.Ordinal, keep);
+
+    /// <summary>
+    /// Returns the text between <paramref name="left"/> and <paramref name="right"/>, compared with
+    /// <paramref name="comparisonType"/> (Ordinal or OrdinalIgnoreCase), widened to include the delimiters
+    /// <paramref name="keep"/> names. A kept delimiter is this view's text, in its own casing.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="left"/> or <paramref name="right"/> is the null state.</exception>
+    /// <exception cref="ArgumentException"><paramref name="comparisonType"/> is not Ordinal or OrdinalIgnoreCase.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="keep"/> is not a combination of <see cref="Keep.Left"/> and <see cref="Keep.Right"/>.</exception>
+    public Stringlet Between(Stringlet left, Stringlet right, StringComparison comparisonType, Keep keep)
+    {
+        TryBetween(left, right, comparisonType, keep, out Stringlet result);
+        return result;
+    }
+
+    /// <summary>
+    /// Finds the text between the first <paramref name="left"/> and the first <paramref name="right"/> after it,
+    /// widened to include the delimiters <paramref name="keep"/> names. Returns <see langword="false"/> when either is
+    /// missing; <paramref name="result"/> is then the empty view at the end of this view.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="keep"/> is not a combination of <see cref="Keep.Left"/> and <see cref="Keep.Right"/>.</exception>
+    /// <example>
+    /// <code>
+    /// Console.WriteLine("f(x)".AsStringlet().TryBetween('(', ')', Keep.Both, out Stringlet group)); // True
+    /// Console.WriteLine(group); // (x)
+    /// </code>
+    /// </example>
+    public bool TryBetween(char left, char right, Keep keep, out Stringlet result)
+    {
+        CheckKeep(keep);
+        return TryBetweenFrom(0, left, right, keep, out result, out _);
+    }
+
+    /// <summary>
+    /// Finds the text between <paramref name="left"/> and <paramref name="right"/> (ordinal), widened to include the
+    /// delimiters <paramref name="keep"/> names. Returns <see langword="false"/> when either is missing.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="left"/> or <paramref name="right"/> is the null state.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="keep"/> is not a combination of <see cref="Keep.Left"/> and <see cref="Keep.Right"/>.</exception>
+    public bool TryBetween(Stringlet left, Stringlet right, Keep keep, out Stringlet result) =>
+        TryBetween(left, right, StringComparison.Ordinal, keep, out result);
+
+    /// <summary>
+    /// Finds the text between <paramref name="left"/> and <paramref name="right"/>, compared with
+    /// <paramref name="comparisonType"/> (Ordinal or OrdinalIgnoreCase), widened to include the delimiters
+    /// <paramref name="keep"/> names. Returns <see langword="false"/> when either is missing.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="left"/> or <paramref name="right"/> is the null state.</exception>
+    /// <exception cref="ArgumentException"><paramref name="comparisonType"/> is not Ordinal or OrdinalIgnoreCase.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="keep"/> is not a combination of <see cref="Keep.Left"/> and <see cref="Keep.Right"/>.</exception>
+    public bool TryBetween(Stringlet left, Stringlet right, StringComparison comparisonType, Keep keep, out Stringlet result)
+    {
+        CheckDelimiters(left, right, comparisonType);
+        CheckKeep(keep);
+        return TryBetweenFrom(0, left, right, comparisonType, keep, out result, out _);
+    }
+
+    /// <summary>The match starting the search at <paramref name="start"/>, widened by <paramref name="keep"/>; <paramref name="next"/> is where the match's <c>right</c> ends.</summary>
+    internal bool TryBetweenFrom(int start, char left, char right, Keep keep, out Stringlet result, out int next)
     {
         ReadOnlySpan<char> text = AsSpan();
         int l = text.Slice(start).IndexOf(left);
@@ -95,8 +177,11 @@ public readonly partial struct Stringlet
             int r = text.Slice(from).IndexOf(right);
             if (r >= 0)
             {
-                result = SliceUnchecked(from, r);
                 next = from + r + 1;
+                // A char delimiter is one character: widen by one on each kept side.
+                int first = (keep & Keep.Left) != 0 ? from - 1 : from;
+                int end = (keep & Keep.Right) != 0 ? next : from + r;
+                result = SliceUnchecked(first, end - first);
                 return true;
             }
         }
@@ -105,19 +190,35 @@ public readonly partial struct Stringlet
         return false;
     }
 
-    /// <inheritdoc cref="TryBetweenFrom(int, char, char, out Stringlet, out int)"/>
-    internal bool TryBetweenFrom(int start, Stringlet left, Stringlet right, StringComparison comparisonType, out Stringlet result, out int next)
+    /// <inheritdoc cref="TryBetweenFrom(int, char, char, Keep, out Stringlet, out int)"/>
+    internal bool TryBetweenFrom(int start, Stringlet left, Stringlet right, StringComparison comparisonType, Keep keep, out Stringlet result, out int next)
     {
         if (SliceUnchecked(start).TrySplitFirst(left, comparisonType, out _, out Stringlet rest) &&
             rest.TrySplitFirst(right, comparisonType, out Stringlet inner, out Stringlet after))
         {
-            result = inner;
             next = after._start - _start;
+            // Under Ordinal and OrdinalIgnoreCase a match is as long as the delimiter; a kept one is the source's text.
+            int first = inner._start - _start - ((keep & Keep.Left) != 0 ? left._length : 0);
+            int end = (keep & Keep.Right) != 0 ? next : inner._start - _start + inner._length;
+            result = SliceUnchecked(first, end - first);
             return true;
         }
         result = SliceUnchecked(_length, 0);
         next = _length;
         return false;
+    }
+
+    private static void CheckEnumerateDelimiters(Stringlet left, Stringlet right, StringComparison comparisonType)
+    {
+        CheckDelimiters(left, right, comparisonType);
+        // An empty delimiter would match at every position.
+        if (left._length == 0) ThrowHelper.ThrowArgument("The delimiter cannot be empty.", nameof(left));
+        if (right._length == 0) ThrowHelper.ThrowArgument("The delimiter cannot be empty.", nameof(right));
+    }
+
+    private static void CheckKeep(Keep keep)
+    {
+        if ((uint)keep > (uint)Keep.Both) ThrowHelper.ThrowArgumentOutOfRange(nameof(keep));
     }
 
     private static void CheckDelimiters(Stringlet left, Stringlet right, StringComparison comparisonType)
@@ -142,7 +243,7 @@ public readonly partial struct Stringlet
     /// Console.WriteLine(string.Join(",", template.EnumerateBetween('{', '}'))); // title,name
     /// </code>
     /// </example>
-    public BetweenEnumerable EnumerateBetween(char left, char right) => new(this, left, right);
+    public BetweenEnumerable EnumerateBetween(char left, char right) => new(this, left, right, Keep.None);
 
     /// <summary>
     /// Returns every text between <paramref name="left"/> and <paramref name="right"/> (ordinal), left to right. See
@@ -160,11 +261,50 @@ public readonly partial struct Stringlet
     /// <exception cref="ArgumentException"><paramref name="left"/> or <paramref name="right"/> is empty, or <paramref name="comparisonType"/> is not Ordinal or OrdinalIgnoreCase.</exception>
     public BetweenEnumerable EnumerateBetween(Stringlet left, Stringlet right, StringComparison comparisonType)
     {
-        CheckDelimiters(left, right, comparisonType);
-        // An empty delimiter would match at every position.
-        if (left._length == 0) ThrowHelper.ThrowArgument("The delimiter cannot be empty.", nameof(left));
-        if (right._length == 0) ThrowHelper.ThrowArgument("The delimiter cannot be empty.", nameof(right));
-        return new BetweenEnumerable(this, left, right, comparisonType);
+        CheckEnumerateDelimiters(left, right, comparisonType);
+        return new BetweenEnumerable(this, left, right, comparisonType, Keep.None);
+    }
+
+    /// <summary>
+    /// Returns every text between <paramref name="left"/> and <paramref name="right"/>, as
+    /// <see cref="EnumerateBetween(char, char)"/> does, each widened to include the delimiters <paramref name="keep"/>
+    /// names. The search resumes after each right delimiter whatever <paramref name="keep"/> says.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="keep"/> is not a combination of <see cref="Keep.Left"/> and <see cref="Keep.Right"/>.</exception>
+    /// <example>
+    /// <code>
+    /// Console.WriteLine(string.Join(",", "{a} {b}".AsStringlet().EnumerateBetween('{', '}', Keep.Both))); // {a},{b}
+    /// </code>
+    /// </example>
+    public BetweenEnumerable EnumerateBetween(char left, char right, Keep keep)
+    {
+        CheckKeep(keep);
+        return new BetweenEnumerable(this, left, right, keep);
+    }
+
+    /// <summary>
+    /// Returns every text between <paramref name="left"/> and <paramref name="right"/> (ordinal), each widened to
+    /// include the delimiters <paramref name="keep"/> names.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="left"/> or <paramref name="right"/> is the null state.</exception>
+    /// <exception cref="ArgumentException"><paramref name="left"/> or <paramref name="right"/> is empty.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="keep"/> is not a combination of <see cref="Keep.Left"/> and <see cref="Keep.Right"/>.</exception>
+    public BetweenEnumerable EnumerateBetween(Stringlet left, Stringlet right, Keep keep) =>
+        EnumerateBetween(left, right, StringComparison.Ordinal, keep);
+
+    /// <summary>
+    /// Returns every text between <paramref name="left"/> and <paramref name="right"/>, compared with
+    /// <paramref name="comparisonType"/> (Ordinal or OrdinalIgnoreCase), each widened to include the delimiters
+    /// <paramref name="keep"/> names.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="left"/> or <paramref name="right"/> is the null state.</exception>
+    /// <exception cref="ArgumentException"><paramref name="left"/> or <paramref name="right"/> is empty, or <paramref name="comparisonType"/> is not Ordinal or OrdinalIgnoreCase.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="keep"/> is not a combination of <see cref="Keep.Left"/> and <see cref="Keep.Right"/>.</exception>
+    public BetweenEnumerable EnumerateBetween(Stringlet left, Stringlet right, StringComparison comparisonType, Keep keep)
+    {
+        CheckEnumerateDelimiters(left, right, comparisonType);
+        CheckKeep(keep);
+        return new BetweenEnumerable(this, left, right, comparisonType, keep);
     }
 
     #endregion
@@ -178,9 +318,11 @@ public readonly struct BetweenEnumerable : IEnumerable<Stringlet>
     private readonly char _leftChar, _rightChar;
     private readonly StringComparison _comparison;
     private readonly bool _chars;
+    private readonly Keep _keep;
 
-    internal BetweenEnumerable(Stringlet source, char left, char right)
+    internal BetweenEnumerable(Stringlet source, char left, char right, Keep keep)
     {
+        _keep = keep;
         _source = source;
         _left = _right = default;
         _leftChar = left;
@@ -189,8 +331,9 @@ public readonly struct BetweenEnumerable : IEnumerable<Stringlet>
         _chars = true;
     }
 
-    internal BetweenEnumerable(Stringlet source, Stringlet left, Stringlet right, StringComparison comparison)
+    internal BetweenEnumerable(Stringlet source, Stringlet left, Stringlet right, StringComparison comparison, Keep keep)
     {
+        _keep = keep;
         _source = source;
         _left = left;
         _right = right;
@@ -200,7 +343,7 @@ public readonly struct BetweenEnumerable : IEnumerable<Stringlet>
     }
 
     /// <summary>Returns the enumerator.</summary>
-    public BetweenEnumerator GetEnumerator() => new(_source, _left, _right, _leftChar, _rightChar, _comparison, _chars);
+    public BetweenEnumerator GetEnumerator() => new(_source, _left, _right, _leftChar, _rightChar, _comparison, _chars, _keep);
 
     IEnumerator<Stringlet> IEnumerable<Stringlet>.GetEnumerator() => GetEnumerator();
 
@@ -215,11 +358,13 @@ public struct BetweenEnumerator : IEnumerator<Stringlet>
     private readonly char _leftChar, _rightChar;
     private readonly StringComparison _comparison;
     private readonly bool _chars;
+    private readonly Keep _keep;
     private int _position;
     private Stringlet _current;
 
-    internal BetweenEnumerator(Stringlet source, Stringlet left, Stringlet right, char leftChar, char rightChar, StringComparison comparison, bool chars)
+    internal BetweenEnumerator(Stringlet source, Stringlet left, Stringlet right, char leftChar, char rightChar, StringComparison comparison, bool chars, Keep keep)
     {
+        _keep = keep;
         _source = source;
         _left = left;
         _right = right;
@@ -245,8 +390,8 @@ public struct BetweenEnumerator : IEnumerator<Stringlet>
             return false;
         }
         bool found = _chars
-            ? _source.TryBetweenFrom(_position, _leftChar, _rightChar, out _current, out int next)
-            : _source.TryBetweenFrom(_position, _left, _right, _comparison, out _current, out next);
+            ? _source.TryBetweenFrom(_position, _leftChar, _rightChar, _keep, out _current, out int next)
+            : _source.TryBetweenFrom(_position, _left, _right, _comparison, _keep, out _current, out next);
         _position = next;
         if (!found)
         {

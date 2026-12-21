@@ -100,8 +100,8 @@ Everything the package has that `string` does not:
 | `Detach()`, `Detach(threshold)` | Copy a small view out of a large string so the large one can be collected. |
 | `TrySplitFirst(sep, out before, out after)`, `TrySplitLast(...)` | Split once at the first or last separator, without index arithmetic. Ordinal by default. |
 | `RemovePrefix(p)`, `RemoveSuffix(s)`, `TryRemovePrefix(p, out rest)`, `TryRemoveSuffix(...)` | Remove one prefix or suffix when it is there. Ordinal by default. |
-| `Before(sep)`, `After(sep)`, `BeforeLast(sep)`, `AfterLast(sep)` | The text before or after the first or last separator, as one value you can chain. Ordinal by default ([Slices relative to the source](#slices-relative-to-the-source)). |
-| `Between(left, right)`, `TryBetween(...)`, `EnumerateBetween(left, right)` | The text between two delimiters, once or for every occurrence. Ordinal by default ([Slices relative to the source](#slices-relative-to-the-source)). |
+| `Before(sep)`, `After(sep)`, `BeforeLast(sep)`, `AfterLast(sep)`, and `TryBefore(...)` … `TryAfterLast(...)` | The text before or after the first or last separator, as one value you can chain. Ordinal by default ([Slices relative to the source](#slices-relative-to-the-source)). |
+| `Between(left, right)`, `TryBetween(...)`, `EnumerateBetween(left, right)` | The text between two delimiters, once or for every occurrence, optionally keeping the delimiters (`Keep.Left`, `Keep.Right`, `Keep.Both`). Ordinal by default ([Slices relative to the source](#slices-relative-to-the-source)). |
 | `Preceding`, `Following` | The source string's text before and after this view ([Slices relative to the source](#slices-relative-to-the-source)). |
 | `GetLineIndex()`, `GetLinePosition()` | The zero-based line, and column, a view starts at in its source string, for error messages ([Slices relative to the source](#slices-relative-to-the-source)). |
 | `a.Through(b)`, `a.Until(b)`, `a.GapTo(b)`, `TryThrough(...)`, `SharesSourceWith(b)` | The range from one slice to another of the same string ([Slices relative to the source](#slices-relative-to-the-source)). |
@@ -124,7 +124,8 @@ Everything the package has that `string` does not:
 `Before`, `After`, `BeforeLast` and `AfterLast` return one side of a separator, so they chain where `TrySplitFirst`
 needs two `out` variables. They return what `TrySplitFirst` and `TrySplitLast` return as `before` and `after`: when the
 separator is missing, `Before` gives the whole view and `After` an empty one. Like `TrySplitFirst`, they accept only
-`Ordinal` (the default) and `OrdinalIgnoreCase`.
+`Ordinal` (the default) and `OrdinalIgnoreCase`. `TryBefore`, `TryAfter`, `TryBeforeLast` and `TryAfterLast` return
+the same side in an `out` variable, and whether the separator was found.
 
 ```csharp
 Stringlet a = "The quick Brown fox";
@@ -132,6 +133,7 @@ Stringlet b = a.Substring(4);                                           // "quic
 Console.WriteLine(b.Before("brown", StringComparison.OrdinalIgnoreCase).Trim()); // quick
 Console.WriteLine(b.Before("brown") == b);                              // True (ordinal: no match)
 Console.WriteLine(((Stringlet)"archive.tar.gz").AfterLast('.'));       // gz
+Console.WriteLine(((Stringlet)"localhost").TryAfter(':', out Stringlet port)); // False
 ```
 
 `Left(count)` and `Right(count)` take at most `count` characters from either end, where `Slice` and ranges would throw
@@ -147,7 +149,7 @@ Console.WriteLine(title.AsStringlet().Right(4));  // view
 `Between(left, right)` is the text after the first `left` and before the first `right` after it, and
 `EnumerateBetween` gives every such text, left to right. When a delimiter is missing, `Between` gives the empty view at
 the end and `TryBetween` returns `false`. Delimiters are matched in order, not balanced: `"[a[b]c]".Between('[', ']')`
-is `"a[b"`.
+is `"a[b"`. Pass `Keep.Left`, `Keep.Right` or `Keep.Both` to include the delimiters in the result.
 
 ```csharp
 Stringlet line = "The quick brown fox jumped";
@@ -156,6 +158,7 @@ Console.WriteLine(line.Between("[", "]").Length);                       // 0
 Stringlet header = "Content-Type: text/html; Charset=\"utf-8\"";
 Console.WriteLine(header.TryBetween("charset=\"", "\"", StringComparison.OrdinalIgnoreCase, out Stringlet cs) ? cs : "none"); // utf-8
 Console.WriteLine(string.Join(",", ((Stringlet)"<a><b><c>").EnumerateBetween('<', '>')));  // a,b,c
+Console.WriteLine(((Stringlet)"max(a, b)").Between('(', ')', Keep.Both));  // (a, b)
 ```
 
 A Stringlet also knows where it sits in its source string, which `Substring` forgets. `Preceding` and `Following`

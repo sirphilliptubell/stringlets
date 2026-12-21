@@ -265,6 +265,130 @@ public readonly partial struct Stringlet
 
     #endregion
 
+    #region TryBefore / TryAfter / TryBeforeLast / TryAfterLast
+
+    /// <summary>
+    /// Finds the view before the first <paramref name="separator"/> and returns whether it occurs. <paramref name="result"/>
+    /// is always what <see cref="Before(char)"/> returns: this view when the separator doesn't occur.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// Console.WriteLine("host:8080".AsStringlet().TryBefore(':', out Stringlet host)); // True
+    /// Console.WriteLine(host); // host
+    /// Console.WriteLine("localhost".AsStringlet().TryBefore(':', out host)); // False
+    /// Console.WriteLine(host); // localhost
+    /// </code>
+    /// </example>
+    public bool TryBefore(char separator, out Stringlet result) => TrySplitFirst(separator, out result, out _);
+
+    /// <summary>
+    /// Finds the view before the first <paramref name="separator"/> (ordinal) and returns whether it occurs.
+    /// <paramref name="result"/> is always what <see cref="Before(Stringlet)"/> returns.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="separator"/> is the null state.</exception>
+    public bool TryBefore(Stringlet separator, out Stringlet result) => TrySplitFirst(separator, out result, out _);
+
+    /// <summary>
+    /// Finds the view before the first <paramref name="separator"/>, compared with <paramref name="comparisonType"/>
+    /// (Ordinal or OrdinalIgnoreCase), and returns whether it occurs. <paramref name="result"/> is always what
+    /// <see cref="Before(Stringlet, StringComparison)"/> returns.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="separator"/> is the null state.</exception>
+    /// <exception cref="ArgumentException"><paramref name="comparisonType"/> is not Ordinal or OrdinalIgnoreCase.</exception>
+    public bool TryBefore(Stringlet separator, StringComparison comparisonType, out Stringlet result) =>
+        TrySplitFirst(separator, comparisonType, out result, out _);
+
+    /// <summary>
+    /// Finds the view after the first <paramref name="separator"/> and returns whether it occurs. <paramref name="result"/>
+    /// is always what <see cref="After(char)"/> returns: the empty view at its end when the separator doesn't occur.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// Console.WriteLine("key=value".AsStringlet().TryAfter('=', out Stringlet value)); // True
+    /// Console.WriteLine(value); // value
+    /// Console.WriteLine("key".AsStringlet().TryAfter('=', out value)); // False
+    /// Console.WriteLine(value.Length); // 0
+    /// </code>
+    /// </example>
+    public bool TryAfter(char separator, out Stringlet result) => TrySplitFirst(separator, out _, out result);
+
+    /// <summary>
+    /// Finds the view after the first <paramref name="separator"/> (ordinal) and returns whether it occurs.
+    /// <paramref name="result"/> is always what <see cref="After(Stringlet)"/> returns.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="separator"/> is the null state.</exception>
+    public bool TryAfter(Stringlet separator, out Stringlet result) => TrySplitFirst(separator, out _, out result);
+
+    /// <summary>
+    /// Finds the view after the first <paramref name="separator"/>, compared with <paramref name="comparisonType"/>
+    /// (Ordinal or OrdinalIgnoreCase), and returns whether it occurs. <paramref name="result"/> is always what
+    /// <see cref="After(Stringlet, StringComparison)"/> returns.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="separator"/> is the null state.</exception>
+    /// <exception cref="ArgumentException"><paramref name="comparisonType"/> is not Ordinal or OrdinalIgnoreCase.</exception>
+    public bool TryAfter(Stringlet separator, StringComparison comparisonType, out Stringlet result) =>
+        TrySplitFirst(separator, comparisonType, out _, out result);
+
+    /// <summary>
+    /// Finds the view before the last <paramref name="separator"/> and returns whether it occurs. <paramref name="result"/>
+    /// is always what <see cref="BeforeLast(char)"/> returns: this view when the separator doesn't occur.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// Console.WriteLine("archive.tar.gz".AsStringlet().TryBeforeLast('.', out Stringlet name)); // True
+    /// Console.WriteLine(name); // archive.tar
+    /// </code>
+    /// </example>
+    public bool TryBeforeLast(char separator, out Stringlet result) => TrySplitLast(separator, out result, out _);
+
+    /// <summary>
+    /// Finds the view before the last <paramref name="separator"/> (ordinal) and returns whether it occurs.
+    /// <paramref name="result"/> is always what <see cref="BeforeLast(Stringlet)"/> returns.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="separator"/> is the null state.</exception>
+    public bool TryBeforeLast(Stringlet separator, out Stringlet result) => TrySplitLast(separator, out result, out _);
+
+    /// <summary>
+    /// Finds the view before the last <paramref name="separator"/>, compared with <paramref name="comparisonType"/>
+    /// (Ordinal or OrdinalIgnoreCase), and returns whether it occurs. <paramref name="result"/> is always what
+    /// <see cref="BeforeLast(Stringlet, StringComparison)"/> returns.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="separator"/> is the null state.</exception>
+    /// <exception cref="ArgumentException"><paramref name="comparisonType"/> is not Ordinal or OrdinalIgnoreCase.</exception>
+    public bool TryBeforeLast(Stringlet separator, StringComparison comparisonType, out Stringlet result) =>
+        TrySplitLast(separator, comparisonType, out result, out _);
+
+    /// <summary>
+    /// Finds the view after the last <paramref name="separator"/> and returns whether it occurs. <paramref name="result"/>
+    /// is always what <see cref="AfterLast(char)"/> returns: the empty view at its end when the separator doesn't occur.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// Console.WriteLine("archive.tar.gz".AsStringlet().TryAfterLast('.', out Stringlet extension)); // True
+    /// Console.WriteLine(extension); // gz
+    /// </code>
+    /// </example>
+    public bool TryAfterLast(char separator, out Stringlet result) => TrySplitLast(separator, out _, out result);
+
+    /// <summary>
+    /// Finds the view after the last <paramref name="separator"/> (ordinal) and returns whether it occurs.
+    /// <paramref name="result"/> is always what <see cref="AfterLast(Stringlet)"/> returns.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="separator"/> is the null state.</exception>
+    public bool TryAfterLast(Stringlet separator, out Stringlet result) => TrySplitLast(separator, out _, out result);
+
+    /// <summary>
+    /// Finds the view after the last <paramref name="separator"/>, compared with <paramref name="comparisonType"/>
+    /// (Ordinal or OrdinalIgnoreCase), and returns whether it occurs. <paramref name="result"/> is always what
+    /// <see cref="AfterLast(Stringlet, StringComparison)"/> returns.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="separator"/> is the null state.</exception>
+    /// <exception cref="ArgumentException"><paramref name="comparisonType"/> is not Ordinal or OrdinalIgnoreCase.</exception>
+    public bool TryAfterLast(Stringlet separator, StringComparison comparisonType, out Stringlet result) =>
+        TrySplitLast(separator, comparisonType, out _, out result);
+
+    #endregion
+
     #region RemovePrefix / RemoveSuffix
 
     /// <summary>Returns this view without its first character when that is <paramref name="prefix"/>; otherwise this view.</summary>

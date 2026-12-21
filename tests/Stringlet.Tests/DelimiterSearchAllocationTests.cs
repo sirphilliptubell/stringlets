@@ -41,5 +41,21 @@ public class DelimiterSearchAllocationTests
         });
         await Assert.That(allocated).IsEqualTo(0);
     }
+
+    [Test]
+    public async Task KeepOverloadsDoNotAllocate()
+    {
+        long allocated = Allocations.Measure(() =>
+        {
+            long n = Line.Between('"', '"', Keep.Both).Length + Line.Between("GET ", " HTTP", Keep.Left).Length;
+            n += Line.Between("content-type: ", ";", StringComparison.OrdinalIgnoreCase, Keep.Right).Length;
+            if (Line.TryBetween('<', '>', Keep.Both, out var r)) n += r.Length;
+            if (Line.TryBetween("type: ", ";", Keep.Left, out r)) n += r.Length;
+            foreach (Stringlet s in Line.EnumerateBetween('<', '>', Keep.Both)) n += s.Length;
+            foreach (Stringlet s in Line.EnumerateBetween("<", ">", StringComparison.OrdinalIgnoreCase, Keep.Left)) n += s.Length;
+            sink += n;
+        });
+        await Assert.That(allocated).IsEqualTo(0);
+    }
 }
 #endif

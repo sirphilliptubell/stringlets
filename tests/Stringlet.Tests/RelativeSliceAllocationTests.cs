@@ -24,6 +24,11 @@ public class RelativeSliceAllocationTests
             n += Line.Before(' ').Length + Line.After(' ').Length + Line.BeforeLast('/').Length + Line.AfterLast('/').Length;
             n += Line.Before("?").Length + Line.After("expand=").Length + Line.BeforeLast("/").Length + Line.AfterLast("HTTP").Length;
             n += Line.Before("?", StringComparison.Ordinal).Length + Line.After("missing", StringComparison.Ordinal).Length;
+            if (Line.TryBefore(' ', out Stringlet r)) n += r.Length;
+            if (Line.TryAfter("expand=", out r)) n += r.Length;
+            if (!Line.TryBeforeLast("MISSING", StringComparison.OrdinalIgnoreCase, out r)) n += r.Length;
+            if (Line.TryAfterLast('/', out r)) n += r.Length;
+            if (Line.TryAfter("HTTP", StringComparison.OrdinalIgnoreCase, out r)) n += r.Length;
             sink += n;
         });
         await Assert.That(allocated).IsEqualTo(0);

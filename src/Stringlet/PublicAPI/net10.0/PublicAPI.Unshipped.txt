@@ -929,3 +929,29 @@ Stringlets.ValueStringletBuilder.Replace(Stringlets.Stringlet oldValue, Stringle
 Stringlets.ValueStringletBuilder.Replace(Stringlets.Stringlet oldValue, Stringlets.Stringlet newValue, int startIndex, int count, System.StringComparison comparisonType) -> void
 Stringlets.ValueStringletBuilder.StartsWith(Stringlets.Stringlet value) -> bool
 Stringlets.ValueStringletBuilder.StartsWith(Stringlets.Stringlet value, System.StringComparison comparisonType) -> bool
+Stringlets.Keep
+Stringlets.Keep.Both = Stringlets.Keep.Left | Stringlets.Keep.Right -> Stringlets.Keep
+Stringlets.Keep.Left = 1 -> Stringlets.Keep
+Stringlets.Keep.None = 0 -> Stringlets.Keep
+Stringlets.Keep.Right = 2 -> Stringlets.Keep
+Stringlets.Stringlet.Between(Stringlets.Stringlet left, Stringlets.Stringlet right, Stringlets.Keep keep) -> Stringlets.Stringlet
+Stringlets.Stringlet.Between(Stringlets.Stringlet left, Stringlets.Stringlet right, System.StringComparison comparisonType, Stringlets.Keep keep) -> Stringlets.Stringlet
+Stringlets.Stringlet.Between(char left, char right, Stringlets.Keep keep) -> Stringlets.Stringlet
+Stringlets.Stringlet.EnumerateBetween(Stringlets.Stringlet left, Stringlets.Stringlet right, Stringlets.Keep keep) -> Stringlets.BetweenEnumerable
+Stringlets.Stringlet.EnumerateBetween(Stringlets.Stringlet left, Stringlets.Stringlet right, System.StringComparison comparisonType, Stringlets.Keep keep) -> Stringlets.BetweenEnumerable
+Stringlets.Stringlet.EnumerateBetween(char left, char right, Stringlets.Keep keep) -> Stringlets.BetweenEnumerable
+Stringlets.Stringlet.TryBetween(Stringlets.Stringlet left, Stringlets.Stringlet right, Stringlets.Keep keep, out Stringlets.Stringlet result) -> bool
+Stringlets.Stringlet.TryBetween(Stringlets.Stringlet left, Stringlets.Stringlet right, System.StringComparison comparisonType, Stringlets.Keep keep, out Stringlets.Stringlet result) -> bool
+Stringlets.Stringlet.TryBetween(char left, char right, Stringlets.Keep keep, out Stringlets.Stringlet result) -> bool
+Stringlets.Stringlet.TryAfter(Stringlets.Stringlet separator, System.StringComparison comparisonType, out Stringlets.Stringlet result) -> bool
+Stringlets.Stringlet.TryAfter(Stringlets.Stringlet separator, out Stringlets.Stringlet result) -> bool
+Stringlets.Stringlet.TryAfter(char separator, out Stringlets.Stringlet result) -> bool
+Stringlets.Stringlet.TryAfterLast(Stringlets.Stringlet separator, System.StringComparison comparisonType, out Stringlets.Stringlet result) -> bool
+Stringlets.Stringlet.TryAfterLast(Stringlets.Stringlet separator, out Stringlets.Stringlet result) -> bool
+Stringlets.Stringlet.TryAfterLast(char separator, out Stringlets.Stringlet result) -> bool
+Stringlets.Stringlet.TryBefore(Stringlets.Stringlet separator, System.StringComparison comparisonType, out Stringlets.Stringlet result) -> bool
+Stringlets.Stringlet.TryBefore(Stringlets.Stringlet separator, out Stringlets.Stringlet result) -> bool
+Stringlets.Stringlet.TryBefore(char separator, out Stringlets.Stringlet result) -> bool
+Stringlets.Stringlet.TryBeforeLast(Stringlets.Stringlet separator, System.StringComparison comparisonType, out Stringlets.Stringlet result) -> bool
+Stringlets.Stringlet.TryBeforeLast(Stringlets.Stringlet separator, out Stringlets.Stringlet result) -> bool
+Stringlets.Stringlet.TryBeforeLast(char separator, out Stringlets.Stringlet result) -> bool

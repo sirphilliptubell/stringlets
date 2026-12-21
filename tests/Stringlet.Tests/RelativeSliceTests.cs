@@ -120,6 +120,71 @@ public class RelativeSliceTests
         }
     }, iter: 5000);
 
+    // ---- split-once: TryBefore / TryAfter / TryBeforeLast / TryAfterLast ----
+
+    [Test]
+    public async Task TrySearchScenarios()
+    {
+        await Assert.That("key=value".AsStringlet().TryAfter('=', out Stringlet value) && value == "value").IsTrue();
+        Stringlet host = "localhost";
+        await Assert.That(host.TryBefore(':', out Stringlet before)).IsFalse();
+        await Assert.That(SameView(before, host)).IsTrue();
+        await Assert.That(host.TryAfter(':', out Stringlet after)).IsFalse();
+        await Assert.That(after.Length == 0 && after.Start == host.Length && !after.IsNull).IsTrue();
+        Stringlet file = "archive.tar.gz";
+        await Assert.That(file.TryBeforeLast('.', out Stringlet name) && name == "archive.tar").IsTrue();
+        await Assert.That(file.TryAfterLast('.', out Stringlet extension) && extension == "gz").IsTrue();
+        Stringlet header = "Content-Type: text";
+        await Assert.That(header.TryAfter("content-type: ", StringComparison.OrdinalIgnoreCase, out Stringlet type) && type == "text").IsTrue();
+        await Assert.That(header.TryAfter("content-type: ", out _)).IsFalse();
+    }
+
+    [Test]
+    public async Task TrySearchArguments()
+    {
+        Stringlet pair = "a=b";
+        await Assert.That(Assert.Throws<ArgumentNullException>(() => pair.TryAfter(default(Stringlet), out _)).ParamName).IsEqualTo("separator");
+        await Assert.That(Assert.Throws<ArgumentNullException>(() => pair.TryBeforeLast(default(Stringlet), out _)).ParamName).IsEqualTo("separator");
+        await Assert.That(Assert.Throws<ArgumentException>(() => pair.TryBefore("=", StringComparison.InvariantCulture, out _)).ParamName).IsEqualTo("comparisonType");
+        await Assert.That(Assert.Throws<ArgumentException>(() => pair.TryAfterLast("=", (StringComparison)99, out _)).ParamName).IsEqualTo("comparisonType");
+    }
+
+    [Test]
+    public void TrySearchMatchesTheSplitMethods() => SearchInputs.Sample(c =>
+    {
+        Stringlet view = c.Null ? default : new Stringlet(c.Text, c.Start, c.Length);
+        StringComparison comparison = c.IgnoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        string context = $"{Slice.Escape(view.ToString())} / {Slice.Escape(c.Separator)} / {comparison}";
+        Stringlet separator = c.Separator;
+
+        void Check(string what, bool expectedFound, bool found, Stringlet result, Stringlet expected)
+        {
+            if (found != expectedFound) throw new InvalidOperationException($"{what} returned {found} {context}");
+            Same(result, expected, what + " " + context);
+        }
+
+        bool first = view.TrySplitFirst(separator, comparison, out _, out _);
+        bool last = view.TrySplitLast(separator, comparison, out _, out _);
+        Check("TryBefore", first, view.TryBefore(separator, comparison, out Stringlet r), r, view.Before(separator, comparison));
+        Check("TryAfter", first, view.TryAfter(separator, comparison, out r), r, view.After(separator, comparison));
+        Check("TryBeforeLast", last, view.TryBeforeLast(separator, comparison, out r), r, view.BeforeLast(separator, comparison));
+        Check("TryAfterLast", last, view.TryAfterLast(separator, comparison, out r), r, view.AfterLast(separator, comparison));
+        if (!c.IgnoreCase)
+        {
+            Check("TryBefore default", first, view.TryBefore(separator, out r), r, view.Before(separator));
+            Check("TryAfterLast default", last, view.TryAfterLast(separator, out r), r, view.AfterLast(separator));
+        }
+        if (c.Separator.Length > 0)
+        {
+            char ch = c.Separator[0];
+            bool firstChar = view.TrySplitFirst(ch, out _, out _), lastChar = view.TrySplitLast(ch, out _, out _);
+            Check("TryBefore char", firstChar, view.TryBefore(ch, out r), r, view.Before(ch));
+            Check("TryAfter char", firstChar, view.TryAfter(ch, out r), r, view.After(ch));
+            Check("TryBeforeLast char", lastChar, view.TryBeforeLast(ch, out r), r, view.BeforeLast(ch));
+            Check("TryAfterLast char", lastChar, view.TryAfterLast(ch, out r), r, view.AfterLast(ch));
+        }
+    }, iter: 5000);
+
     // ---- source-navigation: Preceding / Following ----
 
     [Test]
