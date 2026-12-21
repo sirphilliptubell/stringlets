@@ -3,6 +3,11 @@ using System.Buffers;
 using System.Collections;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+#if NET8_0_OR_GREATER
+using System.Numerics;
+using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics;
+#endif
 
 namespace Stringlets;
 
@@ -258,6 +263,11 @@ public struct SplitEnumerator : IEnumerator<Stringlet>
     private int _emitted;
     private int _state;      // 0 = not started, 1 = splitting, 2 = sole value pending, 3 = done
     private Stringlet _current;
+    private int _scan;       // direct path: where NextCharSeparator's next IndexOf starts (past the cached block)
+#if NET8_0_OR_GREATER
+    private int _maskBase;   // direct path: source index of bit 0 of _mask
+    private uint _mask;      // direct path: separators found but not yet returned, one bit per char from _maskBase
+#endif
 
     internal SplitEnumerator(Stringlet source, SplitMode mode, char c, char[]? chars, Stringlet separator, Stringlet[]? separators, string?[]? stringSeparators, int count, StringSplitOptions options)
     {
@@ -276,6 +286,11 @@ public struct SplitEnumerator : IEnumerator<Stringlet>
         _emitted = 0;
         _state = 0;
         _current = default;
+        _scan = 0;
+#if NET8_0_OR_GREATER
+        _maskBase = 0;
+        _mask = 0;
+#endif
     }
 
     /// <summary>Gets the current piece.</summary>
@@ -299,14 +314,15 @@ public struct SplitEnumerator : IEnumerator<Stringlet>
 
             while (true)
             {
-                int index = _source.AsSpan().Slice(_position).IndexOf(_char);
-                if (index < 0)
+                int separator = NextCharSeparator();
+                if (separator < 0)
                 {
                     return EmitLast();
                 }
-                Stringlet piece = _source.SliceUnchecked(_position, index);
-                _position += index + 1;
-                if (index != 0 || !_removeEmpty)
+                int length = separator - _position;
+                Stringlet piece = _source.SliceUnchecked(_position, length);
+                _position = separator + 1;
+                if (length != 0 || !_removeEmpty)
                 {
                     _current = piece;
                     return true;
@@ -420,6 +436,55 @@ public struct SplitEnumerator : IEnumerator<Stringlet>
         }
         _current = default;
         return false;
+    }
+
+    /// <summary>
+    /// The direct path's search: the index (within the source) of the next <c>_char</c> at or after <c>_scan</c>, or -1.
+    /// </summary>
+    /// <remarks>
+    /// <c>IndexOf</c> jumps to the next separator, which is fast across long pieces. On net8.0+ one vector comparison at
+    /// that point then caches every other separator in the following block as a bitmask, so short pieces (words, CSV
+    /// fields) cost one <c>IndexOf</c> per block instead of one per piece, as in <see cref="SplitArray"/>.
+    /// </remarks>
+    private int NextCharSeparator()
+    {
+#if NET8_0_OR_GREATER
+        if (_mask != 0)
+        {
+            int cached = _maskBase + BitOperations.TrailingZeroCount(_mask);
+            _mask &= _mask - 1;
+            return cached;
+        }
+#endif
+        ReadOnlySpan<char> span = _source.AsSpan();
+        int relative = span.Slice(_scan).IndexOf(_char);
+        if (relative < 0)
+        {
+            _scan = span.Length;
+            return -1;
+        }
+        int found = _scan + relative;
+#if NET8_0_OR_GREATER
+        ref ushort first = ref Unsafe.As<char, ushort>(ref MemoryMarshal.GetReference(span));
+        if (Vector256.IsHardwareAccelerated && found <= span.Length - Vector256<ushort>.Count)
+        {
+            uint mask = Vector256.Equals(Vector256.LoadUnsafe(ref first, (nuint)found), Vector256.Create((ushort)_char)).ExtractMostSignificantBits();
+            _mask = mask & (mask - 1);   // bit 0 is the separator just found
+            _maskBase = found;
+            _scan = found + Vector256<ushort>.Count;
+            return found;
+        }
+        if (Vector128.IsHardwareAccelerated && found <= span.Length - Vector128<ushort>.Count)
+        {
+            uint mask = Vector128.Equals(Vector128.LoadUnsafe(ref first, (nuint)found), Vector128.Create((ushort)_char)).ExtractMostSignificantBits();
+            _mask = mask & (mask - 1);
+            _maskBase = found;
+            _scan = found + Vector128<ushort>.Count;
+            return found;
+        }
+#endif
+        _scan = found + 1;
+        return found;
     }
 
     /// <summary>Returns the index (within the source) of the next separator at or after <paramref name="from"/>, or -1.</summary>
