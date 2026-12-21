@@ -1,6 +1,7 @@
 # Stringlet
 
 [![NuGet](https://img.shields.io/nuget/v/Stringlets)](https://www.nuget.org/packages/Stringlets)
+[![NuGet downloads](https://img.shields.io/nuget/dt/Stringlets)](https://www.nuget.org/packages/Stringlets)
 [![CI](https://github.com/sirphilliptubell/stringlets/actions/workflows/ci.yml/badge.svg)](https://github.com/sirphilliptubell/stringlets/actions/workflows/ci.yml)
 
 **A zero-copy string view with the `System.String` API.** `Stringlet` is a 16-byte `readonly struct` holding a string
