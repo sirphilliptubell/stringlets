@@ -159,14 +159,14 @@ members of `StringletBuilder` with the same behaviour, except chunk enumeration 
 ### Requirement: Builder benchmarks and documentation
 The benchmark project SHALL compare `StringletBuilder`, `ValueStringletBuilder` and `StringBuilder` on append-then-
 `ToString` workloads (many short pieces, large slices, mixed text and numbers, interpolation) and on `ToString` alone,
-reporting time and allocations. The README SHALL document both builders, when each is the better choice, the
-zero-copy threshold, and the memory-retention trade-off (referenced sources stay alive until the builder is cleared),
-and publish the benchmark results.
+reporting time and allocations. `docs/builders.md` SHALL document both builders, when each is the better choice, the
+zero-copy threshold, and the memory-retention trade-off (referenced sources stay alive until the builder is cleared).
+`docs/benchmarks.md` SHALL publish the benchmark results.
 
 #### Scenario: Results published
-- **WHEN** a reader opens the README's builder section
-- **THEN** they find a table of times and allocations for the three builders on the documented workloads and the
-  retention caveat
+- **WHEN** a reader opens the builder section of `docs/builders.md`
+- **THEN** they find the retention caveat and a link to `docs/benchmarks.md`, which has a table of times and
+  allocations for the three builders on the documented workloads
 
 ### Requirement: Casing-converting appends and inserts
 `StringletBuilder` and `ValueStringletBuilder` SHALL provide `Append(Stringlet, Casing)`, `Append(string?, Casing)`,

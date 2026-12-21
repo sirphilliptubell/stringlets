@@ -36,7 +36,7 @@ Passing a Stringlet to a BCL API whose only applicable overload takes `ReadOnlyS
 - **THEN** the compile-test project fails the build
 
 ### Requirement: Span-or-object BCL overloads
-Where a BCL method has both a `ReadOnlySpan<char>` and an `object` overload (at least `StringBuilder.Append`, `TextWriter.Write`, `Console.Write`, `string.Concat`), passing a Stringlet SHALL fail to compile as ambiguous rather than silently bind to `object`. The README SHALL document these cases with the `AsSpan()` workaround.
+Where a BCL method has both a `ReadOnlySpan<char>` and an `object` overload (at least `StringBuilder.Append`, `TextWriter.Write`, `Console.Write`, `string.Concat`), passing a Stringlet SHALL fail to compile as ambiguous rather than silently bind to `object`. The README and `docs/migrating.md` SHALL document these cases with the `AsSpan()` workaround.
 
 #### Scenario: Span or object
 - **WHEN** `sb.Append(s)` is compiled against net8.0 with `s` a Stringlet

@@ -86,6 +86,8 @@ your current culture's digit grouping.
 
 ## Additions beyond `System.String`
 
+Everything the package has that `string` does not:
+
 | Member | Purpose |
 |---|---|
 | `OriginalString`, `Start`, `IsWholeString` | Inspect the underlying string and where the view sits in it. |
@@ -103,6 +105,13 @@ your current culture's digit grouping.
 | `Stringlet.TryCreate(memory, out s)`, `Stringlet.Create(memory)` | Turn a `ReadOnlyMemory<char>` back into a view without copying when it is a region of a string ([Interop](#interop)). |
 | `StringletDictionary<TValue>` | A dictionary keyed by Stringlet: slice and span lookups without allocating on every target, the speed and hash-flooding protection of `Dictionary<string, T>`, and optional detaching of added keys ([`StringletDictionary`](collections.md#stringletdictionary)). |
 | `s.TryParse(out int n)`, `s.ParseInt32()`, … `s.TryParse(out Guid g)`, `s.ParseGuid()` | Parse integers (decimal or hex) and GUIDs with invariant culture, without allocating, on every target including .NET Framework ([Parsing numbers and GUIDs](#parsing-numbers-and-guids)). |
+| `EnumerateMatches(regex)`, `EnumerateSplit(regex)`, `Split(regex)`, `regex.IsMatch(s)`, `regex.Count(s)` | Regex matches and splits as views over the same source ([Regular expressions](text-io.md#regular-expressions)). |
+| `ToString(Casing)`, `CopyTo(span, Casing)`, `TryCopyTo(span, Casing)` | Change case in the same copy that makes the string or fills the buffer ([Changing case](builders.md#changing-case-casing)). |
+| `GetUtf8ByteCount()`, `TryEncodeToUtf8(...)`, `EncodeToUtf8(...)`, `ToUtf8Bytes()` | Encode to UTF-8 without making a string first ([UTF-8 output](builders.md#utf-8-output)). |
+| `StringletComparer` | `Ordinal`, `OrdinalIgnoreCase` and culture comparers for Stringlet keys ([Equality and hashing](collections.md#equality-and-hashing)). |
+| `StringletPool` | One shared string per distinct value ([String pooling](collections.md#string-pooling-stringletpool)). |
+| `StringletBuilder`, `ValueStringletBuilder` | `StringBuilder`'s API with `Stringlet` overloads, referencing long slices instead of copying them ([Builders](builders.md)). |
+| Extension methods on string-keyed collections | Look up a `Dictionary<string, T>` or `HashSet<string>` by a Stringlet ([Looking up string-keyed collections](collections.md#looking-up-string-keyed-collections)). |
 
 ## Slices relative to the source
 

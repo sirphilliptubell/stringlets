@@ -156,18 +156,19 @@ character per call.
 
 ### Requirement: Performance
 Reading lines from a file with `Stringlet.ReadLines` SHALL be at least as fast as `File.ReadLines` and allocate fewer
-bytes, measured on the README benchmark text and on a large generated log.
+bytes, measured on the *Moby-Dick* benchmark text and on a large generated log.
 
 #### Scenario: Benchmark against File.ReadLines
 - **WHEN** the line-reading benchmarks run on .NET 10 for moby-dick and for the generated log
 - **THEN** `Stringlet.ReadLines` has a mean time no higher than `File.ReadLines` and allocates fewer bytes
 
 ### Requirement: Line reading documentation
-The README SHALL have a section on reading lines that shows `ReadLines` with a file and a reader, states which
+`docs/text-io.md` SHALL have a section on reading lines that shows `ReadLines` with a file and a reader, states which
 terminators end a line, explains that a kept line holds its whole block alive and how `Detach()` or `StringletPool`
-avoid that, gives the block size trade-off, notes that async is net6.0+ only, and publishes the benchmark results.
+avoid that, gives the block size trade-off, and notes that async is net6.0+ only. `docs/benchmarks.md` SHALL publish
+the benchmark results. The README SHALL link to the section from its feature table.
 
-#### Scenario: README section
-- **WHEN** the README is read
-- **THEN** it has a line-reading section with those points, linked from the table of contents, and its code compiles
-  in the README snippet tests
+#### Scenario: Documentation section
+- **WHEN** `docs/text-io.md` is read
+- **THEN** it has a line-reading section with those points, linked from the README's feature table, and its code
+  compiles in the documentation snippet tests

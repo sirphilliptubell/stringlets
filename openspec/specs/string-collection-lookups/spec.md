@@ -126,14 +126,15 @@ NOT bind to an instance method through a conversion, to `Enumerable.Contains`, o
 
 ### Requirement: Lookup benchmarks and documentation
 The repository SHALL include benchmarks of Stringlet lookups against `ToString()` lookups and against
-`Dictionary<Stringlet, TValue>`. The README SHALL explain looking up string-keyed collections by Stringlet, including
+`Dictionary<Stringlet, TValue>`. `docs/collections.md` SHALL explain looking up string-keyed collections by Stringlet, including
 `TryGetValue` on sets and the targets it exists on, where allocation is avoided, and when to use
-`Dictionary<Stringlet, TValue>` instead.
+`Dictionary<Stringlet, TValue>` instead. `docs/benchmarks.md` SHALL publish the benchmark results.
 
 #### Scenario: Results published
-- **WHEN** a reader opens the README's dictionary section
-- **THEN** they find the extension methods, the allocation rules by target, and a table of benchmark results
+- **WHEN** a reader opens the lookup section of `docs/collections.md`
+- **THEN** they find the extension methods, the allocation rules by target, and a link to the table of benchmark
+  results in `docs/benchmarks.md`
 
 #### Scenario: Set TryGetValue documented
-- **WHEN** a reader opens the README's dictionary section
+- **WHEN** a reader opens the lookup section of `docs/collections.md`
 - **THEN** they find `TryGetValue` on sets, the targets that have it, and a pointer to the pooling section

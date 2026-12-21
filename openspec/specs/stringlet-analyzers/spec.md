@@ -92,7 +92,7 @@ specifier and keep any alignment.
 
 ### Requirement: Severity and identity of the new rules
 `STRINGLET002` (category Performance) and `STRINGLET003` (category Usage) SHALL be enabled by default with Info severity,
-link to the README's Analyzer section, and be listed in the analyzer release tracking file.
+link to `docs/analyzers.md`, and be listed in the analyzer release tracking file.
 
 #### Scenario: Builds that treat warnings as errors
 - **WHEN** a project with `TreatWarningsAsErrors` contains code that triggers either rule

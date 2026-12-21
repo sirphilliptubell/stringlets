@@ -101,8 +101,8 @@ Lookups, `ContainsKey`, `Remove`, setting the value of an existing key, and enum
 - **THEN** no managed memory is allocated
 
 ### Requirement: Dictionary benchmarks and documentation
-The repository SHALL benchmark `StringletDictionary<TValue>` lookups with 8- and 32-character slice keys, ordinal and ignoring case, against `Dictionary<string, T>` with `ToString()`, a held `GetAlternateLookup`, and `Dictionary<Stringlet, T>`. The README SHALL document the type, the detaching option, the flooding protection, and when to choose it over the other options.
+The repository SHALL benchmark `StringletDictionary<TValue>` lookups with 8- and 32-character slice keys, ordinal and ignoring case, against `Dictionary<string, T>` with `ToString()`, a held `GetAlternateLookup`, and `Dictionary<Stringlet, T>`. `docs/collections.md` SHALL document the type, the detaching option, the flooding protection, and when to choose it over the other options. `docs/benchmarks.md` SHALL publish the benchmark results.
 
-#### Scenario: README guidance
+#### Scenario: Documentation guidance
 - **WHEN** a reader looks for a way to look up slices without allocating
-- **THEN** the README's lookup-choice table lists `StringletDictionary<TValue>` with its benchmark numbers
+- **THEN** the lookup-choice table in `docs/collections.md` lists `StringletDictionary<TValue>`, and the lookup table in `docs/benchmarks.md` has its benchmark numbers

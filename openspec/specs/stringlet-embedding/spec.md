@@ -145,12 +145,12 @@ embedded `Stringlet` type in whatever namespace it was placed.
 - **THEN** STRINGLET001 is reported and the code fix inserts `.AsSpan()`
 
 ### Requirement: Embedding documentation
-The README SHALL explain how to embed Stringlet step by step: the one-line reference with `PrivateAssets="all"`, each
+`docs/embedding.md` SHALL explain how to embed Stringlet step by step: the one-line reference with `PrivateAssets="all"`, each
 MSBuild property, the language-version and required-package requirements, and ILRepack `/internalize` as an alternative. It SHALL recommend
 setting `StringletNamespace` explicitly to a namespace the library owns, and say why.
 
-#### Scenario: README walkthrough
-- **WHEN** a reader follows the README's embedding section in a new netstandard2.0 library
+#### Scenario: Documentation walkthrough
+- **WHEN** a reader follows `docs/embedding.md` in a new netstandard2.0 library
 - **THEN** the library builds and uses `Stringlet` internally
 
 #### Scenario: Namespace recommendation

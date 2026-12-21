@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines the performance guarantees Stringlet must uphold and how they are verified and advertised: allocation guards in the test suite and reproducible side-by-side benchmarks against `string` for the README.
+Defines the performance guarantees Stringlet must uphold and how they are verified and advertised: allocation guards in the test suite and reproducible side-by-side benchmarks against `string`, published in the README and `docs/benchmarks.md`.
 
 ## Requirements
 
@@ -32,8 +32,12 @@ The Moby-Dick input SHALL be the public-domain Project Gutenberg text with the G
 - **THEN** it produces byte-identical output
 
 ### Requirement: README publishes results
-The README SHALL show the side-by-side code for each scenario and a results table (time and allocations for string, Stringlet, and the enumerator variant) with the runtime, hardware, and benchmark date used.
+The README SHALL show a results table for the three scenarios (time and allocations for string, Stringlet, and the enumerator variant) and link to `docs/benchmarks.md`. `docs/benchmarks.md` SHALL hold every published benchmark table, the runtime and hardware used, a link to the benchmark source, and the command that runs the benchmarks.
+
+#### Scenario: Headline results in the README
+- **WHEN** a reader opens the README
+- **THEN** they find the three scenarios' results near the top, with a link to `docs/benchmarks.md`
 
 #### Scenario: Reader can reproduce
-- **WHEN** a reader follows the README's benchmark instructions
+- **WHEN** a reader follows the instructions in `docs/benchmarks.md`
 - **THEN** they can run the same benchmarks with one command

@@ -115,10 +115,11 @@ untrusted input should be bounded or cleared by the caller.
 
 ### Requirement: Pool benchmarks and documentation
 The repository SHALL include benchmarks of `GetOrAdd` against `ToString()` and against a `HashSet<string>` alternate
-lookup. The README SHALL explain the pool, show an example, and say when to use it: pooling is slower than
+lookup. `docs/collections.md` SHALL explain the pool, show an example, and say when to use it: pooling is slower than
 allocating, and pays off when the strings are kept. It SHALL point to a thread-safe, bounded pool for cases this one
-does not cover.
+does not cover. `docs/benchmarks.md` SHALL publish the benchmark results.
 
 #### Scenario: Results published
-- **WHEN** a reader opens the README's pooling section
-- **THEN** they find an example, the trade-off against `ToString()`, and a table of benchmark results
+- **WHEN** a reader opens the pooling section of `docs/collections.md`
+- **THEN** they find an example, the trade-off against `ToString()`, and a link to the table of benchmark results in
+  `docs/benchmarks.md`

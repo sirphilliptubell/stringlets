@@ -133,10 +133,10 @@ succeed, on every target.
 - **THEN** no bytes are allocated
 
 ### Requirement: Navigation documentation
-The README SHALL list the new members in its additions table and SHALL explain that they depend on where a Stringlet
+`docs/migrating.md` SHALL list the new members in its additions table and SHALL explain that they depend on where a Stringlet
 came from, not only on its text: equal Stringlets can give different results, and copies made by `Detach()`,
 `StringletPool` or `StringletDictionary` have no surrounding text.
 
-#### Scenario: README examples compile
-- **WHEN** the README's examples for these members are compiled and run by the README snippet tests
+#### Scenario: Documentation examples compile
+- **WHEN** the examples for these members in `docs/migrating.md` are compiled and run by the documentation snippet tests
 - **THEN** they compile and print the values their comments state
