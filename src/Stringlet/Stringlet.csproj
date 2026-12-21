@@ -62,6 +62,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Stringlet.Tests" />
     <InternalsVisibleTo Include="Stringlet.Tests.NetStandard" />
+    <InternalsVisibleTo Include="Stringlet.Benchmarks" />
   </ItemGroup>
 
 </Project>

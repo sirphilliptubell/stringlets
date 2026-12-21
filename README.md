@@ -34,6 +34,7 @@ Targets `netstandard2.0`, `net6.0`, `net8.0`, `net10.0` and `net11.0`.
 - [Regular expressions](#regular-expressions)
 - [Interop](#interop)
   - [From `ReadOnlyMemory<char>`](#from-readonlymemorychar)
+  - [Parsing numbers and GUIDs](#parsing-numbers-and-guids)
 - [Analyzer](#analyzer)
 - [Embedding Stringlet in your library](#embedding-stringlet-in-your-library)
 - [netstandard2.0 notes](#netstandard20-notes)
@@ -146,6 +147,7 @@ do (for example `Replace` with no match), so no-op calls never allocate.
 | `RemovePrefix(p)`, `RemoveSuffix(s)`, `TryRemovePrefix(p, out rest)`, `TryRemoveSuffix(...)` | Remove one prefix or suffix when it is there. Ordinal by default. |
 | `Stringlet.ReadLines(...)`, `ReadLinesAsync(...)` | Read a file or `TextReader` line by line, as views over shared blocks ([Reading lines](#reading-lines)). |
 | `Stringlet.TryCreate(memory, out s)`, `Stringlet.Create(memory)` | Turn a `ReadOnlyMemory<char>` back into a view without copying when it is a region of a string ([Interop](#interop)). |
+| `s.TryParse(out int n)`, `s.ParseInt32()`, … `s.TryParse(out Guid g)`, `s.ParseGuid()` | Parse integers (decimal or hex) and GUIDs with invariant culture, without allocating, on every target including .NET Framework ([Parsing numbers and GUIDs](#parsing-numbers-and-guids)). |
 
 ### .NET 11 members on every target
 
@@ -628,7 +630,9 @@ serializes as `null`).
 | `sb.Append(s)`, `writer.Write(s)`, `Console.Write(s)`, `string.Concat(s, t)` | Compile error (ambiguous); use `s.AsSpan()` |
 | `sb.Append($"{s}")`, `$"..."` anywhere | Directly, without allocating for the hole |
 
-On .NET Framework these BCL methods have no span overloads; pass `s.ToString()`.
+On .NET Framework these BCL methods have no span overloads. For parsing, use Stringlet's own
+[`TryParse` and `Parse*` members](#parsing-numbers-and-guids), which work on every target; for the rest, pass
+`s.ToString()`.
 
 ```csharp
 Stringlet number = new Stringlet("id:1234", 3, 4);
@@ -666,6 +670,46 @@ Console.WriteLine(Stringlet.Create(new[] { 'a', 'b' }.AsMemory())); // ab (copie
 A `Microsoft.Extensions.Primitives.StringSegment` converts without a package dependency:
 `seg.HasValue ? new Stringlet(seg.Buffer, seg.Offset, seg.Length) : default`. A default segment has a null `Buffer`,
 which the constructor rejects; the check maps it to the null state instead.
+
+### Parsing numbers and GUIDs
+
+`int.Parse(s)` works on net6.0 and later, but netstandard2.0 and .NET Framework have no span overloads, so code that
+targets them has to write `int.Parse(s.ToString())`. Stringlet's own members parse the view in place, with the same
+call on every target:
+
+```csharp
+Stringlet line = "id=42;mask=FF;key=c9a646d3-9c61-4cb7-bfcd-ee2522c8f633";
+line.TrySplitFirst(';', out Stringlet id, out Stringlet rest);
+Console.WriteLine(id.RemovePrefix("id=").TryParse(out int n)); // True
+Console.WriteLine(n); // 42
+rest.TrySplitFirst(';', out Stringlet mask, out Stringlet key);
+Console.WriteLine(mask.RemovePrefix("mask=").ParseByte(NumberStyles.HexNumber)); // 255
+Console.WriteLine(key.RemovePrefix("key=").ParseGuid()); // c9a646d3-9c61-4cb7-bfcd-ee2522c8f633
+```
+
+- `TryParse(out T)` and `Parse<Type>()` (`ParseByte`, `ParseSByte`, `ParseInt16`, `ParseUInt16`, `ParseInt32`,
+  `ParseUInt32`, `ParseInt64`, `ParseUInt64`, `ParseGuid`) for the eight integer types and `Guid`.
+- Invariant culture. The integer members take `NumberStyles.Integer` (the default: optional surrounding white space and
+  a leading `+` or `-`) or `NumberStyles.HexNumber` (hex digits without sign or `0x`, read as two's complement, so
+  `"FF"` as `sbyte` is -1); any other style throws `ArgumentException`. `Guid` takes what `Guid.Parse` takes.
+- Results and exception types are the BCL's, edge cases included. On net6.0+ the members call the BCL; on
+  netstandard2.0 a port of the runtime's parsing gives modern .NET's results (see [netstandard2.0
+  notes](#netstandard20-notes)).
+- No allocation, successful or not (a failing `Parse*` allocates only its exception).
+- The `TryParse` overloads differ only by the result type, so write it: `out int n`, not `out var n`.
+- Floating point, `decimal`, cultures and other `NumberStyles` flags are not covered: use the BCL (with `s.ToString()`
+  on .NET Framework).
+
+Parsing a slice on .NET 10 (same environment as [Benchmarks](#benchmarks), `ParsingBenchmarks` in the benchmark
+project). "Portable" is the parser the netstandard2.0 build uses, measured here on .NET 10; .NET 10's own `Guid` parser
+is vectorized, so there the portable one is slower than `ToString()` plus parsing, but it still allocates nothing.
+
+| Input | `int.Parse(s.ToString())` | BCL span overload | `s.TryParse(...)` | Portable (netstandard2.0) |
+|---|---|---|---|---|
+| `int`, 2 digits | 17.2 ns, 32 B | 7.6 ns | 8.2 ns | 5.4 ns |
+| `int`, 11 characters | 24.8 ns, 48 B | 15.8 ns | 15.6 ns | 15.0 ns |
+| `ulong`, 16 hex digits | 30.1 ns, 56 B | 16.6 ns | 16.1 ns | 28.0 ns |
+| `Guid`, D format | 36.1 ns, 96 B | 23.7 ns | 25.9 ns | 40.9 ns |
 
 ## Analyzer
 
@@ -836,6 +880,11 @@ merge `Stringlets.dll` into your assembly after build with [ILRepack](https://gi
 namespace, and you need to check that debugging symbols and SourceLink still work for your setup.
 
 ## netstandard2.0 notes
+
+- Parsing (`TryParse`, `Parse*`) uses a port of modern .NET's integer and `Guid` parsing, so a netstandard2.0 library
+  gets the same results on every runtime. On .NET Framework this differs from the framework's own `Guid.TryParse` in
+  one case: for an X-format GUID (`{0x…,…}`) whose byte parts contain an invalid character or more than 8 digits,
+  .NET Framework throws, while Stringlet returns false. No integer differences were found.
 
 - Ordinal operations never allocate on any target.
 - On netstandard2.0, culture-sensitive and `OrdinalIgnoreCase` operations on a partial view, and all string `LastIndexOf`

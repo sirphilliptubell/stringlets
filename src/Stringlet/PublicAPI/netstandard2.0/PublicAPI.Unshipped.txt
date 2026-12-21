@@ -665,3 +665,37 @@ Stringlets.Stringlet.TrySplitLast(Stringlets.Stringlet separator, out Stringlets
 Stringlets.Stringlet.TrySplitLast(char separator, out Stringlets.Stringlet before, out Stringlets.Stringlet after) -> bool
 static Stringlets.Stringlet.Create(System.ReadOnlyMemory<char> value) -> Stringlets.Stringlet
 static Stringlets.Stringlet.TryCreate(System.ReadOnlyMemory<char> value, out Stringlets.Stringlet result) -> bool
+Stringlets.Stringlet.ParseByte() -> byte
+Stringlets.Stringlet.ParseByte(System.Globalization.NumberStyles style) -> byte
+Stringlets.Stringlet.ParseInt16() -> short
+Stringlets.Stringlet.ParseInt16(System.Globalization.NumberStyles style) -> short
+Stringlets.Stringlet.ParseInt32() -> int
+Stringlets.Stringlet.ParseInt32(System.Globalization.NumberStyles style) -> int
+Stringlets.Stringlet.ParseInt64() -> long
+Stringlets.Stringlet.ParseInt64(System.Globalization.NumberStyles style) -> long
+Stringlets.Stringlet.ParseSByte() -> sbyte
+Stringlets.Stringlet.ParseSByte(System.Globalization.NumberStyles style) -> sbyte
+Stringlets.Stringlet.ParseUInt16() -> ushort
+Stringlets.Stringlet.ParseUInt16(System.Globalization.NumberStyles style) -> ushort
+Stringlets.Stringlet.ParseUInt32() -> uint
+Stringlets.Stringlet.ParseUInt32(System.Globalization.NumberStyles style) -> uint
+Stringlets.Stringlet.ParseUInt64() -> ulong
+Stringlets.Stringlet.ParseUInt64(System.Globalization.NumberStyles style) -> ulong
+Stringlets.Stringlet.TryParse(System.Globalization.NumberStyles style, out byte result) -> bool
+Stringlets.Stringlet.TryParse(System.Globalization.NumberStyles style, out int result) -> bool
+Stringlets.Stringlet.TryParse(System.Globalization.NumberStyles style, out long result) -> bool
+Stringlets.Stringlet.TryParse(System.Globalization.NumberStyles style, out sbyte result) -> bool
+Stringlets.Stringlet.TryParse(System.Globalization.NumberStyles style, out short result) -> bool
+Stringlets.Stringlet.TryParse(System.Globalization.NumberStyles style, out uint result) -> bool
+Stringlets.Stringlet.TryParse(System.Globalization.NumberStyles style, out ulong result) -> bool
+Stringlets.Stringlet.TryParse(System.Globalization.NumberStyles style, out ushort result) -> bool
+Stringlets.Stringlet.TryParse(out byte result) -> bool
+Stringlets.Stringlet.TryParse(out int result) -> bool
+Stringlets.Stringlet.TryParse(out long result) -> bool
+Stringlets.Stringlet.TryParse(out sbyte result) -> bool
+Stringlets.Stringlet.TryParse(out short result) -> bool
+Stringlets.Stringlet.TryParse(out uint result) -> bool
+Stringlets.Stringlet.TryParse(out ulong result) -> bool
+Stringlets.Stringlet.TryParse(out ushort result) -> bool
+Stringlets.Stringlet.ParseGuid() -> System.Guid
+Stringlets.Stringlet.TryParse(out System.Guid result) -> bool
