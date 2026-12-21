@@ -27,10 +27,20 @@ Everything else is on every target, including the members `String` gained in .NE
 
 ## netstandard2.0 and .NET Framework
 
-- **Ordinal operations never allocate,** as on every target.
-- **Culture-sensitive and `OrdinalIgnoreCase` operations on a partial view, and all string `LastIndexOf` overloads,**
-  create a temporary string and call the runtime's own `string` method. This keeps results identical to the running
-  runtime, .NET Framework included.
+Results are always the running runtime's, .NET Framework included. Where the netstandard2.0 build can't compute that
+answer in place, it copies the view into a temporary string and calls the runtime's own `string` method:
+
+- **Ordinal operations never allocate,** as on every target. The exceptions are `LastIndexOf(string)` with an empty
+  value or an index at the end of the view, and `CompareOrdinal` with indices, where .NET Framework and .NET Core
+  answer differently and the running runtime decides.
+- **`OrdinalIgnoreCase` operations on ASCII text don't allocate:** `Equals`, `Compare`, `StartsWith`, `EndsWith`,
+  `IndexOf`, `LastIndexOf`, `Contains`, a `Replace` that finds nothing, `StringletComparer.OrdinalIgnoreCase`, and the
+  split-once and affix helpers. Every runtime folds ASCII the same way. With a character outside ASCII where it is
+  compared or searched, they copy: runtimes differ there, and some characters (`ı`, `ſ`, the Kelvin sign) fold to ASCII
+  letters on some runtimes only. `GetHashCode(StringComparison.OrdinalIgnoreCase)` always copies, since it must equal
+  the runtime's own hash. Timings: [Benchmarks](benchmarks.md#net-framework-ignoring-case).
+- **Culture-sensitive operations on a partial view** always copy: they need the runtime's `CompareInfo`, which has no
+  span API on .NET Framework.
 - **BCL methods have no span overloads** on .NET Framework, so `int.Parse(s)` and similar calls don't compile there.
   Use Stringlet's own [`TryParse` and `Parse*` members](migrating.md#parsing-numbers-and-guids) for integers and GUIDs,
   and `s.ToString()` for the rest.

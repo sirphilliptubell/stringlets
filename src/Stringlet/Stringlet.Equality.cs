@@ -66,6 +66,11 @@ public readonly partial struct Stringlet
             default:
                 return a.AsSpan().Equals(b.AsSpan(), comparisonType);
 #else
+            case StringComparison.OrdinalIgnoreCase:
+                // Case folding never changes length, on any runtime; ASCII text is decided in place (AsciiIgnoreCase).
+                if (a._length != b._length) return false;
+                if (AsciiIgnoreCase.TryEquals(a.AsSpan(), b.AsSpan(), out bool equal)) return equal;
+                return string.Equals(a.ToString(), b.ToString(), comparisonType);
             default:
                 return string.Equals(a.ToString(), b.ToString(), comparisonType);
 #endif
@@ -170,6 +175,9 @@ public readonly partial struct Stringlet
             default:
                 return strA.AsSpan().CompareTo(strB.AsSpan(), comparisonType);
 #else
+            case StringComparison.OrdinalIgnoreCase:
+                if (AsciiIgnoreCase.TryCompare(strA.AsSpan(), strB.AsSpan(), out int result)) return result;
+                return string.Compare(strA.ToString(), strB.ToString(), comparisonType);
             default:
                 return string.Compare(strA.ToString(), strB.ToString(), comparisonType);
 #endif
@@ -262,6 +270,17 @@ public readonly partial struct Stringlet
 #if !NET6_0_OR_GREATER
         if (comparisonType != StringComparison.Ordinal)
         {
+            // In-range arguments with something to compare are answered in place for ASCII text; every other
+            // combination goes to the runtime, whose validation differs between .NET Framework and .NET Core.
+            if (comparisonType == StringComparison.OrdinalIgnoreCase && length > 0 && indexA >= 0 && indexB >= 0 &&
+                indexA < strA._length && indexB < strB._length &&
+                AsciiIgnoreCase.TryCompare(
+                    strA.AsSpan(indexA, Math.Min(length, strA._length - indexA)),
+                    strB.AsSpan(indexB, Math.Min(length, strB._length - indexB)),
+                    out int result))
+            {
+                return result;
+            }
             return string.Compare(strA.ToString(), indexA, strB.ToString(), indexB, length, comparisonType);
         }
 #endif

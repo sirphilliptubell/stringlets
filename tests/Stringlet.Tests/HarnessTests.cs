@@ -13,6 +13,21 @@ public class HarnessTests
     }
 
     [Test]
+    public async Task AsciiSliceGeneratorIsMostlyAsciiWithEachFoldingCharacter()
+    {
+        int all = 0, total = 0;
+        var seen = new System.Collections.Generic.HashSet<char>();
+        Inputs.AsciiSlice.Sample(s =>
+        {
+            total++;
+            if (s.Source.All(c => c < 0x80)) all++;
+            foreach (char c in s.Source) if (Inputs.FoldsToAscii.IndexOf(c) >= 0) seen.Add(c);
+        }, iter: 2000, threads: 1);
+        await Assert.That(all * 2).IsGreaterThan(total);
+        await Assert.That(seen.Count).IsEqualTo(Inputs.FoldsToAscii.Length);
+    }
+
+    [Test]
     public async Task DiffDetectsMismatch()
     {
         await Assert.That(() => Diff.Same(() => "a", () => (Stringlet)"b", () => "probe")).Throws<DiffException>();

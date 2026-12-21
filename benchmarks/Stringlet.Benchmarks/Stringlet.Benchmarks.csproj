@@ -2,6 +2,8 @@
 
   <PropertyGroup>
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <!-- .NET Framework 4.8 measures the netstandard2.0 build (Windows only). -->
+    <TargetFrameworks Condition="'$(OS)' == 'Windows_NT'">net48;$(TargetFrameworks)</TargetFrameworks>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <Optimize>true</Optimize>
@@ -15,6 +17,14 @@
 
   <ItemGroup>
     <None Include="data/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Most benchmarks use APIs .NET Framework lacks (spans in BCL overloads, alternate lookups, Rune, UTF-8 formatting);
+       on net48 only the classes listed here are compiled. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <Compile Remove="**/*.cs" />
+    <Compile Include="Program.cs;IgnoreCaseBenchmarks.cs;MicroBenchmarks.cs" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>

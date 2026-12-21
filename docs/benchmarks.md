@@ -18,6 +18,7 @@ dotnet run -c Release -f net10.0 -- --filter "*"
 ```
 
 BenchmarkDotNet 0.15.8 does not yet recognize .NET 11; on `-f net11.0` add `--inProcess`.
+On Windows, `-f net48` runs the classes that compile on .NET Framework (`IgnoreCaseBenchmarks`, `MicroBenchmarks`).
 
 ## Whole workloads
 
@@ -222,3 +223,35 @@ is vectorized, so there the portable one is slower than `ToString()` plus parsin
 | `int`, 11 characters | 24.8 ns, 48 B | 15.8 ns | 15.6 ns | 15.0 ns |
 | `ulong`, 16 hex digits | 30.1 ns, 56 B | 16.6 ns | 16.1 ns | 28.0 ns |
 | `Guid`, D format | 36.1 ns, 96 B | 23.7 ns | 25.9 ns | 40.9 ns |
+
+## .NET Framework: ignoring case
+
+Source: `IgnoreCaseBenchmarks`, on .NET Framework 4.8.10011 (x64 RyuJIT), which uses the netstandard2.0 build.
+
+Slices of lower-case ASCII text compared with upper-case text. Three columns per member: the `string` method on strings
+that already exist, the Stringlet member on slices, and `ToString()` then the `string` method, which is what the
+netstandard2.0 build did before it answered these in place. Times in ns for 8 / 32 / 256 characters.
+
+| Member | `string` | Stringlet | `ToString()` + `string` |
+|---|---:|---:|---:|
+| `Equals(…, OrdinalIgnoreCase)` | 16 / 34 / 212 | 44 / 60 / 214 | 45 / 126 / 673 |
+| `Compare(…, OrdinalIgnoreCase)` | 15 / 41 / 358 | 42 / 57 / 211 | 45 / 115 / 845 |
+| `StartsWith(…, OrdinalIgnoreCase)` | 37 / 57 / 282 | 40 / 48 / 121 | 48 / 77 / 343 |
+| `IndexOf(…, OrdinalIgnoreCase)` | 122 / 218 / 1,097 | 95 / 151 / 437 | 144 / 262 / 1,375 |
+| `LastIndexOf(…, Ordinal)` | 63 / 86 / 234 | 40 / 48 / 131 | 89 / 130 / 501 |
+| `Equals`, non-ASCII last character | 48 / 97 / 535 | 143 / 247 / 1,072 | 83 / 166 / 835 |
+
+The Stringlet members allocate nothing; the `ToString()` column allocates both copies (48 to 1,091 bytes).
+
+- **Searches** beat the `string` methods at every length: candidates are found with a vectorized search for the first
+  character in either case, then confirmed in place.
+- **`Equals`, `Compare` and `StartsWith` on short text are slower than `string`**, which on .NET Framework is native
+  code with no slicing to do. The difference is a fixed cost of about 25 ns: creating and reading the netstandard2.0
+  build's portable spans, which .NET Framework's JIT does not optimize as .NET Core's does. Comparing four characters
+  at a time makes up for it on longer text: `StartsWith` is as fast as `string` from 32 characters, and `Equals`
+  from 256. `Compare` is faster than `string` at 256.
+- **Text outside ASCII is slower than before.** Every runtime agrees only on ASCII, so at the first character outside
+  it the member falls back to copying and calling the runtime's method. The last row is the worst case: equal up to a
+  non-ASCII last character, so the whole text is scanned before falling back, and the cost is that scan on top of the
+  copy. Text with an earlier non-ASCII character, or that differs earlier, costs less. On .NET 6 and later none of this
+  applies: the runtime's span methods are used directly.

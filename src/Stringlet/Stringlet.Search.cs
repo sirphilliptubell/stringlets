@@ -7,8 +7,11 @@ namespace Stringlets;
 
 // Search members. Each mirrors the corresponding System.String member (as of .NET 10): same overloads, same defaults
 // (culture-sensitive where string is), same argument validation. Indices are relative to this view.
-// On netstandard2.0, culture-sensitive and OrdinalIgnoreCase work on a partial view materializes a string so results
-// match the running runtime's string implementation exactly; ordinal work never allocates.
+// On netstandard2.0, culture-sensitive work on a partial view materializes a string so results match the running
+// runtime's string implementation exactly. OrdinalIgnoreCase work is done in place when the text it needs is ASCII, on
+// which every runtime agrees (Internal/AsciiIgnoreCase), and materializes otherwise. Ordinal work never allocates, except
+// LastIndexOf(string) with arguments at the edges (empty value, index at the end), where runtimes differ and the running
+// runtime decides.
 public readonly partial struct Stringlet
 {
     #region Contains
@@ -54,6 +57,10 @@ public readonly partial struct Stringlet
             default:
                 return AsSpan().StartsWith(value.AsSpan(), comparisonType);
 #else
+            case StringComparison.OrdinalIgnoreCase:
+                if (value._length > _length) return false;
+                if (AsciiIgnoreCase.TryEquals(AsSpan(0, value._length), value.AsSpan(), out bool starts)) return starts;
+                return ToString().StartsWith(value.ToString(), comparisonType);
             default:
                 return ToString().StartsWith(value.ToString(), comparisonType);
 #endif
@@ -98,6 +105,10 @@ public readonly partial struct Stringlet
             default:
                 return AsSpan().EndsWith(value.AsSpan(), comparisonType);
 #else
+            case StringComparison.OrdinalIgnoreCase:
+                if (value._length > _length) return false;
+                if (AsciiIgnoreCase.TryEquals(AsSpan(_length - value._length), value.AsSpan(), out bool ends)) return ends;
+                return ToString().EndsWith(value.ToString(), comparisonType);
             default:
                 return ToString().EndsWith(value.ToString(), comparisonType);
 #endif
@@ -152,11 +163,15 @@ public readonly partial struct Stringlet
             case StringComparison.OrdinalIgnoreCase:
                 return AsSpan().IndexOf(MemoryMarshal.CreateReadOnlySpan(ref value, 1), comparisonType);
 #else
+            case StringComparison.OrdinalIgnoreCase:
+                Span<char> one = stackalloc char[1];
+                one[0] = value;
+                if (AsciiIgnoreCase.TryIndexOf(AsSpan(), one, out int index)) return index;
+                return ToString().IndexOf(value.ToString(), comparisonType);
             case StringComparison.CurrentCulture:
             case StringComparison.CurrentCultureIgnoreCase:
             case StringComparison.InvariantCulture:
             case StringComparison.InvariantCultureIgnoreCase:
-            case StringComparison.OrdinalIgnoreCase:
                 return ToString().IndexOf(value.ToString(), comparisonType);
 #endif
             default:
@@ -255,7 +270,12 @@ public readonly partial struct Stringlet
 #if NET6_0_OR_GREATER
             result = source.IndexOf(value.AsSpan(), comparisonType);
 #else
-            return ToString().IndexOf(value.ToString(), startIndex, count, comparisonType);
+            // An empty value's answer is the runtime's (see the file header); ASCII text is searched in place.
+            if (comparisonType != StringComparison.OrdinalIgnoreCase || value._length == 0 ||
+                !AsciiIgnoreCase.TryIndexOf(source, value.AsSpan(), out result))
+            {
+                return ToString().IndexOf(value.ToString(), startIndex, count, comparisonType);
+            }
 #endif
         }
         return result >= 0 ? result + startIndex : result;
@@ -342,7 +362,9 @@ public readonly partial struct Stringlet
 #if NET6_0_OR_GREATER
         LastIndexOf(value, _length - 1, _length, comparisonType);
 #else
-        ToString().LastIndexOf(value.ToStringOrNull()!, comparisonType); // .NET Framework validates each overload differently; defer to the running runtime.
+        TryLastIndexOfInPlace(value, _length - 1, _length, comparisonType, out int result)
+            ? result
+            : ToString().LastIndexOf(value.ToStringOrNull()!, comparisonType); // .NET Framework validates each overload differently; defer to the running runtime.
 #endif
 
     /// <summary>Returns the index of the last occurrence of <paramref name="value"/> at or before <paramref name="startIndex"/> using <paramref name="comparisonType"/>.</summary>
@@ -350,15 +372,20 @@ public readonly partial struct Stringlet
 #if NET6_0_OR_GREATER
         LastIndexOf(value, startIndex, startIndex + 1, comparisonType);
 #else
-        ToString().LastIndexOf(value.ToStringOrNull()!, startIndex, comparisonType); // .NET Framework validates each overload differently; defer to the running runtime.
+        TryLastIndexOfInPlace(value, startIndex, startIndex + 1, comparisonType, out int result)
+            ? result
+            : ToString().LastIndexOf(value.ToStringOrNull()!, startIndex, comparisonType); // .NET Framework validates each overload differently; defer to the running runtime.
 #endif
 
     /// <summary>Returns the index of the last occurrence of <paramref name="value"/> searching backward from <paramref name="startIndex"/> over <paramref name="count"/> characters using <paramref name="comparisonType"/>.</summary>
     public int LastIndexOf(Stringlet value, int startIndex, int count, StringComparison comparisonType)
     {
 #if !NET6_0_OR_GREATER
-        // .NET Framework and .NET Core differ in LastIndexOf's argument validation order, fix-ups and empty-value results; defer to the running runtime.
-        return ToString().LastIndexOf(value.ToStringOrNull()!, startIndex, count, comparisonType);
+        // .NET Framework and .NET Core differ in LastIndexOf's argument validation order, fix-ups and empty-value results;
+        // outside the plainly valid arguments TryLastIndexOfInPlace takes, defer to the running runtime.
+        return TryLastIndexOfInPlace(value, startIndex, count, comparisonType, out int result)
+            ? result
+            : ToString().LastIndexOf(value.ToStringOrNull()!, startIndex, count, comparisonType);
 #else
         if ((uint)comparisonType > (uint)StringComparison.OrdinalIgnoreCase)
         {
@@ -409,4 +436,33 @@ public readonly partial struct Stringlet
     }
 
     #endregion
+
+#if !NET6_0_OR_GREATER
+    /// <summary>
+    /// <c>LastIndexOf(value, startIndex, count, comparisonType)</c> for the arguments every runtime treats alike: a
+    /// non-empty value, a non-empty view, <c>0 &lt;= startIndex &lt; Length</c> and <c>0 &lt; count &lt;= startIndex + 1</c>,
+    /// with <see cref="StringComparison.Ordinal"/>, or <see cref="StringComparison.OrdinalIgnoreCase"/> on ASCII text.
+    /// The answer is then the last match lying entirely in <c>[startIndex - count + 1, startIndex]</c>. Returns
+    /// <see langword="false"/> for anything else, which the caller passes to the running runtime unchanged.
+    /// </summary>
+    private bool TryLastIndexOfInPlace(Stringlet value, int startIndex, int count, StringComparison comparisonType, out int result)
+    {
+        result = -1;
+        if (value._value is null || value._length == 0 || _length == 0) return false;
+        if ((uint)startIndex >= (uint)_length || count <= 0 || count > startIndex + 1) return false;
+        int regionStart = startIndex - count + 1;
+        ReadOnlySpan<char> region = AsSpan(regionStart, count);
+        int found;
+        if (comparisonType == StringComparison.Ordinal)
+        {
+            found = region.LastIndexOf(value.AsSpan());
+        }
+        else if (comparisonType != StringComparison.OrdinalIgnoreCase || !AsciiIgnoreCase.TryLastIndexOf(region, value.AsSpan(), out found))
+        {
+            return false;
+        }
+        result = found < 0 ? -1 : found + regionStart;
+        return true;
+    }
+#endif
 }

@@ -366,6 +366,11 @@ public readonly partial struct Stringlet
             result.Dispose();
         }
 #else
+        // A definite "no match" on ASCII text needs no copy; a match, or text outside ASCII, goes to the runtime.
+        if (options == CompareOptions.OrdinalIgnoreCase && AsciiIgnoreCase.TryIndexOf(AsSpan(), oldValue.AsSpan(), out int found) && found < 0)
+        {
+            return this;
+        }
         string source = ToString();
         string? replaced = LegacyStringApis.Replace(source, oldValue.ToString(), newValue.ToStringOrNull(), ci, options);
         if (replaced is null || ReferenceEquals(replaced, source) || replaced == source) return this;
