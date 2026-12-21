@@ -263,6 +263,30 @@ public readonly partial struct Stringlet : IEnumerable<char>, IEquatable<Stringl
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal Stringlet SliceUnchecked(int start) => CreateUnchecked(_value, _start + start, _length - start);
 
+    /// <summary>
+    /// Returns the first <paramref name="count"/> characters of this view, or this view when it is shorter: at most
+    /// <paramref name="count"/> characters, unlike <see cref="Slice(int, int)"/>, which throws past the end.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="count"/> is negative.</exception>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public Stringlet Left(int count)
+    {
+        if (count < 0) ThrowHelper.ThrowArgumentOutOfRange(nameof(count));
+        return SliceUnchecked(0, Math.Min(count, _length));
+    }
+
+    /// <summary>
+    /// Returns the last <paramref name="count"/> characters of this view, or this view when it is shorter: at most
+    /// <paramref name="count"/> characters, unlike <see cref="Slice(int)"/>, which throws past the end.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="count"/> is negative.</exception>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public Stringlet Right(int count)
+    {
+        if (count < 0) ThrowHelper.ThrowArgumentOutOfRange(nameof(count));
+        return SliceUnchecked(_length - Math.Min(count, _length));
+    }
+
     #endregion
 
     #region Materialization and conversions

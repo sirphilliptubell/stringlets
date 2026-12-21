@@ -37,14 +37,58 @@ public readonly partial struct Stringlet
 
     /// <summary>
     /// Returns whether this view and <paramref name="other"/> are over the same string object (compared by reference),
-    /// which <see cref="Through"/>, <see cref="Until"/> and <see cref="Between"/> require. False when either is the null
+    /// which <see cref="Through"/>, <see cref="Until"/> and <see cref="GapTo"/> require. False when either is the null
     /// state, and for equal text in different string objects.
     /// </summary>
     public bool SharesSourceWith(Stringlet other) => _value is not null && ReferenceEquals(_value, other._value);
 
     #endregion
 
-    #region Through / Until / Between
+    #region GetLineIndex / GetLinePosition
+
+    /// <summary>
+    /// Returns the zero-based line this view starts on in <see cref="OriginalString"/>: the number of line breaks before
+    /// it. Line breaks are <c>\r\n</c>, <c>\r</c> and <c>\n</c>, with <c>\r\n</c> counted once, as
+    /// <see cref="System.IO.TextReader.ReadLine"/> reads them.
+    /// </summary>
+    /// <remarks>
+    /// Each call reads the source text before this view, so call it when reporting a position, not for every token. Lines
+    /// from <see cref="ReadLines(System.IO.TextReader)"/> are numbered within their block, and copies (<see cref="Detach()"/>,
+    /// pools, dictionaries) and the null state are on line 0.
+    /// </remarks>
+    public int GetLineIndex() => GetLinePosition().LineIndex;
+
+    /// <summary>
+    /// Returns the zero-based line and column this view starts at in <see cref="OriginalString"/>. The line is
+    /// <see cref="GetLineIndex"/>; the column is the number of UTF-16 characters since the end of the last line break
+    /// before this view (or since the start of the string). Add 1 to each for the one-based numbers editors show.
+    /// </summary>
+    /// <remarks><inheritdoc cref="GetLineIndex" path="/remarks"/></remarks>
+    public (int LineIndex, int ColumnIndex) GetLinePosition()
+    {
+        if (_value is null) return (0, 0);
+        ReadOnlySpan<char> before = _value.AsSpan(0, _start);
+        int line = 0, lineStart = 0;
+        while (true)
+        {
+            int found = before.Slice(lineStart).IndexOfAny('\r', '\n');
+            if (found < 0) break;
+            int end = lineStart + found + 1; // just past the break
+            if (before[end - 1] == '\r' && end < _value.Length && _value[end] == '\n')
+            {
+                // \r\n is one break. When this view starts at the \n, the break ends inside the view: not before it.
+                if (end == _start) break;
+                end++;
+            }
+            line++;
+            lineStart = end;
+        }
+        return (line, _start - lineStart);
+    }
+
+    #endregion
+
+    #region Through / Until / GapTo
 
     /// <summary>
     /// Returns the view of the shared source string from the start of this view to the end of <paramref name="other"/>.
@@ -68,7 +112,7 @@ public readonly partial struct Stringlet
     /// <exception cref="ArgumentNullException"><paramref name="other"/> is the null state.</exception>
     /// <exception cref="ArgumentException"><paramref name="other"/> is over a different string object.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="other"/> starts before this view ends.</exception>
-    public Stringlet Between(Stringlet other) => RangeOrThrow(other, RangeKind.Between);
+    public Stringlet GapTo(Stringlet other) => RangeOrThrow(other, RangeKind.Gap);
 
     /// <summary>
     /// Like <see cref="Through"/>, but returns <see langword="false"/>, with <paramref name="result"/> the null state,
@@ -83,12 +127,12 @@ public readonly partial struct Stringlet
     public bool TryUntil(Stringlet other, out Stringlet result) => TryRange(other, RangeKind.Until, out result);
 
     /// <summary>
-    /// Like <see cref="Between"/>, but returns <see langword="false"/>, with <paramref name="result"/> the null state,
+    /// Like <see cref="GapTo"/>, but returns <see langword="false"/>, with <paramref name="result"/> the null state,
     /// instead of throwing: when either view is the null state, they are over different strings, or out of order.
     /// </summary>
-    public bool TryBetween(Stringlet other, out Stringlet result) => TryRange(other, RangeKind.Between, out result);
+    public bool TryGapTo(Stringlet other, out Stringlet result) => TryRange(other, RangeKind.Gap, out result);
 
-    private enum RangeKind { Through, Until, Between }
+    private enum RangeKind { Through, Until, Gap }
 
     internal enum RangeStatus { Ok, NullOther, DifferentSource, OutOfOrder }
 
@@ -132,7 +176,7 @@ public readonly partial struct Stringlet
     {
         RangeStatus status = ComputeRange(other, kind, out int start, out int end);
         if (status != RangeStatus.Ok)
-            ThrowHelper.ThrowRange(status, kind == RangeKind.Through ? nameof(Through) : kind == RangeKind.Until ? nameof(Until) : nameof(Between));
+            ThrowHelper.ThrowRange(status, kind == RangeKind.Through ? nameof(Through) : kind == RangeKind.Until ? nameof(Until) : nameof(GapTo));
         return CreateUnchecked(_value, start, end - start);
     }
 

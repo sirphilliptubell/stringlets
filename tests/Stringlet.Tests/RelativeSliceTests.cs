@@ -4,7 +4,7 @@ namespace Stringlets.Tests;
 
 /// <summary>
 /// Before/After/BeforeLast/AfterLast (spec: split-once) and views relative to the source string: Preceding, Following,
-/// Through, Until, Between, their Try forms and SharesSourceWith (spec: source-navigation).
+/// Through, Until, GapTo, their Try forms and SharesSourceWith (spec: source-navigation).
 /// </summary>
 public class RelativeSliceTests
 {
@@ -163,7 +163,7 @@ public class RelativeSliceTests
         await Assert.That(copy.Preceding.Length + copy.Following.Length).IsEqualTo(0);
     }
 
-    // ---- Through / Until / Between ----
+    // ---- Through / Until / GapTo ----
 
     [Test]
     public async Task Ranges()
@@ -171,7 +171,7 @@ public class RelativeSliceTests
         Stringlet quick = Word(Sentence, "quick"), fox = Word(Sentence, "fox");
         await Assert.That(quick.Through(fox) == "quick brown fox").IsTrue();
         await Assert.That(quick.Until(fox) == "quick brown ").IsTrue();
-        await Assert.That(quick.Between(fox) == " brown ").IsTrue();
+        await Assert.That(quick.GapTo(fox) == " brown ").IsTrue();
         await Assert.That(quick.Following.Through(fox) == " brown fox").IsTrue();
         await Assert.That(ReferenceEquals(quick.Through(fox).OriginalString, Sentence)).IsTrue();
     }
@@ -184,7 +184,7 @@ public class RelativeSliceTests
         Stringlet until = quick.Until(quick);
         await Assert.That(until.Length == 0 && until.Start == quick.Start && !until.IsNull).IsTrue();
         Stringlet adjacent = new(Sentence, quick.Start + quick.Length, 1);
-        Stringlet between = quick.Between(adjacent);
+        Stringlet between = quick.GapTo(adjacent);
         await Assert.That(between.Length == 0 && between.Start == adjacent.Start && !between.IsNull).IsTrue();
     }
 
@@ -204,12 +204,12 @@ public class RelativeSliceTests
         var order = Assert.Throws<ArgumentOutOfRangeException>(() => fox.Until(quick));
         await Assert.That(order.ParamName).IsEqualTo("other");
         await Assert.That(order.Message).Contains("TryUntil");
-        await Assert.That(Assert.Throws<ArgumentOutOfRangeException>(() => quick.Between(inside)).ParamName).IsEqualTo("other");
+        await Assert.That(Assert.Throws<ArgumentOutOfRangeException>(() => quick.GapTo(inside)).ParamName).IsEqualTo("other");
         await Assert.That(Assert.Throws<ArgumentOutOfRangeException>(() => fox.Through(quick)).ParamName).IsEqualTo("other");
 
         await Assert.That(Assert.Throws<ArgumentNullException>(() => quick.Through(default)).ParamName).IsEqualTo("other");
         await Assert.That(Assert.Throws<ArgumentNullException>(() => quick.Until(default)).ParamName).IsEqualTo("other");
-        await Assert.That(Assert.Throws<ArgumentNullException>(() => default(Stringlet).Between(default)).ParamName).IsEqualTo("other");
+        await Assert.That(Assert.Throws<ArgumentNullException>(() => default(Stringlet).GapTo(default)).ParamName).IsEqualTo("other");
     }
 
     [Test]
@@ -218,14 +218,14 @@ public class RelativeSliceTests
         Stringlet quick = Word(Sentence, "quick"), fox = Word(Sentence, "fox");
         Stringlet otherFox = Word(new string(Sentence.ToCharArray()), "fox");
 
-        await Assert.That(quick.TryBetween(fox, out var middle)).IsTrue();
+        await Assert.That(quick.TryGapTo(fox, out var middle)).IsTrue();
         await Assert.That(middle == " brown ").IsTrue();
         await Assert.That(quick.TryThrough(otherFox, out var none)).IsFalse();
         await Assert.That(none.IsNull).IsTrue();
         await Assert.That(fox.TryUntil(quick, out none)).IsFalse();
         await Assert.That(none.IsNull).IsTrue();
         await Assert.That(default(Stringlet).TryThrough(fox, out _) || quick.TryThrough(default, out _)).IsFalse();
-        await Assert.That(default(Stringlet).TryBetween(default, out _) || default(Stringlet).TryUntil(default, out _)).IsFalse();
+        await Assert.That(default(Stringlet).TryGapTo(default, out _) || default(Stringlet).TryUntil(default, out _)).IsFalse();
     }
 
     [Test]
@@ -276,7 +276,7 @@ public class RelativeSliceTests
 
         Check("Through", bEnd >= c.AStart, c.AStart, bEnd, a.Through, (Stringlet o, out Stringlet r) => a.TryThrough(o, out r));
         Check("Until", c.BStart >= c.AStart, c.AStart, c.BStart, a.Until, (Stringlet o, out Stringlet r) => a.TryUntil(o, out r));
-        Check("Between", c.BStart >= aEnd, aEnd, c.BStart, a.Between, (Stringlet o, out Stringlet r) => a.TryBetween(o, out r));
+        Check("GapTo", c.BStart >= aEnd, aEnd, c.BStart, a.GapTo, (Stringlet o, out Stringlet r) => a.TryGapTo(o, out r));
 
         void Check(string name, bool inOrder, int start, int end, Func<Stringlet, Stringlet> throwing, TryRange tryForm)
         {

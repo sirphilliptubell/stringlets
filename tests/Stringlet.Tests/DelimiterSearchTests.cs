@@ -1,0 +1,199 @@
+using System.Collections.Generic;
+using CsCheck;
+
+namespace Stringlets.Tests;
+
+/// <summary>Between, TryBetween and EnumerateBetween (spec: delimiter-search).</summary>
+public class DelimiterSearchTests
+{
+    private static bool SameView(Stringlet a, Stringlet b) =>
+        ReferenceEquals(a.OriginalString, b.OriginalString) && a.Start == b.Start && a.Length == b.Length;
+
+    private static async Task IsEmptyAtEnd(Stringlet result, Stringlet input)
+    {
+        await Assert.That(result.IsNull).IsFalse();
+        await Assert.That(result.Length).IsEqualTo(0);
+        await Assert.That(ReferenceEquals(result.OriginalString, input.OriginalString) && result.Start == input.Start + input.Length).IsTrue();
+    }
+
+    // ---- Between ----
+
+    [Test]
+    public async Task WordsBetweenTwoMarkers()
+    {
+        string source = "The quick brown fox jumped";
+        Stringlet s = source;
+        Stringlet result = s.Between("quick ", "ed");
+        await Assert.That(result == "brown fox jump").IsTrue();
+        await Assert.That(ReferenceEquals(result.OriginalString, source)).IsTrue();
+    }
+
+    [Test]
+    public async Task CharactersAndEdgeCases()
+    {
+        await Assert.That(new Stringlet("a[b]c").Between('[', ']') == "b").IsTrue();
+        await Assert.That(new Stringlet("xax").Between("x", "x") == "a").IsTrue();
+        await Assert.That(new Stringlet("[a[b]c]").Between('[', ']') == "a[b").IsTrue();
+        Stringlet adjacent = new Stringlet("()").Between('(', ')');
+        await Assert.That(adjacent.IsNull).IsFalse();
+        await Assert.That(adjacent.Length == 0 && adjacent.Start == 1).IsTrue();
+    }
+
+    [Test]
+    public async Task MissingDelimiter()
+    {
+        Stringlet none = new Stringlet("<<no markers here>>", 2, 15);
+        await IsEmptyAtEnd(none.Between("[", "]"), none);
+        Stringlet open = "[open";
+        await IsEmptyAtEnd(open.Between('[', ']'), open);
+        Stringlet reversed = "]x[";
+        await IsEmptyAtEnd(reversed.Between('[', ']'), reversed);
+        await IsEmptyAtEnd(reversed.Between("[", "]"), reversed);
+    }
+
+    [Test]
+    public async Task TryBetweenResults()
+    {
+        Stringlet kv = "key=\"value\"";
+        await Assert.That(kv.TryBetween('"', '"', out var value)).IsTrue();
+        await Assert.That(value == "value").IsTrue();
+
+        Stringlet plain = "key=value";
+        await Assert.That(plain.TryBetween('"', '"', out var missing)).IsFalse();
+        await IsEmptyAtEnd(missing, plain);
+
+        await Assert.That(new Stringlet("()").TryBetween('(', ')', out var inner)).IsTrue();
+        await Assert.That(inner.Length).IsEqualTo(0);
+    }
+
+    [Test]
+    public async Task EmptyDelimiters()
+    {
+        Stringlet s = "key=value";
+        await Assert.That(s.TryBetween("", "=", out var key)).IsTrue();
+        await Assert.That(key == "key").IsTrue();
+        await Assert.That(s.TryBetween("=", "", out var rest)).IsTrue();
+        await Assert.That(rest.Length == 0 && rest.Start == 4).IsTrue();
+    }
+
+    [Test]
+    public async Task IgnoringCase()
+    {
+        Stringlet s = "<B>bold</b>";
+        await Assert.That(s.Between("<b>", "</b>", StringComparison.OrdinalIgnoreCase) == "bold").IsTrue();
+        await IsEmptyAtEnd(s.Between("<b>", "</b>"), s);
+    }
+
+    // ---- EnumerateBetween ----
+
+    private static List<string> All(BetweenEnumerable e)
+    {
+        var list = new List<string>();
+        foreach (Stringlet s in e) list.Add(s.ToString());
+        return list;
+    }
+
+    [Test]
+    public async Task EveryMatch()
+    {
+        await Assert.That(All(new Stringlet("<a><b><c>").EnumerateBetween('<', '>'))).IsEquivalentTo(new[] { "a", "b", "c" });
+        await Assert.That(All(new Stringlet("[a] [b").EnumerateBetween('[', ']'))).IsEquivalentTo(new[] { "a" });
+        await Assert.That(All(new Stringlet("x(1)y(2)z").EnumerateBetween("(", ")"))).IsEquivalentTo(new[] { "1", "2" });
+        await Assert.That(All(new Stringlet("<A>x<a>y").EnumerateBetween("<a>", "<A>", StringComparison.OrdinalIgnoreCase))).IsEquivalentTo(new[] { "x" });
+    }
+
+    [Test]
+    public async Task Linq()
+    {
+        List<string> list = new Stringlet("<a><b>").EnumerateBetween('<', '>').Select(s => s.ToString()).ToList();
+        await Assert.That(list).IsEquivalentTo(new[] { "a", "b" });
+    }
+
+    // ---- Arguments ----
+
+    [Test]
+    public async Task ArgumentErrors()
+    {
+        Stringlet s = "a(b)";
+        await Assert.That(Assert.Throws<ArgumentNullException>(() => s.Between(default(Stringlet), ")")).ParamName).IsEqualTo("left");
+        await Assert.That(Assert.Throws<ArgumentNullException>(() => s.Between("(", default(Stringlet))).ParamName).IsEqualTo("right");
+        await Assert.That(Assert.Throws<ArgumentNullException>(() => s.TryBetween(default, ")", out _)).ParamName).IsEqualTo("left");
+        await Assert.That(Assert.Throws<ArgumentException>(() => s.TryBetween("(", ")", StringComparison.CurrentCulture, out _)).ParamName).IsEqualTo("comparisonType");
+        await Assert.That(Assert.Throws<ArgumentException>(() => s.Between("(", ")", (StringComparison)42)).ParamName).IsEqualTo("comparisonType");
+        // Thrown at the call, not when enumerated.
+        await Assert.That(Assert.Throws<ArgumentException>(() => new Stringlet("abc").EnumerateBetween("", "c")).ParamName).IsEqualTo("left");
+        await Assert.That(Assert.Throws<ArgumentException>(() => new Stringlet("abc").EnumerateBetween("a", "")).ParamName).IsEqualTo("right");
+        await Assert.That(Assert.Throws<ArgumentNullException>(() => new Stringlet("abc").EnumerateBetween(default, "c")).ParamName).IsEqualTo("left");
+    }
+
+    [Test]
+    public async Task NullStateSource()
+    {
+        await Assert.That(default(Stringlet).Between('(', ')').IsNull).IsTrue();
+        await Assert.That(default(Stringlet).Between("(", ")").IsNull).IsTrue();
+        await Assert.That(default(Stringlet).TryBetween("", "", out var both)).IsTrue();
+        await Assert.That(both.IsNull).IsTrue();
+        await Assert.That(All(default(Stringlet).EnumerateBetween('(', ')')).Count).IsEqualTo(0);
+    }
+
+    // ---- Property: agreement with IndexOf and Slice ----
+
+    private static readonly Gen<(Slice Slice, string Left, string Right, bool IgnoreCase, bool Ascii)> Inputs_ =
+        from ascii in Gen.Bool
+        from slice in ascii ? Inputs.AsciiSlice : Inputs.Slice
+        from left in ascii ? Inputs.AsciiNeedleFor(slice) : Inputs.NeedleFor(slice)
+        from right in ascii ? Inputs.AsciiNeedleFor(slice) : Inputs.NeedleFor(slice)
+        from ignoreCase in Gen.Bool
+        select (slice, left, right, ignoreCase, ascii);
+
+    /// <summary>The expected match from <paramref name="start"/> by string arithmetic, as (inner start, inner length, next), or null.</summary>
+    private static (int Start, int Length, int Next)? Model(string text, int start, string left, string right, StringComparison comparison)
+    {
+        int l = left.Length == 0 ? start : text.IndexOf(left, start, comparison);
+        if (l < 0) return null;
+        int from = l + left.Length;
+        int r = right.Length == 0 ? from : text.IndexOf(right, from, comparison);
+        if (r < 0) return null;
+        return (from, r - from, r + right.Length);
+    }
+
+    [Test]
+    public void BetweenMatchesIndexOf() => Inputs_.Sample(c =>
+    {
+        StringComparison comparison = c.IgnoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        Stringlet view = c.Slice.View;
+        string text = c.Slice.Str;
+        string context = $"{c.Slice} left={Slice.Escape(c.Left)} right={Slice.Escape(c.Right)} {comparison}";
+
+        var model = Model(text, 0, c.Left, c.Right, comparison);
+        var expected = model is { } m
+            ? new Stringlet(c.Slice.Source, c.Slice.Start + m.Start, m.Length)
+            : new Stringlet(c.Slice.Source, c.Slice.Start + c.Slice.Length, 0);
+        bool found = view.TryBetween(c.Left, c.Right, comparison, out Stringlet tried);
+        if (found != model.HasValue || !SameView(tried, expected) || !SameView(view.Between(c.Left, c.Right, comparison), expected))
+            throw new InvalidOperationException("Between " + context);
+        if (!c.IgnoreCase && SameView(view.Between(c.Left, c.Right), expected) is false)
+            throw new InvalidOperationException("Between ordinal overload " + context);
+
+        if (!c.IgnoreCase && c.Left.Length == 1 && c.Right.Length == 1)
+        {
+            bool charFound = view.TryBetween(c.Left[0], c.Right[0], out Stringlet byChar);
+            if (charFound != found || !SameView(byChar, tried)) throw new InvalidOperationException("char overload " + context);
+        }
+
+        if (c.Left.Length == 0 || c.Right.Length == 0) return;
+        var all = new List<Stringlet>();
+        foreach (Stringlet s in view.EnumerateBetween(c.Left, c.Right, comparison)) all.Add(s);
+        int position = 0, i = 0;
+        while (Model(text, position, c.Left, c.Right, comparison) is { } next)
+        {
+            if (i >= all.Count || !SameView(all[i], new Stringlet(c.Slice.Source, c.Slice.Start + next.Start, next.Length)))
+                throw new InvalidOperationException($"EnumerateBetween element {i} " + context);
+            i++;
+            position = next.Next;
+        }
+        if (i != all.Count) throw new InvalidOperationException("EnumerateBetween count " + context);
+        if (found != (all.Count > 0) || (found && !SameView(all[0], tried)))
+            throw new InvalidOperationException("EnumerateBetween first element " + context);
+    }, iter: 5000);
+}

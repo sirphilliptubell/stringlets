@@ -346,7 +346,7 @@ public readonly partial struct Stringlet
 
     #endregion
 
-    private static void CheckOrdinalComparison(StringComparison comparisonType)
+    internal static void CheckOrdinalComparison(StringComparison comparisonType)
     {
         if (comparisonType is not (StringComparison.Ordinal or StringComparison.OrdinalIgnoreCase))
             ThrowHelper.ThrowArgument("Only StringComparison.Ordinal and StringComparison.OrdinalIgnoreCase are supported.", nameof(comparisonType));

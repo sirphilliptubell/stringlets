@@ -850,12 +850,82 @@ Stringlets.Stringlet.Before(Stringlets.Stringlet separator, System.StringCompari
 Stringlets.Stringlet.BeforeLast(char separator) -> Stringlets.Stringlet
 Stringlets.Stringlet.BeforeLast(Stringlets.Stringlet separator) -> Stringlets.Stringlet
 Stringlets.Stringlet.BeforeLast(Stringlets.Stringlet separator, System.StringComparison comparisonType) -> Stringlets.Stringlet
-Stringlets.Stringlet.Between(Stringlets.Stringlet other) -> Stringlets.Stringlet
+Stringlets.Stringlet.GapTo(Stringlets.Stringlet other) -> Stringlets.Stringlet
 Stringlets.Stringlet.Following.get -> Stringlets.Stringlet
 Stringlets.Stringlet.Preceding.get -> Stringlets.Stringlet
 Stringlets.Stringlet.SharesSourceWith(Stringlets.Stringlet other) -> bool
 Stringlets.Stringlet.Through(Stringlets.Stringlet other) -> Stringlets.Stringlet
-Stringlets.Stringlet.TryBetween(Stringlets.Stringlet other, out Stringlets.Stringlet result) -> bool
+Stringlets.Stringlet.TryGapTo(Stringlets.Stringlet other, out Stringlets.Stringlet result) -> bool
 Stringlets.Stringlet.TryThrough(Stringlets.Stringlet other, out Stringlets.Stringlet result) -> bool
 Stringlets.Stringlet.TryUntil(Stringlets.Stringlet other, out Stringlets.Stringlet result) -> bool
 Stringlets.Stringlet.Until(Stringlets.Stringlet other) -> Stringlets.Stringlet
+Stringlets.BetweenEnumerable
+Stringlets.BetweenEnumerable.BetweenEnumerable() -> void
+Stringlets.BetweenEnumerable.GetEnumerator() -> Stringlets.BetweenEnumerator
+Stringlets.BetweenEnumerator
+Stringlets.BetweenEnumerator.BetweenEnumerator() -> void
+Stringlets.BetweenEnumerator.Current.get -> Stringlets.Stringlet
+Stringlets.BetweenEnumerator.Dispose() -> void
+Stringlets.BetweenEnumerator.MoveNext() -> bool
+Stringlets.BetweenEnumerator.Reset() -> void
+Stringlets.Stringlet.Between(Stringlets.Stringlet left, Stringlets.Stringlet right) -> Stringlets.Stringlet
+Stringlets.Stringlet.Between(Stringlets.Stringlet left, Stringlets.Stringlet right, System.StringComparison comparisonType) -> Stringlets.Stringlet
+Stringlets.Stringlet.Between(char left, char right) -> Stringlets.Stringlet
+Stringlets.Stringlet.EnumerateBetween(Stringlets.Stringlet left, Stringlets.Stringlet right) -> Stringlets.BetweenEnumerable
+Stringlets.Stringlet.EnumerateBetween(Stringlets.Stringlet left, Stringlets.Stringlet right, System.StringComparison comparisonType) -> Stringlets.BetweenEnumerable
+Stringlets.Stringlet.EnumerateBetween(char left, char right) -> Stringlets.BetweenEnumerable
+Stringlets.Stringlet.TryBetween(Stringlets.Stringlet left, Stringlets.Stringlet right, System.StringComparison comparisonType, out Stringlets.Stringlet result) -> bool
+Stringlets.Stringlet.TryBetween(Stringlets.Stringlet left, Stringlets.Stringlet right, out Stringlets.Stringlet result) -> bool
+Stringlets.Stringlet.TryBetween(char left, char right, out Stringlets.Stringlet result) -> bool
+Stringlets.Stringlet.GetLineIndex() -> int
+Stringlets.Stringlet.GetLinePosition() -> (int LineIndex, int ColumnIndex)
+Stringlets.Stringlet.Left(int count) -> Stringlets.Stringlet
+Stringlets.Stringlet.Right(int count) -> Stringlets.Stringlet
+Stringlets.StringletStringExtensions
+static Stringlets.StringletStringExtensions.AsStringlet(this string! value, int startIndex) -> Stringlets.Stringlet
+static Stringlets.StringletStringExtensions.AsStringlet(this string! value, int startIndex, int length) -> Stringlets.Stringlet
+static Stringlets.StringletStringExtensions.AsStringlet(this string? value) -> Stringlets.Stringlet
+Stringlets.StringletBuilder.Contains(Stringlets.Stringlet value) -> bool
+Stringlets.StringletBuilder.Contains(Stringlets.Stringlet value, System.StringComparison comparisonType) -> bool
+Stringlets.StringletBuilder.Contains(char value) -> bool
+Stringlets.StringletBuilder.EndsWith(Stringlets.Stringlet value) -> bool
+Stringlets.StringletBuilder.EndsWith(Stringlets.Stringlet value, System.StringComparison comparisonType) -> bool
+Stringlets.StringletBuilder.Equals(Stringlets.Stringlet value, System.StringComparison comparisonType) -> bool
+Stringlets.StringletBuilder.IndexOf(Stringlets.Stringlet value) -> int
+Stringlets.StringletBuilder.IndexOf(Stringlets.Stringlet value, System.StringComparison comparisonType) -> int
+Stringlets.StringletBuilder.IndexOf(Stringlets.Stringlet value, int startIndex) -> int
+Stringlets.StringletBuilder.IndexOf(Stringlets.Stringlet value, int startIndex, System.StringComparison comparisonType) -> int
+Stringlets.StringletBuilder.IndexOf(char value) -> int
+Stringlets.StringletBuilder.IndexOf(char value, int startIndex) -> int
+Stringlets.StringletBuilder.LastIndexOf(Stringlets.Stringlet value) -> int
+Stringlets.StringletBuilder.LastIndexOf(Stringlets.Stringlet value, System.StringComparison comparisonType) -> int
+Stringlets.StringletBuilder.LastIndexOf(Stringlets.Stringlet value, int startIndex) -> int
+Stringlets.StringletBuilder.LastIndexOf(Stringlets.Stringlet value, int startIndex, System.StringComparison comparisonType) -> int
+Stringlets.StringletBuilder.LastIndexOf(char value) -> int
+Stringlets.StringletBuilder.LastIndexOf(char value, int startIndex) -> int
+Stringlets.StringletBuilder.Replace(Stringlets.Stringlet oldValue, Stringlets.Stringlet newValue, System.StringComparison comparisonType) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.Replace(Stringlets.Stringlet oldValue, Stringlets.Stringlet newValue, int startIndex, int count, System.StringComparison comparisonType) -> Stringlets.StringletBuilder!
+Stringlets.StringletBuilder.StartsWith(Stringlets.Stringlet value) -> bool
+Stringlets.StringletBuilder.StartsWith(Stringlets.Stringlet value, System.StringComparison comparisonType) -> bool
+Stringlets.ValueStringletBuilder.Contains(Stringlets.Stringlet value) -> bool
+Stringlets.ValueStringletBuilder.Contains(Stringlets.Stringlet value, System.StringComparison comparisonType) -> bool
+Stringlets.ValueStringletBuilder.Contains(char value) -> bool
+Stringlets.ValueStringletBuilder.EndsWith(Stringlets.Stringlet value) -> bool
+Stringlets.ValueStringletBuilder.EndsWith(Stringlets.Stringlet value, System.StringComparison comparisonType) -> bool
+Stringlets.ValueStringletBuilder.Equals(Stringlets.Stringlet value, System.StringComparison comparisonType) -> bool
+Stringlets.ValueStringletBuilder.IndexOf(Stringlets.Stringlet value) -> int
+Stringlets.ValueStringletBuilder.IndexOf(Stringlets.Stringlet value, System.StringComparison comparisonType) -> int
+Stringlets.ValueStringletBuilder.IndexOf(Stringlets.Stringlet value, int startIndex) -> int
+Stringlets.ValueStringletBuilder.IndexOf(Stringlets.Stringlet value, int startIndex, System.StringComparison comparisonType) -> int
+Stringlets.ValueStringletBuilder.IndexOf(char value) -> int
+Stringlets.ValueStringletBuilder.IndexOf(char value, int startIndex) -> int
+Stringlets.ValueStringletBuilder.LastIndexOf(Stringlets.Stringlet value) -> int
+Stringlets.ValueStringletBuilder.LastIndexOf(Stringlets.Stringlet value, System.StringComparison comparisonType) -> int
+Stringlets.ValueStringletBuilder.LastIndexOf(Stringlets.Stringlet value, int startIndex) -> int
+Stringlets.ValueStringletBuilder.LastIndexOf(Stringlets.Stringlet value, int startIndex, System.StringComparison comparisonType) -> int
+Stringlets.ValueStringletBuilder.LastIndexOf(char value) -> int
+Stringlets.ValueStringletBuilder.LastIndexOf(char value, int startIndex) -> int
+Stringlets.ValueStringletBuilder.Replace(Stringlets.Stringlet oldValue, Stringlets.Stringlet newValue, System.StringComparison comparisonType) -> void
+Stringlets.ValueStringletBuilder.Replace(Stringlets.Stringlet oldValue, Stringlets.Stringlet newValue, int startIndex, int count, System.StringComparison comparisonType) -> void
+Stringlets.ValueStringletBuilder.StartsWith(Stringlets.Stringlet value) -> bool
+Stringlets.ValueStringletBuilder.StartsWith(Stringlets.Stringlet value, System.StringComparison comparisonType) -> bool

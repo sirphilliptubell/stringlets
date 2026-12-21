@@ -201,6 +201,22 @@ internal static class BuilderOps
         a.Equals(b);
 #endif
 
+    private static readonly Gen<StringComparison> Comparison = Gen.OneOf(Gen.Const(StringComparison.Ordinal), Gen.Const(StringComparison.OrdinalIgnoreCase));
+
+    // Search members, against the string members of the oracle's text (.NET 11 semantics; see BuilderSearchTests).
+    private static readonly Gen<BuilderOp> Searches = Gen.OneOf(
+        Gen.Select(Needle, Index, Comparison).Select((v, i, c) => Op($"IndexOf({Slice.Escape(v)}, {i}, {c})", sb => sb.ToString().IndexOf(v!, i, c), b => b.IndexOf(v, i, c))),
+        Gen.Select(Needle, Index, Comparison).Select((v, i, c) => Op($"LastIndexOf({Slice.Escape(v)}, {i}, {c})", sb => BuilderSearchTests.ModelLastIndexOf(sb.ToString(), v!, i, c), b => b.LastIndexOf(v, i, c))),
+        Gen.Select(Needle, Comparison).Select((v, c) => Op($"Contains({Slice.Escape(v)}, {c})", sb => sb.ToString().IndexOf(v!, c) >= 0, b => b.Contains(v, c))),
+        Gen.Select(Needle, Comparison).Select((v, c) => Op($"StartsWith({Slice.Escape(v)}, {c})", sb => sb.ToString().StartsWith(v!, c), b => b.StartsWith(v, c))),
+        Gen.Select(Needle, Comparison).Select((v, c) => Op($"EndsWith({Slice.Escape(v)}, {c})", sb => sb.ToString().EndsWith(v!, c), b => b.EndsWith(v, c))),
+        Comparison.Select(c => Op($"Equals(upper text, {c})", sb => string.Equals(sb.ToString(), sb.ToString().ToUpperInvariant(), c), b => b.Equals(b.ToString().ToUpperInvariant(), c))),
+        Gen.Select(Char, Index).Select((ch, i) => Op($"IndexOf('{ch}', {i})", sb => sb.ToString().IndexOf(ch, i), b => b.IndexOf(ch, i))),
+        Gen.Select(Char, Index).Select((ch, i) => Op($"LastIndexOf('{ch}', {i})", sb => sb.ToString().LastIndexOf(ch, i), b => b.LastIndexOf(ch, i))),
+        Gen.Select(Needle, Piece, Comparison).Select((o, p, c) => Mutation($"Replace({Slice.Escape(o)}, {p}, {c})",
+            sb => { string r = BuilderSearchTests.ModelReplace(sb.ToString(), o!, p.Str, 0, sb.Length, c); sb.Clear().Append(r); },
+            b => b.Replace(o, p.View, c))));
+
 #if NET11_0_OR_GREATER
     private static readonly Gen<int> RuneValue = Gen.OneOf(Gen.Int[0, 0xD7FF], Gen.Int[0x10000, 0x10FFFF], Gen.Const(0x1F600), Gen.Const((int)'a'));
 
@@ -216,9 +232,9 @@ internal static class BuilderOps
             b => { StringletBuilder x = StringletBuilder.MoveChunks(b); b.Append(x).Append(x); })),
         Gen.Const(Op("EnumerateRunes()", sb => string.Join(",", sb.EnumerateRunes().Select(r => r.Value)), b => string.Join(",", b.EnumerateRunes().Select(r => r.Value)))));
 
-    private static readonly Gen<BuilderOp> Any = Gen.Frequency((6, Appends), (3, Values), (3, Formatting), (4, Inserts), (6, Edits), (3, Reads), (2, Runes));
+    private static readonly Gen<BuilderOp> Any = Gen.Frequency((6, Appends), (3, Values), (3, Formatting), (4, Inserts), (6, Edits), (3, Reads), (2, Runes), (3, Searches));
 #else
-    private static readonly Gen<BuilderOp> Any = Gen.Frequency((6, Appends), (3, Values), (3, Formatting), (4, Inserts), (6, Edits), (3, Reads));
+    private static readonly Gen<BuilderOp> Any = Gen.Frequency((6, Appends), (3, Values), (3, Formatting), (4, Inserts), (6, Edits), (3, Reads), (3, Searches));
 #endif
 
     public static readonly Gen<List<BuilderOp>> Sequences = Any.List[1, 40];
@@ -320,6 +336,10 @@ public class ValueBuilderFidelityTests
 
     private static readonly Gen<int> Count = Gen.Int[-1, 30];
 
+    private static readonly Gen<string?> Needle = Gen.Frequency((8, Inputs.ShortText.Select(s => (string?)s)), (1, Gen.Const((string?)null)));
+
+    private static readonly Gen<StringComparison> Comparison = Gen.OneOf(Gen.Const(StringComparison.Ordinal), Gen.Const(StringComparison.OrdinalIgnoreCase));
+
     private static ValueBuilderOp Mutation(string name, Action<StringBuilder> oracle, ValueBuilderAction builder) =>
         new(name, sb => { oracle(sb); return null; }, builder);
 
@@ -362,7 +382,14 @@ public class ValueBuilderFidelityTests
         Gen.Const(Mutation("Append(own text)", sb => sb.Append(sb.ToString()), (ref ValueStringletBuilder b) => { b.Append(b.AsSpan()); return null; })),
         Index.Select(i => Mutation($"Insert({i}, own text)", sb => sb.Insert(i, sb.ToString()), (ref ValueStringletBuilder b) => { b.Insert(i, b.AsSpan()); return null; })),
         Index.Select(i => new ValueBuilderOp($"this[{i}]", sb => sb[i], (ref ValueStringletBuilder b) => b[i])),
-        Gen.Select(Index, Count).Select((s, n) => new ValueBuilderOp($"ToString({s}, {n})", sb => sb.ToString(s, n), (ref ValueStringletBuilder b) => b.ToString(s, n))));
+        Gen.Select(Index, Count).Select((s, n) => new ValueBuilderOp($"ToString({s}, {n})", sb => sb.ToString(s, n), (ref ValueStringletBuilder b) => b.ToString(s, n))),
+        Gen.Select(Needle, Index, Comparison).Select((v, i, c) => new ValueBuilderOp($"IndexOf({Slice.Escape(v)}, {i}, {c})", sb => sb.ToString().IndexOf(v!, i, c), (ref ValueStringletBuilder b) => b.IndexOf(v, i, c))),
+        Gen.Select(Needle, Index, Comparison).Select((v, i, c) => new ValueBuilderOp($"LastIndexOf({Slice.Escape(v)}, {i}, {c})", sb => BuilderSearchTests.ModelLastIndexOf(sb.ToString(), v!, i, c), (ref ValueStringletBuilder b) => b.LastIndexOf(v, i, c))),
+        Gen.Select(Needle, Comparison).Select((v, c) => new ValueBuilderOp($"StartsWith({Slice.Escape(v)}, {c})", sb => sb.ToString().StartsWith(v!, c), (ref ValueStringletBuilder b) => b.StartsWith(v, c))),
+        Gen.Select(Needle, Comparison).Select((v, c) => new ValueBuilderOp($"EndsWith({Slice.Escape(v)}, {c})", sb => sb.ToString().EndsWith(v!, c), (ref ValueStringletBuilder b) => b.EndsWith(v, c))),
+        Gen.Select(Needle, Piece, Comparison).Select((o, p, c) => Mutation($"Replace({Slice.Escape(o)}, {p}, {c})",
+            sb => { string r = BuilderSearchTests.ModelReplace(sb.ToString(), o!, p.Str, 0, sb.Length, c); sb.Clear().Append(r); },
+            (ref ValueStringletBuilder b) => { b.Replace(o, p.View, c); return null; })));
 
     [Test]
     public async Task ValueStringletBuilderMatchesStringBuilder()

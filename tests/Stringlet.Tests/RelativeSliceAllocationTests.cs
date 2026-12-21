@@ -49,10 +49,10 @@ public class RelativeSliceAllocationTests
         long allocated = Allocations.Measure(() =>
         {
             long n = Path.Preceding.Length + Path.Following.Length;
-            n += Path.Through(Version).Length + Path.Until(Version).Length + Path.Between(Version).Length;
+            n += Path.Through(Version).Length + Path.Until(Version).Length + Path.GapTo(Version).Length;
             if (Path.TryThrough(Version, out var r)) n += r.Length;
             if (Path.TryUntil(Version, out r)) n += r.Length;
-            if (Path.TryBetween(Version, out r)) n += r.Length;
+            if (Path.TryGapTo(Version, out r)) n += r.Length;
             if (Path.SharesSourceWith(Version)) n++;
             if (!Version.TryUntil(Path, out _)) n++;
             sink += n;

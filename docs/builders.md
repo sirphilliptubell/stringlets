@@ -68,6 +68,25 @@ It has the same append, insert, remove and replace members, plus `AsSpan()` and 
 rather than the builder, because chaining on a copy of a struct would lose writes. Don't declare it with `using`: that
 makes the variable read-only. Pass it to helpers by `ref`.
 
+### Searching and comparing a builder
+
+Both builders can search and compare their text without making a string first: `Contains`, `IndexOf`, `LastIndexOf`,
+`StartsWith`, `EndsWith` and `Equals(value, comparison)`. These are additions; `StringBuilder` has none of them. They are
+ordinal by default, unlike `string.IndexOf(string)`, and take `StringComparison.Ordinal` or `OrdinalIgnoreCase`. `Replace`
+also takes a comparison, to replace ignoring case. To remove text, replace it with `""`.
+
+```csharp
+var header = new StringletBuilder().Append("Content-Type: ").Append("TEXT/plain");
+Console.WriteLine(header.IndexOf("text/plain", StringComparison.OrdinalIgnoreCase)); // 14
+Console.WriteLine(header.StartsWith("content-type", StringComparison.OrdinalIgnoreCase)); // True
+header.Replace("text/", "", StringComparison.OrdinalIgnoreCase);
+Console.WriteLine(header); // Content-Type: plain
+```
+
+`StringletBuilder` searches a segment in place when the text it needs lies in one segment. Otherwise it copies the
+text into a pooled buffer first, which costs a pass over the text but doesn't allocate. For repeated searches over a
+large builder made of many pieces, call `ToString()` once and search the string.
+
 ### Which builder?
 
 - **`StringletBuilder`** when you assemble text from slices of larger strings (parsing, templating, rewriting files),

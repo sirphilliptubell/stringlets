@@ -143,7 +143,7 @@ How it compares with the alternatives:
 | Feature | In short | Documentation |
 |---|---|---|
 | The `System.String` API | Every member, returning views; members added in .NET 11 on every target. | [Migrating](https://github.com/sirphilliptubell/stringlets/blob/main/docs/migrating.md) |
-| Slicing helpers | `TrySplitFirst`, `Before`/`After`, `RemovePrefix`, ranges, `EnumerateSplit`, `EnumerateLines`, and slices relative to the source (`Preceding`, `Through`, `Between`). | [Migrating](https://github.com/sirphilliptubell/stringlets/blob/main/docs/migrating.md#additions-beyond-systemstring) |
+| Slicing helpers | `TrySplitFirst`, `Before`/`After`, `RemovePrefix`, ranges, `EnumerateSplit`, `EnumerateLines`, and slices relative to the source (`Preceding`, `Through`, `GapTo`). | [Migrating](https://github.com/sirphilliptubell/stringlets/blob/main/docs/migrating.md#additions-beyond-systemstring) |
 | Interop | Implicit conversion to `ReadOnlySpan<char>`, allocation-free interpolation, `ReadOnlyMemory<char>` round trips, a `System.Text.Json` converter. | [Migrating](https://github.com/sirphilliptubell/stringlets/blob/main/docs/migrating.md#interop) |
 | Parsing | Integers and GUIDs parsed in place, on every target including .NET Framework. | [Migrating](https://github.com/sirphilliptubell/stringlets/blob/main/docs/migrating.md#parsing-numbers-and-guids) |
 | `StringletDictionary<TValue>` | A dictionary you look up by slice or span without allocating, on every target. | [Collections](https://github.com/sirphilliptubell/stringlets/blob/main/docs/collections.md#stringletdictionary) |

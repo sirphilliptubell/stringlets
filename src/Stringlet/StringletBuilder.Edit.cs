@@ -340,7 +340,8 @@ public sealed partial class StringletBuilder
         return this;
     }
 
-    private StringletBuilder ReplaceCore(ReadOnlySpan<char> oldValue, string newSource, int newStart, int newLength, int startIndex, int count)
+    private StringletBuilder ReplaceCore(ReadOnlySpan<char> oldValue, string newSource, int newStart, int newLength, int startIndex, int count,
+        StringComparison comparison = StringComparison.Ordinal)
     {
         if (oldValue.IsEmpty) ThrowHelper.ThrowArgument("The value cannot be an empty string.", nameof(oldValue));
         CheckReplaceRange(startIndex, count);
@@ -350,8 +351,8 @@ public sealed partial class StringletBuilder
         {
             Span<char> range = text.AsSpan(0, count);
             CopyRange(startIndex, range);
-            int first = range.IndexOf(oldValue);
-            if (first >= 0) Rebuild(range, first, oldValue, newSource, null, newStart, newLength, startIndex, count);
+            int first = TextSearch.Find(range, oldValue, comparison);
+            if (first >= 0) Rebuild(range, first, oldValue, newSource, null, newStart, newLength, startIndex, count, comparison);
         }
         finally
         {
@@ -364,14 +365,16 @@ public sealed partial class StringletBuilder
     /// Rebuilds the segments of [startIndex, startIndex + count) (whose text is <paramref name="range"/>) with every
     /// non-overlapping <paramref name="oldValue"/> replaced. Unchanged runs keep pointing at their original text.
     /// </summary>
-    private void Rebuild(ReadOnlySpan<char> range, int first, ReadOnlySpan<char> oldValue, string? newSource, char[]? newCopy, int newStart, int newLength, int startIndex, int count)
+    private void Rebuild(ReadOnlySpan<char> range, int first, ReadOnlySpan<char> oldValue, string? newSource, char[]? newCopy, int newStart, int newLength, int startIndex, int count,
+        StringComparison comparison = StringComparison.Ordinal)
     {
+        // Under Ordinal and OrdinalIgnoreCase a match is always oldValue.Length characters long.
         int matches = 0;
         for (int p = first; p >= 0;)
         {
             matches++;
             int next = p + oldValue.Length;
-            int found = range.Slice(next).IndexOf(oldValue);
+            int found = TextSearch.Find(range.Slice(next), oldValue, comparison);
             p = found < 0 ? -1 : next + found;
         }
         long finalLength = _length + (long)matches * (newLength - oldValue.Length);
@@ -399,7 +402,7 @@ public sealed partial class StringletBuilder
                 if (newSource is not null) AppendReference(newSource, newStart, newLength);
                 else if (newCopy is not null) AppendCopy(new ReadOnlySpan<char>(newCopy, 0, newLength));
                 position = p + oldValue.Length;
-                int found = range.Slice(position).IndexOf(oldValue);
+                int found = TextSearch.Find(range.Slice(position), oldValue, comparison);
                 p = found < 0 ? -1 : position + found;
             }
             AppendSaved(ref cursor, count - position);

@@ -175,6 +175,127 @@ public ref struct ValueStringletBuilder
     /// <summary>Determines whether the text equals <paramref name="span"/>.</summary>
     public readonly bool Equals(scoped ReadOnlySpan<char> span) => _chars.Slice(0, _pos).SequenceEqual(span);
 
+    /// <summary>
+    /// Returns whether the text equals <paramref name="value"/>, compared with <paramref name="comparisonType"/>
+    /// (Ordinal or OrdinalIgnoreCase). A null-state <paramref name="value"/> is equal to no text.
+    /// </summary>
+    /// <exception cref="ArgumentException"><paramref name="comparisonType"/> is not Ordinal or OrdinalIgnoreCase.</exception>
+    public readonly bool Equals(Stringlet value, StringComparison comparisonType)
+    {
+        Stringlet.CheckOrdinalComparison(comparisonType);
+        return !value.IsNull && TextSearch.Equal(_chars.Slice(0, _pos), value.AsSpan(), comparisonType);
+    }
+
+    #endregion
+
+    #region Searching (additions beyond StringBuilder: ordinal by default, Ordinal and OrdinalIgnoreCase only)
+
+    /// <summary>Returns whether the text contains <paramref name="value"/>.</summary>
+    public readonly bool Contains(char value) => _chars.Slice(0, _pos).IndexOf(value) >= 0;
+
+    /// <summary>Returns whether the text contains <paramref name="value"/> (ordinal).</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is the null state.</exception>
+    public readonly bool Contains(Stringlet value) => IndexOf(value, 0, StringComparison.Ordinal) >= 0;
+
+    /// <summary>Returns whether the text contains <paramref name="value"/>, compared with <paramref name="comparisonType"/> (Ordinal or OrdinalIgnoreCase).</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is the null state.</exception>
+    /// <exception cref="ArgumentException"><paramref name="comparisonType"/> is not Ordinal or OrdinalIgnoreCase.</exception>
+    public readonly bool Contains(Stringlet value, StringComparison comparisonType) => IndexOf(value, 0, comparisonType) >= 0;
+
+    /// <summary>Returns the index of the first <paramref name="value"/> in the text, or -1.</summary>
+    public readonly int IndexOf(char value) => _chars.Slice(0, _pos).IndexOf(value);
+
+    /// <summary>Returns the index of the first <paramref name="value"/> at or after <paramref name="startIndex"/>, or -1.</summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="startIndex"/> is outside the text.</exception>
+    public readonly int IndexOf(char value, int startIndex) => TextSearch.IndexOf(_chars.Slice(0, _pos), value, startIndex);
+
+    /// <summary>Returns the index of the first <paramref name="value"/> in the text (ordinal, unlike <c>string.IndexOf(string)</c>), or -1.</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is the null state.</exception>
+    public readonly int IndexOf(Stringlet value) => IndexOf(value, 0, StringComparison.Ordinal);
+
+    /// <summary>Returns the index of the first <paramref name="value"/> at or after <paramref name="startIndex"/> (ordinal), or -1.</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is the null state.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="startIndex"/> is outside the text.</exception>
+    public readonly int IndexOf(Stringlet value, int startIndex) => IndexOf(value, startIndex, StringComparison.Ordinal);
+
+    /// <summary>Returns the index of the first <paramref name="value"/>, compared with <paramref name="comparisonType"/> (Ordinal or OrdinalIgnoreCase), or -1.</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is the null state.</exception>
+    /// <exception cref="ArgumentException"><paramref name="comparisonType"/> is not Ordinal or OrdinalIgnoreCase.</exception>
+    public readonly int IndexOf(Stringlet value, StringComparison comparisonType) => IndexOf(value, 0, comparisonType);
+
+    /// <summary>Returns the index of the first <paramref name="value"/> at or after <paramref name="startIndex"/>, compared with <paramref name="comparisonType"/> (Ordinal or OrdinalIgnoreCase), or -1.</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is the null state.</exception>
+    /// <exception cref="ArgumentException"><paramref name="comparisonType"/> is not Ordinal or OrdinalIgnoreCase.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="startIndex"/> is outside the text.</exception>
+    public readonly int IndexOf(Stringlet value, int startIndex, StringComparison comparisonType)
+    {
+        CheckSearch(value, comparisonType);
+        return TextSearch.IndexOf(_chars.Slice(0, _pos), value.AsSpan(), startIndex, comparisonType);
+    }
+
+    /// <summary>Returns the index of the last <paramref name="value"/> in the text, or -1.</summary>
+    public readonly int LastIndexOf(char value) => _chars.Slice(0, _pos).LastIndexOf(value);
+
+    /// <summary>Returns the index of the last <paramref name="value"/> at or before <paramref name="startIndex"/>, or -1.</summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="startIndex"/> is outside the text.</exception>
+    public readonly int LastIndexOf(char value, int startIndex) => TextSearch.LastIndexOf(_chars.Slice(0, _pos), value, startIndex);
+
+    /// <summary>Returns the index of the last <paramref name="value"/> in the text (ordinal), or -1.</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is the null state.</exception>
+    public readonly int LastIndexOf(Stringlet value) => LastIndexOf(value, _pos - 1, StringComparison.Ordinal);
+
+    /// <summary>Returns the index of the last <paramref name="value"/> at or before <paramref name="startIndex"/> (ordinal), or -1.</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is the null state.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="startIndex"/> is outside the text.</exception>
+    public readonly int LastIndexOf(Stringlet value, int startIndex) => LastIndexOf(value, startIndex, StringComparison.Ordinal);
+
+    /// <summary>Returns the index of the last <paramref name="value"/>, compared with <paramref name="comparisonType"/> (Ordinal or OrdinalIgnoreCase), or -1.</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is the null state.</exception>
+    /// <exception cref="ArgumentException"><paramref name="comparisonType"/> is not Ordinal or OrdinalIgnoreCase.</exception>
+    public readonly int LastIndexOf(Stringlet value, StringComparison comparisonType) => LastIndexOf(value, _pos - 1, comparisonType);
+
+    /// <summary>Returns the index of the last <paramref name="value"/> lying entirely at or before <paramref name="startIndex"/>, compared with <paramref name="comparisonType"/> (Ordinal or OrdinalIgnoreCase), or -1.</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is the null state.</exception>
+    /// <exception cref="ArgumentException"><paramref name="comparisonType"/> is not Ordinal or OrdinalIgnoreCase.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="startIndex"/> is outside the text.</exception>
+    public readonly int LastIndexOf(Stringlet value, int startIndex, StringComparison comparisonType)
+    {
+        CheckSearch(value, comparisonType);
+        return TextSearch.LastIndexOf(_chars.Slice(0, _pos), value.AsSpan(), startIndex, comparisonType);
+    }
+
+    /// <summary>Returns whether the text starts with <paramref name="value"/> (ordinal, unlike <c>string.StartsWith(string)</c>).</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is the null state.</exception>
+    public readonly bool StartsWith(Stringlet value) => StartsWith(value, StringComparison.Ordinal);
+
+    /// <summary>Returns whether the text starts with <paramref name="value"/>, compared with <paramref name="comparisonType"/> (Ordinal or OrdinalIgnoreCase).</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is the null state.</exception>
+    /// <exception cref="ArgumentException"><paramref name="comparisonType"/> is not Ordinal or OrdinalIgnoreCase.</exception>
+    public readonly bool StartsWith(Stringlet value, StringComparison comparisonType)
+    {
+        CheckSearch(value, comparisonType);
+        return value.Length <= _pos && TextSearch.Equal(_chars.Slice(0, value.Length), value.AsSpan(), comparisonType);
+    }
+
+    /// <summary>Returns whether the text ends with <paramref name="value"/> (ordinal, unlike <c>string.EndsWith(string)</c>).</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is the null state.</exception>
+    public readonly bool EndsWith(Stringlet value) => EndsWith(value, StringComparison.Ordinal);
+
+    /// <summary>Returns whether the text ends with <paramref name="value"/>, compared with <paramref name="comparisonType"/> (Ordinal or OrdinalIgnoreCase).</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is the null state.</exception>
+    /// <exception cref="ArgumentException"><paramref name="comparisonType"/> is not Ordinal or OrdinalIgnoreCase.</exception>
+    public readonly bool EndsWith(Stringlet value, StringComparison comparisonType)
+    {
+        CheckSearch(value, comparisonType);
+        return value.Length <= _pos && TextSearch.Equal(_chars.Slice(_pos - value.Length, value.Length), value.AsSpan(), comparisonType);
+    }
+
+    private static void CheckSearch(Stringlet value, StringComparison comparisonType)
+    {
+        if (value.IsNull) ThrowHelper.ThrowArgumentNull(nameof(value));
+        Stringlet.CheckOrdinalComparison(comparisonType);
+    }
+
     #endregion
 
     #region Lifetime
@@ -978,11 +1099,38 @@ public ref struct ValueStringletBuilder
     public void Replace(scoped ReadOnlySpan<char> oldValue, scoped ReadOnlySpan<char> newValue) => Replace(oldValue, newValue, 0, _pos);
 
     /// <summary>Replaces every <paramref name="oldValue"/> with <paramref name="newValue"/> within a range.</summary>
-    public void Replace(scoped ReadOnlySpan<char> oldValue, scoped ReadOnlySpan<char> newValue, int startIndex, int count)
+    public void Replace(scoped ReadOnlySpan<char> oldValue, scoped ReadOnlySpan<char> newValue, int startIndex, int count) =>
+        ReplaceCore(oldValue, newValue, startIndex, count, StringComparison.Ordinal);
+
+    /// <summary>
+    /// Replaces every <paramref name="oldValue"/> with <paramref name="newValue"/>, compared with
+    /// <paramref name="comparisonType"/> (Ordinal or OrdinalIgnoreCase). An empty <paramref name="newValue"/> removes the matches.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="oldValue"/> is the null state.</exception>
+    /// <exception cref="ArgumentException"><paramref name="oldValue"/> is empty, or <paramref name="comparisonType"/> is not Ordinal or OrdinalIgnoreCase.</exception>
+    public void Replace(Stringlet oldValue, Stringlet newValue, StringComparison comparisonType) =>
+        Replace(oldValue, newValue, 0, _pos, comparisonType);
+
+    /// <summary>
+    /// Replaces every <paramref name="oldValue"/> with <paramref name="newValue"/> within a range, compared with
+    /// <paramref name="comparisonType"/> (Ordinal or OrdinalIgnoreCase).
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="oldValue"/> is the null state.</exception>
+    /// <exception cref="ArgumentException"><paramref name="oldValue"/> is empty, or <paramref name="comparisonType"/> is not Ordinal or OrdinalIgnoreCase.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The range is outside the text.</exception>
+    public void Replace(Stringlet oldValue, Stringlet newValue, int startIndex, int count, StringComparison comparisonType)
+    {
+        if (oldValue.IsNull) ThrowHelper.ThrowArgumentNull(nameof(oldValue));
+        Stringlet.CheckOrdinalComparison(comparisonType);
+        ReplaceCore(oldValue.AsSpan(), newValue.AsSpan(), startIndex, count, comparisonType);
+    }
+
+    private void ReplaceCore(scoped ReadOnlySpan<char> oldValue, scoped ReadOnlySpan<char> newValue, int startIndex, int count, StringComparison comparison)
     {
         if (oldValue.IsEmpty) ThrowHelper.ThrowArgument("The value cannot be an empty string.", nameof(oldValue));
         CheckReplaceRange(startIndex, count);
-        int first = _chars.Slice(startIndex, count).IndexOf(oldValue);
+        // Under Ordinal and OrdinalIgnoreCase a match is always oldValue.Length characters long.
+        int first = TextSearch.Find(_chars.Slice(startIndex, count), oldValue, comparison);
         if (first < 0) return;
 
         // Move the range, the tail and the replacement aside, then write the result back.
@@ -1001,7 +1149,7 @@ public ref struct ValueStringletBuilder
                 AppendSpan(range.Slice(position, p - position));
                 AppendSpan(replacement);
                 position = p + oldValue.Length;
-                int found = range.Slice(position).IndexOf(oldValue);
+                int found = TextSearch.Find(range.Slice(position), oldValue, comparison);
                 p = found < 0 ? -1 : position + found;
             }
             AppendSpan(range.Slice(position));

@@ -93,14 +93,18 @@ Everything the package has that `string` does not:
 | `OriginalString`, `Start`, `IsWholeString` | Inspect the underlying string and where the view sits in it. |
 | `IsNull` | `default(Stringlet)` is a distinct null state, like a null `string`. |
 | `Slice(start, length)`, ranges `s[1..^1]` | Zero-copy slicing. |
+| `Left(count)`, `Right(count)` | The first or last `count` characters, or the whole view when it is shorter. `Slice`, `Substring` and ranges throw past the end instead ([Slices relative to the source](#slices-relative-to-the-source)). |
+| `text.AsStringlet()`, `AsStringlet(start)`, `AsStringlet(start, length)` | Start a chain from a `string`, like `AsSpan`. Copies nothing ([Slices relative to the source](#slices-relative-to-the-source)). |
 | `AsSpan()`, `AsMemory()` | Hand the characters to span-based APIs. |
 | `EnumerateSplit(...)`, `EnumerateLines()` | Allocation-free streaming versions of `Split` and line splitting. |
 | `Detach()`, `Detach(threshold)` | Copy a small view out of a large string so the large one can be collected. |
 | `TrySplitFirst(sep, out before, out after)`, `TrySplitLast(...)` | Split once at the first or last separator, without index arithmetic. Ordinal by default. |
 | `RemovePrefix(p)`, `RemoveSuffix(s)`, `TryRemovePrefix(p, out rest)`, `TryRemoveSuffix(...)` | Remove one prefix or suffix when it is there. Ordinal by default. |
 | `Before(sep)`, `After(sep)`, `BeforeLast(sep)`, `AfterLast(sep)` | The text before or after the first or last separator, as one value you can chain. Ordinal by default ([Slices relative to the source](#slices-relative-to-the-source)). |
+| `Between(left, right)`, `TryBetween(...)`, `EnumerateBetween(left, right)` | The text between two delimiters, once or for every occurrence. Ordinal by default ([Slices relative to the source](#slices-relative-to-the-source)). |
 | `Preceding`, `Following` | The source string's text before and after this view ([Slices relative to the source](#slices-relative-to-the-source)). |
-| `a.Through(b)`, `a.Until(b)`, `a.Between(b)`, `TryThrough(...)`, `SharesSourceWith(b)` | The range from one slice to another of the same string ([Slices relative to the source](#slices-relative-to-the-source)). |
+| `GetLineIndex()`, `GetLinePosition()` | The zero-based line, and column, a view starts at in its source string, for error messages ([Slices relative to the source](#slices-relative-to-the-source)). |
+| `a.Through(b)`, `a.Until(b)`, `a.GapTo(b)`, `TryThrough(...)`, `SharesSourceWith(b)` | The range from one slice to another of the same string ([Slices relative to the source](#slices-relative-to-the-source)). |
 | `Stringlet.ReadLines(...)`, `ReadLinesAsync(...)` | Read a file or `TextReader` line by line, as views over shared blocks ([Reading lines](text-io.md#reading-lines)). |
 | `Stringlet.TryCreate(memory, out s)`, `Stringlet.Create(memory)` | Turn a `ReadOnlyMemory<char>` back into a view without copying when it is a region of a string ([Interop](#interop)). |
 | `StringletDictionary<TValue>` | A dictionary keyed by Stringlet: slice and span lookups without allocating on every target, the speed and hash-flooding protection of `Dictionary<string, T>`, and optional detaching of added keys ([`StringletDictionary`](collections.md#stringletdictionary)). |
@@ -111,6 +115,8 @@ Everything the package has that `string` does not:
 | `StringletComparer` | `Ordinal`, `OrdinalIgnoreCase` and culture comparers for Stringlet keys ([Equality and hashing](collections.md#equality-and-hashing)). |
 | `StringletPool` | One shared string per distinct value ([String pooling](collections.md#string-pooling-stringletpool)). |
 | `StringletBuilder`, `ValueStringletBuilder` | `StringBuilder`'s API with `Stringlet` overloads, referencing long slices instead of copying them ([Builders](builders.md)). |
+| Builder `Contains`, `IndexOf`, `LastIndexOf`, `StartsWith`, `EndsWith`, `Equals(value, comparison)` | Search and compare a builder's text without making a string, ordinal or ignoring case ([Searching and comparing a builder](builders.md#searching-and-comparing-a-builder)). |
+| Builder `Replace(oldValue, newValue, comparison)` | Replace ignoring case, which `StringBuilder.Replace` can't ([Searching and comparing a builder](builders.md#searching-and-comparing-a-builder)). |
 | Extension methods on string-keyed collections | Look up a `Dictionary<string, T>` or `HashSet<string>` by a Stringlet ([Looking up string-keyed collections](collections.md#looking-up-string-keyed-collections)). |
 
 ## Slices relative to the source
@@ -128,9 +134,33 @@ Console.WriteLine(b.Before("brown") == b);                              // True 
 Console.WriteLine(((Stringlet)"archive.tar.gz").AfterLast('.'));       // gz
 ```
 
+`Left(count)` and `Right(count)` take at most `count` characters from either end, where `Slice` and ranges would throw
+past the end. `AsStringlet()` on a `string` starts a chain without a cast.
+
+```csharp
+string title = "Stringlet: a zero-copy string view";
+Console.WriteLine(title.AsStringlet().Left(9));   // Stringlet
+Console.WriteLine(title.AsStringlet().Left(100) == title); // True
+Console.WriteLine(title.AsStringlet().Right(4));  // view
+```
+
+`Between(left, right)` is the text after the first `left` and before the first `right` after it, and
+`EnumerateBetween` gives every such text, left to right. When a delimiter is missing, `Between` gives the empty view at
+the end and `TryBetween` returns `false`. Delimiters are matched in order, not balanced: `"[a[b]c]".Between('[', ']')`
+is `"a[b"`.
+
+```csharp
+Stringlet line = "The quick brown fox jumped";
+Console.WriteLine(line.Between("quick ", "ed"));                        // brown fox jump
+Console.WriteLine(line.Between("[", "]").Length);                       // 0
+Stringlet header = "Content-Type: text/html; Charset=\"utf-8\"";
+Console.WriteLine(header.TryBetween("charset=\"", "\"", StringComparison.OrdinalIgnoreCase, out Stringlet cs) ? cs : "none"); // utf-8
+Console.WriteLine(string.Join(",", ((Stringlet)"<a><b><c>").EnumerateBetween('<', '>')));  // a,b,c
+```
+
 A Stringlet also knows where it sits in its source string, which `Substring` forgets. `Preceding` and `Following`
 are the source's text before and after the view, and for two slices of the same string, `a.Through(b)` runs from the
-start of `a` to the end of `b`, `a.Until(b)` to the start of `b`, and `a.Between(b)` from the end of `a` to the start
+start of `a` to the end of `b`, `a.Until(b)` to the start of `b`, and `a.GapTo(b)` from the end of `a` to the start
 of `b`. None of them copy.
 
 ```csharp
@@ -139,8 +169,19 @@ Stringlet quick = text.Slice(4, 5), fox = text.Slice(16, 3);
 Console.WriteLine($"[{quick.Preceding}]");     // [The ]
 Console.WriteLine(quick.Following.Length);     // 16
 Console.WriteLine(quick.Through(fox));         // quick brown fox
-Console.WriteLine(quick.Between(fox).Trim());  // brown
+Console.WriteLine(quick.GapTo(fox).Trim());    // brown
 Console.WriteLine(quick.Following.Through(fox).Length); // 10
+```
+
+`GetLinePosition()` gives the zero-based line and column a view starts at, counting `\r\n`, `\r` and `\n` as line
+breaks, as `File.ReadLines` does; `GetLineIndex()` gives the line alone. Each call reads the text before the view, so
+call them when reporting an error, not for every token.
+
+```csharp
+string source = "name = ok\nsize = ten\n";
+Stringlet value = ((Stringlet)source).Slice(source.IndexOf("ten", StringComparison.Ordinal), 3);
+var (line, column) = value.GetLinePosition();
+Console.WriteLine($"line {line + 1}, column {column + 1}: not a number: {value}"); // line 2, column 8: not a number: ten
 ```
 
 These members depend on where a Stringlet came from, not only on its text, so two equal Stringlets can give different
@@ -148,17 +189,17 @@ results:
 
 - **Copies have no surroundings.** `Detach()`, a [`StringletPool`](collections.md#string-pooling-stringletpool) and a
   [`StringletDictionary`](collections.md#stringletdictionary) that detaches keys make new strings, whose `Preceding` and
-  `Following` are empty.
+  `Following` are empty and which are always on line 0.
 - **The range methods need the same string object.** Slices of different strings, even with equal text, throw
   `ArgumentException`; slices in the wrong order throw `ArgumentOutOfRangeException`. Lines from
   [`ReadLines`](text-io.md#reading-lines) can come from different block strings, so when you can't be sure, use `TryThrough`,
-  `TryUntil` and `TryBetween`, which return `false` instead, or check `SharesSourceWith` first:
+  `TryUntil` and `TryGapTo`, which return `false` instead, or check `SharesSourceWith` first:
 
 ```csharp
 Stringlet first = "id=42", second = new string("id=42".ToCharArray());
 Console.WriteLine(first.SharesSourceWith(second));            // False
 Console.WriteLine(first.TryThrough(second, out Stringlet _)); // False
-Console.WriteLine(first.Slice(0, 2).TryBetween(first.Slice(3), out Stringlet eq) && eq == "="); // True
+Console.WriteLine(first.Slice(0, 2).TryGapTo(first.Slice(3), out Stringlet eq) && eq == "="); // True
 ```
 
 ## .NET 11 members on every target

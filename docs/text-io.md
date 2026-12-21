@@ -39,8 +39,9 @@ System.IO.File.Delete(path);
   `blockSize` keeps less alive per line, at the cost of more, smaller strings. The default keeps each block off the
   large object heap; only a line longer than the block makes a bigger one.
 - **Lines from different blocks:** two lines can be views over different block strings, so combining them with
-  [`Through`, `Until` or `Between`](migrating.md#slices-relative-to-the-source) needs the `Try` forms or a `SharesSourceWith`
-  check.
+  [`Through`, `Until` or `GapTo`](migrating.md#slices-relative-to-the-source) needs the `Try` forms or a `SharesSourceWith`
+  check. For the same reason, [`GetLineIndex()`](migrating.md#slices-relative-to-the-source) on such a line counts lines
+  within its block, not the file; count lines as you enumerate them instead.
 
 `Stringlet.ReadLines` is 12–14% faster than `File.ReadLines` and allocates 12–15% less.
 See [Benchmarks](benchmarks.md#reading-lines) for the numbers.

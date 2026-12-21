@@ -60,6 +60,8 @@ public class GeneratorTests
         INamedTypeSymbol? stringlet = result.Output.GetTypeByMetadataName("MyCsv.Stringlet");
         await Assert.That(stringlet).IsNotNull();
         await Assert.That(stringlet!.DeclaredAccessibility).IsEqualTo(Accessibility.Internal);
+        // The extension on string must not leak into the embedding library's public surface.
+        await Assert.That(result.Output.GetTypeByMetadataName("MyCsv.StringletStringExtensions")!.DeclaredAccessibility).IsEqualTo(Accessibility.Internal);
     }
 
     [Test]
@@ -101,10 +103,10 @@ public class GeneratorTests
             .Select(t => t.Name).Distinct().OrderBy(n => n, StringComparer.Ordinal).ToArray();
         await Assert.That(publicTypes).IsEquivalentTo(new[]
         {
-            "Casing", "LineEnumerable", "LineEnumerator", "RegexMatchEnumerable", "RegexMatchEnumerator", "RegexSplitEnumerable",
+            "BetweenEnumerable", "BetweenEnumerator", "Casing", "LineEnumerable", "LineEnumerator", "RegexMatchEnumerable", "RegexMatchEnumerator", "RegexSplitEnumerable",
             "RegexSplitEnumerator", "RuneEnumerator", "SplitEnumerable", "SplitEnumerator",
             "Stringlet", "StringletBuilder", "StringletBuilderRuneEnumerator", "StringletCollectionExtensions", "StringletComparer",
-            "StringletDictionary", "StringletJsonConverter", "StringletPool", "StringletRegexExtensions", "ValueStringletBuilder",
+            "StringletDictionary", "StringletJsonConverter", "StringletPool", "StringletRegexExtensions", "StringletStringExtensions", "ValueStringletBuilder",
         });
         await Assert.That(result.Output.GetTypeByMetadataName("MyCsv.SplitArray")!.DeclaredAccessibility).IsEqualTo(Accessibility.Internal);
     }

@@ -1,0 +1,108 @@
+using System;
+
+namespace Stringlets;
+
+/// <summary>
+/// Ordinal and ordinal-ignore-case search over spans with the argument rules and empty-value results of .NET 11's
+/// <c>string</c> members, on every target. Used by the builders' search members (spec stringlet-builder, "Searching a
+/// builder"), whose text is not a string. On netstandard2.0, ignore-case work on ASCII text is done in place
+/// (<c>Internal/AsciiIgnoreCase.cs</c>) and other text goes through the runtime's <c>string</c> methods.
+/// </summary>
+internal static class TextSearch
+{
+    /// <summary>The first match of <paramref name="value"/> in <paramref name="text"/>; an empty value matches at 0.</summary>
+    internal static int Find(ReadOnlySpan<char> text, ReadOnlySpan<char> value, StringComparison comparison)
+    {
+        if (value.IsEmpty) return 0;
+        if (comparison == StringComparison.Ordinal) return text.IndexOf(value);
+#if NET6_0_OR_GREATER
+        return text.IndexOf(value, StringComparison.OrdinalIgnoreCase);
+#else
+        if (AsciiIgnoreCase.TryIndexOf(text, value, out int index)) return index;
+        return text.ToString().IndexOf(value.ToString(), StringComparison.OrdinalIgnoreCase);
+#endif
+    }
+
+    /// <summary>The last match of <paramref name="value"/> in <paramref name="text"/>; an empty value matches at the end.</summary>
+    internal static int FindLast(ReadOnlySpan<char> text, ReadOnlySpan<char> value, StringComparison comparison)
+    {
+        if (value.IsEmpty) return text.Length;
+        if (comparison == StringComparison.Ordinal) return text.LastIndexOf(value);
+#if NET6_0_OR_GREATER
+        return text.LastIndexOf(value, StringComparison.OrdinalIgnoreCase);
+#else
+        if (AsciiIgnoreCase.TryLastIndexOf(text, value, out int index)) return index;
+        // A non-empty value and the whole string: every runtime treats these arguments alike.
+        return text.ToString().LastIndexOf(value.ToString(), StringComparison.OrdinalIgnoreCase);
+#endif
+    }
+
+    /// <summary>Whether <paramref name="a"/> and <paramref name="b"/> are equal under the comparison.</summary>
+    internal static bool Equal(ReadOnlySpan<char> a, ReadOnlySpan<char> b, StringComparison comparison)
+    {
+        if (a.Length != b.Length) return false;
+        if (comparison == StringComparison.Ordinal) return a.SequenceEqual(b);
+#if NET6_0_OR_GREATER
+        return a.Equals(b, StringComparison.OrdinalIgnoreCase);
+#else
+        if (AsciiIgnoreCase.TryEquals(a, b, out bool equal)) return equal;
+        return string.Equals(a.ToString(), b.ToString(), StringComparison.OrdinalIgnoreCase);
+#endif
+    }
+
+    /// <summary><c>string.IndexOf(value, startIndex, comparison)</c> on <paramref name="text"/>.</summary>
+    internal static int IndexOf(ReadOnlySpan<char> text, ReadOnlySpan<char> value, int startIndex, StringComparison comparison)
+    {
+        if ((uint)startIndex > (uint)text.Length) ThrowHelper.ThrowArgumentOutOfRange(nameof(startIndex));
+        int found = Find(text.Slice(startIndex), value, comparison);
+        return found < 0 ? -1 : found + startIndex;
+    }
+
+    /// <summary><c>string.IndexOf(value, startIndex)</c> for a char on <paramref name="text"/>.</summary>
+    internal static int IndexOf(ReadOnlySpan<char> text, char value, int startIndex)
+    {
+        if ((uint)startIndex > (uint)text.Length) ThrowHelper.ThrowArgumentOutOfRange(nameof(startIndex));
+        int found = text.Slice(startIndex).IndexOf(value);
+        return found < 0 ? -1 : found + startIndex;
+    }
+
+    /// <summary>
+    /// <c>string.LastIndexOf(value, startIndex, comparison)</c> on <paramref name="text"/>: the search covers
+    /// <c>[0, startIndex]</c>, with .NET's fix-up for <c>startIndex == Length</c> (as in <c>CompareInfo.LastIndexOf</c>).
+    /// </summary>
+    internal static int LastIndexOf(ReadOnlySpan<char> text, ReadOnlySpan<char> value, int startIndex, StringComparison comparison)
+    {
+        int count = startIndex + 1;
+        int length = text.Length;
+    TryAgain:
+        if ((uint)startIndex >= (uint)length)
+        {
+            if (startIndex == -1 && length == 0)
+            {
+                count = 0;
+            }
+            else if (startIndex == length)
+            {
+                startIndex--;
+                if (count > 0) count--;
+                goto TryAgain;
+            }
+            else
+            {
+                ThrowHelper.ThrowArgumentOutOfRange(nameof(startIndex));
+            }
+        }
+        int regionStart = startIndex - count + 1;
+        if (regionStart < 0 || count < 0 || regionStart > length - count) ThrowHelper.ThrowArgumentOutOfRange(nameof(count));
+        int found = FindLast(text.Slice(regionStart, count), value, comparison);
+        return found < 0 ? -1 : found + regionStart;
+    }
+
+    /// <summary><c>string.LastIndexOf(value, startIndex)</c> for a char on <paramref name="text"/>.</summary>
+    internal static int LastIndexOf(ReadOnlySpan<char> text, char value, int startIndex)
+    {
+        if (text.IsEmpty) return -1;
+        if ((uint)startIndex >= (uint)text.Length) ThrowHelper.ThrowArgumentOutOfRange(nameof(startIndex));
+        return text.Slice(0, startIndex + 1).LastIndexOf(value);
+    }
+}

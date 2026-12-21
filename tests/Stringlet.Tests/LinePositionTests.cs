@@ -1,0 +1,87 @@
+using System.Collections.Generic;
+using System.IO;
+using CsCheck;
+
+namespace Stringlets.Tests;
+
+/// <summary>GetLineIndex and GetLinePosition (spec: source-navigation).</summary>
+public class LinePositionTests
+{
+    private static Stringlet At(string source, int start, int length = 1) => new(source, start, length);
+
+    [Test]
+    public async Task OneLinePerSlice()
+    {
+        const string source = "a\nb\nc";
+        await Assert.That(At(source, 0).GetLineIndex()).IsEqualTo(0);
+        await Assert.That(At(source, 2).GetLineIndex()).IsEqualTo(1);
+        await Assert.That(At(source, 4).GetLineIndex()).IsEqualTo(2);
+    }
+
+    [Test]
+    public async Task LineBreakKinds()
+    {
+        await Assert.That(At("a\r\nb\r\nc", 6).GetLineIndex()).IsEqualTo(2);
+        await Assert.That(At("a\rb\rc", 4).GetLineIndex()).IsEqualTo(2);
+        await Assert.That(At("\n\n\nx", 3).GetLineIndex()).IsEqualTo(3);
+        await Assert.That(At("a\n\rb", 3).GetLineIndex()).IsEqualTo(2); // \n then \r: two breaks
+    }
+
+    [Test]
+    public async Task StartBetweenCarriageReturnAndLineFeed()
+    {
+        Stringlet s = At("a\r\nb", 2);
+        await Assert.That(s.GetLineIndex()).IsEqualTo(0);
+        await Assert.That(s.GetLinePosition()).IsEqualTo((0, 2));
+    }
+
+    [Test]
+    public async Task LineAndColumn()
+    {
+        const string source = "ok\nthis is bad";
+        Stringlet token = At(source, source.IndexOf("bad", StringComparison.Ordinal), 3);
+        var (line, column) = token.GetLinePosition();
+        await Assert.That((line, column)).IsEqualTo((1, 8));
+        await Assert.That(token.GetLinePosition().LineIndex).IsEqualTo(token.GetLineIndex());
+        await Assert.That(At(source, 3).GetLinePosition().ColumnIndex).IsEqualTo(0);
+        await Assert.That(At(source, 0).GetLinePosition()).IsEqualTo((0, 0));
+    }
+
+    [Test]
+    public async Task WithoutSurroundingText()
+    {
+        await Assert.That(default(Stringlet).GetLinePosition()).IsEqualTo((0, 0));
+        await Assert.That(default(Stringlet).GetLineIndex()).IsEqualTo(0);
+        Stringlet slice = At("1\n2\n3\nfourth", 6, 6);
+        await Assert.That(slice.GetLineIndex()).IsEqualTo(3);
+        await Assert.That(slice.Detach().GetLineIndex()).IsEqualTo(0);
+    }
+
+    // ---- Property: agreement with TextReader.ReadLine ----
+
+    private static readonly Gen<(string Source, int Start)> Inputs_ =
+        from source in Gen.String[Gen.Char["ab\r\n"], 0, 24]
+        from start in Gen.Int[0, source.Length]
+        select (source, start);
+
+    [Test]
+    public void MatchesReadLine() => Inputs_.Sample(c =>
+    {
+        // ReadLine over the text before the view: every line it returns but the last ended with a break before the view.
+        // A view starting at the \n of \r\n splits that break, which ReadLine would see as complete, so exclude the \r.
+        string before = c.Source.Substring(0, c.Start);
+        bool splitBreak = before.EndsWith("\r", StringComparison.Ordinal) && c.Start < c.Source.Length && c.Source[c.Start] == '\n';
+        if (splitBreak) before = before.Substring(0, before.Length - 1);
+        var lines = new List<string>();
+        using (var reader = new StringReader(before))
+            for (string? line; (line = reader.ReadLine()) is not null;) lines.Add(line);
+        bool endsWithBreak = before.Length > 0 && (before[before.Length - 1] is '\r' or '\n');
+        int expectedLine = endsWithBreak ? lines.Count : Math.Max(lines.Count - 1, 0);
+        int expectedColumn = endsWithBreak ? 0 : lines.Count == 0 ? 0 : lines[lines.Count - 1].Length;
+        if (splitBreak) expectedColumn++;
+
+        var actual = new Stringlet(c.Source, c.Start, 0).GetLinePosition();
+        if (actual != (expectedLine, expectedColumn))
+            throw new InvalidOperationException($"{Slice.Escape(c.Source)} at {c.Start}: {actual}, expected {(expectedLine, expectedColumn)}");
+    }, iter: 10000);
+}

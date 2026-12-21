@@ -24,7 +24,7 @@ internal static class ThrowHelper
     internal static void ThrowStringComparison(string paramName = "comparisonType") =>
         throw new ArgumentException("The string comparison type passed in is currently not supported.", paramName);
 
-    // Through, Until and Between: the parameter is always "other", and the message points to the Try form.
+    // Through, Until and GapTo: the parameter is always "other", and the message points to the Try form.
     [DoesNotReturn]
     internal static void ThrowRange(Stringlet.RangeStatus status, string method)
     {
