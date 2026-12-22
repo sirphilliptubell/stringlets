@@ -14,8 +14,10 @@
     <Project Path="tests/Stringlet.Analyzers.Tests/Stringlet.Analyzers.Tests.csproj" />
     <Project Path="tests/Stringlet.Embedded.Tests/Stringlet.Embedded.Tests.csproj" />
     <Project Path="tests/Stringlet.Embedded.IntegrationTests/Stringlet.Embedded.IntegrationTests.csproj" />
+    <Project Path="tests/Stringlet.BenchmarkTools.Tests/Stringlet.BenchmarkTools.Tests.csproj" />
   </Folder>
   <Folder Name="/benchmarks/">
     <Project Path="benchmarks/Stringlet.Benchmarks/Stringlet.Benchmarks.csproj" />
+    <Project Path="benchmarks/Stringlet.BenchmarkTools/Stringlet.BenchmarkTools.csproj" />
   </Folder>
 </Solution>

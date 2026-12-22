@@ -10,6 +10,9 @@ The aim is that every member is as fast as or faster than the `string` or span m
 fixed cost of delegating to it ([ADR 0002](adr/0002-performance-parity-with-bcl.md)). Where something is slower, the
 tables below show it and the text says why.
 
+The tables here tell stories about whole workloads. For every public `Stringlet` member against its counterpart, on
+.NET Framework 4.8, .NET 8 and .NET 10, see the generated [benchmarks reference](benchmarks-reference.md).
+
 ## Run them yourself
 
 ```
@@ -21,6 +24,38 @@ BenchmarkDotNet 0.15.8 does not yet recognize .NET 11; on `-f net11.0` add `--in
 On Windows, `-f net48` runs the classes that compile on .NET Framework (`IgnoreCaseBenchmarks`, `MicroBenchmarks`,
 `NetFrameworkHashingBenchmarks`). To compare both runtimes in one run, use
 `-f net10.0 -- --filter "*NetFrameworkHashing*" --runtimes net48 net10.0`.
+
+### Updating the benchmarks reference
+
+The [benchmarks reference](benchmarks-reference.md) is generated from `benchmarks/results/<target>.json` and
+`benchmarks/coverage.json` by a small tool. From the repository root, with the library's changes committed (runs refuse
+uncommitted `src/Stringlet` code unless given `--allow-dirty`):
+
+```
+dotnet run --project benchmarks/Stringlet.BenchmarkTools -- affected          # what changed since the stored results
+dotnet run --project benchmarks/Stringlet.BenchmarkTools -- run --affected    # re-run just that, on every target
+dotnet run --project benchmarks/Stringlet.BenchmarkTools -- run --all         # everything: about 8 h 20 min
+```
+
+`run` measures one target after another (`--targets net48,net8.0,net10.0`), merges the results, regenerates the page
+and checks it: a member slower than its counterpart by more than 10% and 2 ns, or allocating more, needs an explanation
+in `coverage.json`. Leave the machine otherwise idle while it runs. `render` and `check` also work on their own.
+
+Each run records how long every benchmark class took in `benchmarks/results/run-times.json`, and the time `affected`
+and `run` print beforehand comes from those numbers. Each case takes about 15 seconds. The first full run, on
+2026-12-22, took:
+
+| Class | Cases (.NET 10) | .NET Framework 4.8 | .NET 8 | .NET 10 |
+|---|--:|--:|--:|--:|
+| Casing | 72 | 16 min 34 s | 17 min 27 s | 17 min 14 s |
+| Equality | 66 | 15 min 1 s | 16 min 49 s | 16 min 6 s |
+| Parse | 20 | 4 min 38 s | 4 min 56 s | 5 min 27 s |
+| Search | 96 | 22 min 50 s | 24 min 27 s | 26 min 17 s |
+| Slice | 144 | 36 min 5 s | 41 min 6 s | 42 min 12 s |
+| Split | 72 | 15 min 7 s | 17 min 6 s | 17 min 18 s |
+| Transform | 156 | 37 min 13 s | 40 min 17 s | 42 min 16 s |
+| Utf8 | 30 | 7 min 6 s | 8 min 3 s | 7 min 38 s |
+| **Total** | 656 | **2 h 35 min** | **2 h 50 min** | **2 h 54 min** |
 
 ## Whole workloads
 

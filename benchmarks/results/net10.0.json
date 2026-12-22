@@ -1,0 +1,5915 @@
+{
+  "target": "net10.0",
+  "machine": {
+    "processor": "AMD Ryzen 7 2700X",
+    "physicalCores": 8,
+    "logicalCores": 16,
+    "os": "Windows 11 (10.0.26300.10251)"
+  },
+  "cases": {
+    "StringletCasingReference.ToLowerInvariant_NonAscii_Stringlet|Length=256": {
+      "meanNs": 110.2,
+      "errorNs": 7.248,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLowerInvariant_NonAscii_Stringlet|Length=32": {
+      "meanNs": 57.385,
+      "errorNs": 1.341,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLowerInvariant_NonAscii_Stringlet|Length=8": {
+      "meanNs": 44.914,
+      "errorNs": 1.041,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLowerInvariant_NonAscii_string|Length=256": {
+      "meanNs": 96.14,
+      "errorNs": 3.129,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLowerInvariant_NonAscii_string|Length=32": {
+      "meanNs": 46.38,
+      "errorNs": 0.733,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLowerInvariant_NonAscii_string|Length=8": {
+      "meanNs": 39.521,
+      "errorNs": 0.486,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLowerInvariant_Stringlet|Length=256": {
+      "meanNs": 84.928,
+      "errorNs": 2.122,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLowerInvariant_Stringlet|Length=32": {
+      "meanNs": 34.963,
+      "errorNs": 0.779,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLowerInvariant_Stringlet|Length=8": {
+      "meanNs": 29.18,
+      "errorNs": 0.823,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLowerInvariant_string|Length=256": {
+      "meanNs": 61.379,
+      "errorNs": 3.365,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLowerInvariant_string|Length=32": {
+      "meanNs": 21.597,
+      "errorNs": 1.51,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLowerInvariant_string|Length=8": {
+      "meanNs": 17.494,
+      "errorNs": 0.489,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLowerOrdinal_NonAscii_Stringlet|Length=256": {
+      "meanNs": 5606.4,
+      "errorNs": 45.87,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLowerOrdinal_NonAscii_Stringlet|Length=32": {
+      "meanNs": 557.8,
+      "errorNs": 3.554,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLowerOrdinal_NonAscii_Stringlet|Length=8": {
+      "meanNs": 114,
+      "errorNs": 0.609,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLowerOrdinal_NonAscii_string|Length=256": {
+      "meanNs": 93.571,
+      "errorNs": 1.564,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLowerOrdinal_NonAscii_string|Length=32": {
+      "meanNs": 46.099,
+      "errorNs": 0.457,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLowerOrdinal_NonAscii_string|Length=8": {
+      "meanNs": 39.092,
+      "errorNs": 0.71,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLowerOrdinal_Stringlet|Length=256": {
+      "meanNs": 5645,
+      "errorNs": 54.053,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLowerOrdinal_Stringlet|Length=32": {
+      "meanNs": 568.2,
+      "errorNs": 5.112,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLowerOrdinal_Stringlet|Length=8": {
+      "meanNs": 115,
+      "errorNs": 0.63,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLowerOrdinal_string|Length=256": {
+      "meanNs": 62.117,
+      "errorNs": 4.166,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLowerOrdinal_string|Length=32": {
+      "meanNs": 21.467,
+      "errorNs": 0.478,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLowerOrdinal_string|Length=8": {
+      "meanNs": 17.103,
+      "errorNs": 0.342,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLower_NonAscii_Stringlet|Length=256": {
+      "meanNs": 128.2,
+      "errorNs": 5.757,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLower_NonAscii_Stringlet|Length=32": {
+      "meanNs": 64.857,
+      "errorNs": 1.021,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLower_NonAscii_Stringlet|Length=8": {
+      "meanNs": 48.544,
+      "errorNs": 1.353,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLower_NonAscii_string|Length=256": {
+      "meanNs": 88.084,
+      "errorNs": 3.515,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLower_NonAscii_string|Length=32": {
+      "meanNs": 45.146,
+      "errorNs": 1.099,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLower_NonAscii_string|Length=8": {
+      "meanNs": 42.743,
+      "errorNs": 0.553,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLower_Stringlet|Length=256": {
+      "meanNs": 92.58,
+      "errorNs": 5.565,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLower_Stringlet|Length=32": {
+      "meanNs": 37.222,
+      "errorNs": 0.863,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLower_Stringlet|Length=8": {
+      "meanNs": 31.27,
+      "errorNs": 0.787,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLower_string|Length=256": {
+      "meanNs": 61.796,
+      "errorNs": 1.846,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLower_string|Length=32": {
+      "meanNs": 24.061,
+      "errorNs": 0.435,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToLower_string|Length=8": {
+      "meanNs": 19.62,
+      "errorNs": 0.384,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpperInvariant_NonAscii_Stringlet|Length=256": {
+      "meanNs": 102.2,
+      "errorNs": 1.879,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpperInvariant_NonAscii_Stringlet|Length=32": {
+      "meanNs": 50.499,
+      "errorNs": 1.019,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpperInvariant_NonAscii_Stringlet|Length=8": {
+      "meanNs": 44.868,
+      "errorNs": 0.708,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpperInvariant_NonAscii_string|Length=256": {
+      "meanNs": 93.934,
+      "errorNs": 4.382,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpperInvariant_NonAscii_string|Length=32": {
+      "meanNs": 46.579,
+      "errorNs": 0.906,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpperInvariant_NonAscii_string|Length=8": {
+      "meanNs": 39.106,
+      "errorNs": 0.928,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpperInvariant_Stringlet|Length=256": {
+      "meanNs": 83.856,
+      "errorNs": 2.781,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpperInvariant_Stringlet|Length=32": {
+      "meanNs": 33.991,
+      "errorNs": 0.576,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpperInvariant_Stringlet|Length=8": {
+      "meanNs": 28.498,
+      "errorNs": 0.622,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpperInvariant_string|Length=256": {
+      "meanNs": 60.382,
+      "errorNs": 3.038,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpperInvariant_string|Length=32": {
+      "meanNs": 21.73,
+      "errorNs": 0.263,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpperInvariant_string|Length=8": {
+      "meanNs": 17.476,
+      "errorNs": 0.606,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpperOrdinal_NonAscii_Stringlet|Length=256": {
+      "meanNs": 5621,
+      "errorNs": 29.874,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpperOrdinal_NonAscii_Stringlet|Length=32": {
+      "meanNs": 556.2,
+      "errorNs": 5.945,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpperOrdinal_NonAscii_Stringlet|Length=8": {
+      "meanNs": 134,
+      "errorNs": 2.376,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpperOrdinal_NonAscii_string|Length=256": {
+      "meanNs": 91.281,
+      "errorNs": 2.968,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpperOrdinal_NonAscii_string|Length=32": {
+      "meanNs": 46.506,
+      "errorNs": 0.647,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpperOrdinal_NonAscii_string|Length=8": {
+      "meanNs": 38.695,
+      "errorNs": 0.379,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpperOrdinal_Stringlet|Length=256": {
+      "meanNs": 5620.3,
+      "errorNs": 25.344,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpperOrdinal_Stringlet|Length=32": {
+      "meanNs": 568.6,
+      "errorNs": 7.07,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpperOrdinal_Stringlet|Length=8": {
+      "meanNs": 117.6,
+      "errorNs": 1.625,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpperOrdinal_string|Length=256": {
+      "meanNs": 60.659,
+      "errorNs": 3.534,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpperOrdinal_string|Length=32": {
+      "meanNs": 21.955,
+      "errorNs": 0.595,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpperOrdinal_string|Length=8": {
+      "meanNs": 17.38,
+      "errorNs": 0.515,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpper_NonAscii_Stringlet|Length=256": {
+      "meanNs": 122,
+      "errorNs": 4.77,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpper_NonAscii_Stringlet|Length=32": {
+      "meanNs": 64.354,
+      "errorNs": 1.438,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpper_NonAscii_Stringlet|Length=8": {
+      "meanNs": 52.241,
+      "errorNs": 0.779,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpper_NonAscii_string|Length=256": {
+      "meanNs": 92.613,
+      "errorNs": 3.781,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpper_NonAscii_string|Length=32": {
+      "meanNs": 51.152,
+      "errorNs": 1.707,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpper_NonAscii_string|Length=8": {
+      "meanNs": 44.604,
+      "errorNs": 0.697,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpper_Stringlet|Length=256": {
+      "meanNs": 98.924,
+      "errorNs": 2.87,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpper_Stringlet|Length=32": {
+      "meanNs": 39.324,
+      "errorNs": 0.836,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpper_Stringlet|Length=8": {
+      "meanNs": 31.905,
+      "errorNs": 0.677,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpper_string|Length=256": {
+      "meanNs": 65.471,
+      "errorNs": 3.619,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpper_string|Length=32": {
+      "meanNs": 24.179,
+      "errorNs": 0.616,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletCasingReference.ToUpper_string|Length=8": {
+      "meanNs": 21.528,
+      "errorNs": 0.294,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.CompareOrdinal_Stringlet|Length=256": {
+      "meanNs": 16.749,
+      "errorNs": 0.388,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.CompareOrdinal_Stringlet|Length=32": {
+      "meanNs": 8.489,
+      "errorNs": 0.218,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.CompareOrdinal_Stringlet|Length=8": {
+      "meanNs": 5.247,
+      "errorNs": 0.056,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.CompareOrdinal_string|Length=256": {
+      "meanNs": 23.203,
+      "errorNs": 0.14,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.CompareOrdinal_string|Length=32": {
+      "meanNs": 8.112,
+      "errorNs": 0.102,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.CompareOrdinal_string|Length=8": {
+      "meanNs": 5.457,
+      "errorNs": 0.067,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.CompareTo_Stringlet|Length=256": {
+      "meanNs": 284.3,
+      "errorNs": 5.092,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.CompareTo_Stringlet|Length=32": {
+      "meanNs": 65.714,
+      "errorNs": 0.908,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.CompareTo_Stringlet|Length=8": {
+      "meanNs": 39.067,
+      "errorNs": 0.608,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.CompareTo_string|Length=256": {
+      "meanNs": 297.6,
+      "errorNs": 5.161,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.CompareTo_string|Length=32": {
+      "meanNs": 68.844,
+      "errorNs": 0.699,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.CompareTo_string|Length=8": {
+      "meanNs": 43.067,
+      "errorNs": 0.983,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.Compare_IgnoreCase_Stringlet|Length=256": {
+      "meanNs": 532.4,
+      "errorNs": 2.772,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.Compare_IgnoreCase_Stringlet|Length=32": {
+      "meanNs": 64.834,
+      "errorNs": 0.421,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.Compare_IgnoreCase_Stringlet|Length=8": {
+      "meanNs": 15.838,
+      "errorNs": 0.118,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.Compare_IgnoreCase_string|Length=256": {
+      "meanNs": 521.4,
+      "errorNs": 4.42,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.Compare_IgnoreCase_string|Length=32": {
+      "meanNs": 58.781,
+      "errorNs": 0.466,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.Compare_IgnoreCase_string|Length=8": {
+      "meanNs": 12.728,
+      "errorNs": 0.184,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.Compare_Stringlet|Length=256": {
+      "meanNs": 285,
+      "errorNs": 6.342,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.Compare_Stringlet|Length=32": {
+      "meanNs": 66.252,
+      "errorNs": 1.766,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.Compare_Stringlet|Length=8": {
+      "meanNs": 38.842,
+      "errorNs": 0.557,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.Compare_string|Length=256": {
+      "meanNs": 322.1,
+      "errorNs": 31.531,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.Compare_string|Length=32": {
+      "meanNs": 69.156,
+      "errorNs": 1.114,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.Compare_string|Length=8": {
+      "meanNs": 42.769,
+      "errorNs": 0.718,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.Equals_IgnoreCase_NonAscii_Stringlet|Length=256": {
+      "meanNs": 76.02,
+      "errorNs": 0.622,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.Equals_IgnoreCase_NonAscii_Stringlet|Length=32": {
+      "meanNs": 33.602,
+      "errorNs": 0.553,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.Equals_IgnoreCase_NonAscii_Stringlet|Length=8": {
+      "meanNs": 35.057,
+      "errorNs": 0.441,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.Equals_IgnoreCase_NonAscii_string|Length=256": {
+      "meanNs": 74.376,
+      "errorNs": 0.417,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.Equals_IgnoreCase_NonAscii_string|Length=32": {
+      "meanNs": 31.582,
+      "errorNs": 0.485,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.Equals_IgnoreCase_NonAscii_string|Length=8": {
+      "meanNs": 38.953,
+      "errorNs": 0.383,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.Equals_IgnoreCase_Stringlet|Length=256": {
+      "meanNs": 53.144,
+      "errorNs": 0.322,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.Equals_IgnoreCase_Stringlet|Length=32": {
+      "meanNs": 10.244,
+      "errorNs": 0.302,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.Equals_IgnoreCase_Stringlet|Length=8": {
+      "meanNs": 11.377,
+      "errorNs": 0.185,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.Equals_IgnoreCase_string|Length=256": {
+      "meanNs": 52.502,
+      "errorNs": 0.44,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.Equals_IgnoreCase_string|Length=32": {
+      "meanNs": 8.967,
+      "errorNs": 0.113,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.Equals_IgnoreCase_string|Length=8": {
+      "meanNs": 8.049,
+      "errorNs": 0.092,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.Equals_Stringlet|Length=256": {
+      "meanNs": 13.971,
+      "errorNs": 0.149,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.Equals_Stringlet|Length=32": {
+      "meanNs": 4.848,
+      "errorNs": 0.698,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.Equals_Stringlet|Length=8": {
+      "meanNs": 3.707,
+      "errorNs": 0.019,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.Equals_string|Length=256": {
+      "meanNs": 15.023,
+      "errorNs": 0.119,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.Equals_string|Length=32": {
+      "meanNs": 3.718,
+      "errorNs": 0.062,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.Equals_string|Length=8": {
+      "meanNs": 3.518,
+      "errorNs": 0.078,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.GetHashCode_IgnoreCase_NonAscii_Stringlet|Length=256": {
+      "meanNs": 219.8,
+      "errorNs": 1.3,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.GetHashCode_IgnoreCase_NonAscii_Stringlet|Length=32": {
+      "meanNs": 36.778,
+      "errorNs": 0.361,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.GetHashCode_IgnoreCase_NonAscii_Stringlet|Length=8": {
+      "meanNs": 16.795,
+      "errorNs": 0.152,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.GetHashCode_IgnoreCase_NonAscii_string|Length=256": {
+      "meanNs": 219.4,
+      "errorNs": 1.503,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.GetHashCode_IgnoreCase_NonAscii_string|Length=32": {
+      "meanNs": 36.078,
+      "errorNs": 0.23,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.GetHashCode_IgnoreCase_NonAscii_string|Length=8": {
+      "meanNs": 16.747,
+      "errorNs": 0.198,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.GetHashCode_IgnoreCase_Stringlet|Length=256": {
+      "meanNs": 214.3,
+      "errorNs": 2.375,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.GetHashCode_IgnoreCase_Stringlet|Length=32": {
+      "meanNs": 29.264,
+      "errorNs": 0.232,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.GetHashCode_IgnoreCase_Stringlet|Length=8": {
+      "meanNs": 9.667,
+      "errorNs": 0.102,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.GetHashCode_IgnoreCase_string|Length=256": {
+      "meanNs": 210.6,
+      "errorNs": 2.003,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.GetHashCode_IgnoreCase_string|Length=32": {
+      "meanNs": 28.484,
+      "errorNs": 0.199,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.GetHashCode_IgnoreCase_string|Length=8": {
+      "meanNs": 8.982,
+      "errorNs": 0.047,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.GetHashCode_Stringlet|Length=256": {
+      "meanNs": 183,
+      "errorNs": 0.454,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.GetHashCode_Stringlet|Length=32": {
+      "meanNs": 24.647,
+      "errorNs": 0.193,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.GetHashCode_Stringlet|Length=8": {
+      "meanNs": 8.097,
+      "errorNs": 0.074,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.GetHashCode_string|Length=256": {
+      "meanNs": 176.8,
+      "errorNs": 0.915,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.GetHashCode_string|Length=32": {
+      "meanNs": 22.479,
+      "errorNs": 0.132,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.GetHashCode_string|Length=8": {
+      "meanNs": 6.503,
+      "errorNs": 0.047,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.IsNullOrWhiteSpace_Stringlet|Length=256": {
+      "meanNs": 198,
+      "errorNs": 1.056,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.IsNullOrWhiteSpace_Stringlet|Length=32": {
+      "meanNs": 26.309,
+      "errorNs": 0.191,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.IsNullOrWhiteSpace_Stringlet|Length=8": {
+      "meanNs": 6.387,
+      "errorNs": 0.078,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.IsNullOrWhiteSpace_string|Length=256": {
+      "meanNs": 197.5,
+      "errorNs": 1.166,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.IsNullOrWhiteSpace_string|Length=32": {
+      "meanNs": 26.654,
+      "errorNs": 0.212,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletEqualityReference.IsNullOrWhiteSpace_string|Length=8": {
+      "meanNs": 5.901,
+      "errorNs": 0.056,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletParseReference.ParseByte_Stringlet": {
+      "meanNs": 10.987,
+      "errorNs": 0.167,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletParseReference.ParseByte_string": {
+      "meanNs": 10.61,
+      "errorNs": 0.101,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletParseReference.ParseGuid_Stringlet": {
+      "meanNs": 26.779,
+      "errorNs": 0.335,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletParseReference.ParseGuid_string": {
+      "meanNs": 24.425,
+      "errorNs": 0.204,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletParseReference.ParseInt16_Stringlet": {
+      "meanNs": 14.041,
+      "errorNs": 0.206,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletParseReference.ParseInt16_string": {
+      "meanNs": 13.188,
+      "errorNs": 0.236,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletParseReference.ParseInt32_Stringlet": {
+      "meanNs": 15.916,
+      "errorNs": 0.296,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletParseReference.ParseInt32_string": {
+      "meanNs": 18.425,
+      "errorNs": 0.203,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletParseReference.ParseInt64_Stringlet": {
+      "meanNs": 23.496,
+      "errorNs": 0.16,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletParseReference.ParseInt64_string": {
+      "meanNs": 23.897,
+      "errorNs": 0.251,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletParseReference.ParseSByte_Stringlet": {
+      "meanNs": 12.467,
+      "errorNs": 0.13,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletParseReference.ParseSByte_string": {
+      "meanNs": 10.782,
+      "errorNs": 0.132,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletParseReference.ParseUInt16_Stringlet": {
+      "meanNs": 13.123,
+      "errorNs": 0.119,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletParseReference.ParseUInt16_string": {
+      "meanNs": 13.573,
+      "errorNs": 0.102,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletParseReference.ParseUInt32_Stringlet": {
+      "meanNs": 16.22,
+      "errorNs": 0.214,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletParseReference.ParseUInt32_string": {
+      "meanNs": 15.78,
+      "errorNs": 0.128,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletParseReference.ParseUInt64_Stringlet": {
+      "meanNs": 24.235,
+      "errorNs": 0.134,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletParseReference.ParseUInt64_string": {
+      "meanNs": 25.157,
+      "errorNs": 0.32,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletParseReference.TryParse_Stringlet": {
+      "meanNs": 15.542,
+      "errorNs": 0.177,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletParseReference.TryParse_string": {
+      "meanNs": 17.611,
+      "errorNs": 0.238,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.Contains_IgnoreCase_Stringlet|Length=256": {
+      "meanNs": 28.264,
+      "errorNs": 0.147,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.Contains_IgnoreCase_Stringlet|Length=32": {
+      "meanNs": 10.521,
+      "errorNs": 0.07,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.Contains_IgnoreCase_Stringlet|Length=8": {
+      "meanNs": 10.626,
+      "errorNs": 0.131,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.Contains_IgnoreCase_string|Length=256": {
+      "meanNs": 28.018,
+      "errorNs": 0.143,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.Contains_IgnoreCase_string|Length=32": {
+      "meanNs": 10.906,
+      "errorNs": 0.074,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.Contains_IgnoreCase_string|Length=8": {
+      "meanNs": 10.757,
+      "errorNs": 0.08,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.Contains_String_Stringlet|Length=256": {
+      "meanNs": 23.134,
+      "errorNs": 0.094,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.Contains_String_Stringlet|Length=32": {
+      "meanNs": 8.631,
+      "errorNs": 0.158,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.Contains_String_Stringlet|Length=8": {
+      "meanNs": 9.273,
+      "errorNs": 0.052,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.Contains_String_string|Length=256": {
+      "meanNs": 22.467,
+      "errorNs": 0.134,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.Contains_String_string|Length=32": {
+      "meanNs": 7.867,
+      "errorNs": 0.127,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.Contains_String_string|Length=8": {
+      "meanNs": 8.928,
+      "errorNs": 0.034,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.Contains_Stringlet|Length=256": {
+      "meanNs": 10.655,
+      "errorNs": 0.115,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.Contains_Stringlet|Length=32": {
+      "meanNs": 4.547,
+      "errorNs": 0.027,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.Contains_Stringlet|Length=8": {
+      "meanNs": 3.629,
+      "errorNs": 0.062,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.Contains_string|Length=256": {
+      "meanNs": 9.584,
+      "errorNs": 0.073,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.Contains_string|Length=32": {
+      "meanNs": 2.793,
+      "errorNs": 0.07,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.Contains_string|Length=8": {
+      "meanNs": 1.985,
+      "errorNs": 0.022,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.EndsWith_IgnoreCase_Stringlet|Length=256": {
+      "meanNs": 28.839,
+      "errorNs": 0.17,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.EndsWith_IgnoreCase_Stringlet|Length=32": {
+      "meanNs": 7.122,
+      "errorNs": 0.063,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.EndsWith_IgnoreCase_Stringlet|Length=8": {
+      "meanNs": 4.72,
+      "errorNs": 0.104,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.EndsWith_IgnoreCase_string|Length=256": {
+      "meanNs": 28.576,
+      "errorNs": 0.34,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.EndsWith_IgnoreCase_string|Length=32": {
+      "meanNs": 6.213,
+      "errorNs": 0.067,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.EndsWith_IgnoreCase_string|Length=8": {
+      "meanNs": 3.27,
+      "errorNs": 0.054,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.EndsWith_Stringlet|Length=256": {
+      "meanNs": 8.359,
+      "errorNs": 0.074,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.EndsWith_Stringlet|Length=32": {
+      "meanNs": 4.165,
+      "errorNs": 0.032,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.EndsWith_Stringlet|Length=8": {
+      "meanNs": 4.126,
+      "errorNs": 0.056,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.EndsWith_string|Length=256": {
+      "meanNs": 9.621,
+      "errorNs": 0.082,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.EndsWith_string|Length=32": {
+      "meanNs": 4.139,
+      "errorNs": 0.071,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.EndsWith_string|Length=8": {
+      "meanNs": 4.235,
+      "errorNs": 0.131,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.IndexOfAny_Stringlet|Length=256": {
+      "meanNs": 13.606,
+      "errorNs": 0.078,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.IndexOfAny_Stringlet|Length=32": {
+      "meanNs": 6.008,
+      "errorNs": 0.054,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.IndexOfAny_Stringlet|Length=8": {
+      "meanNs": 4.976,
+      "errorNs": 0.035,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.IndexOfAny_string|Length=256": {
+      "meanNs": 13.639,
+      "errorNs": 0.136,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.IndexOfAny_string|Length=32": {
+      "meanNs": 5.827,
+      "errorNs": 0.095,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.IndexOfAny_string|Length=8": {
+      "meanNs": 4.826,
+      "errorNs": 0.103,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.IndexOf_IgnoreCase_NonAscii_Stringlet|Length=256": {
+      "meanNs": 40.198,
+      "errorNs": 0.242,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.IndexOf_IgnoreCase_NonAscii_Stringlet|Length=32": {
+      "meanNs": 21.123,
+      "errorNs": 0.382,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.IndexOf_IgnoreCase_NonAscii_Stringlet|Length=8": {
+      "meanNs": 20.753,
+      "errorNs": 0.263,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.IndexOf_IgnoreCase_NonAscii_string|Length=256": {
+      "meanNs": 40.365,
+      "errorNs": 0.474,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.IndexOf_IgnoreCase_NonAscii_string|Length=32": {
+      "meanNs": 25.705,
+      "errorNs": 0.21,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.IndexOf_IgnoreCase_NonAscii_string|Length=8": {
+      "meanNs": 21.474,
+      "errorNs": 0.137,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.IndexOf_IgnoreCase_Stringlet|Length=256": {
+      "meanNs": 27.809,
+      "errorNs": 0.146,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.IndexOf_IgnoreCase_Stringlet|Length=32": {
+      "meanNs": 10.177,
+      "errorNs": 0.111,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.IndexOf_IgnoreCase_Stringlet|Length=8": {
+      "meanNs": 10.593,
+      "errorNs": 0.058,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.IndexOf_IgnoreCase_string|Length=256": {
+      "meanNs": 29.236,
+      "errorNs": 0.196,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.IndexOf_IgnoreCase_string|Length=32": {
+      "meanNs": 10.778,
+      "errorNs": 0.053,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.IndexOf_IgnoreCase_string|Length=8": {
+      "meanNs": 10.291,
+      "errorNs": 0.047,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.IndexOf_String_Stringlet|Length=256": {
+      "meanNs": 23.421,
+      "errorNs": 0.112,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.IndexOf_String_Stringlet|Length=32": {
+      "meanNs": 8.597,
+      "errorNs": 0.111,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.IndexOf_String_Stringlet|Length=8": {
+      "meanNs": 9.399,
+      "errorNs": 0.069,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.IndexOf_String_string|Length=256": {
+      "meanNs": 24.129,
+      "errorNs": 0.142,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.IndexOf_String_string|Length=32": {
+      "meanNs": 8.266,
+      "errorNs": 0.072,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.IndexOf_String_string|Length=8": {
+      "meanNs": 8.981,
+      "errorNs": 0.085,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.IndexOf_Stringlet|Length=256": {
+      "meanNs": 10.636,
+      "errorNs": 0.201,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.IndexOf_Stringlet|Length=32": {
+      "meanNs": 4.082,
+      "errorNs": 0.04,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.IndexOf_Stringlet|Length=8": {
+      "meanNs": 3.094,
+      "errorNs": 0.044,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.IndexOf_string|Length=256": {
+      "meanNs": 9.12,
+      "errorNs": 0.042,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.IndexOf_string|Length=32": {
+      "meanNs": 3.501,
+      "errorNs": 0.061,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.IndexOf_string|Length=8": {
+      "meanNs": 2.46,
+      "errorNs": 0.012,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.LastIndexOfAny_Stringlet|Length=256": {
+      "meanNs": 20.242,
+      "errorNs": 0.12,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.LastIndexOfAny_Stringlet|Length=32": {
+      "meanNs": 6.034,
+      "errorNs": 0.041,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.LastIndexOfAny_Stringlet|Length=8": {
+      "meanNs": 3.979,
+      "errorNs": 0.076,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.LastIndexOfAny_string|Length=256": {
+      "meanNs": 19.878,
+      "errorNs": 0.141,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.LastIndexOfAny_string|Length=32": {
+      "meanNs": 5.55,
+      "errorNs": 0.038,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.LastIndexOfAny_string|Length=8": {
+      "meanNs": 3.463,
+      "errorNs": 0.032,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.LastIndexOf_IgnoreCase_Stringlet|Length=256": {
+      "meanNs": 665.8,
+      "errorNs": 5.674,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.LastIndexOf_IgnoreCase_Stringlet|Length=32": {
+      "meanNs": 90.79,
+      "errorNs": 0.598,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.LastIndexOf_IgnoreCase_Stringlet|Length=8": {
+      "meanNs": 28.129,
+      "errorNs": 0.488,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.LastIndexOf_IgnoreCase_string|Length=256": {
+      "meanNs": 667.9,
+      "errorNs": 12.229,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.LastIndexOf_IgnoreCase_string|Length=32": {
+      "meanNs": 103.2,
+      "errorNs": 1.765,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.LastIndexOf_IgnoreCase_string|Length=8": {
+      "meanNs": 29.771,
+      "errorNs": 0.3,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.LastIndexOf_String_Stringlet|Length=256": {
+      "meanNs": 29.537,
+      "errorNs": 0.353,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.LastIndexOf_String_Stringlet|Length=32": {
+      "meanNs": 13.298,
+      "errorNs": 0.139,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.LastIndexOf_String_Stringlet|Length=8": {
+      "meanNs": 8.956,
+      "errorNs": 0.068,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.LastIndexOf_String_string|Length=256": {
+      "meanNs": 25.313,
+      "errorNs": 0.213,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.LastIndexOf_String_string|Length=32": {
+      "meanNs": 10.247,
+      "errorNs": 0.112,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.LastIndexOf_String_string|Length=8": {
+      "meanNs": 7.615,
+      "errorNs": 0.082,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.LastIndexOf_Stringlet|Length=256": {
+      "meanNs": 15.058,
+      "errorNs": 0.103,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.LastIndexOf_Stringlet|Length=32": {
+      "meanNs": 4.476,
+      "errorNs": 0.028,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.LastIndexOf_Stringlet|Length=8": {
+      "meanNs": 1.406,
+      "errorNs": 0.049,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.LastIndexOf_string|Length=256": {
+      "meanNs": 14.758,
+      "errorNs": 0.089,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.LastIndexOf_string|Length=32": {
+      "meanNs": 3.509,
+      "errorNs": 0.071,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.LastIndexOf_string|Length=8": {
+      "meanNs": 1.187,
+      "errorNs": 0.047,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.StartsWith_IgnoreCase_Stringlet|Length=256": {
+      "meanNs": 28.69,
+      "errorNs": 0.246,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.StartsWith_IgnoreCase_Stringlet|Length=32": {
+      "meanNs": 6.982,
+      "errorNs": 0.033,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.StartsWith_IgnoreCase_Stringlet|Length=8": {
+      "meanNs": 4.617,
+      "errorNs": 0.085,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.StartsWith_IgnoreCase_string|Length=256": {
+      "meanNs": 27.569,
+      "errorNs": 0.262,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.StartsWith_IgnoreCase_string|Length=32": {
+      "meanNs": 5.993,
+      "errorNs": 0.058,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.StartsWith_IgnoreCase_string|Length=8": {
+      "meanNs": 2.745,
+      "errorNs": 0.025,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.StartsWith_Stringlet|Length=256": {
+      "meanNs": 8.124,
+      "errorNs": 0.1,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.StartsWith_Stringlet|Length=32": {
+      "meanNs": 3.432,
+      "errorNs": 0.06,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.StartsWith_Stringlet|Length=8": {
+      "meanNs": 3.569,
+      "errorNs": 0.056,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.StartsWith_string|Length=256": {
+      "meanNs": 9.491,
+      "errorNs": 0.135,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.StartsWith_string|Length=32": {
+      "meanNs": 3.868,
+      "errorNs": 0.044,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSearchReference.StartsWith_string|Length=8": {
+      "meanNs": 3.807,
+      "errorNs": 0.021,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.BeforeLast_IgnoreCase_Stringlet|Length=256": {
+      "meanNs": 815.3,
+      "errorNs": 9.315,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.BeforeLast_IgnoreCase_Stringlet|Length=32": {
+      "meanNs": 114.1,
+      "errorNs": 0.976,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.BeforeLast_IgnoreCase_Stringlet|Length=8": {
+      "meanNs": 25.997,
+      "errorNs": 0.208,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.BeforeLast_IgnoreCase_string|Length=256": {
+      "meanNs": 933.3,
+      "errorNs": 9.741,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.BeforeLast_IgnoreCase_string|Length=32": {
+      "meanNs": 132.7,
+      "errorNs": 2.056,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.BeforeLast_IgnoreCase_string|Length=8": {
+      "meanNs": 27.517,
+      "errorNs": 0.33,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.BeforeLast_String_Stringlet|Length=256": {
+      "meanNs": 27.12,
+      "errorNs": 0.379,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.BeforeLast_String_Stringlet|Length=32": {
+      "meanNs": 8.808,
+      "errorNs": 0.119,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.BeforeLast_String_Stringlet|Length=8": {
+      "meanNs": 8.422,
+      "errorNs": 0.142,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.BeforeLast_String_string|Length=256": {
+      "meanNs": 33.326,
+      "errorNs": 1.154,
+      "allocatedBytes": 32,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.BeforeLast_String_string|Length=32": {
+      "meanNs": 15.311,
+      "errorNs": 0.365,
+      "allocatedBytes": 32,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.BeforeLast_String_string|Length=8": {
+      "meanNs": 17.883,
+      "errorNs": 0.276,
+      "allocatedBytes": 32,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.BeforeLast_Stringlet|Length=256": {
+      "meanNs": 16.402,
+      "errorNs": 0.305,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.BeforeLast_Stringlet|Length=32": {
+      "meanNs": 5.596,
+      "errorNs": 0.059,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.BeforeLast_Stringlet|Length=8": {
+      "meanNs": 2.849,
+      "errorNs": 0.07,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.BeforeLast_string|Length=256": {
+      "meanNs": 27.079,
+      "errorNs": 1.053,
+      "allocatedBytes": 32,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.BeforeLast_string|Length=32": {
+      "meanNs": 13.421,
+      "errorNs": 0.411,
+      "allocatedBytes": 32,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.BeforeLast_string|Length=8": {
+      "meanNs": 9.495,
+      "errorNs": 0.218,
+      "allocatedBytes": 32,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Before_IgnoreCase_Stringlet|Length=256": {
+      "meanNs": 33.642,
+      "errorNs": 0.422,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Before_IgnoreCase_Stringlet|Length=32": {
+      "meanNs": 15.555,
+      "errorNs": 0.138,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Before_IgnoreCase_Stringlet|Length=8": {
+      "meanNs": 13.604,
+      "errorNs": 0.128,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Before_IgnoreCase_string|Length=256": {
+      "meanNs": 87.085,
+      "errorNs": 8.696,
+      "allocatedBytes": 528,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Before_IgnoreCase_string|Length=32": {
+      "meanNs": 24.297,
+      "errorNs": 0.983,
+      "allocatedBytes": 80,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Before_IgnoreCase_string|Length=8": {
+      "meanNs": 17.007,
+      "errorNs": 0.429,
+      "allocatedBytes": 32,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Before_String_Stringlet|Length=256": {
+      "meanNs": 24.426,
+      "errorNs": 0.593,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Before_String_Stringlet|Length=32": {
+      "meanNs": 8.971,
+      "errorNs": 0.169,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Before_String_Stringlet|Length=8": {
+      "meanNs": 11.339,
+      "errorNs": 0.146,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Before_String_string|Length=256": {
+      "meanNs": 90.288,
+      "errorNs": 16.583,
+      "allocatedBytes": 528,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Before_String_string|Length=32": {
+      "meanNs": 17.252,
+      "errorNs": 0.458,
+      "allocatedBytes": 80,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Before_String_string|Length=8": {
+      "meanNs": 18.969,
+      "errorNs": 0.272,
+      "allocatedBytes": 32,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Before_Stringlet|Length=256": {
+      "meanNs": 12.069,
+      "errorNs": 0.135,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Before_Stringlet|Length=32": {
+      "meanNs": 5.852,
+      "errorNs": 0.087,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Before_Stringlet|Length=8": {
+      "meanNs": 4.903,
+      "errorNs": 0.054,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Before_string|Length=256": {
+      "meanNs": 54.563,
+      "errorNs": 2.118,
+      "allocatedBytes": 520,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Before_string|Length=32": {
+      "meanNs": 14.523,
+      "errorNs": 0.454,
+      "allocatedBytes": 72,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Before_string|Length=8": {
+      "meanNs": 11.253,
+      "errorNs": 0.177,
+      "allocatedBytes": 24,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Between_IgnoreCase_Stringlet|Length=256": {
+      "meanNs": 58.807,
+      "errorNs": 1.51,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Between_IgnoreCase_Stringlet|Length=32": {
+      "meanNs": 31.72,
+      "errorNs": 0.29,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Between_IgnoreCase_Stringlet|Length=8": {
+      "meanNs": 32.157,
+      "errorNs": 0.463,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Between_IgnoreCase_string|Length=256": {
+      "meanNs": 57.182,
+      "errorNs": 1.269,
+      "allocatedBytes": 24,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Between_IgnoreCase_string|Length=32": {
+      "meanNs": 42.49,
+      "errorNs": 0.876,
+      "allocatedBytes": 24,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Between_IgnoreCase_string|Length=8": {
+      "meanNs": 32.388,
+      "errorNs": 0.778,
+      "allocatedBytes": 24,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Between_String_Stringlet|Length=256": {
+      "meanNs": 35.101,
+      "errorNs": 0.419,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Between_String_Stringlet|Length=32": {
+      "meanNs": 19.172,
+      "errorNs": 0.298,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Between_String_Stringlet|Length=8": {
+      "meanNs": 21.371,
+      "errorNs": 0.141,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Between_String_string|Length=256": {
+      "meanNs": 45.909,
+      "errorNs": 2.23,
+      "allocatedBytes": 24,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Between_String_string|Length=32": {
+      "meanNs": 28.585,
+      "errorNs": 0.552,
+      "allocatedBytes": 24,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Between_String_string|Length=8": {
+      "meanNs": 29.632,
+      "errorNs": 0.186,
+      "allocatedBytes": 24,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Between_Stringlet|Length=256": {
+      "meanNs": 16.45,
+      "errorNs": 0.183,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Between_Stringlet|Length=32": {
+      "meanNs": 10.521,
+      "errorNs": 0.109,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Between_Stringlet|Length=8": {
+      "meanNs": 9.203,
+      "errorNs": 0.056,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Between_string|Length=256": {
+      "meanNs": 31.125,
+      "errorNs": 0.601,
+      "allocatedBytes": 24,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Between_string|Length=32": {
+      "meanNs": 23.813,
+      "errorNs": 0.255,
+      "allocatedBytes": 24,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Between_string|Length=8": {
+      "meanNs": 23.061,
+      "errorNs": 0.241,
+      "allocatedBytes": 24,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.EnumerateBetween_IgnoreCase_Stringlet|Length=256": {
+      "meanNs": 544.2,
+      "errorNs": 5.764,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.EnumerateBetween_IgnoreCase_Stringlet|Length=32": {
+      "meanNs": 90.148,
+      "errorNs": 3.917,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.EnumerateBetween_IgnoreCase_Stringlet|Length=8": {
+      "meanNs": 38.381,
+      "errorNs": 0.319,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.EnumerateBetween_IgnoreCase_string|Length=256": {
+      "meanNs": 620.6,
+      "errorNs": 24.825,
+      "allocatedBytes": 672,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.EnumerateBetween_IgnoreCase_string|Length=32": {
+      "meanNs": 96.555,
+      "errorNs": 13.33,
+      "allocatedBytes": 72,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.EnumerateBetween_IgnoreCase_string|Length=8": {
+      "meanNs": 21.42,
+      "errorNs": 0.178,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.EnumerateBetween_String_Stringlet|Length=256": {
+      "meanNs": 472.7,
+      "errorNs": 6.251,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.EnumerateBetween_String_Stringlet|Length=32": {
+      "meanNs": 78.821,
+      "errorNs": 1.242,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.EnumerateBetween_String_Stringlet|Length=8": {
+      "meanNs": 32.797,
+      "errorNs": 0.314,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.EnumerateBetween_String_string|Length=256": {
+      "meanNs": 579.3,
+      "errorNs": 21.009,
+      "allocatedBytes": 848,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.EnumerateBetween_String_string|Length=32": {
+      "meanNs": 83.721,
+      "errorNs": 4.388,
+      "allocatedBytes": 104,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.EnumerateBetween_String_string|Length=8": {
+      "meanNs": 18.909,
+      "errorNs": 0.16,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.EnumerateBetween_Stringlet|Length=256": {
+      "meanNs": 484.2,
+      "errorNs": 7.501,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.EnumerateBetween_Stringlet|Length=32": {
+      "meanNs": 75.975,
+      "errorNs": 7.152,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.EnumerateBetween_Stringlet|Length=8": {
+      "meanNs": 18.919,
+      "errorNs": 0.14,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.EnumerateBetween_string|Length=256": {
+      "meanNs": 808.5,
+      "errorNs": 24.967,
+      "allocatedBytes": 1024,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.EnumerateBetween_string|Length=32": {
+      "meanNs": 95.048,
+      "errorNs": 2.523,
+      "allocatedBytes": 104,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.EnumerateBetween_string|Length=8": {
+      "meanNs": 17.31,
+      "errorNs": 0.347,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Following_Stringlet|Length=256": {
+      "meanNs": 1.645,
+      "errorNs": 0.084,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Following_Stringlet|Length=32": {
+      "meanNs": 1.618,
+      "errorNs": 0.085,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Following_Stringlet|Length=8": {
+      "meanNs": 1.537,
+      "errorNs": 0.011,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Following_string|Length=256": {
+      "meanNs": 38.121,
+      "errorNs": 5.084,
+      "allocatedBytes": 408,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Following_string|Length=32": {
+      "meanNs": 11.404,
+      "errorNs": 1.683,
+      "allocatedBytes": 72,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Following_string|Length=8": {
+      "meanNs": 8.948,
+      "errorNs": 0.814,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.GapTo_Stringlet|Length=256": {
+      "meanNs": 1.788,
+      "errorNs": 0.023,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.GapTo_Stringlet|Length=32": {
+      "meanNs": 1.891,
+      "errorNs": 0.116,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.GapTo_Stringlet|Length=8": {
+      "meanNs": 1.785,
+      "errorNs": 0.023,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.GapTo_string|Length=256": {
+      "meanNs": 30.561,
+      "errorNs": 6.239,
+      "allocatedBytes": 280,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.GapTo_string|Length=32": {
+      "meanNs": 11.903,
+      "errorNs": 1.043,
+      "allocatedBytes": 56,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.GapTo_string|Length=8": {
+      "meanNs": 8.464,
+      "errorNs": 0.18,
+      "allocatedBytes": 32,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Left_Stringlet|Length=256": {
+      "meanNs": 1.578,
+      "errorNs": 0.052,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Left_Stringlet|Length=32": {
+      "meanNs": 1.566,
+      "errorNs": 0.045,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Left_Stringlet|Length=8": {
+      "meanNs": 1.544,
+      "errorNs": 0.024,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Left_string|Length=256": {
+      "meanNs": 28.462,
+      "errorNs": 2.089,
+      "allocatedBytes": 280,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Left_string|Length=32": {
+      "meanNs": 9.65,
+      "errorNs": 0.432,
+      "allocatedBytes": 56,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Left_string|Length=8": {
+      "meanNs": 7.984,
+      "errorNs": 0.308,
+      "allocatedBytes": 32,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Preceding_Stringlet|Length=256": {
+      "meanNs": 1.321,
+      "errorNs": 0.041,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Preceding_Stringlet|Length=32": {
+      "meanNs": 1.288,
+      "errorNs": 0.018,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Preceding_Stringlet|Length=8": {
+      "meanNs": 1.262,
+      "errorNs": 0.012,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Preceding_string|Length=256": {
+      "meanNs": 32.966,
+      "errorNs": 3.021,
+      "allocatedBytes": 408,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Preceding_string|Length=32": {
+      "meanNs": 10.778,
+      "errorNs": 0.683,
+      "allocatedBytes": 72,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Preceding_string|Length=8": {
+      "meanNs": 7.804,
+      "errorNs": 0.22,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.RemovePrefix_IgnoreCase_Stringlet|Length=256": {
+      "meanNs": 31.428,
+      "errorNs": 0.478,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.RemovePrefix_IgnoreCase_Stringlet|Length=32": {
+      "meanNs": 9.659,
+      "errorNs": 0.258,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.RemovePrefix_IgnoreCase_Stringlet|Length=8": {
+      "meanNs": 7.358,
+      "errorNs": 0.097,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.RemovePrefix_IgnoreCase_string|Length=256": {
+      "meanNs": 61.872,
+      "errorNs": 4.516,
+      "allocatedBytes": 280,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.RemovePrefix_IgnoreCase_string|Length=32": {
+      "meanNs": 17.613,
+      "errorNs": 0.633,
+      "allocatedBytes": 56,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.RemovePrefix_IgnoreCase_string|Length=8": {
+      "meanNs": 11.003,
+      "errorNs": 0.414,
+      "allocatedBytes": 32,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.RemovePrefix_Stringlet|Length=256": {
+      "meanNs": 11.896,
+      "errorNs": 0.129,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.RemovePrefix_Stringlet|Length=32": {
+      "meanNs": 6.284,
+      "errorNs": 0.16,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.RemovePrefix_Stringlet|Length=8": {
+      "meanNs": 5.92,
+      "errorNs": 0.07,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.RemovePrefix_string|Length=256": {
+      "meanNs": 44.735,
+      "errorNs": 6.371,
+      "allocatedBytes": 280,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.RemovePrefix_string|Length=32": {
+      "meanNs": 14.97,
+      "errorNs": 1.085,
+      "allocatedBytes": 56,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.RemovePrefix_string|Length=8": {
+      "meanNs": 11.098,
+      "errorNs": 0.271,
+      "allocatedBytes": 32,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.RemoveSuffix_IgnoreCase_Stringlet|Length=256": {
+      "meanNs": 31.894,
+      "errorNs": 0.613,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.RemoveSuffix_IgnoreCase_Stringlet|Length=32": {
+      "meanNs": 10.077,
+      "errorNs": 0.215,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.RemoveSuffix_IgnoreCase_Stringlet|Length=8": {
+      "meanNs": 7.418,
+      "errorNs": 0.063,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.RemoveSuffix_IgnoreCase_string|Length=256": {
+      "meanNs": 61.206,
+      "errorNs": 2.276,
+      "allocatedBytes": 280,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.RemoveSuffix_IgnoreCase_string|Length=32": {
+      "meanNs": 19.272,
+      "errorNs": 0.828,
+      "allocatedBytes": 56,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.RemoveSuffix_IgnoreCase_string|Length=8": {
+      "meanNs": 10.905,
+      "errorNs": 0.192,
+      "allocatedBytes": 32,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.RemoveSuffix_Stringlet|Length=256": {
+      "meanNs": 12.365,
+      "errorNs": 0.121,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.RemoveSuffix_Stringlet|Length=32": {
+      "meanNs": 6.703,
+      "errorNs": 0.272,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.RemoveSuffix_Stringlet|Length=8": {
+      "meanNs": 6.392,
+      "errorNs": 0.036,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.RemoveSuffix_string|Length=256": {
+      "meanNs": 45.921,
+      "errorNs": 6.211,
+      "allocatedBytes": 280,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.RemoveSuffix_string|Length=32": {
+      "meanNs": 13.557,
+      "errorNs": 1.057,
+      "allocatedBytes": 56,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.RemoveSuffix_string|Length=8": {
+      "meanNs": 10.858,
+      "errorNs": 0.306,
+      "allocatedBytes": 32,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Right_Stringlet|Length=256": {
+      "meanNs": 1.866,
+      "errorNs": 0.103,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Right_Stringlet|Length=32": {
+      "meanNs": 1.779,
+      "errorNs": 0.023,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Right_Stringlet|Length=8": {
+      "meanNs": 1.772,
+      "errorNs": 0.024,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Right_string|Length=256": {
+      "meanNs": 33.19,
+      "errorNs": 11.477,
+      "allocatedBytes": 280,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Right_string|Length=32": {
+      "meanNs": 9.799,
+      "errorNs": 0.332,
+      "allocatedBytes": 56,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Right_string|Length=8": {
+      "meanNs": 8.417,
+      "errorNs": 0.328,
+      "allocatedBytes": 32,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Substring_Stringlet|Length=256": {
+      "meanNs": 2.131,
+      "errorNs": 0.074,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Substring_Stringlet|Length=32": {
+      "meanNs": 2.058,
+      "errorNs": 0.03,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Substring_Stringlet|Length=8": {
+      "meanNs": 2.035,
+      "errorNs": 0.021,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Substring_string|Length=256": {
+      "meanNs": 27.601,
+      "errorNs": 2.029,
+      "allocatedBytes": 280,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Substring_string|Length=32": {
+      "meanNs": 9.899,
+      "errorNs": 0.178,
+      "allocatedBytes": 56,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Substring_string|Length=8": {
+      "meanNs": 8.621,
+      "errorNs": 0.177,
+      "allocatedBytes": 32,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Through_Stringlet|Length=256": {
+      "meanNs": 1.887,
+      "errorNs": 0.053,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Through_Stringlet|Length=32": {
+      "meanNs": 1.878,
+      "errorNs": 0.035,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Through_Stringlet|Length=8": {
+      "meanNs": 1.824,
+      "errorNs": 0.026,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Through_string|Length=256": {
+      "meanNs": 41.74,
+      "errorNs": 3.708,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Through_string|Length=32": {
+      "meanNs": 13.861,
+      "errorNs": 2.572,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Through_string|Length=8": {
+      "meanNs": 8.889,
+      "errorNs": 0.25,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Until_Stringlet|Length=256": {
+      "meanNs": 1.833,
+      "errorNs": 0.118,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Until_Stringlet|Length=32": {
+      "meanNs": 1.773,
+      "errorNs": 0.062,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Until_Stringlet|Length=8": {
+      "meanNs": 1.995,
+      "errorNs": 0.018,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Until_string|Length=256": {
+      "meanNs": 39.043,
+      "errorNs": 4.705,
+      "allocatedBytes": 408,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Until_string|Length=32": {
+      "meanNs": 12.556,
+      "errorNs": 0.965,
+      "allocatedBytes": 72,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSliceReference.Until_string|Length=8": {
+      "meanNs": 8.897,
+      "errorNs": 0.406,
+      "allocatedBytes": 32,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.EnumerateLines_Stringlet|Length=256": {
+      "meanNs": 274.8,
+      "errorNs": 2.562,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.EnumerateLines_Stringlet|Length=32": {
+      "meanNs": 39.997,
+      "errorNs": 0.186,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.EnumerateLines_Stringlet|Length=8": {
+      "meanNs": 5.352,
+      "errorNs": 0.088,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.EnumerateLines_string|Length=256": {
+      "meanNs": 264.3,
+      "errorNs": 2.033,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.EnumerateLines_string|Length=32": {
+      "meanNs": 35.52,
+      "errorNs": 0.324,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.EnumerateLines_string|Length=8": {
+      "meanNs": 4.535,
+      "errorNs": 0.052,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.EnumerateSplit_String_Stringlet|Length=256": {
+      "meanNs": 575.1,
+      "errorNs": 9.97,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.EnumerateSplit_String_Stringlet|Length=32": {
+      "meanNs": 105.9,
+      "errorNs": 5.731,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.EnumerateSplit_String_Stringlet|Length=8": {
+      "meanNs": 30.867,
+      "errorNs": 0.754,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.EnumerateSplit_String_string|Length=256": {
+      "meanNs": 936.2,
+      "errorNs": 25.554,
+      "allocatedBytes": 1416,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.EnumerateSplit_String_string|Length=32": {
+      "meanNs": 129.8,
+      "errorNs": 5.293,
+      "allocatedBytes": 232,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.EnumerateSplit_String_string|Length=8": {
+      "meanNs": 26.448,
+      "errorNs": 0.69,
+      "allocatedBytes": 32,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.EnumerateSplit_Stringlet|Length=256": {
+      "meanNs": 187.8,
+      "errorNs": 0.523,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.EnumerateSplit_Stringlet|Length=32": {
+      "meanNs": 47.638,
+      "errorNs": 2.294,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.EnumerateSplit_Stringlet|Length=8": {
+      "meanNs": 27.869,
+      "errorNs": 1.013,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.EnumerateSplit_string|Length=256": {
+      "meanNs": 471,
+      "errorNs": 3.362,
+      "allocatedBytes": 1592,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.EnumerateSplit_string|Length=32": {
+      "meanNs": 85.762,
+      "errorNs": 14.23,
+      "allocatedBytes": 240,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.EnumerateSplit_string|Length=8": {
+      "meanNs": 19.157,
+      "errorNs": 0.9,
+      "allocatedBytes": 32,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.GetLineIndex_Stringlet|Length=256": {
+      "meanNs": 247.1,
+      "errorNs": 4.278,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.GetLineIndex_Stringlet|Length=32": {
+      "meanNs": 27.164,
+      "errorNs": 0.315,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.GetLineIndex_Stringlet|Length=8": {
+      "meanNs": 3.579,
+      "errorNs": 0.208,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.GetLineIndex_string|Length=256": {
+      "meanNs": 142.1,
+      "errorNs": 0.886,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.GetLineIndex_string|Length=32": {
+      "meanNs": 14.3,
+      "errorNs": 0.09,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.GetLineIndex_string|Length=8": {
+      "meanNs": 0.015,
+      "errorNs": 0.007,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.GetLinePosition_Stringlet|Length=256": {
+      "meanNs": 247.5,
+      "errorNs": 2.354,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.GetLinePosition_Stringlet|Length=32": {
+      "meanNs": 27.396,
+      "errorNs": 0.236,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.GetLinePosition_Stringlet|Length=8": {
+      "meanNs": 3.888,
+      "errorNs": 0.049,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.GetLinePosition_string|Length=256": {
+      "meanNs": 135.4,
+      "errorNs": 2.022,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.GetLinePosition_string|Length=32": {
+      "meanNs": 14.816,
+      "errorNs": 0.363,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.GetLinePosition_string|Length=8": {
+      "meanNs": 0.312,
+      "errorNs": 0.035,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.ReadLinesAsync_Stringlet|Length=256": {
+      "meanNs": 1001.5,
+      "errorNs": 20.962,
+      "allocatedBytes": 896,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.ReadLinesAsync_Stringlet|Length=32": {
+      "meanNs": 260.7,
+      "errorNs": 4.538,
+      "allocatedBytes": 448,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.ReadLinesAsync_Stringlet|Length=8": {
+      "meanNs": 152.9,
+      "errorNs": 6.634,
+      "allocatedBytes": 400,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.ReadLinesAsync_string|Length=256": {
+      "meanNs": 794.9,
+      "errorNs": 10.02,
+      "allocatedBytes": 3912,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.ReadLinesAsync_string|Length=32": {
+      "meanNs": 132,
+      "errorNs": 6.641,
+      "allocatedBytes": 640,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.ReadLinesAsync_string|Length=8": {
+      "meanNs": 37.081,
+      "errorNs": 2.222,
+      "allocatedBytes": 176,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.ReadLines_Stringlet|Length=256": {
+      "meanNs": 567.2,
+      "errorNs": 19.158,
+      "allocatedBytes": 672,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.ReadLines_Stringlet|Length=32": {
+      "meanNs": 120.5,
+      "errorNs": 1.423,
+      "allocatedBytes": 224,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.ReadLines_Stringlet|Length=8": {
+      "meanNs": 69.659,
+      "errorNs": 1.889,
+      "allocatedBytes": 176,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.ReadLines_string|Length=256": {
+      "meanNs": 585.8,
+      "errorNs": 10.072,
+      "allocatedBytes": 1320,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.ReadLines_string|Length=32": {
+      "meanNs": 78.656,
+      "errorNs": 2.275,
+      "allocatedBytes": 208,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.ReadLines_string|Length=8": {
+      "meanNs": 12.525,
+      "errorNs": 0.524,
+      "allocatedBytes": 32,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.ReplaceLineEndings_Stringlet|Length=256": {
+      "meanNs": 1605.3,
+      "errorNs": 18.68,
+      "allocatedBytes": 608,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.ReplaceLineEndings_Stringlet|Length=32": {
+      "meanNs": 240.9,
+      "errorNs": 1.482,
+      "allocatedBytes": 96,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.ReplaceLineEndings_Stringlet|Length=8": {
+      "meanNs": 43.451,
+      "errorNs": 1.011,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.ReplaceLineEndings_string|Length=256": {
+      "meanNs": 472.1,
+      "errorNs": 3.397,
+      "allocatedBytes": 608,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.ReplaceLineEndings_string|Length=32": {
+      "meanNs": 68.047,
+      "errorNs": 1.198,
+      "allocatedBytes": 96,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.ReplaceLineEndings_string|Length=8": {
+      "meanNs": 6.162,
+      "errorNs": 0.1,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.Split_AnyOf_Stringlet|Length=256": {
+      "meanNs": 689.9,
+      "errorNs": 16.25,
+      "allocatedBytes": 1000,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.Split_AnyOf_Stringlet|Length=32": {
+      "meanNs": 176.5,
+      "errorNs": 64.133,
+      "allocatedBytes": 168,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.Split_AnyOf_Stringlet|Length=8": {
+      "meanNs": 90.084,
+      "errorNs": 3.016,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.Split_AnyOf_string|Length=256": {
+      "meanNs": 627.5,
+      "errorNs": 48.28,
+      "allocatedBytes": 1656,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.Split_AnyOf_string|Length=32": {
+      "meanNs": 113.1,
+      "errorNs": 14.793,
+      "allocatedBytes": 264,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.Split_AnyOf_string|Length=8": {
+      "meanNs": 20.444,
+      "errorNs": 0.49,
+      "allocatedBytes": 32,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.Split_Regex_Stringlet|Length=256": {
+      "meanNs": 3779.6,
+      "errorNs": 35.725,
+      "allocatedBytes": 2720,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.Split_Regex_Stringlet|Length=32": {
+      "meanNs": 652.3,
+      "errorNs": 69.21,
+      "allocatedBytes": 376,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.Split_Regex_Stringlet|Length=8": {
+      "meanNs": 125.4,
+      "errorNs": 3.642,
+      "allocatedBytes": 160,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.Split_Regex_string|Length=256": {
+      "meanNs": 3869.6,
+      "errorNs": 32.14,
+      "allocatedBytes": 2736,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.Split_Regex_string|Length=32": {
+      "meanNs": 1011.8,
+      "errorNs": 76.037,
+      "allocatedBytes": 416,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.Split_Regex_string|Length=8": {
+      "meanNs": 50.69,
+      "errorNs": 1.042,
+      "allocatedBytes": 64,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.Split_String_Stringlet|Length=256": {
+      "meanNs": 383.4,
+      "errorNs": 3.882,
+      "allocatedBytes": 520,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.Split_String_Stringlet|Length=32": {
+      "meanNs": 90.299,
+      "errorNs": 2.019,
+      "allocatedBytes": 104,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.Split_String_Stringlet|Length=8": {
+      "meanNs": 80.62,
+      "errorNs": 1.607,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.Split_String_string|Length=256": {
+      "meanNs": 957.8,
+      "errorNs": 31.672,
+      "allocatedBytes": 1416,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.Split_String_string|Length=32": {
+      "meanNs": 204.4,
+      "errorNs": 22.628,
+      "allocatedBytes": 232,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.Split_String_string|Length=8": {
+      "meanNs": 29.065,
+      "errorNs": 1.168,
+      "allocatedBytes": 32,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.Split_Stringlet|Length=256": {
+      "meanNs": 250,
+      "errorNs": 17.467,
+      "allocatedBytes": 584,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.Split_Stringlet|Length=32": {
+      "meanNs": 79.61,
+      "errorNs": 10.194,
+      "allocatedBytes": 104,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.Split_Stringlet|Length=8": {
+      "meanNs": 66.194,
+      "errorNs": 1.736,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.Split_string|Length=256": {
+      "meanNs": 505.4,
+      "errorNs": 51.518,
+      "allocatedBytes": 1592,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.Split_string|Length=32": {
+      "meanNs": 82.294,
+      "errorNs": 5.449,
+      "allocatedBytes": 240,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletSplitReference.Split_string|Length=8": {
+      "meanNs": 19.434,
+      "errorNs": 0.774,
+      "allocatedBytes": 32,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Concat_Stringlet|Length=256": {
+      "meanNs": 46.516,
+      "errorNs": 2.062,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Concat_Stringlet|Length=32": {
+      "meanNs": 20.582,
+      "errorNs": 0.29,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Concat_Stringlet|Length=8": {
+      "meanNs": 18.416,
+      "errorNs": 0.427,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Concat_string|Length=256": {
+      "meanNs": 44.813,
+      "errorNs": 1.721,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Concat_string|Length=32": {
+      "meanNs": 14.969,
+      "errorNs": 0.488,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Concat_string|Length=8": {
+      "meanNs": 12.279,
+      "errorNs": 0.348,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.CopyTo_Stringlet|Length=256": {
+      "meanNs": 13.185,
+      "errorNs": 0.122,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.CopyTo_Stringlet|Length=32": {
+      "meanNs": 5.154,
+      "errorNs": 0.062,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.CopyTo_Stringlet|Length=8": {
+      "meanNs": 4.219,
+      "errorNs": 0.031,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.CopyTo_string|Length=256": {
+      "meanNs": 12.721,
+      "errorNs": 0.083,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.CopyTo_string|Length=32": {
+      "meanNs": 4.257,
+      "errorNs": 0.059,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.CopyTo_string|Length=8": {
+      "meanNs": 3.722,
+      "errorNs": 0.129,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Create_Stringlet|Length=256": {
+      "meanNs": 6.557,
+      "errorNs": 0.045,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Create_Stringlet|Length=32": {
+      "meanNs": 6.477,
+      "errorNs": 0.053,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Create_Stringlet|Length=8": {
+      "meanNs": 6.547,
+      "errorNs": 0.14,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Create_string|Length=256": {
+      "meanNs": 42.018,
+      "errorNs": 1.197,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Create_string|Length=32": {
+      "meanNs": 11.048,
+      "errorNs": 0.123,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Create_string|Length=8": {
+      "meanNs": 8.657,
+      "errorNs": 0.356,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.EnumerateMatches_Stringlet|Length=256": {
+      "meanNs": 9703.8,
+      "errorNs": 139.3,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.EnumerateMatches_Stringlet|Length=32": {
+      "meanNs": 1323.1,
+      "errorNs": 13.565,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.EnumerateMatches_Stringlet|Length=8": {
+      "meanNs": 378.5,
+      "errorNs": 2.703,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.EnumerateMatches_string|Length=256": {
+      "meanNs": 9532.9,
+      "errorNs": 77.81,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.EnumerateMatches_string|Length=32": {
+      "meanNs": 1277.6,
+      "errorNs": 13.229,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.EnumerateMatches_string|Length=8": {
+      "meanNs": 414.5,
+      "errorNs": 4.741,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.EnumerateRunes_Stringlet|Length=256": {
+      "meanNs": 603.6,
+      "errorNs": 5,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.EnumerateRunes_Stringlet|Length=32": {
+      "meanNs": 78.093,
+      "errorNs": 0.617,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.EnumerateRunes_Stringlet|Length=8": {
+      "meanNs": 23.796,
+      "errorNs": 0.273,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.EnumerateRunes_string|Length=256": {
+      "meanNs": 545.3,
+      "errorNs": 3.021,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.EnumerateRunes_string|Length=32": {
+      "meanNs": 59.436,
+      "errorNs": 0.429,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.EnumerateRunes_string|Length=8": {
+      "meanNs": 10.214,
+      "errorNs": 0.084,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Format_Stringlet|Length=256": {
+      "meanNs": 166.9,
+      "errorNs": 7.775,
+      "allocatedBytes": 1072,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Format_Stringlet|Length=32": {
+      "meanNs": 54.062,
+      "errorNs": 0.878,
+      "allocatedBytes": 176,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Format_Stringlet|Length=8": {
+      "meanNs": 45.113,
+      "errorNs": 1.496,
+      "allocatedBytes": 80,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Format_string|Length=256": {
+      "meanNs": 119.2,
+      "errorNs": 6.177,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Format_string|Length=32": {
+      "meanNs": 41.11,
+      "errorNs": 1.785,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Format_string|Length=8": {
+      "meanNs": 36.717,
+      "errorNs": 0.45,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.GetEnumerator_Stringlet|Length=256": {
+      "meanNs": 104.3,
+      "errorNs": 0.803,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.GetEnumerator_Stringlet|Length=32": {
+      "meanNs": 13.249,
+      "errorNs": 0.244,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.GetEnumerator_Stringlet|Length=8": {
+      "meanNs": 3.022,
+      "errorNs": 0.024,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.GetEnumerator_string|Length=256": {
+      "meanNs": 98.642,
+      "errorNs": 0.503,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.GetEnumerator_string|Length=32": {
+      "meanNs": 11.783,
+      "errorNs": 0.098,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.GetEnumerator_string|Length=8": {
+      "meanNs": 2.793,
+      "errorNs": 0.041,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Insert_Stringlet|Length=256": {
+      "meanNs": 54.498,
+      "errorNs": 1.538,
+      "allocatedBytes": 544,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Insert_Stringlet|Length=32": {
+      "meanNs": 29.243,
+      "errorNs": 1.596,
+      "allocatedBytes": 96,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Insert_Stringlet|Length=8": {
+      "meanNs": 27.585,
+      "errorNs": 0.658,
+      "allocatedBytes": 48,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Insert_string|Length=256": {
+      "meanNs": 42.033,
+      "errorNs": 0.519,
+      "allocatedBytes": 544,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Insert_string|Length=32": {
+      "meanNs": 15.478,
+      "errorNs": 0.491,
+      "allocatedBytes": 96,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Insert_string|Length=8": {
+      "meanNs": 12.894,
+      "errorNs": 0.274,
+      "allocatedBytes": 48,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.IsNormalized_NonAscii_Stringlet|Length=256": {
+      "meanNs": 359.6,
+      "errorNs": 5.446,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.IsNormalized_NonAscii_Stringlet|Length=32": {
+      "meanNs": 149.1,
+      "errorNs": 1.1,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.IsNormalized_NonAscii_Stringlet|Length=8": {
+      "meanNs": 114.8,
+      "errorNs": 0.692,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.IsNormalized_NonAscii_string|Length=256": {
+      "meanNs": 267.6,
+      "errorNs": 10.92,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.IsNormalized_NonAscii_string|Length=32": {
+      "meanNs": 123.8,
+      "errorNs": 0.809,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.IsNormalized_NonAscii_string|Length=8": {
+      "meanNs": 102.9,
+      "errorNs": 0.96,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.IsNormalized_Stringlet|Length=256": {
+      "meanNs": 10.801,
+      "errorNs": 0.089,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.IsNormalized_Stringlet|Length=32": {
+      "meanNs": 3.766,
+      "errorNs": 0.044,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.IsNormalized_Stringlet|Length=8": {
+      "meanNs": 3.096,
+      "errorNs": 0.036,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.IsNormalized_string|Length=256": {
+      "meanNs": 13.434,
+      "errorNs": 0.341,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.IsNormalized_string|Length=32": {
+      "meanNs": 7.914,
+      "errorNs": 0.15,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.IsNormalized_string|Length=8": {
+      "meanNs": 7.312,
+      "errorNs": 0.052,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Join_Stringlet|Length=256": {
+      "meanNs": 103.8,
+      "errorNs": 1.948,
+      "allocatedBytes": 552,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Join_Stringlet|Length=32": {
+      "meanNs": 67.451,
+      "errorNs": 0.794,
+      "allocatedBytes": 104,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Join_Stringlet|Length=8": {
+      "meanNs": 64.656,
+      "errorNs": 0.913,
+      "allocatedBytes": 56,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Join_string|Length=256": {
+      "meanNs": 55.873,
+      "errorNs": 1.272,
+      "allocatedBytes": 552,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Join_string|Length=32": {
+      "meanNs": 29.739,
+      "errorNs": 0.604,
+      "allocatedBytes": 104,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Join_string|Length=8": {
+      "meanNs": 29.451,
+      "errorNs": 0.77,
+      "allocatedBytes": 56,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Normalize_NonAscii_Stringlet|Length=256": {
+      "meanNs": 455.6,
+      "errorNs": 4.644,
+      "allocatedBytes": 1072,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Normalize_NonAscii_Stringlet|Length=32": {
+      "meanNs": 179.4,
+      "errorNs": 1.66,
+      "allocatedBytes": 176,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Normalize_NonAscii_Stringlet|Length=8": {
+      "meanNs": 146.6,
+      "errorNs": 2.001,
+      "allocatedBytes": 80,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Normalize_NonAscii_string|Length=256": {
+      "meanNs": 397.3,
+      "errorNs": 5.194,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Normalize_NonAscii_string|Length=32": {
+      "meanNs": 159.4,
+      "errorNs": 1.997,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Normalize_NonAscii_string|Length=8": {
+      "meanNs": 133.4,
+      "errorNs": 2.079,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Normalize_Stringlet|Length=256": {
+      "meanNs": 11.538,
+      "errorNs": 0.077,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Normalize_Stringlet|Length=32": {
+      "meanNs": 4.758,
+      "errorNs": 0.027,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Normalize_Stringlet|Length=8": {
+      "meanNs": 4.062,
+      "errorNs": 0.046,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Normalize_string|Length=256": {
+      "meanNs": 8.998,
+      "errorNs": 0.139,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Normalize_string|Length=32": {
+      "meanNs": 3.707,
+      "errorNs": 0.134,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Normalize_string|Length=8": {
+      "meanNs": 2.918,
+      "errorNs": 0.02,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.PadLeft_Stringlet|Length=256": {
+      "meanNs": 49.217,
+      "errorNs": 0.793,
+      "allocatedBytes": 552,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.PadLeft_Stringlet|Length=32": {
+      "meanNs": 26.142,
+      "errorNs": 1.057,
+      "allocatedBytes": 104,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.PadLeft_Stringlet|Length=8": {
+      "meanNs": 23.879,
+      "errorNs": 0.639,
+      "allocatedBytes": 56,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.PadLeft_string|Length=256": {
+      "meanNs": 42.802,
+      "errorNs": 0.932,
+      "allocatedBytes": 552,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.PadLeft_string|Length=32": {
+      "meanNs": 17.254,
+      "errorNs": 0.283,
+      "allocatedBytes": 104,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.PadLeft_string|Length=8": {
+      "meanNs": 13.28,
+      "errorNs": 0.588,
+      "allocatedBytes": 56,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.PadRight_Stringlet|Length=256": {
+      "meanNs": 51.273,
+      "errorNs": 0.87,
+      "allocatedBytes": 552,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.PadRight_Stringlet|Length=32": {
+      "meanNs": 27.528,
+      "errorNs": 0.504,
+      "allocatedBytes": 104,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.PadRight_Stringlet|Length=8": {
+      "meanNs": 25.167,
+      "errorNs": 0.397,
+      "allocatedBytes": 56,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.PadRight_string|Length=256": {
+      "meanNs": 43.655,
+      "errorNs": 0.74,
+      "allocatedBytes": 552,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.PadRight_string|Length=32": {
+      "meanNs": 15.1,
+      "errorNs": 0.339,
+      "allocatedBytes": 104,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.PadRight_string|Length=8": {
+      "meanNs": 13.143,
+      "errorNs": 0.332,
+      "allocatedBytes": 56,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Remove_Stringlet|Length=256": {
+      "meanNs": 39.294,
+      "errorNs": 1.001,
+      "allocatedBytes": 280,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Remove_Stringlet|Length=32": {
+      "meanNs": 25.745,
+      "errorNs": 0.982,
+      "allocatedBytes": 56,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Remove_Stringlet|Length=8": {
+      "meanNs": 24.298,
+      "errorNs": 0.224,
+      "allocatedBytes": 32,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Remove_string|Length=256": {
+      "meanNs": 26.661,
+      "errorNs": 0.418,
+      "allocatedBytes": 280,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Remove_string|Length=32": {
+      "meanNs": 13.462,
+      "errorNs": 0.543,
+      "allocatedBytes": 56,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Remove_string|Length=8": {
+      "meanNs": 13.48,
+      "errorNs": 0.228,
+      "allocatedBytes": 32,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Replace_IgnoreCase_Stringlet|Length=256": {
+      "meanNs": 378.6,
+      "errorNs": 5.205,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Replace_IgnoreCase_Stringlet|Length=32": {
+      "meanNs": 107.8,
+      "errorNs": 0.971,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Replace_IgnoreCase_Stringlet|Length=8": {
+      "meanNs": 86.597,
+      "errorNs": 1.197,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Replace_IgnoreCase_string|Length=256": {
+      "meanNs": 285.1,
+      "errorNs": 7.755,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Replace_IgnoreCase_string|Length=32": {
+      "meanNs": 71.095,
+      "errorNs": 0.853,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Replace_IgnoreCase_string|Length=8": {
+      "meanNs": 52.088,
+      "errorNs": 0.71,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Replace_String_Stringlet|Length=256": {
+      "meanNs": 823.1,
+      "errorNs": 12.606,
+      "allocatedBytes": 608,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Replace_String_Stringlet|Length=32": {
+      "meanNs": 135.7,
+      "errorNs": 1.749,
+      "allocatedBytes": 96,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Replace_String_Stringlet|Length=8": {
+      "meanNs": 15.875,
+      "errorNs": 0.158,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Replace_String_string|Length=256": {
+      "meanNs": 702.9,
+      "errorNs": 10.185,
+      "allocatedBytes": 608,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Replace_String_string|Length=32": {
+      "meanNs": 88.149,
+      "errorNs": 1.818,
+      "allocatedBytes": 96,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Replace_String_string|Length=8": {
+      "meanNs": 6.256,
+      "errorNs": 0.046,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Replace_Stringlet|Length=256": {
+      "meanNs": 59.826,
+      "errorNs": 2.244,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Replace_Stringlet|Length=32": {
+      "meanNs": 34.871,
+      "errorNs": 0.731,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Replace_Stringlet|Length=8": {
+      "meanNs": 5.096,
+      "errorNs": 0.031,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Replace_string|Length=256": {
+      "meanNs": 44.485,
+      "errorNs": 2.108,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Replace_string|Length=32": {
+      "meanNs": 19.138,
+      "errorNs": 0.411,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Replace_string|Length=8": {
+      "meanNs": 3.648,
+      "errorNs": 0.011,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.ToCharArray_Stringlet|Length=256": {
+      "meanNs": 38.805,
+      "errorNs": 1.122,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.ToCharArray_Stringlet|Length=32": {
+      "meanNs": 10.849,
+      "errorNs": 0.266,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.ToCharArray_Stringlet|Length=8": {
+      "meanNs": 8.337,
+      "errorNs": 0.399,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.ToCharArray_string|Length=256": {
+      "meanNs": 37.848,
+      "errorNs": 1.901,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.ToCharArray_string|Length=32": {
+      "meanNs": 10.51,
+      "errorNs": 0.572,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.ToCharArray_string|Length=8": {
+      "meanNs": 7.97,
+      "errorNs": 0.424,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.ToString_Casing_Stringlet|Length=256": {
+      "meanNs": 79.874,
+      "errorNs": 3.614,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.ToString_Casing_Stringlet|Length=32": {
+      "meanNs": 43.131,
+      "errorNs": 1.371,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.ToString_Casing_Stringlet|Length=8": {
+      "meanNs": 42.54,
+      "errorNs": 0.615,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.ToString_Casing_string|Length=256": {
+      "meanNs": 151.7,
+      "errorNs": 5.632,
+      "allocatedBytes": 1072,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.ToString_Casing_string|Length=32": {
+      "meanNs": 43.133,
+      "errorNs": 0.606,
+      "allocatedBytes": 176,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.ToString_Casing_string|Length=8": {
+      "meanNs": 32.354,
+      "errorNs": 0.768,
+      "allocatedBytes": 80,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.ToString_Stringlet|Length=256": {
+      "meanNs": 40.252,
+      "errorNs": 1.319,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.ToString_Stringlet|Length=32": {
+      "meanNs": 11.383,
+      "errorNs": 0.756,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.ToString_Stringlet|Length=8": {
+      "meanNs": 9.063,
+      "errorNs": 0.269,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.ToString_string|Length=256": {
+      "meanNs": 40.239,
+      "errorNs": 2.113,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.ToString_string|Length=32": {
+      "meanNs": 11.148,
+      "errorNs": 0.567,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.ToString_string|Length=8": {
+      "meanNs": 8.161,
+      "errorNs": 0.267,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.TrimEnd_Stringlet|Length=256": {
+      "meanNs": 5.108,
+      "errorNs": 0.05,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.TrimEnd_Stringlet|Length=32": {
+      "meanNs": 4.763,
+      "errorNs": 0.03,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.TrimEnd_Stringlet|Length=8": {
+      "meanNs": 4.861,
+      "errorNs": 0.111,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.TrimEnd_string|Length=256": {
+      "meanNs": 43.735,
+      "errorNs": 2.477,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.TrimEnd_string|Length=32": {
+      "meanNs": 14.719,
+      "errorNs": 0.709,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.TrimEnd_string|Length=8": {
+      "meanNs": 11.702,
+      "errorNs": 0.255,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.TrimStart_Stringlet|Length=256": {
+      "meanNs": 5.228,
+      "errorNs": 0.042,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.TrimStart_Stringlet|Length=32": {
+      "meanNs": 5.234,
+      "errorNs": 0.071,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.TrimStart_Stringlet|Length=8": {
+      "meanNs": 5.327,
+      "errorNs": 0.083,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.TrimStart_string|Length=256": {
+      "meanNs": 40.881,
+      "errorNs": 1.102,
+      "allocatedBytes": 536,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.TrimStart_string|Length=32": {
+      "meanNs": 12.768,
+      "errorNs": 0.778,
+      "allocatedBytes": 88,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.TrimStart_string|Length=8": {
+      "meanNs": 10.456,
+      "errorNs": 0.122,
+      "allocatedBytes": 40,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Trim_Char_Stringlet|Length=256": {
+      "meanNs": 4.779,
+      "errorNs": 0.062,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Trim_Char_Stringlet|Length=32": {
+      "meanNs": 5.026,
+      "errorNs": 0.048,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Trim_Char_Stringlet|Length=8": {
+      "meanNs": 5.162,
+      "errorNs": 0.035,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Trim_Char_string|Length=256": {
+      "meanNs": 48.268,
+      "errorNs": 3.323,
+      "allocatedBytes": 528,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Trim_Char_string|Length=32": {
+      "meanNs": 16.128,
+      "errorNs": 0.751,
+      "allocatedBytes": 80,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Trim_Char_string|Length=8": {
+      "meanNs": 13.965,
+      "errorNs": 0.316,
+      "allocatedBytes": 32,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Trim_Stringlet|Length=256": {
+      "meanNs": 8.371,
+      "errorNs": 0.336,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Trim_Stringlet|Length=32": {
+      "meanNs": 8.316,
+      "errorNs": 0.323,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Trim_Stringlet|Length=8": {
+      "meanNs": 8.316,
+      "errorNs": 0.132,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Trim_string|Length=256": {
+      "meanNs": 44.502,
+      "errorNs": 1.287,
+      "allocatedBytes": 528,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Trim_string|Length=32": {
+      "meanNs": 15.08,
+      "errorNs": 0.568,
+      "allocatedBytes": 80,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletTransformReference.Trim_string|Length=8": {
+      "meanNs": 13.503,
+      "errorNs": 0.846,
+      "allocatedBytes": 32,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletUtf8Reference.EncodeToUtf8_NonAscii_Stringlet|Length=256": {
+      "meanNs": 21.209,
+      "errorNs": 0.084,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletUtf8Reference.EncodeToUtf8_NonAscii_Stringlet|Length=32": {
+      "meanNs": 12.591,
+      "errorNs": 0.051,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletUtf8Reference.EncodeToUtf8_NonAscii_Stringlet|Length=8": {
+      "meanNs": 9.44,
+      "errorNs": 0.047,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletUtf8Reference.EncodeToUtf8_NonAscii_string|Length=256": {
+      "meanNs": 20.826,
+      "errorNs": 0.133,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletUtf8Reference.EncodeToUtf8_NonAscii_string|Length=32": {
+      "meanNs": 10.075,
+      "errorNs": 0.149,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletUtf8Reference.EncodeToUtf8_NonAscii_string|Length=8": {
+      "meanNs": 8.107,
+      "errorNs": 0.062,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletUtf8Reference.EncodeToUtf8_Stringlet|Length=256": {
+      "meanNs": 19.818,
+      "errorNs": 0.079,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletUtf8Reference.EncodeToUtf8_Stringlet|Length=32": {
+      "meanNs": 9.592,
+      "errorNs": 0.084,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletUtf8Reference.EncodeToUtf8_Stringlet|Length=8": {
+      "meanNs": 8.719,
+      "errorNs": 0.169,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletUtf8Reference.EncodeToUtf8_string|Length=256": {
+      "meanNs": 19.98,
+      "errorNs": 0.106,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletUtf8Reference.EncodeToUtf8_string|Length=32": {
+      "meanNs": 8.795,
+      "errorNs": 0.126,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletUtf8Reference.EncodeToUtf8_string|Length=8": {
+      "meanNs": 6.589,
+      "errorNs": 0.122,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletUtf8Reference.GetUtf8ByteCount_NonAscii_Stringlet|Length=256": {
+      "meanNs": 20.823,
+      "errorNs": 0.141,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletUtf8Reference.GetUtf8ByteCount_NonAscii_Stringlet|Length=32": {
+      "meanNs": 9.328,
+      "errorNs": 0.074,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletUtf8Reference.GetUtf8ByteCount_NonAscii_Stringlet|Length=8": {
+      "meanNs": 7.519,
+      "errorNs": 0.071,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletUtf8Reference.GetUtf8ByteCount_NonAscii_string|Length=256": {
+      "meanNs": 17.853,
+      "errorNs": 0.269,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletUtf8Reference.GetUtf8ByteCount_NonAscii_string|Length=32": {
+      "meanNs": 10.302,
+      "errorNs": 0.077,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletUtf8Reference.GetUtf8ByteCount_NonAscii_string|Length=8": {
+      "meanNs": 7.702,
+      "errorNs": 0.051,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletUtf8Reference.GetUtf8ByteCount_Stringlet|Length=256": {
+      "meanNs": 16.059,
+      "errorNs": 0.224,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletUtf8Reference.GetUtf8ByteCount_Stringlet|Length=32": {
+      "meanNs": 7.805,
+      "errorNs": 0.039,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletUtf8Reference.GetUtf8ByteCount_Stringlet|Length=8": {
+      "meanNs": 6.464,
+      "errorNs": 0.058,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletUtf8Reference.GetUtf8ByteCount_string|Length=256": {
+      "meanNs": 16.185,
+      "errorNs": 0.217,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletUtf8Reference.GetUtf8ByteCount_string|Length=32": {
+      "meanNs": 6.932,
+      "errorNs": 0.034,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletUtf8Reference.GetUtf8ByteCount_string|Length=8": {
+      "meanNs": 6.328,
+      "errorNs": 0.067,
+      "allocatedBytes": 0,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletUtf8Reference.ToUtf8Bytes_Stringlet|Length=256": {
+      "meanNs": 64.438,
+      "errorNs": 3.669,
+      "allocatedBytes": 280,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletUtf8Reference.ToUtf8Bytes_Stringlet|Length=32": {
+      "meanNs": 23.158,
+      "errorNs": 0.341,
+      "allocatedBytes": 56,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletUtf8Reference.ToUtf8Bytes_Stringlet|Length=8": {
+      "meanNs": 20.126,
+      "errorNs": 0.345,
+      "allocatedBytes": 32,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletUtf8Reference.ToUtf8Bytes_string|Length=256": {
+      "meanNs": 65.155,
+      "errorNs": 2.024,
+      "allocatedBytes": 280,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletUtf8Reference.ToUtf8Bytes_string|Length=32": {
+      "meanNs": 19.128,
+      "errorNs": 0.265,
+      "allocatedBytes": 56,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    },
+    "StringletUtf8Reference.ToUtf8Bytes_string|Length=8": {
+      "meanNs": 17.012,
+      "errorNs": 0.444,
+      "allocatedBytes": 32,
+      "runtime": ".NET 10.0.16",
+      "date": "2026-12-22",
+      "commit": "7747887ed86275d6219527f434f66f7d538e0f49",
+      "dirty": false
+    }
+  }
+}

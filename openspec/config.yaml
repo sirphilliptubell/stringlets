@@ -34,3 +34,5 @@ schema: spec-driven
 rules:
   tasks:
     - When a change adds a public member or type, include a task to add its <example> to the XML docs (see the api-doc-examples spec); ExampleCoverageTests lists any addition still missing one.
+    - When a change adds a public Stringlet member, include a task to add its reference benchmark pair or a notBenchmarked entry (see the benchmarks-reference spec and .claude/skills/benchmarks); the coverage test lists any member still missing one.
+    - When a change touches src/Stringlet, end with a task to run the benchmark tool's `affected` command and, once the change is committed, re-run what it lists (`run --affected`), render the reference and report flagged or slower members (.claude/skills/benchmarks).

@@ -1,0 +1,176 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+
+namespace Stringlets.BenchmarkTools;
+
+internal static class Program
+{
+    private const string Usage = """
+        Stringlet benchmark reference tools (docs/benchmarks-reference.md).
+
+          affected [--base <ref>]          list the members and benchmarks a change since <ref> reaches
+                                           (default: the oldest commit among stored results)
+          run (--affected [--base <ref>] | --all | --filter <glob>...)
+              [--targets net48,net8.0,net10.0] [--allow-dirty] [--dry] [--accept-machine]
+                                           run them per target, one at a time, then merge, render and check
+          merge <results-folder> --target <tfm> [--accept-machine]
+                                           fold BenchmarkDotNet *-report-full.json output into benchmarks/results,
+                                           and the run times in its log into run-times.json
+          render                           regenerate docs/benchmarks-reference.md
+          check [--no-stale]               flagged members need explanations; warn on stale results
+        """;
+
+    public static int Main(string[] args)
+    {
+        try
+        {
+            RepoPaths paths = RepoPaths.Find();
+            return args.FirstOrDefault() switch
+            {
+                "affected" => Commands.Affected(paths, Option(args, "--base"), Console.Out),
+                "run" => Commands.Run(paths, args, Console.Out),
+                "merge" when args.Length >= 2 => Commands.Merge(paths, args[1], Option(args, "--target") ?? throw new ArgumentException("merge needs --target <tfm>"), args.Contains("--accept-machine"), Console.Out),
+                "render" => Commands.Render(paths, Console.Out),
+                "check" => Commands.Check(paths, Console.Out, stale: !args.Contains("--no-stale")),
+                _ => Help(),
+            };
+        }
+        catch (ArgumentException e)
+        {
+            Console.Error.WriteLine(e.Message);
+            return 2;
+        }
+        catch (InvalidOperationException e)
+        {
+            Console.Error.WriteLine(e.Message);
+            return 1;
+        }
+    }
+
+    private static int Help()
+    {
+        Console.Error.WriteLine(Usage);
+        return 2;
+    }
+
+    internal static string? Option(string[] args, string name)
+    {
+        int i = Array.IndexOf(args, name);
+        return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
+    }
+
+    /// <summary>The values after <paramref name="name"/> up to the next option.</summary>
+    internal static List<string> Values(string[] args, string name)
+    {
+        int i = Array.IndexOf(args, name);
+        var values = new List<string>();
+        if (i < 0) return values;
+        for (int j = i + 1; j < args.Length && !args[j].StartsWith("--", StringComparison.Ordinal); j++) values.Add(args[j]);
+        return values;
+    }
+}
+
+/// <summary>The commands, callable from tests.</summary>
+internal static class Commands
+{
+    public static IReadOnlyDictionary<string, ResultFile> LoadResults(RepoPaths paths) =>
+        Targets.All.ToDictionary(t => t, t => ResultFile.Load(paths, t), StringComparer.Ordinal);
+
+    public static int Affected(RepoPaths paths, string? baseRef, TextWriter output)
+    {
+        BenchmarkCatalog catalog = BenchmarkCatalog.Load(paths);
+        Selection selection = Select(paths, catalog, baseRef, output);
+        output.WriteLine(selection.Members.Count == 0 ? "No public member reaches a changed line." : "Members: " + string.Join(", ", selection.Members));
+        if (selection.Pairs.Count > 0)
+        {
+            output.WriteLine("Benchmarks: " + Runner.Estimate(selection, Targets.All, RunTimes.Load(paths)));
+            foreach (BenchmarkPair p in selection.Pairs) output.WriteLine($"  {p.Class}.{p.BaselineMethod} / {p.StringletMethod}");
+            output.WriteLine("Filter: --filter " + string.Join(' ', selection.Filters.Select(f => $"\"{f}\"")));
+        }
+        return 0;
+    }
+
+    private static Selection Select(RepoPaths paths, BenchmarkCatalog catalog, string? baseRef, TextWriter output)
+    {
+        baseRef ??= BenchmarkTools.Affected.OldestStoredCommit(paths, LoadResults(paths));
+        if (baseRef is null)
+        {
+            output.WriteLine("No results are stored yet, so every reference benchmark is affected.");
+            return Runner.FromGlobs(catalog, ["*"]);
+        }
+        output.WriteLine($"Changes since {baseRef}:");
+        return BenchmarkTools.Affected.ForRepository(paths, catalog, CallGraph.Build(paths.LibrarySource), baseRef);
+    }
+
+    public static int Run(RepoPaths paths, string[] args, TextWriter output)
+    {
+        BenchmarkCatalog catalog = BenchmarkCatalog.Load(paths);
+        Selection selection;
+        IReadOnlyList<string> filters;
+        if (args.Contains("--all"))
+        {
+            selection = Runner.FromGlobs(catalog, ["*"]);
+            filters = ["*"];
+        }
+        else if (args.Contains("--affected"))
+        {
+            selection = Select(paths, catalog, Program.Option(args, "--base"), output);
+            filters = selection.Filters;
+        }
+        else if (Program.Values(args, "--filter") is { Count: > 0 } globs)
+        {
+            selection = Runner.FromGlobs(catalog, globs);
+            filters = globs;
+        }
+        else throw new ArgumentException("run needs --all, --affected or --filter <glob>...");
+        var options = new RunOptions(selection, filters, Targets.Parse(Program.Option(args, "--targets")),
+            args.Contains("--allow-dirty"), args.Contains("--dry"), args.Contains("--accept-machine"));
+        return Runner.Run(paths, options, output);
+    }
+
+    public static int Merge(RepoPaths paths, string folder, string target, bool acceptMachine, TextWriter output)
+    {
+        if (!Targets.All.Contains(target)) throw new ArgumentException($"Unknown target '{target}'.");
+        var git = new Git(paths.Root);
+        MeasuredRun run = ResultMerger.Read(folder);
+        ResultFile file = ResultFile.Load(paths, target);
+        int merged = ResultMerger.Merge(file, run, git.Head(), git.DirtyFiles("src/Stringlet").Count > 0, DateOnly.FromDateTime(DateTime.Now), acceptMachine);
+        file.Save(paths);
+        output.WriteLine($"Merged {merged} cases into {target}.json.");
+        // The run's log sits next to (or in) the results folder BenchmarkDotNet wrote.
+        string full = Path.GetFullPath(folder);
+        Dictionary<string, ClassRunTime> measured = RunTimes.ReadArtifacts(full, DateOnly.FromDateTime(DateTime.Now));
+        if (measured.Count == 0 && Path.GetDirectoryName(full) is string parent) measured = RunTimes.ReadArtifacts(parent, DateOnly.FromDateTime(DateTime.Now));
+        if (measured.Count > 0)
+        {
+            RunTimes times = RunTimes.Load(paths);
+            times.Merge(target, measured);
+            times.Save(paths);
+            output.WriteLine($"Recorded run times for {measured.Count} class(es).");
+        }
+        foreach (string s in run.Skipped) output.WriteLine("Skipped " + s);
+        return run.Skipped.Count == 0 ? 0 : 1;
+    }
+
+    public static int Render(RepoPaths paths, TextWriter output)
+    {
+        string page = PageRenderer.Render(BenchmarkCatalog.Load(paths), CoverageList.Load(paths), LoadResults(paths));
+        File.WriteAllText(paths.ReferencePage, page);
+        output.WriteLine($"Wrote {Path.GetRelativePath(paths.Root, paths.ReferencePage)}.");
+        return 0;
+    }
+
+    public static int Check(RepoPaths paths, TextWriter output, bool stale)
+    {
+        BenchmarkCatalog catalog = BenchmarkCatalog.Load(paths);
+        IReadOnlyDictionary<string, ResultFile> results = LoadResults(paths);
+        IReadOnlyCollection<string>? staleMembers = stale ? BenchmarkTools.Affected.Stale(paths, catalog, CallGraph.Build(paths.LibrarySource), results) : null;
+        CheckReport report = Checker.Check(catalog, CoverageList.Load(paths), results, staleMembers);
+        foreach (string w in report.Warnings) output.WriteLine("warning: " + w);
+        foreach (string f in report.Failures) output.WriteLine("error: " + f);
+        output.WriteLine(report.Failures.Count == 0 ? $"check: OK ({report.Warnings.Count} warning(s))." : $"check: {report.Failures.Count} problem(s).");
+        return report.Failures.Count == 0 ? 0 : 1;
+    }
+}

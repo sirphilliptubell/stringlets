@@ -1,0 +1,208 @@
+{
+  "Title": "Stringlets.Benchmarks.Reference.StringletSliceReference-20261222-034636",
+  "HostEnvironmentInfo": {
+    "BenchmarkDotNetCaption": "BenchmarkDotNet",
+    "BenchmarkDotNetVersion": "0.15.8",
+    "OsVersion": "Windows 11 (10.0.26300.10251)",
+    "ProcessorName": "AMD Ryzen 7 2700X",
+    "PhysicalProcessorCount": 1,
+    "PhysicalCoreCount": 8,
+    "LogicalCoreCount": 16,
+    "RuntimeVersion": ".NET 10.0.16 (10.0.16, 10.0.1626.57010)",
+    "Architecture": "X64"
+  },
+  "Benchmarks": [
+    {
+      "DisplayInfo": "StringletSliceReference.Left_string: Reference(IterationCount=12, LaunchCount=1, WarmupCount=3) [Length=8]",
+      "Namespace": "Stringlets.Benchmarks.Reference",
+      "Type": "StringletSliceReference",
+      "Method": "Left_string",
+      "MethodTitle": "Left_string",
+      "Parameters": "Length=8",
+      "FullName": "Stringlets.Benchmarks.Reference.StringletSliceReference.Left_string(Length: 8)",
+      "HardwareIntrinsics": "AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256",
+      "Statistics": {
+        "N": 11,
+        "Median": 9.234416484832764,
+        "Mean": 9.21904661438682,
+        "StandardError": 0.06368575778782226,
+        "ConfidenceInterval": {
+          "N": 11,
+          "Mean": 9.21904661438682,
+          "StandardError": 0.06368575778782226,
+          "Level": 12,
+          "Margin": 0.29211981119687297,
+          "Lower": 8.926926803189946,
+          "Upper": 9.511166425583692
+        }
+      },
+      "Memory": {
+        "Gen0Collections": 513,
+        "Gen1Collections": 0,
+        "Gen2Collections": 0,
+        "TotalOperations": 67108864,
+        "BytesAllocatedPerOperation": 32
+      }
+    },
+    {
+      "DisplayInfo": "StringletSliceReference.Left_Stringlet: Reference(IterationCount=12, LaunchCount=1, WarmupCount=3) [Length=8]",
+      "Namespace": "Stringlets.Benchmarks.Reference",
+      "Type": "StringletSliceReference",
+      "Method": "Left_Stringlet",
+      "MethodTitle": "Left_Stringlet",
+      "Parameters": "Length=8",
+      "FullName": "Stringlets.Benchmarks.Reference.StringletSliceReference.Left_Stringlet(Length: 8)",
+      "HardwareIntrinsics": "AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256",
+      "Statistics": {
+        "N": 11,
+        "Median": 1.561962068080902,
+        "Mean": 1.5720266848802567,
+        "StandardError": 0.007788055074418121,
+        "ConfidenceInterval": {
+          "N": 11,
+          "Mean": 1.5720266848802567,
+          "StandardError": 0.007788055074418121,
+          "Level": 12,
+          "Margin": 0.03572298198145795,
+          "Lower": 1.5363037028987987,
+          "Upper": 1.6077496668617146
+        }
+      },
+      "Memory": {
+        "Gen0Collections": 0,
+        "Gen1Collections": 0,
+        "Gen2Collections": 0,
+        "TotalOperations": 268435456,
+        "BytesAllocatedPerOperation": 0
+      }
+    },
+    {
+      "DisplayInfo": "StringletSliceReference.Left_string: Reference(IterationCount=12, LaunchCount=1, WarmupCount=3) [Length=32]",
+      "Namespace": "Stringlets.Benchmarks.Reference",
+      "Type": "StringletSliceReference",
+      "Method": "Left_string",
+      "MethodTitle": "Left_string",
+      "Parameters": "Length=32",
+      "FullName": "Stringlets.Benchmarks.Reference.StringletSliceReference.Left_string(Length: 32)",
+      "HardwareIntrinsics": "AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256",
+      "Statistics": {
+        "N": 11,
+        "Median": 12.132686376571655,
+        "Mean": 12.13218393650922,
+        "StandardError": 0.18427936428952313,
+        "ConfidenceInterval": {
+          "N": 11,
+          "Mean": 12.13218393650922,
+          "StandardError": 0.18427936428952313,
+          "Level": 12,
+          "Margin": 0.8452698840937517,
+          "Lower": 11.286914052415469,
+          "Upper": 12.977453820602971
+        }
+      },
+      "Memory": {
+        "Gen0Collections": 898,
+        "Gen1Collections": 0,
+        "Gen2Collections": 0,
+        "TotalOperations": 67108864,
+        "BytesAllocatedPerOperation": 56
+      }
+    },
+    {
+      "DisplayInfo": "StringletSliceReference.Left_Stringlet: Reference(IterationCount=12, LaunchCount=1, WarmupCount=3) [Length=32]",
+      "Namespace": "Stringlets.Benchmarks.Reference",
+      "Type": "StringletSliceReference",
+      "Method": "Left_Stringlet",
+      "MethodTitle": "Left_Stringlet",
+      "Parameters": "Length=32",
+      "FullName": "Stringlets.Benchmarks.Reference.StringletSliceReference.Left_Stringlet(Length: 32)",
+      "HardwareIntrinsics": "AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256",
+      "Statistics": {
+        "N": 12,
+        "Median": 1.6037942841649055,
+        "Mean": 1.6059367917478085,
+        "StandardError": 0.011226579524259449,
+        "ConfidenceInterval": {
+          "N": 12,
+          "Mean": 1.6059367917478085,
+          "StandardError": 0.011226579524259449,
+          "Level": 12,
+          "Margin": 0.04981210137597493,
+          "Lower": 1.5561246903718335,
+          "Upper": 1.6557488931237834
+        }
+      },
+      "Memory": {
+        "Gen0Collections": 0,
+        "Gen1Collections": 0,
+        "Gen2Collections": 0,
+        "TotalOperations": 268435456,
+        "BytesAllocatedPerOperation": 0
+      }
+    },
+    {
+      "DisplayInfo": "StringletSliceReference.Left_string: Reference(IterationCount=12, LaunchCount=1, WarmupCount=3) [Length=256]",
+      "Namespace": "Stringlets.Benchmarks.Reference",
+      "Type": "StringletSliceReference",
+      "Method": "Left_string",
+      "MethodTitle": "Left_string",
+      "Parameters": "Length=256",
+      "FullName": "Stringlets.Benchmarks.Reference.StringletSliceReference.Left_string(Length: 256)",
+      "HardwareIntrinsics": "AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256",
+      "Statistics": {
+        "N": 12,
+        "Median": 26.301953196525574,
+        "Mean": 26.88613583644231,
+        "StandardError": 0.4434842680042904,
+        "ConfidenceInterval": {
+          "N": 12,
+          "Mean": 26.88613583644231,
+          "StandardError": 0.4434842680042904,
+          "Level": 12,
+          "Margin": 1.9677305334847262,
+          "Lower": 24.918405302957584,
+          "Upper": 28.853866369927037
+        }
+      },
+      "Memory": {
+        "Gen0Collections": 1123,
+        "Gen1Collections": 0,
+        "Gen2Collections": 0,
+        "TotalOperations": 16777216,
+        "BytesAllocatedPerOperation": 280
+      }
+    },
+    {
+      "DisplayInfo": "StringletSliceReference.Left_Stringlet: Reference(IterationCount=12, LaunchCount=1, WarmupCount=3) [Length=256]",
+      "Namespace": "Stringlets.Benchmarks.Reference",
+      "Type": "StringletSliceReference",
+      "Method": "Left_Stringlet",
+      "MethodTitle": "Left_Stringlet",
+      "Parameters": "Length=256",
+      "FullName": "Stringlets.Benchmarks.Reference.StringletSliceReference.Left_Stringlet(Length: 256)",
+      "HardwareIntrinsics": "AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256",
+      "Statistics": {
+        "N": 12,
+        "Median": 1.6296057030558586,
+        "Mean": 1.680085559686025,
+        "StandardError": 0.02906560068078068,
+        "ConfidenceInterval": {
+          "N": 12,
+          "Mean": 1.680085559686025,
+          "StandardError": 0.02906560068078068,
+          "Level": 12,
+          "Margin": 0.12896346964238486,
+          "Lower": 1.55112209004364,
+          "Upper": 1.8090490293284098
+        }
+      },
+      "Memory": {
+        "Gen0Collections": 0,
+        "Gen1Collections": 0,
+        "Gen2Collections": 0,
+        "TotalOperations": 268435456,
+        "BytesAllocatedPerOperation": 0
+      }
+    }
+  ]
+}
