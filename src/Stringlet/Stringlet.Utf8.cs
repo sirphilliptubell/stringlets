@@ -15,7 +15,14 @@ public readonly partial struct Stringlet
     /// Console.WriteLine("héllo".AsStringlet().GetUtf8ByteCount()); // 6
     /// </code>
     /// </example>
-    public int GetUtf8ByteCount() => Utf8Core.GetByteCount(AsSpan());
+    public int GetUtf8ByteCount()
+    {
+#if !NET6_0_OR_GREATER
+        // .NET Framework: read the view's string, not a portable span (change perf-parity-round-1).
+        if (!DictionaryHashing.RuntimeHashes) return _length == 0 ? 0 : Utf8Core.GetByteCount(_value!, _start, _length);
+#endif
+        return Utf8Core.GetByteCount(AsSpan());
+    }
 
     /// <summary>
     /// Encodes this view as UTF-8 into <paramref name="destination"/> if it fits; otherwise returns false, sets
@@ -50,7 +57,13 @@ public readonly partial struct Stringlet
     /// Console.WriteLine("hé".AsStringlet().ToUtf8Bytes().Length); // 3
     /// </code>
     /// </example>
-    public byte[] ToUtf8Bytes() => Utf8Core.ToArray(AsSpan());
+    public byte[] ToUtf8Bytes()
+    {
+#if !NET6_0_OR_GREATER
+        if (!DictionaryHashing.RuntimeHashes) return _length == 0 ? Array.Empty<byte>() : Utf8Core.ToArray(_value!, _start, _length);
+#endif
+        return Utf8Core.ToArray(AsSpan());
+    }
 
 #if NET8_0_OR_GREATER
     /// <summary>Encodes the characters of the view as UTF-8 into <paramref name="utf8Destination"/>; <paramref name="format"/> is ignored.</summary>

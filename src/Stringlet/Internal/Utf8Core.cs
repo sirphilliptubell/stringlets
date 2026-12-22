@@ -42,6 +42,41 @@ internal static class Utf8Core
 #endif
     }
 
+#if !NET6_0_OR_GREATER
+    /// <summary>
+    /// <see cref="GetByteCount(ReadOnlySpan{char})"/> over a window of a string, read with the string indexer, which costs
+    /// about half a portable span read on .NET Framework (change perf-parity-round-1).
+    /// </summary>
+    public static int GetByteCount(string value, int start, int length)
+    {
+        long count = length;
+        for (int i = start, end = start + length; i < end; i++)
+        {
+            char c = value[i];
+            if (c < 0x80) continue;
+            if (c < 0x800) count += 1;
+            else if (char.IsHighSurrogate(c) && i + 1 < end && char.IsLowSurrogate(value[i + 1]))
+            {
+                count += 2;
+                i++;
+            }
+            else count += 2;
+        }
+        return checked((int)count);
+    }
+
+    /// <summary>
+    /// A window of a string as a new UTF-8 array: counted with the string indexer, encoded by the runtime's encoder,
+    /// which replaces unpaired surrogates with U+FFFD as <see cref="Encode(ReadOnlySpan{char}, Span{byte})"/> does.
+    /// </summary>
+    public static byte[] ToArray(string value, int start, int length)
+    {
+        byte[] result = NewArray(GetByteCount(value, start, length));
+        if (length != 0) System.Text.Encoding.UTF8.GetBytes(value, start, length, result, 0);
+        return result;
+    }
+#endif
+
     /// <summary>Encodes <paramref name="source"/> into <paramref name="destination"/>, which must be large enough; returns the bytes written.</summary>
     public static int Encode(ReadOnlySpan<char> source, Span<byte> destination)
     {

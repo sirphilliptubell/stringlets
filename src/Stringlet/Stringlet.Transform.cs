@@ -203,6 +203,10 @@ public readonly partial struct Stringlet
         if (startIndex == 0) return SliceUnchecked(count);
         if (startIndex + count == _length) return SliceUnchecked(0, startIndex);
 
+#if NETCOREAPP3_0_OR_GREATER
+        ReadOnlySpan<char> text = AsSpan();
+        return new Stringlet(string.Concat(text.Slice(0, startIndex), text.Slice(startIndex + count)));
+#else
         string result = StringFactory.Create(newLength, (self: this, startIndex, count), static (dest, s) =>
         {
             ReadOnlySpan<char> src = s.self.AsSpan();
@@ -210,6 +214,7 @@ public readonly partial struct Stringlet
             src.Slice(s.startIndex + s.count).CopyTo(dest.Slice(s.startIndex));
         });
         return new Stringlet(result);
+#endif
     }
 
     /// <summary>Returns a zero-copy view of the characters before <paramref name="startIndex"/>.</summary>
@@ -230,6 +235,10 @@ public readonly partial struct Stringlet
         if (_length == 0) return value;
         if (value._length == 0) return this;
 
+#if NETCOREAPP3_0_OR_GREATER
+        ReadOnlySpan<char> text = AsSpan();
+        return new Stringlet(string.Concat(text.Slice(0, startIndex), value.AsSpan(), text.Slice(startIndex)));
+#else
         string result = StringFactory.Create(_length + value._length, (self: this, startIndex, value), static (dest, s) =>
         {
             ReadOnlySpan<char> src = s.self.AsSpan();
@@ -238,6 +247,7 @@ public readonly partial struct Stringlet
             src.Slice(s.startIndex).CopyTo(dest.Slice(s.startIndex + s.value._length));
         });
         return new Stringlet(result);
+#endif
     }
 
     #endregion
@@ -323,8 +333,16 @@ public readonly partial struct Stringlet
         ReadOnlySpan<char> old = oldValue.AsSpan();
         int first = src.IndexOf(old);
         if (first < 0) return this;
+        return ReplaceAt(src, first, old, newValue, StringComparison.Ordinal);
+    }
 
-        var indices = new IntBuffer(stackalloc int[64]);
+    /// <summary>
+    /// Replaces every match of <paramref name="old"/> from <paramref name="first"/> on, for comparisons whose matches
+    /// always have <paramref name="old"/>'s length (ordinal, ordinal ignore-case).
+    /// </summary>
+    private Stringlet ReplaceAt(ReadOnlySpan<char> src, int first, ReadOnlySpan<char> old, Stringlet newValue, StringComparison comparison)
+    {
+        var indices = new IntBuffer(stackalloc int[16]);
         try
         {
             int i = first;
@@ -332,14 +350,14 @@ public readonly partial struct Stringlet
             {
                 indices.Add(i);
                 i += old.Length;
-                int next = src.Slice(i).IndexOf(old);
+                int next = comparison == StringComparison.Ordinal ? src.Slice(i).IndexOf(old) : src.Slice(i).IndexOf(old, comparison);
                 if (next < 0) break;
                 i += next;
             }
 
-            long newLength = _length + (long)(newValue._length - oldValue._length) * indices.Count;
+            long newLength = _length + (long)(newValue._length - old.Length) * indices.Count;
             if (newLength > int.MaxValue) ThrowHelper.ThrowOutOfMemory();
-            return new Stringlet(BuildReplacement(src, oldValue._length, newValue.AsSpan(), indices.AsSpan(), (int)newLength));
+            return new Stringlet(BuildReplacement(src, old.Length, newValue.AsSpan(), indices.AsSpan(), (int)newLength));
         }
         finally
         {
@@ -350,12 +368,8 @@ public readonly partial struct Stringlet
     private static string BuildReplacement(ReadOnlySpan<char> src, int oldLength, ReadOnlySpan<char> newValue, ReadOnlySpan<int> indices, int newLength)
     {
         if (newLength == 0) return string.Empty;
-        // Spans cannot be captured by the filler, so build into a pooled buffer when needed.
-        char[]? rented = null;
-        Span<char> dest = newLength <= StringFactory.StackLimit
-            ? stackalloc char[StringFactory.StackLimit]
-            : (rented = ArrayPool<char>.Shared.Rent(newLength));
-        dest = dest.Slice(0, newLength);
+        // Write straight into the result (change perf-parity-round-1): no scratch buffer and no second copy.
+        string result = StringFactory.AllocateForFill(newLength, out Span<char> dest);
         int srcIdx = 0;
         int dstIdx = 0;
         foreach (int idx in indices)
@@ -368,8 +382,6 @@ public readonly partial struct Stringlet
             srcIdx = idx + oldLength;
         }
         src.Slice(srcIdx).CopyTo(dest.Slice(dstIdx));
-        string result = StringFactory.FromSpan(dest);
-        if (rented is not null) ArrayPool<char>.Shared.Return(rented);
         return result;
     }
 
@@ -397,6 +409,12 @@ public readonly partial struct Stringlet
 #if NET6_0_OR_GREATER
         ReadOnlySpan<char> searchSpace = AsSpan();
         ReadOnlySpan<char> old = oldValue.AsSpan();
+        if (options == CompareOptions.OrdinalIgnoreCase)
+        {
+            // Ordinal ignore-case matches always have the needle's length: use the vectorized search (perf-parity-round-1).
+            int found = searchSpace.IndexOf(old, StringComparison.OrdinalIgnoreCase);
+            return found < 0 ? this : ReplaceAt(searchSpace, found, old, newValue, StringComparison.OrdinalIgnoreCase);
+        }
         int index = ci.IndexOf(searchSpace, old, options, out int matchLength);
         if (index < 0 || matchLength == 0) return this;
 
@@ -437,6 +455,11 @@ public readonly partial struct Stringlet
 
     private const string NewLineChars = "\r\f\u0085\u2028\u2029\n";
     private const string NewLineCharsExceptLineFeed = "\r\f\u0085\u2028\u2029";
+#if NET8_0_OR_GREATER
+    // Six values is past IndexOfAny's small-set fast paths; SearchValues builds its lookup once (perf-parity-round-1).
+    private static readonly SearchValues<char> NewLineSearch = SearchValues.Create(NewLineChars);
+    private static readonly SearchValues<char> NewLineSearchExceptLineFeed = SearchValues.Create(NewLineCharsExceptLineFeed);
+#endif
 
     /// <summary>Replaces all newline sequences (CR, LF, CRLF, NEL, LS, FF, PS) with <see cref="Environment.NewLine"/>. Returns this view when nothing changes.</summary>
     public Stringlet ReplaceLineEndings() => ReplaceLineEndings(Environment.NewLine);
@@ -451,25 +474,43 @@ public readonly partial struct Stringlet
         int first = IndexOfNewlineChar(text, replacement, out int stride);
         if (first < 0) return this;
 
-        var builder = new CharBuffer(stackalloc char[StringFactory.StackLimit]);
+        // Find every line ending first, then write the result once (change perf-parity-round-1).
+        var breaks = new IntBuffer(stackalloc int[32]); // pairs: index of a line ending, its length
         try
         {
-            builder.Append(text.Slice(0, first));
-            ReadOnlySpan<char> remaining = text.Slice(first + stride);
+            long newLength = _length;
+            int at = first;
             while (true)
             {
-                builder.Append(replacement);
-                int idx = IndexOfNewlineChar(remaining, replacement, out stride);
-                if (idx < 0) break;
-                builder.Append(remaining.Slice(0, idx));
-                remaining = remaining.Slice(idx + stride);
+                breaks.Add(at);
+                breaks.Add(stride);
+                newLength += replacement.Length - stride;
+                int next = IndexOfNewlineChar(text.Slice(at + stride), replacement, out int nextStride);
+                if (next < 0) break;
+                at += stride + next;
+                stride = nextStride;
             }
-            builder.Append(remaining);
-            return new Stringlet(builder.ToString());
+            if (newLength > int.MaxValue) ThrowHelper.ThrowOutOfMemory();
+            if (newLength == 0) return new Stringlet(string.Empty);
+
+            string result = StringFactory.AllocateForFill((int)newLength, out Span<char> dest);
+            ReadOnlySpan<int> found = breaks.AsSpan();
+            int src = 0, dst = 0;
+            for (int i = 0; i < found.Length; i += 2)
+            {
+                int count = found[i] - src;
+                text.Slice(src, count).CopyTo(dest.Slice(dst));
+                dst += count;
+                replacement.CopyTo(dest.Slice(dst));
+                dst += replacement.Length;
+                src = found[i] + found[i + 1];
+            }
+            text.Slice(src).CopyTo(dest.Slice(dst));
+            return new Stringlet(result);
         }
         finally
         {
-            builder.Dispose();
+            breaks.Dispose();
         }
     }
 
@@ -481,9 +522,13 @@ public readonly partial struct Stringlet
         bool replacementIsLf = replacementText.Length == 1 && replacementText[0] == '\n';
         while (true)
         {
+#if NET8_0_OR_GREATER
+            int idx = text.IndexOfAny(replacementIsLf ? NewLineSearchExceptLineFeed : NewLineSearch);
+#else
             int idx = replacementIsLf
                 ? text.IndexOfAny(NewLineCharsExceptLineFeed.AsSpan())
                 : text.IndexOfAny(NewLineChars.AsSpan());
+#endif
             if ((uint)idx >= (uint)text.Length) return -1;
 
             offset += idx;
@@ -537,28 +582,44 @@ public readonly partial struct Stringlet
     {
         if (_length == 0) return this;
 #if NET6_0_OR_GREATER
-        ReadOnlySpan<char> src = AsSpan();
-        char[]? rented = null;
-        Span<char> buffer = _length <= StringFactory.StackLimit
-            ? stackalloc char[StringFactory.StackLimit]
-            : (rented = ArrayPool<char>.Shared.Rent(_length));
-        buffer = buffer.Slice(0, _length);
-        try
-        {
-            if (toUpper) src.ToUpper(buffer, culture);
-            else src.ToLower(buffer, culture);
-            return buffer.SequenceEqual(src) ? this : new Stringlet(new string(buffer));
-        }
-        finally
-        {
-            if (rented is not null) ArrayPool<char>.Shared.Return(rented);
-        }
+        // Find the first character the culture changes, then write the result once (change perf-parity-round-1).
+        Casing casing = toUpper ? Casing.Upper : Casing.Lower;
+        int first = FirstCultureChange(AsSpan(), casing, culture, toUpper);
+        if (first < 0) return this;
+        return new Stringlet(string.Create(_length, (view: this, first, casing, culture), static (destination, state) =>
+            state.view.FillCased(destination, state.first, state.casing, state.culture)));
 #else
         string source = ToString();
         string converted = toUpper ? culture.TextInfo.ToUpper(source) : culture.TextInfo.ToLower(source);
         return ReferenceEquals(converted, source) || string.Equals(converted, source, StringComparison.Ordinal) ? this : new Stringlet(converted);
 #endif
     }
+
+#if NET6_0_OR_GREATER
+    /// <summary>
+    /// The index of the first character <paramref name="culture"/> changes, or -1. <see cref="CasingCore.IndexOfFirstChange(ReadOnlySpan{char}, Casing, CultureInfo?)"/>
+    /// stops at every surrogate; a surrogate (pair) that maps to itself is skipped here, so a view that does not change
+    /// is returned without allocating.
+    /// </summary>
+    private static int FirstCultureChange(ReadOnlySpan<char> source, Casing casing, CultureInfo culture, bool toUpper)
+    {
+        Span<char> converted = stackalloc char[2];
+        int i = 0;
+        while (true)
+        {
+            int next = CasingCore.IndexOfFirstChange(source.Slice(i), casing, culture);
+            if (next < 0) return -1;
+            i += next;
+            if (!char.IsSurrogate(source[i])) return i;
+            int width = char.IsHighSurrogate(source[i]) && i + 1 < source.Length && char.IsLowSurrogate(source[i + 1]) ? 2 : 1;
+            ReadOnlySpan<char> unit = source.Slice(i, width);
+            if (toUpper) unit.ToUpper(converted, culture);
+            else unit.ToLower(converted, culture);
+            if (!converted.Slice(0, width).SequenceEqual(unit)) return i;
+            i += width;
+        }
+    }
+#endif
 
     /// <summary>
     /// Returns the characters of this view as a string, converted as <paramref name="casing"/> specifies, allocating at
@@ -638,7 +699,7 @@ public readonly partial struct Stringlet
     public bool IsNormalized(NormalizationForm normalizationForm)
     {
         CheckNormalizationForm(normalizationForm);
-        if (IsAscii(AsSpan())) return true;
+        if (IsAsciiView()) return true;
         return ToString().IsNormalized(normalizationForm);
     }
 
@@ -649,7 +710,7 @@ public readonly partial struct Stringlet
     public Stringlet Normalize(NormalizationForm normalizationForm)
     {
         CheckNormalizationForm(normalizationForm);
-        if (IsAscii(AsSpan())) return this;
+        if (IsAsciiView()) return this;
         string source = ToString();
         string normalized = source.Normalize(normalizationForm);
         return ReferenceEquals(normalized, source) || string.Equals(normalized, source, StringComparison.Ordinal) ? this : new Stringlet(normalized);
@@ -663,12 +724,25 @@ public readonly partial struct Stringlet
         }
     }
 
-    private static bool IsAscii(ReadOnlySpan<char> span)
+    /// <summary>Whether every character of the view is ASCII, which every normalization form leaves as it is.</summary>
+    private bool IsAsciiView()
     {
 #if NET8_0_OR_GREATER
-        return System.Text.Ascii.IsValid(span);
+        return System.Text.Ascii.IsValid(AsSpan());
 #else
-        foreach (char c in span)
+#if !NET6_0_OR_GREATER
+        // .NET Framework: read the view's string, not a portable span (change perf-parity-round-1).
+        if (!DictionaryHashing.RuntimeHashes)
+        {
+            string value = _value!;
+            for (int i = _start, end = _start + _length; i < end; i++)
+            {
+                if (value[i] > 0x7F) return false;
+            }
+            return true;
+        }
+#endif
+        foreach (char c in AsSpan())
         {
             if (c > 0x7F) return false;
         }
@@ -706,6 +780,10 @@ public readonly partial struct Stringlet
     public char[] ToCharArray()
     {
         if (_length == 0) return Array.Empty<char>();
+#if !NET6_0_OR_GREATER
+        // .NET Framework: string's own copy of the view's range (change perf-parity-round-1).
+        if (!DictionaryHashing.RuntimeHashes) return _value!.ToCharArray(_start, _length);
+#endif
         return AsSpan().ToArray();
     }
 

@@ -10,23 +10,44 @@ internal static class StringFactory
 {
     internal const int StackLimit = 256;
 
+#if NET6_0_OR_GREATER
     /// <summary>Allocates a string of <paramref name="length"/> characters and lets <paramref name="filler"/> write them.</summary>
+    /// <remarks>Calls <see cref="string.Create{TState}(int, TState, SpanAction{char, TState})"/> directly: one delegate, no wrapping state.</remarks>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    public static string Create<TState>(int length, TState state, SpanAction<char, TState> filler) =>
+        length == 0 ? string.Empty : string.Create(length, state, filler);
+#else
+    /// <summary>Allocates a string of <paramref name="length"/> characters and lets <paramref name="filler"/> write them.</summary>
+    /// <remarks>
+    /// Writes into the new string itself, which nothing else can see yet, instead of filling a zeroed stack buffer and
+    /// copying it (change perf-parity-round-1); <see cref="Stringlet.ToString(Casing)"/> does the same.
+    /// </remarks>
     public static string Create<TState>(int length, TState state, StringFiller<TState> filler)
     {
         if (length == 0) return string.Empty;
-#if NET6_0_OR_GREATER
-        return string.Create(length, (state, filler), static (span, s) => s.filler(span, s.state));
-#else
-        char[]? rented = null;
-        Span<char> buffer = length <= StackLimit
-            ? stackalloc char[StackLimit]
-            : (rented = ArrayPool<char>.Shared.Rent(length));
-        buffer = buffer.Slice(0, length);
-        filler(buffer, state);
-        string result = buffer.ToString();
-        if (rented is not null) ArrayPool<char>.Shared.Return(rented);
+        string result = new('\0', length);
+        filler(System.Runtime.InteropServices.MemoryMarshal.AsMemory(result.AsMemory()).Span, state);
         return result;
+    }
 #endif
+
+    /// <summary>
+    /// Allocates a string of <paramref name="length"/> characters (at least one) and returns its characters for the
+    /// caller to fill before the string is seen by anyone else. For results built from spans or views, which cannot be
+    /// <c>string.Create</c> state before .NET 9: one allocation and one write, no pooled buffer and no second copy
+    /// (change perf-parity-round-1).
+    /// </summary>
+    public static string AllocateForFill(int length, out Span<char> destination)
+    {
+#if NET6_0_OR_GREATER
+        string result = string.Create(length, 0, static (_, _) => { });
+        destination = System.Runtime.InteropServices.MemoryMarshal.CreateSpan(
+            ref System.Runtime.InteropServices.MemoryMarshal.GetReference(result.AsSpan()), length);
+#else
+        string result = new('\0', length);
+        destination = System.Runtime.InteropServices.MemoryMarshal.AsMemory(result.AsMemory()).Span;
+#endif
+        return result;
     }
 
     /// <summary>Creates a string holding <paramref name="chars"/>.</summary>

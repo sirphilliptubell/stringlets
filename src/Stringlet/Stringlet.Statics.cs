@@ -81,12 +81,16 @@ public readonly partial struct Stringlet
     {
         if (str0._length == 0) return str1._value is null ? Empty : str1;
         if (str1._length == 0) return str0;
+#if NETCOREAPP3_0_OR_GREATER
+        return new Stringlet(string.Concat(str0.AsSpan(), str1.AsSpan()));
+#else
         string result = StringFactory.Create(str0._length + str1._length, (str0, str1), static (dest, s) =>
         {
             s.str0.AsSpan().CopyTo(dest);
             s.str1.AsSpan().CopyTo(dest.Slice(s.str0._length));
         });
         return new Stringlet(result);
+#endif
     }
 
     /// <summary>Concatenates three views.</summary>
@@ -99,6 +103,9 @@ public readonly partial struct Stringlet
         if (str2._length == 0) return Concat(str0, str1);
         long total = (long)str0._length + str1._length + str2._length;
         if (total > int.MaxValue) ThrowHelper.ThrowOutOfMemory();
+#if NETCOREAPP3_0_OR_GREATER
+        return new Stringlet(string.Concat(str0.AsSpan(), str1.AsSpan(), str2.AsSpan()));
+#else
         string result = StringFactory.Create((int)total, (str0, str1, str2), static (dest, s) =>
         {
             s.str0.AsSpan().CopyTo(dest);
@@ -106,6 +113,7 @@ public readonly partial struct Stringlet
             s.str2.AsSpan().CopyTo(dest.Slice(s.str0._length + s.str1._length));
         });
         return new Stringlet(result);
+#endif
     }
 
     /// <summary>Concatenates four views.</summary>
@@ -137,19 +145,16 @@ public readonly partial struct Stringlet
         long total = (long)a.Length + b.Length + c.Length + d.Length;
         if (total > int.MaxValue) ThrowHelper.ThrowOutOfMemory();
         if (total == 0) return string.Empty;
-        var buffer = new CharBuffer((int)total);
-        try
-        {
-            buffer.Append(a);
-            buffer.Append(b);
-            buffer.Append(c);
-            buffer.Append(d);
-            return buffer.ToString();
-        }
-        finally
-        {
-            buffer.Dispose();
-        }
+#if NETCOREAPP3_0_OR_GREATER
+        return string.Concat(a, b, c, d);
+#else
+        string result = StringFactory.AllocateForFill((int)total, out Span<char> dest);
+        a.CopyTo(dest);
+        b.CopyTo(dest.Slice(a.Length));
+        c.CopyTo(dest.Slice(a.Length + b.Length));
+        d.CopyTo(dest.Slice(a.Length + b.Length + c.Length));
+        return result;
+#endif
     }
 
     /// <summary>Concatenates the elements of an array of views.</summary>
@@ -188,16 +193,14 @@ public readonly partial struct Stringlet
         if (nonEmpty == 0) return Empty;
         if (nonEmpty == 1) return values[lastNonEmpty];
 
-        var buffer = new CharBuffer((int)total);
-        try
+        string result = StringFactory.AllocateForFill((int)total, out Span<char> dest);
+        int pos = 0;
+        foreach (Stringlet value in values)
         {
-            foreach (Stringlet value in values) buffer.Append(value.AsSpan());
-            return new Stringlet(buffer.ToString());
+            value.AsSpan().CopyTo(dest.Slice(pos));
+            pos += value._length;
         }
-        finally
-        {
-            buffer.Dispose();
-        }
+        return new Stringlet(result);
     }
 
     #endregion
@@ -326,21 +329,18 @@ public readonly partial struct Stringlet
         if (total > int.MaxValue) ThrowHelper.ThrowOutOfMemory();
         if (total == 0) return Empty;
 
-        var buffer = new CharBuffer((int)total);
-        try
+        string result = StringFactory.AllocateForFill((int)total, out Span<char> dest);
+        values[0].AsSpan().CopyTo(dest);
+        int pos = values[0]._length;
+        for (int i = 1; i < values.Length; i++)
         {
-            buffer.Append(values[0].AsSpan());
-            for (int i = 1; i < values.Length; i++)
-            {
-                buffer.Append(separator);
-                buffer.Append(values[i].AsSpan());
-            }
-            return new Stringlet(buffer.ToString());
+            if (separator.Length == 1) dest[pos] = separator[0];
+            else separator.CopyTo(dest.Slice(pos));
+            pos += separator.Length;
+            values[i].AsSpan().CopyTo(dest.Slice(pos));
+            pos += values[i]._length;
         }
-        finally
-        {
-            buffer.Dispose();
-        }
+        return new Stringlet(result);
     }
 
     private static Stringlet JoinObjects(ReadOnlySpan<char> separator, ReadOnlySpan<object?> values)

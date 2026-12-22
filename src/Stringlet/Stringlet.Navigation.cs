@@ -100,6 +100,13 @@ public readonly partial struct Stringlet
     {
         if (_value is null) return (0, 0);
         ReadOnlySpan<char> before = _value.AsSpan(0, _start);
+#if NET8_0_OR_GREATER
+        // Text with only \n breaks (most text): count them in one vectorized pass (change perf-parity-round-1).
+        if (!before.Contains('\r'))
+        {
+            return (before.Count('\n'), _start - (before.LastIndexOf('\n') + 1));
+        }
+#endif
         int line = 0, lineStart = 0;
         while (true)
         {

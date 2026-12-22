@@ -16,16 +16,10 @@ public readonly partial struct Stringlet
         if (value._value is null || _length != value._length) return false;
         if (ReferenceEquals(_value, value._value) && _start == value._start) return true;
 #if !NET6_0_OR_GREATER
-        // .NET Framework: short views compare by reading the strings, not portable spans (change netframework-fast-path).
-        if (!DictionaryHashing.RuntimeHashes && _length < DictionaryHashing.EqualityCutoff)
-        {
-            string a = _value, b = value._value;
-            for (int i = 0, ia = _start, ib = value._start; i < _length; i++)
-            {
-                if (a[ia + i] != b[ib + i]) return false;
-            }
-            return true;
-        }
+        // .NET Framework: string's own comparison over the two ranges, not portable spans (changes netframework-fast-path,
+        // perf-parity-round-1).
+        // An empty range is not compared: .NET Framework's CompareOrdinal does not report two of them equal.
+        if (!DictionaryHashing.RuntimeHashes) return _length == 0 || string.CompareOrdinal(_value, _start, value._value, value._start, _length) == 0;
 #endif
         return AsSpan().SequenceEqual(value.AsSpan());
     }
@@ -37,16 +31,7 @@ public readonly partial struct Stringlet
         if (_value is null) return value is null;
         if (value is null || _length != value.Length) return false;
 #if !NET6_0_OR_GREATER
-        // .NET Framework: short views compare by reading the strings, not portable spans (change netframework-fast-path).
-        if (!DictionaryHashing.RuntimeHashes && _length < DictionaryHashing.EqualityCutoff)
-        {
-            string a = _value;
-            for (int i = 0, ia = _start; i < value.Length; i++)
-            {
-                if (a[ia + i] != value[i]) return false;
-            }
-            return true;
-        }
+        if (!DictionaryHashing.RuntimeHashes) return _length == 0 || string.CompareOrdinal(_value, _start, value, 0, _length) == 0;
 #endif
         return AsSpan().SequenceEqual(value.AsSpan());
     }
@@ -333,6 +318,15 @@ public readonly partial struct Stringlet
             if (strA._value is null) return strB._value is null ? 0 : -1;
             return 1;
         }
+#if !NET6_0_OR_GREATER
+        // .NET Framework: string's own comparison over the common length, then the lengths (change perf-parity-round-1).
+        if (!DictionaryHashing.RuntimeHashes)
+        {
+            int common = Math.Min(strA._length, strB._length);
+            int result = common == 0 ? 0 : string.CompareOrdinal(strA._value, strA._start, strB._value, strB._start, common);
+            return result != 0 ? result : strA._length - strB._length;
+        }
+#endif
         return CompareOrdinalCore(strA.AsSpan(), strB.AsSpan());
     }
 

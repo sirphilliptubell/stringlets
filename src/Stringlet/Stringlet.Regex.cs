@@ -177,9 +177,57 @@ public readonly struct RegexSplitEnumerable : IEnumerable<Stringlet>
 
     internal Stringlet[] ToArray()
     {
-        var pieces = new List<Stringlet>();
-        foreach (Stringlet piece in this) pieces.Add(piece);
-        return pieces.ToArray();
+        // Collect into a pooled array and copy out the exact result: no List and no growth arrays left behind
+        // (change perf-parity-round-1). On .NET 7+ one EnumerateMatches pass finds every match, which yields the same
+        // matches as the enumerator's restart-per-match search.
+        Stringlet[] buffer = System.Buffers.ArrayPool<Stringlet>.Shared.Rent(16);
+        int n = 0;
+        try
+        {
+#if NET7_0_OR_GREATER
+            Stringlet source = _source.IsNull ? Stringlet.Empty : _source;
+            ReadOnlySpan<char> input = source.AsSpan();
+            bool rightToLeft = _regex.RightToLeft;
+            int position = rightToLeft ? input.Length : 0;
+            foreach (ValueMatch match in _regex.EnumerateMatches(input))
+            {
+                if (_count != 0 && n >= _count - 1) break;
+                if (rightToLeft)
+                {
+                    int end = match.Index + match.Length;
+                    Add(ref buffer, ref n, source.SliceUnchecked(end, position - end));
+                    position = match.Index;
+                }
+                else
+                {
+                    Add(ref buffer, ref n, source.SliceUnchecked(position, match.Index - position));
+                    position = match.Index + match.Length;
+                }
+            }
+            Add(ref buffer, ref n, rightToLeft ? source.SliceUnchecked(0, position) : source.SliceUnchecked(position, input.Length - position));
+#else
+            foreach (Stringlet piece in this) Add(ref buffer, ref n, piece);
+#endif
+            var result = new Stringlet[n];
+            Array.Copy(buffer, result, n);
+            return result;
+        }
+        finally
+        {
+            System.Buffers.ArrayPool<Stringlet>.Shared.Return(buffer, clearArray: true);
+        }
+
+        static void Add(ref Stringlet[] buffer, ref int n, Stringlet piece)
+        {
+            if (n == buffer.Length)
+            {
+                Stringlet[] bigger = System.Buffers.ArrayPool<Stringlet>.Shared.Rent(buffer.Length * 2);
+                Array.Copy(buffer, bigger, n);
+                System.Buffers.ArrayPool<Stringlet>.Shared.Return(buffer, clearArray: true);
+                buffer = bigger;
+            }
+            buffer[n++] = piece;
+        }
     }
 
     IEnumerator<Stringlet> IEnumerable<Stringlet>.GetEnumerator() => GetEnumerator();

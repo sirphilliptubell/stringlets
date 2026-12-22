@@ -91,23 +91,23 @@
         "date": "2026-12-22"
       },
       "StringletEqualityReference": {
-        "seconds": 1008.9,
-        "cases": 66,
+        "seconds": 440.9,
+        "cases": 30,
         "date": "2026-12-22"
       },
       "StringletParseReference": {
-        "seconds": 296.3,
-        "cases": 20,
+        "seconds": 83.8,
+        "cases": 6,
         "date": "2026-12-22"
       },
       "StringletSearchReference": {
-        "seconds": 356.2,
-        "cases": 24,
+        "seconds": 690.4,
+        "cases": 48,
         "date": "2026-12-22"
       },
       "StringletSliceReference": {
-        "seconds": 2466.3,
-        "cases": 144,
+        "seconds": 173,
+        "cases": 12,
         "date": "2026-12-22"
       },
       "StringletSplitReference": {
@@ -121,8 +121,8 @@
         "date": "2026-12-22"
       },
       "StringletUtf8Reference": {
-        "seconds": 483,
-        "cases": 30,
+        "seconds": 355.6,
+        "cases": 24,
         "date": "2026-12-22"
       }
     }

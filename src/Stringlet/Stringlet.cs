@@ -382,13 +382,38 @@ public readonly partial struct Stringlet : IEnumerable<char>, IEquatable<Stringl
     /// <summary>Indicates whether <paramref name="value"/> is the null state, empty, or consists only of white-space characters.</summary>
     public static bool IsNullOrWhiteSpace(Stringlet value)
     {
+#if NET8_0_OR_GREATER
+        // Every character char.IsWhiteSpace accepts, searched in one vectorized pass (change perf-parity-round-1).
+        return value.AsSpan().IndexOfAnyExcept(WhiteSpace) < 0;
+#else
+#if !NET6_0_OR_GREATER
+        if (!DictionaryHashing.RuntimeHashes)
+        {
+            // .NET Framework: read the view's string, not a portable span.
+            string? text = value._value;
+            for (int i = value._start, end = value._start + value._length; i < end; i++)
+            {
+                if (!char.IsWhiteSpace(text![i])) return false;
+            }
+            return true;
+        }
+#endif
         ReadOnlySpan<char> span = value.AsSpan();
         for (int i = 0; i < span.Length; i++)
         {
             if (!char.IsWhiteSpace(span[i])) return false;
         }
         return true;
+#endif
     }
+
+#if NET8_0_OR_GREATER
+    /// <summary>The characters <see cref="char.IsWhiteSpace(char)"/> accepts (Unicode 15: Zs, Zl, Zp, U+0009–U+000D, U+0085).</summary>
+    internal const string WhiteSpaceChars =
+        "\u0009\u000A\u000B\u000C\u000D\u0020\u0085\u00A0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200A\u2028\u2029\u202F\u205F\u3000";
+
+    private static readonly System.Buffers.SearchValues<char> WhiteSpace = System.Buffers.SearchValues.Create(WhiteSpaceChars);
+#endif
 
     #endregion
 

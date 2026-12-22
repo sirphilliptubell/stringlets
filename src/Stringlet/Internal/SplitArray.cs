@@ -41,7 +41,9 @@ internal static class SplitArray
         }
 
         ReadOnlySpan<char> span = source.AsSpan();
-        var positions = new PositionBuffer(stackalloc int[StackPositions]);
+        // A source has at most one separator per character: size the stack buffer to it, so a short source does not
+        // zero 512 bytes it never uses (change perf-parity-round-1).
+        var positions = new PositionBuffer(stackalloc int[Math.Min(span.Length, StackPositions)]);
         try
         {
             switch (mode)
@@ -246,6 +248,26 @@ internal static class SplitArray
     private static void CollectAnyChar(ReadOnlySpan<char> span, char[]? separators, ref PositionBuffer positions)
     {
         int i = 0;
+#if NET8_0_OR_GREATER
+        // Two or three separators: one vectorized pass, as CollectChar makes for one (change perf-parity-round-1).
+        if (separators is { Length: 2 or 3 } && Vector256.IsHardwareAccelerated && span.Length >= Vector256<ushort>.Count)
+        {
+            ref ushort source = ref Unsafe.As<char, ushort>(ref MemoryMarshal.GetReference(span));
+            Vector256<ushort> a = Vector256.Create((ushort)separators[0]);
+            Vector256<ushort> b = Vector256.Create((ushort)separators[1]);
+            Vector256<ushort> c = Vector256.Create((ushort)separators[separators.Length - 1]);
+            for (; i <= span.Length - Vector256<ushort>.Count; i += Vector256<ushort>.Count)
+            {
+                Vector256<ushort> chars = Vector256.LoadUnsafe(ref source, (nuint)i);
+                uint mask = (Vector256.Equals(chars, a) | Vector256.Equals(chars, b) | Vector256.Equals(chars, c)).ExtractMostSignificantBits();
+                while (mask != 0)
+                {
+                    positions.Add(i + BitOperations.TrailingZeroCount(mask));
+                    mask &= mask - 1;
+                }
+            }
+        }
+#endif
         while (true)
         {
             int index = SearchHelpers.IndexOfAny(span.Slice(i), separators);

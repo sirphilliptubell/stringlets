@@ -19,8 +19,13 @@ public readonly partial struct Stringlet
     #region Split
 
     /// <summary>Splits at each <paramref name="separator"/>. Pieces are zero-copy views over the original string.</summary>
-    public Stringlet[] Split(char separator, StringSplitOptions options = StringSplitOptions.None) =>
-        ToArray(EnumerateSplit(separator, int.MaxValue, options));
+    public Stringlet[] Split(char separator, StringSplitOptions options = StringSplitOptions.None)
+    {
+        // Straight to the array builder, without building and copying the lazy enumerable (change perf-parity-round-1).
+        ValidateSplit(int.MaxValue, options);
+        return SplitArray.TryBuild(this, SplitMode.Char, separator, null, default, int.MaxValue, options)
+            ?? EnumerateToArray(EnumerateSplit(separator, int.MaxValue, options));
+    }
 
     /// <summary>Splits at each <paramref name="separator"/> into at most <paramref name="count"/> pieces.</summary>
     public Stringlet[] Split(char separator, int count, StringSplitOptions options = StringSplitOptions.None) =>
@@ -589,6 +594,9 @@ public struct LineEnumerator : IEnumerator<Stringlet>
     // (as MemoryExtensions.EnumerateLines does).
     private static readonly System.Buffers.SearchValues<char> s_newLineChars = System.Buffers.SearchValues.Create(NewLineChars);
 #endif
+#if !NET6_0_OR_GREATER
+    private static readonly char[] s_newLineArray = NewLineChars.ToCharArray();
+#endif
 
     private Stringlet _remaining;
     private Stringlet _current;
@@ -619,8 +627,20 @@ public struct LineEnumerator : IEnumerator<Stringlet>
         ReadOnlySpan<char> remaining = _remaining.AsSpan();
 #if NET8_0_OR_GREATER
         int idx = remaining.IndexOfAny(s_newLineChars);
-#else
+#elif NET6_0_OR_GREATER
         int idx = remaining.IndexOfAny(NewLineChars.AsSpan());
+#else
+        int idx;
+        if (!DictionaryHashing.RuntimeHashes)
+        {
+            // .NET Framework: string's own search over the remaining range (change perf-parity-round-1).
+            idx = remaining.Length == 0 ? -1 : _remaining.OriginalString!.IndexOfAny(s_newLineArray, _remaining.Start, remaining.Length);
+            if (idx >= 0) idx -= _remaining.Start;
+        }
+        else
+        {
+            idx = remaining.IndexOfAny(NewLineChars.AsSpan());
+        }
 #endif
         if ((uint)idx < (uint)remaining.Length)
         {

@@ -25,7 +25,7 @@ public readonly partial struct Stringlet
     /// </code>
     /// </example>
     public bool TrySplitFirst(char separator, out Stringlet before, out Stringlet after) =>
-        SplitAt(AsSpan().IndexOf(separator), 1, out before, out after);
+        SplitAt(IndexOf(separator), 1, out before, out after);
 
     /// <summary>
     /// Splits this view at the first occurrence of <paramref name="separator"/> (ordinal): <paramref name="before"/> and
@@ -65,7 +65,7 @@ public readonly partial struct Stringlet
     /// </code>
     /// </example>
     public bool TrySplitLast(char separator, out Stringlet before, out Stringlet after) =>
-        SplitAt(AsSpan().LastIndexOf(separator), 1, out before, out after);
+        SplitAt(LastIndexOf(separator), 1, out before, out after);
 
     /// <summary>
     /// Splits this view at the last occurrence of <paramref name="separator"/> (ordinal). See
@@ -481,9 +481,14 @@ public readonly partial struct Stringlet
     {
         if (prefix._value is null) ThrowHelper.ThrowArgumentNull(nameof(prefix));
         CheckOrdinalComparison(comparisonType);
+#if NET6_0_OR_GREATER
         bool present = comparisonType == StringComparison.Ordinal
             ? AsSpan().StartsWith(prefix.AsSpan())
             : StartsWith(prefix, comparisonType);
+#else
+        // StartsWith reads the strings directly on .NET Framework (change perf-parity-round-1).
+        bool present = StartsWith(prefix, comparisonType);
+#endif
         rest = present ? SliceUnchecked(prefix._length) : this;
         return present;
     }
@@ -522,9 +527,14 @@ public readonly partial struct Stringlet
     {
         if (suffix._value is null) ThrowHelper.ThrowArgumentNull(nameof(suffix));
         CheckOrdinalComparison(comparisonType);
+#if NET6_0_OR_GREATER
         bool present = comparisonType == StringComparison.Ordinal
             ? AsSpan().EndsWith(suffix.AsSpan())
             : EndsWith(suffix, comparisonType);
+#else
+        // EndsWith reads the strings directly on .NET Framework (change perf-parity-round-1).
+        bool present = EndsWith(suffix, comparisonType);
+#endif
         rest = present ? SliceUnchecked(0, _length - suffix._length) : this;
         return present;
     }

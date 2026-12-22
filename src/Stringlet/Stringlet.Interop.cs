@@ -40,14 +40,19 @@ public readonly partial struct Stringlet : IFormattable
 /// <summary>Enumerates the <see cref="Rune"/> values of a <see cref="Stringlet"/>. Invalid UTF-16 sequences yield <see cref="Rune.ReplacementChar"/>.</summary>
 public struct RuneEnumerator : IEnumerable<Rune>, IEnumerator<Rune>
 {
-    private readonly Stringlet _source;
+    // The view's string and bounds, read directly on each step (change perf-parity-round-1).
+    private readonly string? _value;
+    private readonly int _start;
+    private readonly int _end;
     private int _nextIndex;
     private Rune _current;
 
     internal RuneEnumerator(Stringlet source)
     {
-        _source = source;
-        _nextIndex = 0;
+        _value = source.OriginalString;
+        _start = source.Start;
+        _end = _start + source.Length;
+        _nextIndex = _start;
         _current = default;
     }
 
@@ -66,21 +71,28 @@ public struct RuneEnumerator : IEnumerable<Rune>, IEnumerator<Rune>
     /// <summary>Advances to the next rune.</summary>
     public bool MoveNext()
     {
-        ReadOnlySpan<char> span = _source.AsSpan();
-        if ((uint)_nextIndex >= (uint)span.Length)
+        int i = _nextIndex;
+        if (i >= _end)
         {
             _current = default;
             return false;
         }
-        Rune.DecodeFromUtf16(span.Slice(_nextIndex), out _current, out int charsConsumed);
-        _nextIndex += charsConsumed;
+        char c = _value![i];
+        if (!char.IsSurrogate(c))
+        {
+            _current = new Rune(c);
+            _nextIndex = i + 1;
+            return true;
+        }
+        Rune.DecodeFromUtf16(_value.AsSpan(i, _end - i), out _current, out int charsConsumed);
+        _nextIndex = i + charsConsumed;
         return true;
     }
 
     /// <summary>Resets to before the first rune.</summary>
     public void Reset()
     {
-        _nextIndex = 0;
+        _nextIndex = _start;
         _current = default;
     }
 

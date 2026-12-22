@@ -193,15 +193,23 @@ public readonly partial struct Stringlet
     /// <inheritdoc cref="TryBetweenFrom(int, char, char, Keep, out Stringlet, out int)"/>
     internal bool TryBetweenFrom(int start, Stringlet left, Stringlet right, StringComparison comparisonType, Keep keep, out Stringlet result, out int next)
     {
-        if (SliceUnchecked(start).TrySplitFirst(left, comparisonType, out _, out Stringlet rest) &&
-            rest.TrySplitFirst(right, comparisonType, out Stringlet inner, out Stringlet after))
+        // Under Ordinal and OrdinalIgnoreCase a match is as long as the delimiter, so two searches give the positions
+        // directly, without the intermediate views of two splits (change perf-parity-round-1). A kept delimiter is the
+        // source's text.
+        int l = left._length == 0 ? 0 : SliceUnchecked(start).FindOrdinal(left, comparisonType, last: false);
+        if (l >= 0)
         {
-            next = after._start - _start;
-            // Under Ordinal and OrdinalIgnoreCase a match is as long as the delimiter; a kept one is the source's text.
-            int first = inner._start - _start - ((keep & Keep.Left) != 0 ? left._length : 0);
-            int end = (keep & Keep.Right) != 0 ? next : inner._start - _start + inner._length;
-            result = SliceUnchecked(first, end - first);
-            return true;
+            int from = start + l + left._length;
+            int r = right._length == 0 ? 0 : SliceUnchecked(from).FindOrdinal(right, comparisonType, last: false);
+            if (r >= 0)
+            {
+                int innerEnd = from + r;
+                next = innerEnd + right._length;
+                int first = (keep & Keep.Left) != 0 ? from - left._length : from;
+                int end = (keep & Keep.Right) != 0 ? next : innerEnd;
+                result = SliceUnchecked(first, end - first);
+                return true;
+            }
         }
         result = SliceUnchecked(_length, 0);
         next = _length;

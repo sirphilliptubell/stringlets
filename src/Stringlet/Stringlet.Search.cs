@@ -28,7 +28,7 @@ public readonly partial struct Stringlet
 
     /// <summary>Returns whether <paramref name="value"/> occurs within this view (ordinal).</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public bool Contains(char value) => AsSpan().IndexOf(value) >= 0;
+    public bool Contains(char value) => IndexOf(value) >= 0;
 
     /// <summary>Returns whether <paramref name="value"/> occurs within this view using <paramref name="comparisonType"/>.</summary>
     public bool Contains(char value, StringComparison comparisonType) => IndexOf(value, comparisonType) != -1;
@@ -52,6 +52,13 @@ public readonly partial struct Stringlet
         switch (comparisonType)
         {
             case StringComparison.Ordinal:
+#if !NET6_0_OR_GREATER
+                // .NET Framework: compare the strings' characters, not portable spans (change perf-parity-round-1).
+                if (!DictionaryHashing.RuntimeHashes)
+                {
+                    return value._length <= _length && DictionaryHashing.Equal(_value!, _start, value._value!, value._start, value._length, ignoreCase: false);
+                }
+#endif
                 return AsSpan().StartsWith(value.AsSpan());
 #if NET6_0_OR_GREATER
             default:
@@ -100,6 +107,12 @@ public readonly partial struct Stringlet
         switch (comparisonType)
         {
             case StringComparison.Ordinal:
+#if !NET6_0_OR_GREATER
+                if (!DictionaryHashing.RuntimeHashes)
+                {
+                    return value._length <= _length && DictionaryHashing.Equal(_value!, _start + _length - value._length, value._value!, value._start, value._length, ignoreCase: false);
+                }
+#endif
                 return AsSpan().EndsWith(value.AsSpan());
 #if NET6_0_OR_GREATER
             default:
@@ -143,7 +156,19 @@ public readonly partial struct Stringlet
 
     /// <summary>Returns the index of the first occurrence of <paramref name="value"/>, or -1 (ordinal).</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public int IndexOf(char value) => AsSpan().IndexOf(value);
+    public int IndexOf(char value)
+    {
+#if !NET6_0_OR_GREATER
+        // .NET Framework: string's own search over the view's range (change perf-parity-round-1).
+        if (!DictionaryHashing.RuntimeHashes)
+        {
+            if (_length == 0) return -1;
+            int found = _value!.IndexOf(value, _start, _length);
+            return found < 0 ? -1 : found - _start;
+        }
+#endif
+        return AsSpan().IndexOf(value);
+    }
 
     /// <summary>Returns the index of the first occurrence of <paramref name="value"/> at or after <paramref name="startIndex"/>, or -1 (ordinal).</summary>
     public int IndexOf(char value, int startIndex) => IndexOf(value, startIndex, _length - startIndex);
@@ -197,6 +222,14 @@ public readonly partial struct Stringlet
     public int IndexOfAny(char[] anyOf)
     {
         if (anyOf is null) ThrowHelper.ThrowArgumentNull(nameof(anyOf));
+#if !NET6_0_OR_GREATER
+        if (!DictionaryHashing.RuntimeHashes)
+        {
+            if (_length == 0) return -1;
+            int found = _value!.IndexOfAny(anyOf, _start, _length);
+            return found < 0 ? -1 : found - _start;
+        }
+#endif
         return SearchHelpers.IndexOfAny(AsSpan(), anyOf);
     }
 
@@ -287,7 +320,18 @@ public readonly partial struct Stringlet
 
     /// <summary>Returns the index of the last occurrence of <paramref name="value"/>, or -1 (ordinal).</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public int LastIndexOf(char value) => AsSpan().LastIndexOf(value);
+    public int LastIndexOf(char value)
+    {
+#if !NET6_0_OR_GREATER
+        if (!DictionaryHashing.RuntimeHashes)
+        {
+            if (_length == 0) return -1;
+            int found = _value!.LastIndexOf(value, _start + _length - 1, _length);
+            return found < 0 ? -1 : found - _start;
+        }
+#endif
+        return AsSpan().LastIndexOf(value);
+    }
 
     /// <summary>Returns the index of the last occurrence of <paramref name="value"/> at or before <paramref name="startIndex"/>, or -1 (ordinal).</summary>
     public int LastIndexOf(char value, int startIndex) => LastIndexOf(value, startIndex, startIndex + 1);
@@ -311,6 +355,14 @@ public readonly partial struct Stringlet
     public int LastIndexOfAny(char[] anyOf)
     {
         if (anyOf is null) ThrowHelper.ThrowArgumentNull(nameof(anyOf));
+#if !NET6_0_OR_GREATER
+        if (!DictionaryHashing.RuntimeHashes)
+        {
+            if (_length == 0) return -1;
+            int found = _value!.LastIndexOfAny(anyOf, _start + _length - 1, _length);
+            return found < 0 ? -1 : found - _start;
+        }
+#endif
         return SearchHelpers.LastIndexOfAny(AsSpan(), anyOf);
     }
 
