@@ -18,7 +18,9 @@ dotnet run -c Release -f net10.0 -- --filter "*"
 ```
 
 BenchmarkDotNet 0.15.8 does not yet recognize .NET 11; on `-f net11.0` add `--inProcess`.
-On Windows, `-f net48` runs the classes that compile on .NET Framework (`IgnoreCaseBenchmarks`, `MicroBenchmarks`).
+On Windows, `-f net48` runs the classes that compile on .NET Framework (`IgnoreCaseBenchmarks`, `MicroBenchmarks`,
+`NetFrameworkHashingBenchmarks`). To compare both runtimes in one run, use
+`-f net10.0 -- --filter "*NetFrameworkHashing*" --runtimes net48 net10.0`.
 
 ## Whole workloads
 
@@ -255,3 +257,50 @@ The Stringlet members allocate nothing; the `ToString()` column allocates both c
   non-ASCII last character, so the whole text is scanned before falling back, and the cost is that scan on top of the
   copy. Text with an earlier non-ASCII character, or that differs earlier, costs less. On .NET 6 and later none of this
   applies: the runtime's span methods are used directly.
+
+## .NET Framework: hashing, equality, trimming and lookups
+
+Source: `NetFrameworkHashingBenchmarks`, on .NET Framework 4.8.10011 (x64 RyuJIT), which uses the netstandard2.0 build,
+and on .NET 10.0.16 for comparison. Two inputs: every word of *Moby-Dick*, and every line of `source-sample.txt` (the
+library's own source, 14,535 lines, most of them indented). Each pass runs the operation once per token, on slices and
+on the same tokens held as strings. The `string` column of a lookup row is `Dictionary<string, int>` looked up by a
+held `string`. Nothing allocates.
+
+**.NET Framework 4.8** (µs per pass; ratio = Stringlet ÷ `string`)
+
+| Operation | Words: `string` | Words: Stringlet | Ratio | Lines: `string` | Lines: Stringlet | Ratio |
+|---|---:|---:|---:|---:|---:|---:|
+| `GetHashCode()` | 429 | 428 | 1.00 | 457 | 623 | 1.36 |
+| `Equals(string)`, ordinal | 337 | 401 | 1.19 | 266 | 252 | 0.95 |
+| `Trim()` | 231 | 301 | 1.30 | 679 | 432 | 0.64 |
+| Lookup: `StringletDictionary<int>` by slice | 1,516 | 1,912 | 1.26 | 957 | 1,117 | 1.17 |
+| Lookup: `Dictionary<Stringlet, int>` | 1,516 | 1,969 | 1.30 | 957 | 1,167 | 1.22 |
+
+**.NET 10** (µs per pass; ratio = Stringlet ÷ `string`)
+
+| Operation | Words: `string` | Words: Stringlet | Ratio | Lines: `string` | Lines: Stringlet | Ratio |
+|---|---:|---:|---:|---:|---:|---:|
+| `GetHashCode()` | 308 | 342 | 1.11 | 587 | 605 | 1.03 |
+| `Equals(string)`, ordinal | 318 | 235 | 0.74 | 175 | 152 | 0.87 |
+| `Trim()` | 53 | 80 | 1.51 | 436 | 157 | 0.36 |
+| Lookup: `StringletDictionary<int>` by slice | 925 | 981 | 1.06 | 538 | 548 | 1.02 |
+| Lookup: `Dictionary<Stringlet, int>` | 925 | 985 | 1.06 | 538 | 813 | 1.51 |
+
+On .NET Framework the netstandard2.0 build reads text through System.Memory's portable span, whose indexer costs about
+twice the string indexer per character. Hashing, ordinal equality, trimming, `StringletDictionary` and `StringletPool`
+lookups, and `ToString(Casing)` therefore read the view's own string instead. The results are unchanged; before that
+the ratios were 1.6 to 2.7 for most rows. What remains:
+
+- **`GetHashCode()` matches `string` on words and is about 1.4× on lines.** The framework hashes a string in native
+  code; Stringlet computes the same value in managed code, which checks the bounds of each read, and that shows on
+  longer text. A version with `fixed` pointers measured 1.1× on lines, but needs `unsafe` code, which the embedded copy
+  of the library cannot contain.
+- **`Dictionary<Stringlet, int>` costs more than `StringletDictionary<int>`**, slightly on .NET Framework and up to
+  1.5× on .NET 10: the comparer is called through an interface for every hash and comparison. Use
+  `StringletDictionary` for lookups by slice.
+- **Short views compare in a plain loop, longer ones with `SequenceEqual`.** The cutoff is 12 characters, from this
+  sweep of ordinal `StringletDictionary` lookups on .NET Framework (µs, lines / words; 0 means always `SequenceEqual`):
+
+  | Cutoff | 0 | 8 | 12 | 16 | 24 | 32 | never |
+  |---|---:|---:|---:|---:|---:|---:|---:|
+  | Lines / words | 269 / 582 | 243 / 413 | 241 / 403 | 245 / 408 | 271 / 406 | 277 / 409 | 651 / 403 |

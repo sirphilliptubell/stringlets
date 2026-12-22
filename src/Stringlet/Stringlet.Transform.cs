@@ -87,6 +87,25 @@ public readonly partial struct Stringlet
 
     private Stringlet TrimWhiteSpace(bool head, bool tail)
     {
+#if !NET6_0_OR_GREATER
+        // .NET Framework: read the view's string, not a portable span (change netframework-fast-path).
+        if (!DictionaryHashing.RuntimeHashes && _value is not null)
+        {
+            string value = _value;
+            int first = _start, last = _start + _length - 1;
+            // Most views have nothing to trim: answer with two reads.
+            if (_length == 0 || ((!head || !char.IsWhiteSpace(value[first])) && (!tail || !char.IsWhiteSpace(value[last])))) return this;
+            if (head)
+            {
+                while (first <= last && char.IsWhiteSpace(value[first])) first++;
+            }
+            if (tail)
+            {
+                while (last >= first && char.IsWhiteSpace(value[last])) last--;
+            }
+            return SliceUnchecked(first - _start, last - first + 1);
+        }
+#endif
         ReadOnlySpan<char> span = AsSpan();
         int start = 0;
         int end = span.Length - 1;
@@ -103,6 +122,23 @@ public readonly partial struct Stringlet
 
     private Stringlet TrimChar(char trimChar, bool head, bool tail)
     {
+#if !NET6_0_OR_GREATER
+        // .NET Framework: read the view's string, not a portable span (change netframework-fast-path).
+        if (!DictionaryHashing.RuntimeHashes && _value is not null)
+        {
+            string value = _value;
+            int first = _start, last = _start + _length - 1;
+            if (head)
+            {
+                while (first <= last && value[first] == trimChar) first++;
+            }
+            if (tail)
+            {
+                while (last >= first && value[last] == trimChar) last--;
+            }
+            return SliceUnchecked(first - _start, last - first + 1);
+        }
+#endif
         ReadOnlySpan<char> span = AsSpan();
         int start = 0;
         int end = span.Length - 1;
@@ -119,6 +155,23 @@ public readonly partial struct Stringlet
 
     private Stringlet TrimAny(ReadOnlySpan<char> trimChars, bool head, bool tail)
     {
+#if !NET6_0_OR_GREATER
+        // .NET Framework: read the view's string, not a portable span (change netframework-fast-path).
+        if (!DictionaryHashing.RuntimeHashes && _value is not null)
+        {
+            string value = _value;
+            int first = _start, last = _start + _length - 1;
+            if (head)
+            {
+                while (first <= last && trimChars.IndexOf(value[first]) >= 0) first++;
+            }
+            if (tail)
+            {
+                while (last >= first && trimChars.IndexOf(value[last]) >= 0) last--;
+            }
+            return SliceUnchecked(first - _start, last - first + 1);
+        }
+#endif
         ReadOnlySpan<char> span = AsSpan();
         int start = 0;
         int end = span.Length - 1;
@@ -518,7 +571,14 @@ public readonly partial struct Stringlet
         CasingCore.Validate(casing);
         if (casing == Casing.Unchanged || _length == 0) return ToString();
         CultureInfo? culture = CasingCore.CultureOf(casing);
+#if NET6_0_OR_GREATER
         int first = CasingCore.IndexOfFirstChange(AsSpan(), casing, culture);
+#else
+        // .NET Framework: read the view's string, not a portable span (change netframework-fast-path).
+        int first = DictionaryHashing.RuntimeHashes
+            ? CasingCore.IndexOfFirstChange(AsSpan(), casing, culture)
+            : CasingCore.IndexOfFirstChange(_value!, _start, _length, casing, culture);
+#endif
         if (first < 0) return ToString();
 #if NET6_0_OR_GREATER
         return string.Create(_length, (view: this, first, casing, culture), static (destination, state) =>
@@ -534,6 +594,13 @@ public readonly partial struct Stringlet
     {
         ReadOnlySpan<char> source = AsSpan();
         source.Slice(0, first).CopyTo(destination);
+#if !NET6_0_OR_GREATER
+        if (!DictionaryHashing.RuntimeHashes)
+        {
+            CasingCore.Convert(_value!, _start + first, _length - first, destination.Slice(first), casing, culture);
+            return;
+        }
+#endif
         CasingCore.Convert(source.Slice(first), destination.Slice(first), casing, culture);
     }
 

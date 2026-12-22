@@ -46,6 +46,10 @@ answer in place, it copies the view into a temporary string and calls the runtim
   and `s.ToString()` for the rest.
 - **Regular expressions** allocate a `Match` per match on netstandard2.0 and net6.0, because the runtime has no span
   regex API there. The text is still never copied.
+- **Per-character work reads the view's string, not a span.** System.Memory's portable span indexer costs about twice
+  the string indexer on .NET Framework, so hashing, ordinal equality, trimming, `StringletDictionary` and
+  `StringletPool` lookups by slice, and `ToString(Casing)` read the string directly. Span overloads still read the
+  span. Timings: [Benchmarks](benchmarks.md#net-framework-hashing-equality-trimming-and-lookups).
 - **`GetHashCode()` still equals `string.GetHashCode()`.** On .NET Core runtimes it binds the runtime's span hash. On
   .NET Framework it uses a port of the framework's default (non-randomized) hash, checked against the runtime at
   startup, and falls back to hashing a temporary string if the check fails (for example with randomized string hashing

@@ -9,7 +9,7 @@ namespace Stringlets;
 /// dictionary starts with a fast non-randomized hash and switches to a randomized one when it detects flooding.
 /// </summary>
 /// <remarks>
-/// Every hash here only has to agree with <see cref="Equal"/>: equal keys get equal hashes. None of them has to equal
+/// Every hash here only has to agree with <see cref="Equal(ReadOnlySpan{char}, ReadOnlySpan{char}, bool)"/>: equal keys get equal hashes. None of them has to equal
 /// <c>string.GetHashCode()</c>.
 /// <list type="bullet">
 /// <item>Ordinal fast hash: a port of the runtime's <c>string.GetNonRandomizedHashCode</c> (dotnet/runtime, MIT),
@@ -110,6 +110,109 @@ internal static class DictionaryHashing
     }
 
 #if !NET6_0_OR_GREATER
+    // ---- String paths (change netframework-fast-path) ----
+    // On .NET Framework the netstandard2.0 build's spans are System.Memory's portable spans, whose indexer costs about
+    // twice the string indexer. Where a caller has the Stringlet's own string, these read it through the string
+    // indexer instead. Each returns exactly what its span version returns for the same characters (tested), so keys
+    // hashed one way are found when looked up the other way.
+
+    /// <summary>Below this length, ordinal equality compares char by char; at or above it, <c>SequenceEqual</c> wins.</summary>
+    internal const int EqualityCutoff = 12;
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static uint Pair(string s, int i) => s[i] | ((uint)s[i + 1] << 16);
+
+    /// <summary><see cref="FastOrdinal(ReadOnlySpan{char})"/> over <c>value[start..start+length]</c>.</summary>
+    internal static int FastOrdinal(string value, int start, int length)
+    {
+        uint hash1 = Seed, hash2 = Seed;
+        int i = start, quadEnd = start + (length & ~3), end = start + length;
+        for (; i < quadEnd; i += 4)
+        {
+            hash1 = Step(hash1, Pair(value, i));
+            hash2 = Step(hash2, Pair(value, i + 2));
+        }
+        if (i + 1 < end)
+        {
+            hash1 = Step(hash1, Pair(value, i));
+            i += 2;
+        }
+        if (i < end) hash2 = Step(hash2, value[i]);
+        return unchecked((int)(hash1 + hash2 * Multiplier));
+    }
+
+    /// <summary><see cref="FastIgnoreCase(ReadOnlySpan{char})"/> over <c>value[start..start+length]</c>.</summary>
+    internal static int FastIgnoreCase(string value, int start, int length)
+    {
+        if (!RuntimeHashes) return FastUpperInvariant(value, start, length);
+        const uint Fold = 0x0020_0020;
+        uint hash1 = Seed, hash2 = Seed;
+        int i = start, quadEnd = start + (length & ~3), end = start + length;
+        for (; i < quadEnd; i += 4)
+        {
+            if ((value[i] | value[i + 1] | value[i + 2] | value[i + 3]) >= 0x80) return Randomized(value.AsSpan(start, length), ignoreCase: true);
+            hash1 = Step(hash1, Pair(value, i) | Fold);
+            hash2 = Step(hash2, Pair(value, i + 2) | Fold);
+        }
+        if (i + 1 < end)
+        {
+            if ((value[i] | value[i + 1]) >= 0x80) return Randomized(value.AsSpan(start, length), ignoreCase: true);
+            hash1 = Step(hash1, Pair(value, i) | Fold);
+            i += 2;
+        }
+        if (i < end)
+        {
+            char c = value[i];
+            if (c >= 0x80) return Randomized(value.AsSpan(start, length), ignoreCase: true);
+            hash2 = Step(hash2, (uint)c | 0x20);
+        }
+        return unchecked((int)(hash1 + hash2 * Multiplier));
+    }
+
+    /// <summary>
+    /// <see cref="Equal(ReadOnlySpan{char}, ReadOnlySpan{char}, bool)"/> for two windows of the same
+    /// <paramref name="length"/>; the caller has compared the lengths.
+    /// </summary>
+    internal static bool Equal(string a, int aStart, string b, int bStart, int length, bool ignoreCase)
+    {
+        if (ignoreCase)
+        {
+            if (RuntimeHashes) return a.AsSpan(aStart, length).Equals(b.AsSpan(bStart, length), StringComparison.OrdinalIgnoreCase);
+            for (int i = 0; i < length; i++)
+            {
+                char x = a[aStart + i], y = b[bStart + i];
+                if (x != y && SipHash.Map(x, true) != SipHash.Map(y, true)) return false;
+            }
+            return true;
+        }
+
+        if (length >= EqualityCutoff) return a.AsSpan(aStart, length).SequenceEqual(b.AsSpan(bStart, length));
+        for (int i = 0; i < length; i++)
+        {
+            if (a[aStart + i] != b[bStart + i]) return false;
+        }
+        return true;
+    }
+
+    // FastUpperInvariant over value[start..start+length].
+    private static int FastUpperInvariant(string value, int start, int length)
+    {
+        uint hash1 = Seed, hash2 = Seed;
+        int i = start, quadEnd = start + (length & ~3), end = start + length;
+        for (; i < quadEnd; i += 4)
+        {
+            hash1 = Step(hash1, SipHash.Map(value[i], true) | ((uint)SipHash.Map(value[i + 1], true) << 16));
+            hash2 = Step(hash2, SipHash.Map(value[i + 2], true) | ((uint)SipHash.Map(value[i + 3], true) << 16));
+        }
+        if (i + 1 < end)
+        {
+            hash1 = Step(hash1, SipHash.Map(value[i], true) | ((uint)SipHash.Map(value[i + 1], true) << 16));
+            i += 2;
+        }
+        if (i < end) hash2 = Step(hash2, SipHash.Map(value[i], true));
+        return unchecked((int)(hash1 + hash2 * Multiplier));
+    }
+
     private static bool EqualsUpperInvariant(ReadOnlySpan<char> a, ReadOnlySpan<char> b)
     {
         if (a.Length != b.Length) return false;

@@ -83,8 +83,17 @@ public sealed class StringletPool
     /// </summary>
     public string GetOrAdd(Stringlet value)
     {
+        if (value.Length == 0) return string.Empty;
+#if !NET6_0_OR_GREATER
+        if (!_runtimeHash)
+        {
+            // .NET Framework: read the view's string, not a portable span (change netframework-fast-path).
+            int stringHash = SeededHash(value.OriginalString!, value.Start, value.Length);
+            int stringSlot = Find(value, stringHash);
+            return _entries[stringSlot].Value ?? Add(stringSlot, stringHash, value.IsWholeString ? value.OriginalString! : value.ToString());
+        }
+#endif
         ReadOnlySpan<char> span = value.AsSpan();
-        if (span.IsEmpty) return string.Empty;
         int hash = Hash(span);
         int slot = Find(span, hash);
         string? found = _entries[slot].Value;
@@ -124,13 +133,20 @@ public sealed class StringletPool
     /// </summary>
     public bool TryGetValue(Stringlet value, [MaybeNullWhen(false)] out string actualValue)
     {
-        ReadOnlySpan<char> span = value.AsSpan();
-        if (span.IsEmpty)
+        if (value.Length == 0)
         {
             actualValue = string.Empty;
             return true;
         }
 
+#if !NET6_0_OR_GREATER
+        if (!_runtimeHash)
+        {
+            actualValue = _entries[Find(value, SeededHash(value.OriginalString!, value.Start, value.Length))].Value;
+            return actualValue is not null;
+        }
+#endif
+        ReadOnlySpan<char> span = value.AsSpan();
         actualValue = _entries[Find(span, Hash(span))].Value;
         return actualValue is not null;
     }
@@ -155,6 +171,37 @@ public sealed class StringletPool
             i = (i + 1) & mask;
         }
     }
+
+#if !NET6_0_OR_GREATER
+    // Find for a view, reading its string and the stored strings through the string indexer.
+    private int Find(Stringlet value, int hash)
+    {
+        Entry[] entries = _entries;
+        int mask = entries.Length - 1;
+        int i = hash & mask;
+        string source = value.OriginalString!;
+        int start = value.Start, length = value.Length;
+        while (true)
+        {
+            ref Entry e = ref entries[i];
+            string? stored = e.Value;
+            if (stored is null) return i;
+            if (e.Hash == hash && stored.Length == length && EqualAt(source, start, stored, length)) return i;
+            i = (i + 1) & mask;
+        }
+    }
+
+    private bool EqualAt(string source, int start, string stored, int length)
+    {
+        if (!_ignoreCase) return DictionaryHashing.Equal(source, start, stored, 0, length, ignoreCase: false);
+        for (int i = 0; i < length; i++)
+        {
+            char x = source[start + i], y = stored[i];
+            if (x != y && char.ToUpperInvariant(x) != char.ToUpperInvariant(y)) return false;
+        }
+        return true;
+    }
+#endif
 
     private string Add(int slot, int hash, string value)
     {
@@ -230,7 +277,7 @@ public sealed class StringletPool
     }
 
     // A seeded multiply-xor hash with a final mix, used only where the runtime has no span hash.
-    private int SeededHash(ReadOnlySpan<char> value)
+    internal int SeededHash(ReadOnlySpan<char> value)
     {
         unchecked
         {
@@ -241,6 +288,32 @@ public sealed class StringletPool
                 h = (h ^ c) * 0x9E3779B1u;
                 h ^= h >> 15;
             }
+            return Finish(h);
+        }
+    }
+
+    // The same hash over value[start..start+length], read through the string indexer, which on .NET Framework costs
+    // about half a portable span read (change netframework-fast-path).
+    internal int SeededHash(string value, int start, int length)
+    {
+        unchecked
+        {
+            uint h = _seed ^ (uint)length;
+            for (int i = start, end = start + length; i < end; i++)
+            {
+                char ch = value[i];
+                char c = _ignoreCase && ch >= 'a' ? char.ToUpperInvariant(ch) : ch;
+                h = (h ^ c) * 0x9E3779B1u;
+                h ^= h >> 15;
+            }
+            return Finish(h);
+        }
+    }
+
+    private static int Finish(uint h)
+    {
+        unchecked
+        {
             h ^= h >> 16;
             h *= 0x85EBCA6Bu;
             h ^= h >> 13;

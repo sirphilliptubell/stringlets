@@ -135,6 +135,51 @@ internal static class CasingCore
 #endif
     }
 
+#if !NET6_0_OR_GREATER
+    // ---- String paths (change netframework-fast-path) ----
+    // On .NET Framework, reading a view's string through the string indexer costs about half a portable span read.
+    // These return what the span versions return for value[start..start+length].
+
+    /// <summary><see cref="IndexOfFirstChange(ReadOnlySpan{char}, Casing, CultureInfo?)"/> over a window of a string.</summary>
+    public static int IndexOfFirstChange(string value, int start, int length, Casing casing, CultureInfo? culture)
+    {
+        if (casing == Casing.Unchanged) return -1;
+        bool upper = IsUpper(casing);
+        char lo = upper ? 'a' : 'A', hi = upper ? 'z' : 'Z';
+        TextInfo? textInfo = culture?.TextInfo;
+        for (int i = 0; i < length; i++)
+        {
+            char c = value[start + i];
+            if (c <= '\x7F')
+            {
+                if ((uint)(c - lo) <= (uint)(hi - lo)) return i;
+            }
+            else if (textInfo is not null && (char.IsSurrogate(c) || (upper ? textInfo.ToUpper(c) : textInfo.ToLower(c)) != c))
+            {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /// <summary><see cref="Convert(ReadOnlySpan{char}, Span{char}, Casing, CultureInfo?)"/> from a window of a string.</summary>
+    public static void Convert(string value, int start, int length, Span<char> destination, Casing casing, CultureInfo? culture)
+    {
+        if (casing == Casing.Unchanged || culture is not null)
+        {
+            // Culture conversion costs a TextInfo call per char, which the read does not change.
+            Convert(value.AsSpan(start, length), destination, casing, culture);
+            return;
+        }
+        char lo = IsUpper(casing) ? 'a' : 'A';
+        for (int i = 0; i < length; i++)
+        {
+            char c = value[start + i];
+            destination[i] = (uint)(c - lo) <= 'z' - 'a' ? (char)(c ^ 0x20) : c;
+        }
+    }
+#endif
+
     private static void ConvertAscii(ReadOnlySpan<char> source, Span<char> destination, bool upper)
     {
 #if NET8_0_OR_GREATER

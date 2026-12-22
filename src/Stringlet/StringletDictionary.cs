@@ -185,7 +185,7 @@ public sealed class StringletDictionary<TValue> : IDictionary<Stringlet, TValue>
         get
         {
             ThrowIfNull(key);
-            int i = FindEntry(key.AsSpan());
+            int i = FindEntry(key);
             if (i < 0) throw new KeyNotFoundException($"The given key '{key.ToString()}' was not present in the dictionary.");
             return _entries![i].Value;
         }
@@ -226,7 +226,14 @@ public sealed class StringletDictionary<TValue> : IDictionary<Stringlet, TValue>
 #endif
     {
         ThrowIfNull(key);
-        return TryGetValue(key.AsSpan(), out value);
+        int i = FindEntry(key);
+        if (i >= 0)
+        {
+            value = _entries![i].Value;
+            return true;
+        }
+        value = default;
+        return false;
     }
 
     /// <summary>Looks up the key with the characters of <paramref name="key"/> without allocating.</summary>
@@ -257,7 +264,7 @@ public sealed class StringletDictionary<TValue> : IDictionary<Stringlet, TValue>
     public bool TryGetKey(Stringlet key, out Stringlet actualKey)
     {
         ThrowIfNull(key);
-        int i = FindEntry(key.AsSpan());
+        int i = FindEntry(key);
         if (i >= 0)
         {
             actualKey = _entries![i].Key;
@@ -272,7 +279,7 @@ public sealed class StringletDictionary<TValue> : IDictionary<Stringlet, TValue>
     public bool ContainsKey(Stringlet key)
     {
         ThrowIfNull(key);
-        return FindEntry(key.AsSpan()) >= 0;
+        return FindEntry(key) >= 0;
     }
 
     /// <summary>True when the dictionary holds the key with the characters of <paramref name="key"/>.</summary>
@@ -304,8 +311,7 @@ public sealed class StringletDictionary<TValue> : IDictionary<Stringlet, TValue>
         if (_buckets is not null)
         {
             Entry[] entries = _entries!;
-            ReadOnlySpan<char> span = key.AsSpan();
-            uint hashCode = Hash(span);
+            uint hashCode = Hash(key);
             uint collisionCount = 0;
             ref int bucket = ref GetBucket(hashCode);
             int last = -1;
@@ -313,7 +319,7 @@ public sealed class StringletDictionary<TValue> : IDictionary<Stringlet, TValue>
             while (i >= 0)
             {
                 ref Entry entry = ref entries[i];
-                if (entry.HashCode == hashCode && DictionaryHashing.Equal(entry.Key.AsSpan(), span, _ignoreCase))
+                if (entry.HashCode == hashCode && KeyEquals(entry.Key, key))
                 {
                     if (last < 0) bucket = entry.Next + 1;
                     else entries[last].Next = entry.Next;
@@ -412,14 +418,14 @@ public sealed class StringletDictionary<TValue> : IDictionary<Stringlet, TValue>
     bool ICollection<KeyValuePair<Stringlet, TValue>>.Contains(KeyValuePair<Stringlet, TValue> item)
     {
         ThrowIfNull(item.Key);
-        int i = FindEntry(item.Key.AsSpan());
+        int i = FindEntry(item.Key);
         return i >= 0 && EqualityComparer<TValue>.Default.Equals(_entries![i].Value, item.Value);
     }
 
     bool ICollection<KeyValuePair<Stringlet, TValue>>.Remove(KeyValuePair<Stringlet, TValue> item)
     {
         ThrowIfNull(item.Key);
-        int i = FindEntry(item.Key.AsSpan());
+        int i = FindEntry(item.Key);
         if (i >= 0 && EqualityComparer<TValue>.Default.Equals(_entries![i].Value, item.Value))
         {
             Remove(item.Key);
@@ -491,19 +497,71 @@ public sealed class StringletDictionary<TValue> : IDictionary<Stringlet, TValue>
         return -1;
     }
 
+#if NET6_0_OR_GREATER
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private int FindEntry(Stringlet key) => FindEntry(key.AsSpan());
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private uint Hash(Stringlet key) => Hash(key.AsSpan());
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private bool KeyEquals(Stringlet stored, Stringlet key) => DictionaryHashing.Equal(stored.AsSpan(), key.AsSpan(), _ignoreCase);
+#else
+    // On .NET Framework, Stringlet keys are hashed and compared by reading their strings, not portable spans, which cost
+    // about twice as much per char (change netframework-fast-path). Both ways give the same hash for the same chars, so
+    // the span overloads find keys added as Stringlets and the reverse.
+    private int FindEntry(Stringlet key)
+    {
+        if (DictionaryHashing.RuntimeHashes) return FindEntry(key.AsSpan());
+        if (_buckets is null) return -1;
+        Entry[] entries = _entries!;
+        uint hashCode = Hash(key);
+        int i = GetBucket(hashCode) - 1;
+        uint collisionCount = 0;
+        do
+        {
+            if ((uint)i >= (uint)entries.Length) return -1;
+            ref Entry entry = ref entries[i];
+            if (entry.HashCode == hashCode && KeyEquals(entry.Key, key)) return i;
+            i = entry.Next;
+            collisionCount++;
+        }
+        while (collisionCount <= (uint)entries.Length);
+        ThrowConcurrentOperations();
+        return -1;
+    }
+
+    private uint Hash(Stringlet key)
+    {
+        if (DictionaryHashing.RuntimeHashes || _randomized || FastHashOverride is not null) return Hash(key.AsSpan());
+        string value = key.OriginalString!;
+        return (uint)(_ignoreCase
+            ? DictionaryHashing.FastIgnoreCase(value, key.Start, key.Length)
+            : DictionaryHashing.FastOrdinal(value, key.Start, key.Length));
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private bool KeyEquals(Stringlet stored, Stringlet key)
+    {
+        if (DictionaryHashing.RuntimeHashes) return DictionaryHashing.Equal(stored.AsSpan(), key.AsSpan(), _ignoreCase);
+        int length = key.Length;
+        return stored.Length == length
+            && DictionaryHashing.Equal(stored.OriginalString!, stored.Start, key.OriginalString!, key.Start, length, _ignoreCase);
+    }
+#endif
+
     private bool TryInsert(Stringlet key, TValue value, InsertionBehavior behavior)
     {
         if (_buckets is null) Initialize(0);
         Entry[] entries = _entries!;
-        ReadOnlySpan<char> span = key.AsSpan();
-        uint hashCode = Hash(span);
+        uint hashCode = Hash(key);
         uint collisionCount = 0;
         ref int bucket = ref GetBucket(hashCode);
         int i = bucket - 1;
         while ((uint)i < (uint)entries.Length)
         {
             ref Entry existing = ref entries[i];
-            if (existing.HashCode == hashCode && DictionaryHashing.Equal(existing.Key.AsSpan(), span, _ignoreCase))
+            if (existing.HashCode == hashCode && KeyEquals(existing.Key, key))
             {
                 if (behavior == InsertionBehavior.OverwriteExisting)
                 {

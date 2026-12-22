@@ -15,6 +15,18 @@ public readonly partial struct Stringlet
         if (_value is null) return value._value is null;
         if (value._value is null || _length != value._length) return false;
         if (ReferenceEquals(_value, value._value) && _start == value._start) return true;
+#if !NET6_0_OR_GREATER
+        // .NET Framework: short views compare by reading the strings, not portable spans (change netframework-fast-path).
+        if (!DictionaryHashing.RuntimeHashes && _length < DictionaryHashing.EqualityCutoff)
+        {
+            string a = _value, b = value._value;
+            for (int i = 0, ia = _start, ib = value._start; i < _length; i++)
+            {
+                if (a[ia + i] != b[ib + i]) return false;
+            }
+            return true;
+        }
+#endif
         return AsSpan().SequenceEqual(value.AsSpan());
     }
 
@@ -24,6 +36,18 @@ public readonly partial struct Stringlet
     {
         if (_value is null) return value is null;
         if (value is null || _length != value.Length) return false;
+#if !NET6_0_OR_GREATER
+        // .NET Framework: short views compare by reading the strings, not portable spans (change netframework-fast-path).
+        if (!DictionaryHashing.RuntimeHashes && _length < DictionaryHashing.EqualityCutoff)
+        {
+            string a = _value;
+            for (int i = 0, ia = _start; i < value.Length; i++)
+            {
+                if (a[ia + i] != value[i]) return false;
+            }
+            return true;
+        }
+#endif
         return AsSpan().SequenceEqual(value.AsSpan());
     }
 

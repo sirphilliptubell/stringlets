@@ -23,7 +23,7 @@
        on net48 only the classes listed here are compiled. -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
     <Compile Remove="**/*.cs" />
-    <Compile Include="Program.cs;IgnoreCaseBenchmarks.cs;MicroBenchmarks.cs" />
+    <Compile Include="Program.cs;IgnoreCaseBenchmarks.cs;MicroBenchmarks.cs;NetFrameworkHashingBenchmarks.cs" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" PrivateAssets="all" />
   </ItemGroup>
 

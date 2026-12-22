@@ -37,48 +37,41 @@ internal static class StringletHashing
         Materialize,
     }
 
-    private static readonly SpanHasher? s_spanHasher;
-    private static readonly SpanComparisonHasher? s_spanComparisonHasher;
-    internal static readonly Strategy SelectedStrategy;
-
-    static StringletHashing()
-    {
-        try
-        {
-            MethodInfo? m = typeof(string).GetMethod("GetHashCode", BindingFlags.Public | BindingFlags.Static, null, new[] { typeof(ReadOnlySpan<char>) }, null);
-            if (m is not null) s_spanHasher = (SpanHasher)Delegate.CreateDelegate(typeof(SpanHasher), m);
-
-            MethodInfo? m2 = typeof(string).GetMethod("GetHashCode", BindingFlags.Public | BindingFlags.Static, null, new[] { typeof(ReadOnlySpan<char>), typeof(StringComparison) }, null);
-            if (m2 is not null) s_spanComparisonHasher = (SpanComparisonHasher)Delegate.CreateDelegate(typeof(SpanComparisonHasher), m2);
-        }
-        catch (Exception)
-        {
-            s_spanHasher = null;
-            s_spanComparisonHasher = null;
-        }
-
-        if (s_spanHasher is not null && Verify(static s => s_spanHasher!(s.AsSpan())))
-        {
-            SelectedStrategy = Strategy.SpanApi;
-        }
-        else if (Verify(static s => Legacy64(s.AsSpan())))
-        {
-            SelectedStrategy = Strategy.Legacy64;
-        }
-        else if (Verify(static s => Legacy32(s.AsSpan())))
-        {
-            SelectedStrategy = Strategy.Legacy32;
-        }
-        else
-        {
-            SelectedStrategy = Strategy.Materialize;
-        }
-    }
-
+    // Field initializers, not a static constructor: the class is then beforefieldinit, so .NET Framework's JIT runs them
+    // once before compiling a caller and reads the fields with no initialization check per call (change
+    // netframework-fast-path). They run in this order; s_probes must come before SelectedStrategy.
     private static readonly string[] s_probes =
     {
         "", "a", "ab", "abc", "abcd", "abcde", "abcdef", "Hello, World!", "a\0b", "\0", "\u00e9\u4e2d\ud83d\ude00", "The quick brown fox jumps over the lazy dog",
     };
+
+    private static readonly SpanHasher? s_spanHasher = Bind<SpanHasher>(typeof(ReadOnlySpan<char>));
+    private static readonly SpanComparisonHasher? s_spanComparisonHasher = Bind<SpanComparisonHasher>(typeof(ReadOnlySpan<char>), typeof(StringComparison));
+    internal static readonly Strategy SelectedStrategy = Select();
+
+    /// <summary>True when the 64-bit legacy port was verified; lets callers skip the strategy switch.</summary>
+    internal static readonly bool IsLegacy64 = SelectedStrategy == Strategy.Legacy64;
+
+    private static T? Bind<T>(params Type[] parameters) where T : Delegate
+    {
+        try
+        {
+            MethodInfo? m = typeof(string).GetMethod("GetHashCode", BindingFlags.Public | BindingFlags.Static, null, parameters, null);
+            return m is null ? null : (T)Delegate.CreateDelegate(typeof(T), m);
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    private static Strategy Select()
+    {
+        if (s_spanHasher is not null && Verify(static s => s_spanHasher!(s.AsSpan()))) return Strategy.SpanApi;
+        if (Verify(static s => Legacy64(s.AsSpan()))) return Strategy.Legacy64;
+        if (Verify(static s => Legacy32(s.AsSpan()))) return Strategy.Legacy32;
+        return Strategy.Materialize;
+    }
 
     private static bool Verify(Func<string, int> candidate)
     {
@@ -89,7 +82,18 @@ internal static class StringletHashing
         return true;
     }
 
-    public static int GetHashCode(string value, int start, int length) => GetHashCode(value.AsSpan(start, length));
+    // The legacy ports read the view's own string through the string indexer: on .NET Framework, where they run, it costs
+    // about half a portable span read (change netframework-fast-path). They return what the span ports return.
+    public static int GetHashCode(string value, int start, int length) =>
+        IsLegacy64 ? Legacy64(value, start, length) : GetHashCodeOther(value, start, length);
+
+    private static int GetHashCodeOther(string value, int start, int length) => SelectedStrategy switch
+    {
+        Strategy.SpanApi => s_spanHasher!(value.AsSpan(start, length)),
+        Strategy.Legacy64 => Legacy64(value, start, length),
+        Strategy.Legacy32 => Legacy32(value, start, length),
+        _ => value.Substring(start, length).GetHashCode(),
+    };
 
     /// <summary>True when the runtime's own span hashes, plain and by comparison, were bound (.NET Core 3.0+ runtimes).</summary>
     internal static bool HasRuntimeSpanHashes => SelectedStrategy == Strategy.SpanApi && s_spanComparisonHasher is not null;
@@ -161,6 +165,63 @@ internal static class StringletHashing
             if (len > 0)
             {
                 hash1 = ((hash1 << 5) + hash1 + (hash1 >> 27)) ^ Pair(s, i);
+            }
+            return hash1 + (hash2 * 1566083941);
+        }
+    }
+
+    /// <summary><see cref="Legacy64(ReadOnlySpan{char})"/> over <c>s[start..start+length]</c>.</summary>
+    internal static int Legacy64(string s, int start, int length)
+    {
+        unchecked
+        {
+            int hash1 = 5381;
+            int hash2 = hash1;
+            int end = start + length;
+            int i = start;
+            // Pairs of chars, stopping at the first '\0' like the original.
+            for (; i + 1 < end; i += 2)
+            {
+                int c = s[i];
+                if (c == 0) return hash1 + (hash2 * 1566083941);
+                hash1 = ((hash1 << 5) + hash1) ^ c;
+                c = s[i + 1];
+                if (c == 0) return hash1 + (hash2 * 1566083941);
+                hash2 = ((hash2 << 5) + hash2) ^ c;
+            }
+            // An odd last char goes to hash1; the terminator after it ends the loop.
+            if (i < end)
+            {
+                int c = s[i];
+                if (c != 0) hash1 = ((hash1 << 5) + hash1) ^ c;
+            }
+            return hash1 + (hash2 * 1566083941);
+        }
+    }
+
+    /// <summary><see cref="Legacy32(ReadOnlySpan{char})"/> over <c>s[start..start+length]</c>.</summary>
+    internal static int Legacy32(string s, int start, int length)
+    {
+        unchecked
+        {
+            int hash1 = (5381 << 16) + 5381;
+            int hash2 = hash1;
+            int i = start;
+            int len = length;
+            for (; len >= 4; i += 4, len -= 4)
+            {
+                hash1 = ((hash1 << 5) + hash1 + (hash1 >> 27)) ^ (s[i] | (s[i + 1] << 16));
+                hash2 = ((hash2 << 5) + hash2 + (hash2 >> 27)) ^ (s[i + 2] | (s[i + 3] << 16));
+            }
+            // The original reads the terminator as the high half of the last pair.
+            if (len == 3)
+            {
+                hash1 = ((hash1 << 5) + hash1 + (hash1 >> 27)) ^ (s[i] | (s[i + 1] << 16));
+                hash2 = ((hash2 << 5) + hash2 + (hash2 >> 27)) ^ s[i + 2];
+            }
+            else if (len > 0)
+            {
+                hash1 = ((hash1 << 5) + hash1 + (hash1 >> 27)) ^ (len == 2 ? s[i] | (s[i + 1] << 16) : s[i]);
             }
             return hash1 + (hash2 * 1566083941);
         }

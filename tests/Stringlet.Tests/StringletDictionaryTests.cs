@@ -392,6 +392,64 @@ public class StringletDictionaryTests
         await Assert.That(failure).IsNull();
     }
 
+    // ---- Slices and spans reach the same keys (change netframework-fast-path) ----
+
+    // On .NET Framework, Stringlet keys are hashed and compared through their strings and span keys through spans.
+    // Keys added one way must be found the other way, before and after the switch to the randomized hash.
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task SliceAndSpanCallsAgreeWithAStringDictionary(bool ignoreCase)
+    {
+        StringComparison comparison = ignoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        var random = new Random(5);
+        string RandomKey()
+        {
+            int length = random.Next(0, 20);
+            return string.Concat(Enumerable.Range(0, length).Select(_ => Tricky[random.Next(Tricky.Length)]));
+        }
+
+        foreach (bool flood in new[] { false, true })
+        {
+            var actual = new StringletDictionary<int>(comparison);
+            if (flood) actual.FastHashOverride = _ => 3;
+            var expected = new Dictionary<string, int>(ignoreCase ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+            for (int i = 0; i < 400; i++)
+            {
+                string key = RandomKey();
+                // Added as a slice from the middle of a longer string, or as a whole string.
+                Stringlet added = i % 2 == 0 ? new Stringlet("<" + key + ">", 1, key.Length) : key;
+                bool isNew = !expected.ContainsKey(key);
+                if (isNew) expected.Add(key, i);
+                await Assert.That(actual.TryAdd(added, i)).IsEqualTo(isNew);
+            }
+            await Assert.That(actual.IsRandomized).IsEqualTo(flood);
+
+            for (int i = 0; i < 2_000; i++)
+            {
+                string probe = random.Next(3) == 0 ? RandomKey() : expected.Keys.ElementAt(random.Next(expected.Count));
+                if (ignoreCase && random.Next(2) == 0) probe = probe.ToUpperInvariant();
+                bool found = expected.TryGetValue(probe, out int value);
+                var slice = new Stringlet("[[" + probe + "]]", 2, probe.Length);
+
+                await Assert.That(actual.TryGetValue(slice, out int bySlice)).IsEqualTo(found);
+                await Assert.That(actual.TryGetValue(probe.AsSpan(), out int bySpan)).IsEqualTo(found);
+                await Assert.That(actual.ContainsKey(slice)).IsEqualTo(found);
+                if (found)
+                {
+                    await Assert.That(bySlice).IsEqualTo(value);
+                    await Assert.That(bySpan).IsEqualTo(value);
+                }
+            }
+
+            foreach (string key in expected.Keys.ToList())
+            {
+                await Assert.That(actual.Remove(new Stringlet("(" + key + ")", 1, key.Length))).IsTrue();
+            }
+            await Assert.That(actual.Count).IsEqualTo(0);
+        }
+    }
+
     // ---- Hash flooding ----
 
     [Test]
