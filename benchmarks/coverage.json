@@ -1,0 +1,51 @@
+{
+  "notBenchmarked": {
+    "Stringlet.After": "the same search as Before, which is benchmarked (both forward to TrySplitFirst)",
+    "Stringlet.AfterLast": "the same search as BeforeLast, which is benchmarked (both forward to TrySplitLast)",
+    "Stringlet.AsMemory": "returns memory over the stored string; no work to measure",
+    "Stringlet.AsSpan": "returns a span over the stored string; no work to measure",
+    "Stringlet.Detach": "copies the view with string.Substring, as ToString does, which is benchmarked",
+    "Stringlet.Empty": "a static field",
+    "Stringlet.GetPinnableReference": "returns a reference into the stored string; no work to measure",
+    "Stringlet.IsNull": "reads a field",
+    "Stringlet.IsNullOrEmpty": "reads the length",
+    "Stringlet.IsWholeString": "compares two fields",
+    "Stringlet.Length": "reads a field",
+    "Stringlet.OriginalString": "reads a field",
+    "Stringlet.SharesSourceWith": "compares two references",
+    "Stringlet.Slice": "the same range check and view as Substring, which is benchmarked",
+    "Stringlet.Start": "reads a field",
+    "Stringlet.Stringlet": "constructors store the string and range after a bounds check; the members that create views are benchmarked",
+    "Stringlet.TryAfter": "the same search as Before, which is benchmarked",
+    "Stringlet.TryAfterLast": "the same search as BeforeLast, which is benchmarked",
+    "Stringlet.TryBefore": "the same search as Before, which is benchmarked",
+    "Stringlet.TryBeforeLast": "the same search as BeforeLast, which is benchmarked",
+    "Stringlet.TryBetween": "the same search as Between, which is benchmarked",
+    "Stringlet.TryCopyTo": "the same copy as CopyTo, which is benchmarked",
+    "Stringlet.TryCreate": "the same check as Create, which is benchmarked",
+    "Stringlet.TryEncodeToUtf8": "the same encoder as EncodeToUtf8, which is benchmarked",
+    "Stringlet.TryGapTo": "the same range check as GapTo, which is benchmarked",
+    "Stringlet.TryRemovePrefix": "the same check as RemovePrefix, which is benchmarked",
+    "Stringlet.TryRemoveSuffix": "the same check as RemoveSuffix, which is benchmarked",
+    "Stringlet.TrySplitFirst": "the search Before forwards to, which is benchmarked",
+    "Stringlet.TrySplitLast": "the search BeforeLast forwards to, which is benchmarked",
+    "Stringlet.TryThrough": "the same range check as Through, which is benchmarked",
+    "Stringlet.TryUntil": "the same range check as Until, which is benchmarked"
+  },
+  "notYetMeasured": [
+    "StringletBuilder",
+    "ValueStringletBuilder",
+    "StringletDictionary",
+    "StringletPool",
+    "StringletComparer",
+    "StringletCollectionExtensions",
+    "StringletRegexExtensions",
+    "StringletStringExtensions",
+    "StringletJsonConverter"
+  ],
+  "explanations": {
+    "Stringlet.Compare": "Culture-aware comparison. .NET Framework has no culture-aware comparison over spans, so the netstandard2.0 build copies the view into a string first: the extra bytes are that copy, and the time is the copy plus the comparison. On .NET 8 and 10 only the 8-character case is a few nanoseconds slower.",
+    "Stringlet.CompareTo": "Compares with the current culture, like Compare: on .NET Framework the view is copied into a string first, because there is no culture-aware comparison over spans there. On .NET 8 only the 8-character case is a few nanoseconds slower.",
+    "Stringlet.Format": "string.Format takes its format as a string, so a view in the middle of a longer string is copied first; the extra bytes are that copy, and the extra time is copying it. A view that is a whole string is passed as is."
+  }
+}
