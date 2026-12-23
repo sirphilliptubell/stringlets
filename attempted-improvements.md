@@ -677,3 +677,26 @@ other. All-ASCII text got slower (8: 34.7-35.5 ns against 28.2-28.8; ToLowerInva
 
 **Next:** skip the ASCII pass when it stopped early only after a short run, or find what makes `Ascii.ToLower` slow on
 text it can't finish.
+
+**perf-ideas round (agent's diagnosis, from reading the code):** the ASCII gap at 8 and 32 is fixed cost: the
+`ContainsAnyInRange` call, `string.Create` with a 32-byte tuple state passed through a delegate, and the `Ascii.ToLower`
+entry. The non-ASCII gap is `Ascii.ToLower`'s slow exit on text it can't finish, plus a second public culture call
+for the one leftover character.
+
+**Tried, not kept:** `CaseConverted` writing into `StringFactory.AllocateForFill`'s string instead of `string.Create`
+with a tuple state (all culture and invariant casing, .NET 8 and .NET 10). Mixed, in two rounds against the committed
+code:
+- Better on .NET 8: ToLowerInvariant non-ASCII at 32 74.2 and 69.6 ns against 92.3 and 79.6; ToUpperInvariant non-ASCII
+  at 32 69.9 and 69.6 against 82.2 and 80.2; ASCII ToLowerInvariant at 8 and 32 about 2 ns faster.
+- Worse: .NET 8 ToLowerInvariant at 256 81.3 and 80.8 against 76.7 and 72.9; .NET 8 ToLower (culture) at 32 46.9 and
+  47.4 against 42.6 and 39.6; .NET 8 ToUpper (culture) non-ASCII at 8 65.4 and 64.3 against 46.1 and 53.8; .NET 10
+  ToLowerInvariant non-ASCII at 256 90.5 and 84.6 against 77.9 and 75.7.
+
+**Kept:** test the first character before the `ContainsAnyInRange` call (culture and invariant casing, .NET 8 and .NET
+10): text that starts with a letter to change, the usual shape, skips the search call. Two rounds against the
+committed code, 48 cases: 37 faster on average, 30 of them beyond the spread in both rounds. Examples: .NET 8
+ToLowerInvariant 22.5-25.7 ns at 8 against 28.1-30.5, 31.3-32.2 at 32 against 36.9-39.8; ToUpperInvariant at 32
+27.2-27.3 against 38.2-38.6; ToLowerInvariant non-ASCII at 256 101.5-103.8 against 125.9-134.1; .NET 10 ToUpper at 8
+19.9-20.3 against 22.7-23.5. **Slower in both rounds:** .NET 8 ToUpper (culture) non-ASCII at 8, 52.0-57.5 against
+45.2-48.0; .NET 10 ToLowerInvariant non-ASCII at 8, 40.8-42.1 against 37.9-39.2. That text takes the same path as
+before (its first character is a letter to change too), so these may be layout; unconfirmed.

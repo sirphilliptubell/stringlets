@@ -783,7 +783,13 @@ public readonly partial struct Stringlet
         // An ASCII letter of the other case changes in every culture (the Turkish mappings of I and i included). Text
         // that holds one changes, whatever else it holds: convert straight into the result, without the scratch
         // buffer, its comparison and its copy. ASCII text without one is unchanged.
-        if (toUpper ? src.ContainsAnyInRange('a', 'z') : src.ContainsAnyInRange('A', 'Z')) return CaseConverted(culture, toUpper);
+        // The first character first: text that starts with a letter to change (the usual shape) skips the search call.
+        char head = src[0];
+        if (toUpper ? (uint)(head - 'a') <= 'z' - 'a' || src.ContainsAnyInRange('a', 'z')
+                    : (uint)(head - 'A') <= 'Z' - 'A' || src.ContainsAnyInRange('A', 'Z'))
+        {
+            return CaseConverted(culture, toUpper);
+        }
         if (System.Text.Ascii.IsValid(src)) return this;
 #endif
         char[]? rented = null;
