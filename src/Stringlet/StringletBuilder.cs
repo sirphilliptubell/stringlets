@@ -28,6 +28,10 @@ namespace Stringlets;
 /// Console.WriteLine(builder); // quick fox
 /// </code>
 /// </example>
+#if STRINGLET_UNSAFE && NET5_0_OR_GREATER
+// Stack buffers here are only read where they were written, so they needn't be zeroed first (ADR 0004).
+[System.Runtime.CompilerServices.SkipLocalsInit]
+#endif
 [DebuggerDisplay("{DebuggerDisplay,nq}")]
 public sealed partial class StringletBuilder : IDisposable
 {

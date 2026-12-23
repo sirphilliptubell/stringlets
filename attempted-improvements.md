@@ -500,3 +500,15 @@ at 8); .NET 10 about 1 ns slower at 8 and 32.
 **Tried, not kept:** `AggressiveInlining` on `EnumerateRunes` and the enumerator's constructor, so the view isn't
 copied to pass it. Two rounds were within noise of the committed code on both runtimes (.NET 8 at 8: 13.2-13.3 against
 13.7-14.1 ns; .NET 10: 13.6-14.0 against 13.4-13.5 ns). 32 and 256 are level or faster already.
+
+### `[SkipLocalsInit]` (ADR 0004)
+
+**Kept:** `STRINGLET_UNSAFE` in the package, opt-in for Embedded (`StringletAllowUnsafe`, STRINGLET105 without
+`AllowUnsafeBlocks`), and `[SkipLocalsInit]` on the five types with `stackalloc` buffers. Two rounds on members with
+large buffers: Replace(string) at 256 was faster in all four comparisons (.NET 8: 508-523 against 536-544 ns;
+.NET 10: 500-513 against 530-536 ns). Split and non-ASCII casing were within noise; casing at 256 on .NET 8 looked
+slower in two rounds, and three more rounds showed that as noise (baseline 101-146 ns, change 107-129 ns). The gain
+is small: the 512-byte buffers cost less to zero than the work done in them.
+
+Not affected: the 288-byte zeroing in a `foreach` over `EnumerateSplit` on .NET 8. That is in the caller's frame, and
+it zeroes the enumerator's object references, which the runtime always clears.

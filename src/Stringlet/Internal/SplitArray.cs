@@ -14,6 +14,10 @@ namespace Stringlets;
 /// the exact result array; this avoids per-piece enumerator overhead and a pooled growth buffer.
 /// Produces exactly the pieces <see cref="SplitEnumerator"/> produces (the differential tests compare both with string).
 /// </summary>
+#if STRINGLET_UNSAFE && NET5_0_OR_GREATER
+// Stack buffers here are only read where they were written, so they needn't be zeroed first (ADR 0004).
+[System.Runtime.CompilerServices.SkipLocalsInit]
+#endif
 internal static class SplitArray
 {
     private const int StackPositions = 128;

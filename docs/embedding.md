@@ -95,6 +95,49 @@ check that the application can't see `MyCsv.Internal.Stringlet` and can use the 
 | `StringletAccessibility` | `internal` | `internal`, or `public` to make the embedded types part of your public API. |
 | `StringletEmbedPolyfills` | `true` | `false` skips the attribute polyfills the embedded code needs on older targets, if you supply your own (for example via PolySharp). Polyfills your target or your own code already has are skipped automatically. |
 | `StringletImplicitUsing` | `true` | `false` turns off the global using for the embedded namespace. |
+| `StringletAllowUnsafe` | `false` | `true` compiles the faster paths that use unsafe code, as the `Stringlets` package does. Your project must also set `AllowUnsafeBlocks` to `true`. |
+
+### Faster paths with unsafe code
+
+By default the embedded code needs no unsafe code, so embedding Stringlet never makes your project allow it. The
+`Stringlets` package always builds with the faster paths. To get them embedded too, opt in:
+
+```xml
+<PropertyGroup>
+  <StringletAllowUnsafe>true</StringletAllowUnsafe>
+  <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+</PropertyGroup>
+```
+
+This defines the `STRINGLET_UNSAFE` symbol for your project. Behavior is the same either way; the repository runs the
+whole test suite against both builds.
+
+**What you gain.** Today the only unsafe path is `[SkipLocalsInit]` on the embedded types that use stack buffers,
+on .NET 5 and later. It skips zeroing those buffers, which are filled before they are read. The gain is small:
+
+| Member | .NET 8 | .NET 10 |
+|---|---|---|
+| `Replace(string, string)`, 256 characters | about 5% faster (508-523 against 536-544 ns) | about 5% faster (500-513 against 530-536 ns) |
+| `Split` to an array, casing of non-ASCII text | no measurable change | no measurable change |
+
+These come from quick benchmark runs on one machine (x64 with AVX2, Windows), two rounds each. Nothing changes on
+netstandard2.0 or .NET Framework. Later releases may add more paths behind the same setting; each is kept only if a
+benchmark shows it faster than the safe path, and it is listed here.
+
+**What it costs.** `AllowUnsafeBlocks` applies to your whole project, not just the embedded code:
+
+- Your own code may then use `unsafe` blocks and pointers too, and the compiler won't stop someone adding them. If
+  your team relies on the build to keep unsafe code out, you lose that check.
+- The assembly is compiled as unverifiable code. That matters only where verifiable code is required, such as
+  partial-trust hosts on .NET Framework.
+- Some organizations' build or security policies forbid `AllowUnsafeBlocks`, or ask for a review when it is set.
+
+The embedded unsafe paths themselves stay memory-safe: they read only what they have written, and a view that one
+thread reads while another reassigns it still can't read outside its string (`AsSpan()` keeps its bounds check).
+`[SkipLocalsInit]` goes on the embedded types only, never on your own code.
+
+If you don't need the last few percent, leave the setting off. If you can take a package dependency, the `Stringlets`
+package has these paths without any setting in your project.
 
 ## Build messages
 
@@ -105,8 +148,10 @@ check that the application can't see `MyCsv.Internal.Stringlet` and can use the 
 | STRINGLET102 | The project's C# version is older than 13. |
 | STRINGLET103 | A required package is missing: `System.Memory`, or `System.ValueTuple` on .NET Framework 4.6.x. |
 | STRINGLET104 (warning) | The package reference lacks `PrivateAssets="all"`. |
+| STRINGLET105 | `StringletAllowUnsafe` is `true`, but `AllowUnsafeBlocks` isn't. |
 
-When one of the errors applies, no Stringlet source is added, so you see that one message rather than many.
+When one of the errors applies, no Stringlet source is added (STRINGLET105 stops the build before it compiles), so
+you see that one message rather than many.
 
 ## Good to know
 

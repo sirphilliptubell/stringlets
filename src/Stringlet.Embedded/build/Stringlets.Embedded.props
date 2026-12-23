@@ -7,5 +7,7 @@
     <StringletAccessibility Condition="'$(StringletAccessibility)' == ''">internal</StringletAccessibility>
     <!-- false skips the attribute polyfills, for projects that bring their own (e.g. PolySharp). -->
     <StringletEmbedPolyfills Condition="'$(StringletEmbedPolyfills)' == ''">true</StringletEmbedPolyfills>
+    <!-- true compiles the faster paths that need unsafe code; the project must also set AllowUnsafeBlocks (ADR 0004). -->
+    <StringletAllowUnsafe Condition="'$(StringletAllowUnsafe)' == ''">false</StringletAllowUnsafe>
   </PropertyGroup>
 </Project>

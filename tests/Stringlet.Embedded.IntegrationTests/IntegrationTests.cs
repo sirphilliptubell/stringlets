@@ -106,6 +106,7 @@ public class IntegrationTests
     [Arguments("InvalidAccessibility", "STRINGLET100")]
     [Arguments("DefaultLangVersion", "STRINGLET102")]
     [Arguments("MissingSystemMemory", "STRINGLET103")]
+    [Arguments("UnsafeWithoutAllowUnsafeBlocks", "STRINGLET105")]
     public async Task MisconfigurationGivesOneClearError(string fixture, string expected)
     {
         DotnetResult build = await BuildAsync(fixture);
@@ -128,6 +129,7 @@ public class IntegrationTests
     [Arguments("Strict")]
     [Arguments("TwoLibs/LibB")]
     [Arguments("Frameworks")]
+    [Arguments("UnsafeOptIn")]
     public async Task BuildsWithoutWarnings(string fixture)
     {
         string folder = fixture.StartsWith("TwoLibs/", StringComparison.Ordinal)

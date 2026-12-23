@@ -4,7 +4,10 @@
     <TargetFrameworks>netstandard2.0;net6.0;net8.0;net10.0;net11.0</TargetFrameworks>
     <RootNamespace>Stringlets</RootNamespace>
     <AssemblyName>Stringlets</AssemblyName>
-    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <!-- The package builds with STRINGLET_UNSAFE: code that needs unsafe blocks sits behind it, with a safe fallback,
+         so Stringlets.Embedded can compile the same source without them unless its consumer opts in (ADR 0004). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefineConstants>$(DefineConstants);STRINGLET_UNSAFE</DefineConstants>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <!-- RS0026/RS0027 forbid several overloads with optional parameters; System.String's Split has exactly that shape,
          which Stringlet mirrors deliberately. All other public API tracking rules stay on. -->

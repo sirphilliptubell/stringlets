@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Opts in to StringletAllowUnsafe without allowing unsafe code: STRINGLET105. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>13</LangVersion>
+    <StringletAllowUnsafe>true</StringletAllowUnsafe>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Stringlets.Embedded" Version="$(StringletTestVersion)" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

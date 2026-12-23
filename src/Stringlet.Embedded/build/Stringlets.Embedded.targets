@@ -6,6 +6,16 @@
     <StringletEffectiveNamespace Condition="'$(StringletEffectiveNamespace)' == ''">Stringlets</StringletEffectiveNamespace>
   </PropertyGroup>
 
+  <!-- The embedded source reads STRINGLET_UNSAFE like any preprocessor symbol of the project. -->
+  <PropertyGroup Condition="'$(StringletAllowUnsafe)' == 'true'">
+    <DefineConstants>$(DefineConstants);STRINGLET_UNSAFE</DefineConstants>
+  </PropertyGroup>
+
+  <Target Name="_StringletEmbeddedCheckUnsafe" BeforeTargets="CoreCompile" Condition="'$(StringletAllowUnsafe)' == 'true'">
+    <Error Code="STRINGLET105" Condition="'$(AllowUnsafeBlocks)' != 'true'"
+           Text="StringletAllowUnsafe is true, but the project does not allow unsafe code. Add &lt;AllowUnsafeBlocks&gt;true&lt;/AllowUnsafeBlocks&gt; to the project, or remove StringletAllowUnsafe." />
+  </Target>
+
   <ItemGroup>
     <CompilerVisibleProperty Include="StringletEffectiveNamespace" />
     <CompilerVisibleProperty Include="StringletAccessibility" />
