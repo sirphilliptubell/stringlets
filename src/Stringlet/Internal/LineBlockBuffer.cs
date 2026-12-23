@@ -49,6 +49,27 @@ internal struct LineBlockBuffer : IDisposable
     /// <summary>Whether every line has been yielded.</summary>
     public bool Finished => _endOfInput && _count == 0 && _block is null;
 
+    /// <summary>Whether nothing has been read yet.</summary>
+    public bool IsFresh => _buffer is null && !_endOfInput && _count == 0 && _block is null;
+
+    /// <summary>
+    /// Reads all of a <see cref="System.IO.StringReader"/> (exactly that type, so no override is skipped) as the only
+    /// block, without copying: its <c>ReadToEnd</c> returns the string it reads when nothing has been read from it
+    /// (change rewrite-read-lines). Returns false, reading nothing, for any other reader.
+    /// </summary>
+    public bool TryTakeStringReader(System.IO.TextReader reader)
+    {
+        if (reader.GetType() != typeof(System.IO.StringReader)) return false;
+        string text = reader.ReadToEnd();
+        _endOfInput = true;
+        if (text.Length != 0)
+        {
+            _block = text;
+            _position = 0;
+        }
+        return true;
+    }
+
     /// <summary>Records a read of <paramref name="charsRead"/> characters; 0 marks the end of the input.</summary>
     public void Advance(int charsRead)
     {

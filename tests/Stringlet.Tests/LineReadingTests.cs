@@ -192,13 +192,35 @@ public class LineReadingTests
         var text = new StringBuilder(1_000_000 + row.Length);
         while (text.Length < 1_000_000) text.Append(row);
         int lines = 0, longest = 0;
-        foreach (Stringlet line in Stringlet.ReadLines(new StringReader(text.ToString())))
+        // Not a plain StringReader: that one is read without copying, as one block (see the next test).
+        foreach (Stringlet line in Stringlet.ReadLines(new TrackingReader(text.ToString())))
         {
             longest = Math.Max(longest, line.OriginalString!.Length);
             lines++;
         }
         await Assert.That(lines).IsEqualTo(text.Length / row.Length);
         await Assert.That(longest).IsLessThan(42_500);
+    }
+
+    [Test]
+    public async Task AStringReaderIsReadWithoutCopying()
+    {
+        string text = "first\r\nsecond\nthird";
+        var reader = new StringReader(text);
+        var lines = new List<string>();
+        foreach (Stringlet line in Stringlet.ReadLines(reader))
+        {
+            await Assert.That(ReferenceEquals(line.OriginalString, text)).IsTrue();
+            lines.Add(line.ToString());
+        }
+        await Assert.That(lines).IsEquivalentTo(new[] { "first", "second", "third" });
+        await Assert.That(reader.Peek()).IsEqualTo(-1);
+        await Assert.That(Read(new StringReader(""))).IsEmpty();
+
+        // A reader already partly read yields only the rest, as a copy.
+        var partly = new StringReader("skip\nkeep\nthis");
+        partly.ReadLine();
+        await Assert.That(Read(partly)).IsEquivalentTo(new[] { "keep", "this" });
     }
 
     // ---- Properties ----

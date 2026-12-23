@@ -237,6 +237,7 @@ internal sealed class LineReader : IEnumerable<Stringlet>, IEnumerator<Stringlet
                 _current = default;
                 return false;
             }
+            if (blocks.IsFresh && blocks.TryTakeStringReader(reader)) continue;
             while (blocks.NeedsData) blocks.Advance(reader.Read(blocks.Buffer, blocks.Count, blocks.Free));
             blocks.Publish();
         }
@@ -320,6 +321,7 @@ internal sealed class AsyncLineReader : IAsyncEnumerable<Stringlet>, IAsyncEnume
                     _current = default;
                     return new ValueTask<bool>(false);
                 }
+                if (blocks.IsFresh && blocks.TryTakeStringReader(reader)) continue;
                 while (blocks.NeedsData)
                 {
                     _cancellationToken.ThrowIfCancellationRequested();
