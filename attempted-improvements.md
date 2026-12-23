@@ -405,3 +405,23 @@ destination is never written). Worse in two rounds on both runtimes, for ASCII a
 for example, 1.15-1.22x against 1.04x at 8; non-ASCII 1.63-1.73x against 1.02-1.03x. Unlike ToUtf8Bytes, which
 counts first and then encodes, this path is already one `Encoding.UTF8.GetBytes` call, so the extra `IsValid` scan
 only adds work.
+
+### IndexOf / Contains with a StringComparison (.NET 8: 1.45x at 32 ignore-case, 1.28x ordinal)
+
+**Kept:** `IndexOf(Stringlet, StringComparison)` is an inlined front that calls the span search directly for
+`Ordinal` and `OrdinalIgnoreCase` over the whole view, and passes other comparisons to the general overload. Inlined,
+the 16-byte views are not copied to pass them (Windows x64 passes larger structs through a copy), and the general
+overload's range checks are skipped.
+
+Two rounds against the committed code on .NET 8:
+
+| | Committed code | Now |
+|---|---|---|
+| IndexOf (IgnoreCase) | 1.20-1.22 / 1.39-1.77 / 1.16-1.17x | 1.01-1.03 / 1.01-1.04 / 1.01-1.04x |
+| IndexOf (String) | 1.21-1.27 / 1.24-1.28 / 1.09-1.16x | 1.02-1.03 / 0.84-1.05 / 0.92-1.07x |
+| Contains (IgnoreCase) | 1.03-1.30 / 1.43-1.46 / 1.12-1.13x | 1.01-1.04 / 1.07-1.19 / 1.03-1.07x |
+
+.NET 10 is level.
+
+**Tried, not kept:** `AggressiveInlining` on `Contains(Stringlet)`, which is already one span call. Unchanged on .NET 8
+(1.17-1.22x).

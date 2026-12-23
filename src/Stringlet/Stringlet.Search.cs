@@ -294,7 +294,22 @@ public readonly partial struct Stringlet
 #endif
 
     /// <summary>Returns the index of the first occurrence of <paramref name="value"/> using <paramref name="comparisonType"/>.</summary>
+#if NET6_0_OR_GREATER
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public int IndexOf(Stringlet value, StringComparison comparisonType)
+    {
+        // The ordinal searches over the whole view, inlined at the call site: no copies of the 16-byte views to pass
+        // them (Windows x64 passes larger structs through a copy), and none of the range checks of the general overload.
+        if (value._value is not null)
+        {
+            if (comparisonType == StringComparison.Ordinal) return AsSpan().IndexOf(value.AsSpan());
+            if (comparisonType == StringComparison.OrdinalIgnoreCase) return AsSpan().IndexOf(value.AsSpan(), StringComparison.OrdinalIgnoreCase);
+        }
+        return IndexOf(value, 0, _length, comparisonType);
+    }
+#else
     public int IndexOf(Stringlet value, StringComparison comparisonType) => IndexOf(value, 0, _length, comparisonType);
+#endif
 
     /// <summary>Returns the index of the first occurrence of <paramref name="value"/> at or after <paramref name="startIndex"/> using <paramref name="comparisonType"/>.</summary>
     public int IndexOf(Stringlet value, int startIndex, StringComparison comparisonType) => IndexOf(value, startIndex, _length - startIndex, comparisonType);
