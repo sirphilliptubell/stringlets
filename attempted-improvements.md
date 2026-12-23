@@ -26,20 +26,20 @@ Ratios are Stringlet time / BCL time at the 8 / 32 / 256 character lengths; `+N 
 | 13 | ToLowerInvariant | 8: 1.71x, 32: 1.63x, 256: 1.39x | kept: same change; 1.33/1.17/1.16x (same-session baseline 1.73/1.54/1.40x) |
 | 14 | ToLower | 8: 1.69x, 32: 1.50x, 256: 1.35x | kept: same change; about 1.15-1.2x |
 | 15 | EnumerateBetween (IgnoreCase) | 8: 1.60x | not improved: same cause as item 8 (see attempts) |
-| 16 | ToLower (NonAscii) | 256: 1.50x | pending |
-| 17 | ToLowerOrdinal | 8: 1.50x, 32: 1.35x | pending |
+| 16 | ToLower (NonAscii) | 256: 1.50x | tried with items 11-14; buffer path kept, no gain found (see the casing attempts) |
+| 17 | ToLowerOrdinal | 8: 1.50x, 32: 1.35x | not improved: ASCII path was slower (see attempts) |
 | 18 | EnumerateSplit | 8: 1.49x | pending |
-| 19 | ToUpperOrdinal | 8: 1.49x, 32: 1.25x, 256: 1.21x | pending |
+| 19 | ToUpperOrdinal | 8: 1.49x, 32: 1.25x, 256: 1.21x | not improved: ASCII path was slower (see attempts) |
 | 20 | Join | 8: 1.45x, 32: 1.48x | pending |
 | 21 | Replace (String) | 8: 1.43x, 32: 1.41x, 256: 1.24x | pending |
 | 22 | Equals (IgnoreCase) | 8: 1.41x | pending |
-| 23 | ToUpper (NonAscii) | 8: 1.16x, 32: 1.37x, 256: 1.40x | pending |
+| 23 | ToUpper (NonAscii) | 8: 1.16x, 32: 1.37x, 256: 1.40x | tried with items 11-14; buffer path kept, no gain found (see the casing attempts) |
 | 24 | Format | 8: 1.23x +40B, 32: 1.32x +88B, 256: 1.40x +536B | pending |
 | 25 | Replace (IgnoreCase) | 256: 1.34x | pending |
 | 26 | EnumerateRunes | 8: 1.34x, 32: 1.15x | pending |
 | 27 | EncodeToUtf8 | 8: 1.32x | pending |
 | 28 | ToString (Casing) | 8: 1.31x | pending |
-| 29 | ToLowerInvariant (NonAscii) | 8: 1.31x, 32: 1.27x, 256: 1.22x | pending |
+| 29 | ToLowerInvariant (NonAscii) | 8: 1.31x, 32: 1.27x, 256: 1.22x | tried with items 11-14; buffer path kept, no gain found (see the casing attempts) |
 | 30 | Replace | 32: 1.29x, 256: 1.19x | pending |
 | 31 | Normalize | 256: 1.29x | pending |
 | 32 | EncodeToUtf8 (NonAscii) | 32: 1.25x | pending |
@@ -47,13 +47,13 @@ Ratios are Stringlet time / BCL time at the 8 / 32 / 256 character lengths; `+N 
 | 34 | Compare (IgnoreCase) | 8: 1.24x | pending |
 | 35 | LastIndexOf (String) | 32: 1.24x, 256: 1.14x | pending |
 | 36 | PadRight | 8: 1.24x | pending |
-| 37 | ToUpperInvariant (NonAscii) | 8: 1.17x, 256: 1.23x | pending |
+| 37 | ToUpperInvariant (NonAscii) | 8: 1.17x, 256: 1.23x | tried with items 11-14; buffer path kept, no gain found (see the casing attempts) |
 | 38 | EnumerateSplit (String) | 8: 1.23x | pending |
 | 39 | PadLeft | 8: 1.21x | pending |
 | 40 | Concat | 8: 1.20x | pending |
 | 41 | ToUtf8Bytes | 32: 1.16x | pending |
 | 42 | EnumerateLines | 32: 1.15x | pending |
-| 43 | ToLowerOrdinal (NonAscii) | 8: 1.14x | pending |
+| 43 | ToLowerOrdinal (NonAscii) | 8: 1.14x | not improved: ASCII path was slower (see attempts) |
 | 44 | Normalize (NonAscii) | 8: 1.12x +40B, 32: 1.07x +88B, 256: 1.13x +536B | pending |
 
 ## Attempts
@@ -155,7 +155,7 @@ for every input, removing the pooled `Stringlet[]`: 1.35x at 8, 0.89x at 32, 0.9
 0.71x and 0.62x, for the same code. Comparing a quick run with the stored ratio made both attempts look like
 regressions at first; compare against a quick run of the committed code instead (`git stash`, run, `git stash pop`).
 
-### Culture and invariant ToUpper/ToLower (items 11 to 14; the NonAscii variants, items 16, 24, 29, 37)
+### Culture and invariant ToUpper/ToLower (items 11 to 14; the NonAscii variants, items 16, 23, 29, 37)
 
 **Goal:** about 1.5-1.75x at every length for ASCII text. The conversion went through a scratch buffer: convert,
 compare with the source, then copy into a new string. Three passes, plus zeroing a 256-character stack buffer
@@ -179,4 +179,15 @@ scan). A test generator of ASCII text with `I`/`i` now runs against Invariant, e
 4. *The buffer path moved into its own method*, so the ASCII path's frame carries no stack buffer or `finally`:
    unexpectedly made the ASCII path slower (34 ns against 24 at 8 characters, reproduced). Not understood; the
    version kept has both paths in one method.
+
+### ToUpperOrdinal / ToLowerOrdinal (items 17, 19, 43)
+
+**Goal:** 1.5x at 8 characters, 1.25-1.35x at 32 (against `ToUpperInvariant`/`ToLowerInvariant`).
+
+**Tried, not kept:** the ASCII path from the culture casing above, with `Ascii.ToUpper`/`Ascii.ToLower` writing
+straight into the result (`Ascii.IsValid`, then `ContainsAnyInRange`). Worse in almost every case against the
+committed code in the same session: `ToLowerOrdinal` 1.48/1.50/1.33x against 1.33/1.30/0.98x, `ToUpperOrdinal` NonAscii
+at 8: 1.19x against 0.88x. The current scan to the first change followed by `OrdinalCasing.Change` is already cheaper
+than two vectorized passes plus `Ascii`'s conversion. In the same-session baseline the ordinal members are closer to
+string than the stored run says (1.33-1.39x at 8, 0.98-1.16x at 256): the remaining gap is a few ns of fixed cost.
 
