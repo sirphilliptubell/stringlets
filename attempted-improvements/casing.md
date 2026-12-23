@@ -156,3 +156,21 @@ the rest goes through the Latin-1 table (ASCII by bit) up to the first character
 the culture. Two rounds against the committed code at 256: ToLowerInvariant non-ASCII 73.1 and 72.5 ns against 117.3
 and 108.4 (string 85-86); ToUpperInvariant non-ASCII 77.3 and 72.2 against 112.4 and 112.9 (string 84-94). ASCII
 text level.
+
+## Ordinal casing of short text (.NET 8 and .NET 10: 1.3-1.5x at 8 and 32)
+
+**Kept (.NET 10 only):** up to 32 characters (`ShortOrdinalCasing`), `ToUpperOrdinal` and `ToLowerOrdinal` check and
+convert ASCII text four characters at a time, as the short invariant path does; a non-ASCII character goes, with the
+rest, to `OrdinalCasing.Change`. The length check is in the two public methods, marked `AggressiveInlining`. Two rounds
+against the committed code: at 8 16.1-16.6 ns against 24.7-26.1 (string 17-19); at 32 25.5-28.1 against 28.1-29.6;
+non-ASCII at 8 30.5-32.9 against 33.9-38.4, ToUpperOrdinal non-ASCII at 32 42.1-43.5 against 50.7-62.4; 256 level.
+
+**Tried, not kept on .NET 8**, three variants, each two rounds. 8 always gained (19.2-21.1 ns against 27.5-29.8), but
+lengths that never take the new path got slower:
+1. Limit 32, check inside `ChangeCaseOrdinal`: 32 about 2-3 ns slower (35.5-37.7 against 32.8-34.6); .NET 10 at 256
+   about 5 ns slower (fixed by variant 3).
+2. Limit 16, check in the public methods: 32 still about 2.5 ns slower although it no longer takes the path;
+   ToUpperOrdinal at 256 76.0-82.0 against 72.6-74.8.
+3. As 2 with `AggressiveInlining` on the public methods: 32 still 35.4-37.0 against 33.1-33.7; ToUpperOrdinal at 256
+   78.2-82.4 against 71.9-76.0.
+Not understood: the long path's code is unchanged, so it may be layout or the caller's inlining.

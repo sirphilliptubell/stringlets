@@ -145,4 +145,34 @@ public class Net11Tests
         await Assert.That(() => s.LastIndexOf('x', 30, StringComparison.Ordinal)).Throws<ArgumentOutOfRangeException>();
         await Assert.That(default(Stringlet).LastIndexOf('x', 5, StringComparison.Ordinal)).IsEqualTo(-1);
     }
+
+    [Test]
+    public async Task OrdinalCasingOfShortAndLongTextMatchesTheTable()
+    {
+        // Both sides of the short ordinal path (32 characters on .NET 8 and later), with a non-ASCII character (or
+        // none) at each position.
+        string[] others = { "", "\u00E9", "\u00C9", "\u0131", "\u00DF", "\u00FF", "\u0130", "\u01C5", "\uD801\uDC28" };
+        var random = new Random(11);
+        const string ascii = "abcxyzABCXYZ09 @[`{~";
+        for (int length = 1; length <= 40; length++)
+        {
+            for (int round = 0; round < 6; round++)
+            {
+                var chars = new char[length];
+                for (int k = 0; k < length; k++) chars[k] = ascii[random.Next(ascii.Length)];
+                foreach (string other in others)
+                {
+                    string text = new string(chars).Insert(random.Next(length + 1), other);
+                    var view = new Stringlet("<" + text + ">", 1, text.Length);
+                    foreach (bool up in new[] { true, false })
+                    {
+                        var expected = new char[text.Length];
+                        OrdinalCasing.ChangeWithTable(text.AsSpan(), expected, up);
+                        string actual = (up ? view.ToUpperOrdinal() : view.ToLowerOrdinal()).ToString();
+                        await Assert.That(actual).IsEqualTo(new string(expected)).Because($"{text} {(up ? "upper" : "lower")}");
+                    }
+                }
+            }
+        }
+    }
 }

@@ -804,14 +804,6 @@ public readonly partial struct Stringlet
         }
     }
 
-    private const ulong AsciiLanes = 0xFF80_FF80_FF80_FF80;
-    private const ulong LaneHighBits = 0x0080_0080_0080_0080;
-
-    /// <summary>0x20 in each of the four characters of <paramref name="chars"/> (all ASCII) from <paramref name="first"/>
-    /// up to, not including, <paramref name="end"/>: the bit that switches an ASCII letter's case.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static ulong CaseBits(ulong chars, ulong first, ulong end) =>
-        (((chars + LaneHighBits - first) ^ (chars + LaneHighBits - end)) & LaneHighBits) >> 2;
 
     /// <summary>
     /// Converts <paramref name="source"/> into <paramref name="destination"/> while its characters are at most U+00FF,

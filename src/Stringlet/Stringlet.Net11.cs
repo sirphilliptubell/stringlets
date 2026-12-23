@@ -1,5 +1,7 @@
 using System;
 using System.Globalization;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 #if NETCOREAPP3_0_OR_GREATER
 using System.Text;
 #endif
@@ -189,10 +191,20 @@ public readonly partial struct Stringlet
     /// Returns this view converted to uppercase using the simple, length-preserving casing rules of
     /// <see cref="StringComparison.OrdinalIgnoreCase"/>, like <c>string.ToUpperOrdinal()</c> on .NET 11.
     /// </summary>
+#if NET10_0_OR_GREATER
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public Stringlet ToUpperOrdinal() => _length <= ShortOrdinalCasing ? ChangeCaseOrdinalShort(toUpper: true) : ChangeCaseOrdinal(toUpper: true);
+#else
     public Stringlet ToUpperOrdinal() => ChangeCaseOrdinal(toUpper: true);
+#endif
 
     /// <summary>Returns this view converted to lowercase using simple, length-preserving ordinal casing rules, like <c>string.ToLowerOrdinal()</c> on .NET 11.</summary>
+#if NET10_0_OR_GREATER
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public Stringlet ToLowerOrdinal() => _length <= ShortOrdinalCasing ? ChangeCaseOrdinalShort(toUpper: false) : ChangeCaseOrdinal(toUpper: false);
+#else
     public Stringlet ToLowerOrdinal() => ChangeCaseOrdinal(toUpper: false);
+#endif
 
     private Stringlet ChangeCaseOrdinal(bool toUpper)
     {
@@ -214,6 +226,70 @@ public readonly partial struct Stringlet
         });
         return new Stringlet(result);
     }
+
+#if NET8_0_OR_GREATER
+#if NET10_0_OR_GREATER
+    // Up to this length, ordinal casing checks and converts ASCII text four characters at a time in one inline loop,
+    // instead of a scan per character and StringFactory.Create's state. (On .NET 8 the longer lengths got slower.)
+    private const int ShortOrdinalCasing = 32;
+#endif
+
+    private const ulong AsciiLanes = 0xFF80_FF80_FF80_FF80;
+    private const ulong LaneHighBits = 0x0080_0080_0080_0080;
+
+    /// <summary>0x20 in each of the four characters of <paramref name="chars"/> (all ASCII) from <paramref name="first"/>
+    /// up to, not including, <paramref name="end"/>: the bit that switches an ASCII letter's case.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static ulong CaseBits(ulong chars, ulong first, ulong end) =>
+        (((chars + LaneHighBits - first) ^ (chars + LaneHighBits - end)) & LaneHighBits) >> 2;
+
+#if NET10_0_OR_GREATER
+    private Stringlet ChangeCaseOrdinalShort(bool toUpper)
+    {
+        ReadOnlySpan<char> src = AsSpan();
+        int n = src.Length;
+        ref char s = ref MemoryMarshal.GetReference(src);
+        char firstLetter = toUpper ? 'a' : 'A';
+        ulong first = firstLetter * 0x0001_0001_0001_0001UL;
+        ulong end = (firstLetter + 26UL) * 0x0001_0001_0001_0001UL;
+
+        // The first character that changes or is not ASCII.
+        int i = 0;
+        for (; i <= n - 4; i += 4)
+        {
+            ulong chars = Unsafe.ReadUnaligned<ulong>(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref s, i)));
+            if ((chars & AsciiLanes) != 0 || CaseBits(chars, first, end) != 0) break;
+        }
+        for (; i < n; i++)
+        {
+            char c = Unsafe.Add(ref s, i);
+            if (c >= 0x80 || (uint)(c - firstLetter) < 26) break;
+        }
+        if (i == n) return this;
+
+        string result = StringFactory.AllocateForFill(n, out Span<char> destination);
+        ref char d = ref MemoryMarshal.GetReference(destination);
+        src.Slice(0, i).CopyTo(destination);
+        for (; i <= n - 4; i += 4)
+        {
+            ulong chars = Unsafe.ReadUnaligned<ulong>(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref s, i)));
+            if ((chars & AsciiLanes) != 0) break;
+            Unsafe.WriteUnaligned(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref d, i)), chars ^ CaseBits(chars, first, end));
+        }
+        for (; i < n; i++)
+        {
+            char c = Unsafe.Add(ref s, i);
+            if (c >= 0x80)
+            {
+                OrdinalCasing.Change(src.Slice(i), destination.Slice(i), toUpper);
+                break;
+            }
+            Unsafe.Add(ref d, i) = (uint)(c - firstLetter) < 26 ? (char)(c ^ 0x20) : c;
+        }
+        return new Stringlet(result);
+    }
+#endif
+#endif
 
     #endregion
 
