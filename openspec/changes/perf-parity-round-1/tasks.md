@@ -31,9 +31,7 @@
 - [ ] 3.2 `EnumerateSplit` and `EnumerateBetween`: enumerators carry only their mode's fields and return through a
   local; the string `Between` path stops splitting twice (D4)
 - [x] 3.3 `EnumerateRunes`: store the string and bounds, and take `new Rune(c)` for non-surrogates (D4)
-- [ ] 3.4 `ReadLines`: one class that is its own enumerator; `ReadLinesAsync`: hand-written `IAsyncEnumerator` that
-  returns a completed `ValueTask<bool>` when a line is ready (D4); tests for cancellation, disposal and lines spanning
-  blocks stay green
+- 3.4 (moved) `ReadLines`/`ReadLinesAsync` rewrite: now its own change, `rewrite-read-lines`
 - [x] 3.5 `GetLineIndex`/`GetLinePosition`: one `'\r'` check, then `Count('\n')` and `LastIndexOf('\n')` on NET8+ (D3)
 - [ ] 3.6 `GetEnumerator` on .NET 8 and `IsNullOrWhiteSpace`: remove the bounds check in `Current`, and skip spaces with
   `IndexOfAnyExcept(' ')` before the `char.IsWhiteSpace` loop
