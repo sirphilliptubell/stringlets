@@ -273,4 +273,39 @@ public class DelimiterSearchTests
         }
         if (i != all.Count) throw new InvalidOperationException("EnumerateBetween count " + context);
     }, iter: 5000);
+
+    [Test]
+    public async Task ShortAndLongTextFindTheSameDelimiters()
+    {
+        // Lengths on both sides of the short-text search threshold (12 on .NET 10, 16 on .NET 8), with the delimiters
+        // at every position, partly present ("{" without a second "{"), and missing.
+        foreach (string left in new[] { "{{", "<b>" })
+        {
+            string right = left == "{{" ? "}}" : "</b>";
+            for (int length = 1; length <= 24; length++)
+            {
+                for (int at = 0; at < length; at++)
+                {
+                    char[] chars = new char[length];
+                    for (int k = 0; k < length; k++) chars[k] = (char)('a' + k % 3);
+                    string body = new(chars);
+                    foreach (string text in new[]
+                    {
+                        body.Insert(at, left), body.Insert(at, left).Insert(Math.Min(length, at + 1) + left.Length, right),
+                        body.Insert(at, left.Substring(0, 1)), body.Insert(at, left + right.Substring(0, 1)),
+                    })
+                    {
+                        Stringlet view = new Stringlet("<<" + text + ">>", 2, text.Length);
+                        int l = text.IndexOf(left, StringComparison.Ordinal);
+                        int r = l < 0 ? -1 : text.IndexOf(right, l + left.Length, StringComparison.Ordinal);
+                        string expected = r < 0 ? "" : text.Substring(l + left.Length, r - l - left.Length);
+                        await Assert.That(view.Between(left, right).ToString()).IsEqualTo(expected).Because(text);
+                        var listed = new List<string>();
+                        foreach (Stringlet piece in view.EnumerateBetween(left, right)) listed.Add(piece.ToString());
+                        await Assert.That(listed.Count == 0 ? "" : listed[0]).IsEqualTo(expected).Because(text);
+                    }
+                }
+            }
+        }
+    }
 }

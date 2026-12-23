@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace Stringlets;
 
@@ -214,11 +215,11 @@ public readonly partial struct Stringlet
         // Under Ordinal and OrdinalIgnoreCase a match is as long as the delimiter, so two searches give the positions
         // directly, without the intermediate views of two splits (change perf-parity-round-1). A kept delimiter is the
         // source's text.
-        int l = left._length == 0 ? 0 : SliceUnchecked(start).FindOrdinal(left, comparisonType, last: false);
+        int l = left._length == 0 ? 0 : SliceUnchecked(start).FindDelimiter(DelimiterOf(left), comparisonType);
         if (l >= 0)
         {
             int from = start + l + left._length;
-            int r = right._length == 0 ? 0 : SliceUnchecked(from).FindOrdinal(right, comparisonType, last: false);
+            int r = right._length == 0 ? 0 : SliceUnchecked(from).FindDelimiter(DelimiterOf(right), comparisonType);
             if (r >= 0)
             {
                 int innerEnd = from + r;
@@ -238,11 +239,11 @@ public readonly partial struct Stringlet
         // Under Ordinal and OrdinalIgnoreCase a match is as long as the delimiter, so two searches give the positions
         // directly, without the intermediate views of two splits (change perf-parity-round-1). A kept delimiter is the
         // source's text.
-        int l = left._length == 0 ? 0 : SliceUnchecked(start).FindOrdinal(left, comparisonType, last: false);
+        int l = left._length == 0 ? 0 : SliceUnchecked(start).FindDelimiter(DelimiterOf(left), comparisonType);
         if (l >= 0)
         {
             int from = start + l + left._length;
-            int r = right._length == 0 ? 0 : SliceUnchecked(from).FindOrdinal(right, comparisonType, last: false);
+            int r = right._length == 0 ? 0 : SliceUnchecked(from).FindDelimiter(DelimiterOf(right), comparisonType);
             if (r >= 0)
             {
                 int innerEnd = from + r;
@@ -258,6 +259,47 @@ public readonly partial struct Stringlet
         return false;
     }
 #endif
+
+#if NET8_0_OR_GREATER
+    // Below this many characters, a plain loop finds an ordinal delimiter faster than IndexOf's setup. Swept one length
+    // at a time, a two-character delimiter that isn't there (x64, AVX2).
+#if NET10_0_OR_GREATER
+    private const int ShortDelimiterSearch = 12;   // at 11: 7.8 against 8.4 ns; at 12: 9.7 against 8.4 ns
+#else
+    private const int ShortDelimiterSearch = 16;   // at 15: 9.0 against 9.7 ns; at 16: 10.8 against 9.8 ns
+#endif
+
+    /// <summary>The index of a non-empty delimiter in this view, or -1 (Ordinal or OrdinalIgnoreCase).</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private int FindDelimiter(ReadOnlySpan<char> value, StringComparison comparisonType)
+    {
+        ReadOnlySpan<char> text = AsSpan();
+        if (comparisonType != StringComparison.Ordinal) return text.IndexOf(value, comparisonType);
+        return text.Length < ShortDelimiterSearch ? ShortIndexOf(text, value) : text.IndexOf(value);
+    }
+#endif
+
+#if NET8_0_OR_GREATER
+    private static ReadOnlySpan<char> DelimiterOf(in Stringlet delimiter) => delimiter.AsSpan();
+#else
+    private static Stringlet DelimiterOf(Stringlet delimiter) => delimiter;
+
+    private int FindDelimiter(Stringlet value, StringComparison comparisonType) => FindOrdinal(value, comparisonType, last: false);
+#endif
+
+    /// <summary>The first index of <paramref name="value"/> (non-empty) in <paramref name="text"/>, or -1: a plain loop, for short text.</summary>
+    internal static int ShortIndexOf(ReadOnlySpan<char> text, ReadOnlySpan<char> value)
+    {
+        char first = value[0];
+        for (int i = 0; i <= text.Length - value.Length; i++)
+        {
+            if (text[i] != first) continue;
+            int k = 1;
+            while (k < value.Length && text[i + k] == value[k]) k++;
+            if (k == value.Length) return i;
+        }
+        return -1;
+    }
 
     private static void CheckEnumerateDelimiters(Stringlet left, Stringlet right, StringComparison comparisonType)
     {

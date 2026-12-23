@@ -536,3 +536,19 @@ the by-reference searches; why was not found.
 **Still open:** the remaining gap at 8 (.NET 10 string delimiter 1.63x, .NET 8 about 1.55-1.8x). Next from the list:
 a scalar search for short remainders (idea 3, with a threshold), then a smaller enumerator of scalars (idea 4), and,
 for .NET Framework, not re-checking the whole remaining text for ASCII on each ignore-case search (idea 7).
+
+**Kept, idea 3 (short-text search, ADR 0005):** below `ShortDelimiterSearch` characters left (16 on .NET 8, 12 on
+.NET 10; swept one length at a time with a two-character delimiter that isn't there), an ordinal delimiter is found
+with a plain loop instead of `IndexOf`. Not used before .NET 8 (not measured there). The delimiter reaches the search
+as a span: passed as a view (by value, then inlined, then with the loop out of line), .NET 8 was slower at 32 and 256
+(101.7-112.4 against 91.7-96.7 ns; 628.6-1801 against 510-535 ns), and out of line .NET 10 lost part of its gain at 8.
+Final two rounds against the committed code:
+- string delimiter: .NET 8 28.0-29.9 ns at 8 against 49.4-50.3 (0.88x, was 1.53x), 82.6-89.3 at 32 against
+  91.1-94.4, 256 level; .NET 10 15.4-16.1 at 8 against 29.0-29.1 (0.86x, was 1.61x), 32 faster, 256 level.
+- ignoring case, which now also searches the span directly: .NET 8 54.2-55.1 at 8 against 56.8-63.0, 110.8-111.6 at
+  32 against 118.9-127.8, 256 level; .NET 10 level.
+- Between with a string delimiter: .NET 8 17.7-18.2 ns at 8 against 43.8-44.1; .NET 10 6.3-7.0 against 20.0-20.1.
+
+**Still open:** ignoring case at 8 (.NET 8 about 1.6-1.75x, .NET 10 about 1.4x). A short-text loop for it needs the
+ASCII handling the agent described (idea 3's ignore-case form). Ideas 4 (smaller enumerator) and 7 (.NET Framework
+ASCII rescans) not tried yet.
