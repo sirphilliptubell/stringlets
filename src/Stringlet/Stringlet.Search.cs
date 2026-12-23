@@ -451,7 +451,11 @@ public readonly partial struct Stringlet
     /// <summary>Returns the index of the last occurrence of <paramref name="value"/> using <paramref name="comparisonType"/>.</summary>
     public int LastIndexOf(Stringlet value, StringComparison comparisonType) =>
 #if NET6_0_OR_GREATER
-        LastIndexOf(value, _length - 1, _length, comparisonType);
+        // Ordinal, over the whole non-empty view for a non-empty value: the span search itself, without going through
+        // CompareInfo (the empty cases keep string's fix-ups below).
+        comparisonType == StringComparison.Ordinal && value._length != 0 && _length != 0
+            ? AsSpan().LastIndexOf(value.AsSpan())
+            : LastIndexOf(value, _length - 1, _length, comparisonType);
 #else
         TryLastIndexOfInPlace(value, _length - 1, _length, comparisonType, out int result)
             ? result
