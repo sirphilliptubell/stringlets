@@ -158,6 +158,16 @@ internal static class Utf8Core
     /// <summary>Encodes <paramref name="source"/> into a new array of exactly the right size.</summary>
     public static byte[] ToArray(ReadOnlySpan<char> source)
     {
+#if NET8_0_OR_GREATER
+        // ASCII text (most text): one byte per char, narrowed by the Ascii helpers without Encoding's virtual calls
+        // and fallback setup.
+        if (System.Text.Ascii.IsValid(source))
+        {
+            byte[] ascii = NewArray(source.Length);
+            System.Text.Ascii.FromUtf16(source, ascii, out _);
+            return ascii;
+        }
+#endif
         byte[] result = NewArray(GetByteCount(source));
         Encode(source, result);
         return result;

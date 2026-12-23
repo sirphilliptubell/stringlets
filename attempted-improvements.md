@@ -383,3 +383,17 @@ stack buffer. Within noise on .NET 8 and worse on .NET 10.
 - A probe of the public method showed no 256 difference (23.0 against 22.2 ns), so the cause wasn't found.
 - What remains on .NET 8 is a fixed ~4 ns: passing two 16-byte views and building two checked spans, against
   string's two references.
+
+### ToUtf8Bytes (.NET 8: 1.59x at 8, 1.52x at 32)
+
+**Kept (.NET 8+):** ASCII text is checked with `Ascii.IsValid` and narrowed with `Ascii.FromUtf16` into an
+exact-size array, skipping `Encoding`'s virtual calls and fallback setup. Other text keeps
+`Encoding.UTF8.GetByteCount` plus `GetBytes`. Two rounds against the committed code:
+
+| | Committed code | Now |
+|---|---|---|
+| .NET 8 | 1.45-1.51 / 1.54-1.56 / 0.95-1.01x | 0.93-0.95 / 0.90-0.93 / 0.58-0.62x |
+| .NET 10 | 1.34-1.37 / 1.34-1.40 / 0.82-0.94x | 0.78-0.82 / 0.74-0.89 / 0.58-0.62x |
+
+**Tried, not kept:** allocating arrays under 2 KB with `new byte[]` instead of `GC.AllocateUninitializedArray`, which
+falls back to that size anyway. Slightly worse in two rounds on both runtimes.
