@@ -484,3 +484,19 @@ against the committed code: ToLowerInvariant 36.1-39.4 ns at 32 against 44.9-45.
 change plus `string.Create`'s state.
 
 **Not used on .NET 10:** its own conversion is as fast, and the extra check cost about 1 ns at 8.
+
+### Insert (.NET 8: 1.33x at 8, 1.25x at 32)
+
+**Tried, not kept:** allocating the result with `AllocateForFill` and copying the three parts, instead of
+`string.Concat` over three spans. Two rounds: .NET 8 level with the committed code (23.7-24.9 against 23.8-23.9 ns
+at 8); .NET 10 about 1 ns slower at 8 and 32.
+
+### PadLeft / PadRight
+
+**Not tried:** measured level on both runtimes (within 2-5 ns of string at every length).
+
+### EnumerateRunes (.NET 8: 1.27x at 8; .NET 10: 1.34x at 8)
+
+**Tried, not kept:** `AggressiveInlining` on `EnumerateRunes` and the enumerator's constructor, so the view isn't
+copied to pass it. Two rounds were within noise of the committed code on both runtimes (.NET 8 at 8: 13.2-13.3 against
+13.7-14.1 ns; .NET 10: 13.6-14.0 against 13.4-13.5 ns). 32 and 256 are level or faster already.
