@@ -87,4 +87,36 @@ public class ResultMergerTests
             Directory.Delete(dry, recursive: true);
         }
     }
+
+    [Test]
+    public async Task QuickRunsAreReadOnlyAsQuickAndPrintedAgainstTheStoredRatios()
+    {
+        string json = await File.ReadAllTextAsync(Path.Combine(FixtureFolder, "left-report-full.json"));
+        string folder = Path.Combine(Path.GetTempPath(), "stringlet-merge-quick-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        try
+        {
+            await File.WriteAllTextAsync(Path.Combine(folder, "x-report-full.json"), json.Replace(": Reference(", ": Quick(", StringComparison.Ordinal));
+            await Assert.That(() => ResultMerger.Read(folder)).Throws<InvalidOperationException>();
+            MeasuredRun quick = ResultMerger.Read(folder, ResultMerger.QuickJobId);
+            await Assert.That(quick.Cases.Count).IsEqualTo(6);
+            await Assert.That(() => ResultMerger.Read(FixtureFolder, ResultMerger.QuickJobId)).Throws<InvalidOperationException>();
+
+            var stored = new ResultFile { Target = "net10.0" };
+            ResultMerger.Merge(stored, ResultMerger.Read(FixtureFolder), "abc", false, Day, acceptMachine: true);
+            Selection left = Runner.FromGlobs(BenchmarkCatalog.Load(CoverageTests.Paths), ["*.StringletSliceReference.Left_*"]);
+            string[] table = Runner.QuickTable(left, "net10.0", quick, stored).ToArray();
+            await Assert.That(table.Length).IsEqualTo(2 + 3);
+            string row = table.Single(l => l.Contains("Length=256", StringComparison.Ordinal));
+            await Assert.That(row).StartsWith("  Left Length=256");
+            await Assert.That(row.Contains("level", StringComparison.Ordinal) || row.Contains("faster", StringComparison.Ordinal) || row.Contains("flagged", StringComparison.Ordinal)).IsTrue();
+            // The fixture is both the quick run and the stored run here, so the two ratios agree.
+            string[] cells = row.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            await Assert.That(cells[^2]).IsEqualTo(cells[^3]);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
 }

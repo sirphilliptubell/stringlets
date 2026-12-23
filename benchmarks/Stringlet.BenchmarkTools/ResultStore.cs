@@ -74,7 +74,10 @@ internal static class ResultMerger
     /// <summary>The job id <c>ReferenceConfig</c> gives its job; other jobs (Dry, ShortRun) are never stored.</summary>
     public const string ReferenceJobId = "Reference";
 
-    public static MeasuredRun Read(string resultsFolder)
+    /// <summary>The job id of <c>run --quick</c>, whose results are only printed.</summary>
+    public const string QuickJobId = "Quick";
+
+    public static MeasuredRun Read(string resultsFolder, string jobId = ReferenceJobId)
     {
         string[] reports = Directory.Exists(resultsFolder)
             ? Directory.GetFiles(resultsFolder, "*-report-full.json", SearchOption.AllDirectories).Order(StringComparer.Ordinal).ToArray()
@@ -107,8 +110,8 @@ internal static class ResultMerger
                 string display = b["DisplayInfo"]?.GetValue<string>() ?? "";
                 int? length = ParseLength(parameters);
                 string key = BenchmarkPair.CaseKey(cls, method, length);
-                if (!display.Contains(": " + ReferenceJobId + "(", StringComparison.Ordinal) && !display.Contains(": " + ReferenceJobId + " ", StringComparison.Ordinal))
-                    throw new InvalidOperationException($"{key} was measured with a job other than {ReferenceJobId} ({display}); only reference runs are stored.");
+                if (!display.Contains(": " + jobId + "(", StringComparison.Ordinal) && !display.Contains(": " + jobId + " ", StringComparison.Ordinal))
+                    throw new InvalidOperationException($"{key} was measured with a job other than {jobId} ({display}); only {jobId} runs are read here.");
                 JsonNode? stats = b["Statistics"];
                 if (stats is null)
                 {

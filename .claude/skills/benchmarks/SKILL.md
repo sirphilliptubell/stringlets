@@ -15,6 +15,20 @@ description: Keep the Stringlet benchmarks reference (docs/benchmarks-reference.
 - `benchmarks/Stringlet.BenchmarkTools`: the tool. Run it from the repository root as
   `dotnet run --project benchmarks/Stringlet.BenchmarkTools -- <command>`.
 
+## While working on a performance improvement
+
+Work on one improvement at a time, and measure only the benchmarks that bear on it:
+
+1. Measure the pair(s) for that member with `run --quick --filter "*.<Class>.<Member>_*"`, adding `--targets` for only
+   the targets the change affects (for example `--targets net48` for a .NET Framework-only path). A quick run takes
+   about 3–4 s a case instead of about 15–20 s, works on uncommitted code, stores nothing, and prints each case's
+   Stringlet/string ratio next to the stored ratio with a flagged/level/faster verdict. Its estimate line uses the
+   full job's times, so the run is about a fifth of what it says.
+2. Compare ratios, not times, with the stored run. Treat a ratio within about 0.1 of the stored one as unchanged.
+   Report the table to the user. Do not keep a change that a quick run shows as slower without saying so.
+3. Once the user keeps a change and commits it, record it with a full run of the same filter and targets
+   (`run --filter ... --targets ...`, without `--quick`), then follow "After a change" from step 5.
+
 ## After a change to src/Stringlet
 
 1. Run `affected`. It compares the working tree with the oldest commit in the stored results and lists the public
@@ -68,9 +82,11 @@ new results leaves its cells as "—" (not yet measured), which is fine for CI.
 ## Commands
 
 - `affected [--base <ref>]`: list the members and benchmarks a change reaches.
-- `run (--affected | --all | --filter <glob>...) [--targets net48,net8.0,net10.0] [--allow-dirty] [--dry] [--accept-machine]`:
+- `run (--affected | --all | --filter <glob>...) [--targets net48,net8.0,net10.0] [--allow-dirty] [--dry | --quick] [--accept-machine]`:
   - `--all` takes about 8 h 20 min (about 15 s per case; see the table in `docs/benchmarks.md`).
   - `--dry` uses BenchmarkDotNet's Dry job to check that the benchmarks run, and stores nothing.
+  - `--quick` runs a short job (one warmup, five 100 ms iterations), prints Stringlet/string ratios next to the stored
+    ones, and stores nothing. It runs on uncommitted code. Not with `--dry`.
   - `--accept-machine` replaces the recorded machine. Only use it when the user has moved the benchmarks to a new machine
     on purpose; results from two machines must not share a table.
 - `merge <folder> --target <tfm>`, `render`, `check [--no-stale]`: the steps `run` does after measuring. `check` also

@@ -13,8 +13,10 @@ internal static class Program
           affected [--base <ref>]          list the members and benchmarks a change since <ref> reaches
                                            (default: the oldest commit among stored results)
           run (--affected [--base <ref>] | --all | --filter <glob>...)
-              [--targets net48,net8.0,net10.0] [--allow-dirty] [--dry] [--accept-machine]
-                                           run them per target, one at a time, then merge, render and check
+              [--targets net48,net8.0,net10.0] [--allow-dirty] [--dry | --quick] [--accept-machine]
+                                           run them per target, one at a time, then merge, render and check;
+                                           --quick: short job, prints Stringlet/string ratios next to the stored
+                                           ones and stores nothing, so it runs on uncommitted code too
           merge <results-folder> --target <tfm> [--accept-machine]
                                            fold BenchmarkDotNet *-report-full.json output into benchmarks/results,
                                            and the run times in its log into run-times.json
@@ -126,7 +128,8 @@ internal static class Commands
         }
         else throw new ArgumentException("run needs --all, --affected or --filter <glob>...");
         var options = new RunOptions(selection, filters, Targets.Parse(Program.Option(args, "--targets")),
-            args.Contains("--allow-dirty"), args.Contains("--dry"), args.Contains("--accept-machine"));
+            args.Contains("--allow-dirty"), args.Contains("--dry"), args.Contains("--accept-machine"), args.Contains("--quick"));
+        if (options.Dry && options.Quick) throw new ArgumentException("run takes --dry or --quick, not both.");
         return Runner.Run(paths, options, output);
     }
 
