@@ -633,3 +633,17 @@ Two rounds against the committed code:
 
 **Still open:** 8 stays about 2x string (one allocation and the `IEnumerable` interface calls against a plain
 `ReadLine` loop over a `StringReader` that returns its own string); .NET Framework 1.5-2.2x at every length.
+
+### ReplaceLineEndings at 32 (.NET 10: 1.19-1.31x)
+
+The 32-character text has four line endings, two of them already `\r\n`; with `Environment.NewLine` ("\r\n") only the
+two lone `\n` are replaced.
+
+**Kept:** a replacement of one or two characters (`Environment.NewLine`, "\n", "|"...) is written with direct stores
+instead of a `CopyTo` call per line ending. A noisy session (string's own time at 32 on .NET 10 spread 70-80 ns), but
+both rounds moved the same way: .NET 10 at 32 82.8 and 93.6 ns against 92.1 and 96.8 (1.13-1.17x string, was
+1.25-1.31x), at 256 379 and 415 against 467 and 494; .NET 8 at 32 114.8 and 116.9 against 124.5 and 132.5. 8 unchanged
+(no line ending there).
+
+**Still open:** .NET 10 at 32 about 1.15x; .NET 8 at 8 1.3-1.4x (no line ending, so only the first search: 21 ns against
+16).

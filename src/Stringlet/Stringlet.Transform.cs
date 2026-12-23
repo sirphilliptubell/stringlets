@@ -568,7 +568,20 @@ public readonly partial struct Stringlet
                 int count = found[i] - src;
                 text.Slice(src, count).CopyTo(dest.Slice(dst));
                 dst += count;
-                replacement.CopyTo(dest.Slice(dst));
+                // The usual replacements (Environment.NewLine) are one or two characters: write those directly.
+                if (replacement.Length == 2)
+                {
+                    dest[dst] = replacement[0];
+                    dest[dst + 1] = replacement[1];
+                }
+                else if (replacement.Length == 1)
+                {
+                    dest[dst] = replacement[0];
+                }
+                else
+                {
+                    replacement.CopyTo(dest.Slice(dst));
+                }
                 dst += replacement.Length;
                 src = found[i] + found[i + 1];
             }
