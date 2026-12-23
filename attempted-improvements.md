@@ -366,3 +366,20 @@ returned unchanged, and anything else takes the scratch-buffer path. The previou
 
 **Tried, not kept:** moving the scratch-buffer path into a method of its own, so the ASCII path doesn't set up the
 stack buffer. Within noise on .NET 8 and worse on .NET 10.
+
+### CompareOrdinal (.NET 8: 1.91x at 8, 1.83x at 32)
+
+**Kept on .NET 10:** up to 32 common characters, compare four characters at a time as one 64-bit value (as
+`string.CompareOrdinal`'s own helper does) instead of `SequenceCompareTo`.
+- Single-step sweep, 4-at-a-time against span: it wins at every length up to 32 on .NET 10 (at 32: 6.6 against
+  10.0 ns), and the span compare wins from 33.
+- Quick run against the committed code: 0.72/0.82/0.76x (was 1.02/0.93/0.77x).
+
+**Not kept on .NET 8:**
+- In the probe it matched string's helper up to 32 (at 8: 5.8 ns against span's 8.6). In BenchmarkDotNet, 8 went
+  from 1.67-1.81x to 1.15x.
+- But 256, which never takes the new path, went from 20-21 ns to 24.5-25.8 ns in four runs out of four.
+- Marking the short path `NoInlining` lost the gain at 8 (1.42x) and left 256 at 25 ns.
+- A probe of the public method showed no 256 difference (23.0 against 22.2 ns), so the cause wasn't found.
+- What remains on .NET 8 is a fixed ~4 ns: passing two 16-byte views and building two checked spans, against
+  string's two references.

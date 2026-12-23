@@ -374,7 +374,46 @@ public readonly partial struct Stringlet
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static int CompareOrdinalCore(ReadOnlySpan<char> a, ReadOnlySpan<char> b) => a.SequenceCompareTo(b);
+    private static int CompareOrdinalCore(ReadOnlySpan<char> a, ReadOnlySpan<char> b)
+    {
+#if NET10_0_OR_GREATER
+        // Up to 32 common characters, comparing four at a time as one 64-bit value beats SequenceCompareTo's vector
+        // setup (as string.CompareOrdinal's own helper does). A single-step sweep puts the crossover at 32-33: at 32,
+        // 6.6 against 10.0 ns. (On .NET 8 the same path made the 256-character comparison slower, so it is not used.)
+        if (BitConverter.IsLittleEndian && Math.Min(a.Length, b.Length) <= ShortCompareLimit) return CompareOrdinalShort(a, b);
+#endif
+        return a.SequenceCompareTo(b);
+    }
+
+#if NET10_0_OR_GREATER
+    private const int ShortCompareLimit = 32;
+
+    /// <summary>Ordinal comparison of spans with at most <see cref="ShortCompareLimit"/> common characters (little-endian).</summary>
+    private static int CompareOrdinalShort(ReadOnlySpan<char> a, ReadOnlySpan<char> b)
+    {
+        int common = Math.Min(a.Length, b.Length);
+        ref char ra = ref System.Runtime.InteropServices.MemoryMarshal.GetReference(a);
+        ref char rb = ref System.Runtime.InteropServices.MemoryMarshal.GetReference(b);
+        int i = 0;
+        // Reads stay within the first `common` characters of each span.
+        for (; i <= common - 4; i += 4)
+        {
+            ulong x = Unsafe.ReadUnaligned<ulong>(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref ra, i)));
+            ulong y = Unsafe.ReadUnaligned<ulong>(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref rb, i)));
+            if (x != y)
+            {
+                i += System.Numerics.BitOperations.TrailingZeroCount(x ^ y) >> 4; // first differing char, little-endian
+                return Unsafe.Add(ref ra, i) - Unsafe.Add(ref rb, i);
+            }
+        }
+        for (; i < common; i++)
+        {
+            int d = Unsafe.Add(ref ra, i) - Unsafe.Add(ref rb, i);
+            if (d != 0) return d;
+        }
+        return a.Length - b.Length;
+    }
+#endif
 
     #endregion
 

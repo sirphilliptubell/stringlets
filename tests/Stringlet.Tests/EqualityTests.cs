@@ -115,6 +115,21 @@ public class EqualityTests
     }
 
     [Test]
+    public void CompareOrdinalFindsTheFirstDifferenceAnywhere() =>
+        // Equal text up to 40 characters with one character changed (or a different length): differences at every
+        // position of the four-at-a-time short path and past it, including characters above 0x7FFF.
+        Gen.Select(Gen.String[Gen.Char["ab\u00E9\u7FFF\u8000\uFFFF"], 0, 40], Gen.Int[0, 40], Gen.Char["ab\u00E9\u7FFF\u8000\uFFFF"], Gen.Int[-2, 2]).Sample((text, at, c, lengthDelta) =>
+        {
+            string other = at < text.Length ? text.Substring(0, at) + c + text.Substring(at + 1) : text;
+            if (lengthDelta < 0) other = other.Substring(0, Math.Max(0, other.Length + lengthDelta));
+            else if (lengthDelta > 0) other += new string('a', lengthDelta);
+            var x = new Stringlet("<" + text + ">", 1, text.Length);
+            var y = new Stringlet("[" + other + "]", 1, other.Length);
+            Diff.Same(() => Math.Sign(string.CompareOrdinal(text, other)), () => Math.Sign(Stringlet.CompareOrdinal(x, y)),
+                      () => $"CompareOrdinal({Slice.Escape(text)}, {Slice.Escape(other)})");
+        }, iter: 5000);
+
+    [Test]
     public async Task CompareMatchesString()
     {
         Gen.Select(Inputs.Slice, Inputs.Slice, Inputs.Comparison).Sample(t =>
