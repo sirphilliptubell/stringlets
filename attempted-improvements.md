@@ -662,3 +662,18 @@ and 19.3 ns against 21.3 and 21.2 (1.25-1.29x string, was 1.43x); net48 at 8 60.
 78-83), with or without `AggressiveInlining` on the private method, so .NET 10 keeps the old code.
 
 **Still open:** .NET 8 at 8 about 1.25x (no line ending: one search); .NET Framework 1.6-1.7x at 32 and 256.
+
+### Invariant casing of non-ASCII text (.NET 8: 1.5-1.7x at every length)
+
+The benchmark's non-ASCII text is ASCII ending in one `é`. A probe on .NET 8 (Stopwatch, 5 M calls) at 256: string
+`ToLowerInvariant` 93 ns; `Ascii.ToLower` over the whole text, stopping at the `é`, 45 ns; the culture's span
+conversion of the whole text 66 ns; the culture's conversion of the one leftover character 27 ns. So the kept
+"ASCII run first, then the rest by the culture" pays more than the culture's own pass when the text is not all ASCII.
+
+**Tried, not kept:** `Ascii.IsValid` first, the ASCII pass only for all-ASCII text and the culture for the whole of any
+other. All-ASCII text got slower (8: 34.7-35.5 ns against 28.2-28.8; ToLowerInvariant at 256 88.9-113.6 against
+76.1-77.8), and non-ASCII improved only partly and unevenly (ToLowerInvariant at 256 114.0 and 126.8 against 120.7 and
+132.7).
+
+**Next:** skip the ASCII pass when it stopped early only after a short run, or find what makes `Ascii.ToLower` slow on
+text it can't finish.
