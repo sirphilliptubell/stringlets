@@ -180,17 +180,23 @@ public readonly struct RegexSplitEnumerable : IEnumerable<Stringlet>
         // Collect into a pooled array and copy out the exact result: no List and no growth arrays left behind
         // (change perf-parity-round-1). On .NET 7+ one EnumerateMatches pass finds every match, which yields the same
         // matches as the enumerator's restart-per-match search.
+#if NET7_0_OR_GREATER
+        Stringlet source = _source.IsNull ? Stringlet.Empty : _source;
+        ReadOnlySpan<char> input = source.AsSpan();
+        Regex.ValueMatchEnumerator matches = _regex.EnumerateMatches(input);
+        // No match, or room for one piece only: the whole view, without renting the pooled array.
+        if (_count == 1 || !matches.MoveNext()) return [source];
+#endif
         Stringlet[] buffer = System.Buffers.ArrayPool<Stringlet>.Shared.Rent(16);
         int n = 0;
         try
         {
 #if NET7_0_OR_GREATER
-            Stringlet source = _source.IsNull ? Stringlet.Empty : _source;
-            ReadOnlySpan<char> input = source.AsSpan();
             bool rightToLeft = _regex.RightToLeft;
             int position = rightToLeft ? input.Length : 0;
-            foreach (ValueMatch match in _regex.EnumerateMatches(input))
+            do
             {
+                ValueMatch match = matches.Current;
                 if (_count != 0 && n >= _count - 1) break;
                 if (rightToLeft)
                 {
@@ -204,6 +210,7 @@ public readonly struct RegexSplitEnumerable : IEnumerable<Stringlet>
                     position = match.Index + match.Length;
                 }
             }
+            while (matches.MoveNext());
             Add(ref buffer, ref n, rightToLeft ? source.SliceUnchecked(0, position) : source.SliceUnchecked(position, input.Length - position));
 #else
             foreach (Stringlet piece in this) Add(ref buffer, ref n, piece);

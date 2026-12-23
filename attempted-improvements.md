@@ -18,14 +18,14 @@ Ratios are Stringlet time / BCL time at the 8 / 32 / 256 character lengths; `+N 
 | 5 | ReadLines | 8: 2.88x +80B | kept earlier tonight: StringReader read without copying (3.20x at 8, 0.80x at 256) |
 | 6 | ReplaceLineEndings | 8: 2.67x, 32: 1.36x, 256: 1.29x | kept: 8: 1.05x (was 2.67x), 256: 0.97x (was 1.29x); 32 still 1.34x (see attempts) |
 | 7 | Split (String) | 8: 2.44x +8B | kept: 8: 1.05x (was 2.44x), same change |
-| 8 | EnumerateBetween (String) | 8: 1.81x | pending |
+| 8 | EnumerateBetween (String) | 8: 1.81x | not improved: fixed ~20 ns in MoveNext not found yet (see attempts) |
 | 9 | ReadLinesAsync | 8: 1.81x +24B | kept earlier tonight: hand-written async enumerator + StringReader path (1.81x at 8, 0.68x at 256) |
-| 10 | Split (Regex) | 8: 1.77x | pending |
+| 10 | Split (Regex) | 8: 1.77x | kept: 8: 0.82x (was 1.84x in the same quick run), 32 and 256 unchanged |
 | 11 | ToUpper | 8: 1.75x, 32: 1.58x, 256: 1.48x | pending |
 | 12 | ToUpperInvariant | 8: 1.72x, 32: 1.56x, 256: 1.44x | pending |
 | 13 | ToLowerInvariant | 8: 1.71x, 32: 1.63x, 256: 1.39x | pending |
 | 14 | ToLower | 8: 1.69x, 32: 1.50x, 256: 1.35x | pending |
-| 15 | EnumerateBetween (IgnoreCase) | 8: 1.60x | pending |
+| 15 | EnumerateBetween (IgnoreCase) | 8: 1.60x | not improved: same cause as item 8 (see attempts) |
 | 16 | ToLower (NonAscii) | 256: 1.50x | pending |
 | 17 | ToLowerOrdinal | 8: 1.50x, 32: 1.35x | pending |
 | 18 | EnumerateSplit | 8: 1.49x | pending |
@@ -103,4 +103,55 @@ is only the "nothing to replace" check.
 
 **Still open:** 32 characters at 1.34x (94 ns against 70). The text is exactly one 256-bit vector with four line
 endings, two of them `\r\n` that are skipped. Not yet measured piece by piece.
+
+### EnumerateBetween with string delimiters (items 8 and 15)
+
+**Goal:** `EnumerateBetween("{{", "}}")` 1.81x and the OrdinalIgnoreCase form 1.60x at 8 characters; the `char` form
+is level. The 8-character input (`"{{ddnegs"`) has a left delimiter and no right one, so both sides do two searches.
+
+**Measured with a probe** (net10.0, 50 M calls of a `NoInlining` method each, Stopwatch; absolute numbers include
+~2 ns of loop and delegate overhead):
+
+| Case | Time |
+|---|---|
+| `foreach` over `EnumerateBetween('[', ']')` on `"[ddnegsn"` | 21 ns |
+| `foreach` over `EnumerateBetween("{{", "}}")` on `"{{ddnegs"` | 44 ns |
+| one `MoveNext` on that enumerator | 44 ns |
+| constructing the enumerable and calling `GetEnumerator` | 3 ns |
+| `TryBetween("{{", "}}")`, the same two searches | 20 ns |
+| the two span `IndexOf` calls alone (literal or field needles) | 20 ns |
+| no left delimiter: `MoveNext` / `TryBetween` / one `IndexOf` | 33 / 14 / 11 ns |
+
+So `MoveNext` with string delimiters has a fixed ~20 ns that `TryBetween` doesn't, and it is not in the searches. The
+JIT output for the string path (`TryBetweenFrom` inlined into its caller) is tight: two `SpanHelpers.IndexOf` calls
+and one checked write barrier for the result.
+
+**Tried, not kept:**
+1. Searching through spans directly (`AsSpan().Slice(start).IndexOf(...)`) instead of `SliceUnchecked(start)
+   .FindOrdinal(...)`: quick run 31.9 ns against 33.8 at 8, within noise.
+2. Moving each delimiter kind's search into its own method (`NextChars`, `NextStrings`), so `MoveNext` does not
+   inline both: no change with only the string path out of line. With both out of line, the string path went from 43
+   to 40 ns, but the `char` path went from 21 to 24 ns.
+
+**Still open:** where the fixed 20 ns goes. Unexamined so far: the code of `MoveNext` itself (480 bytes at Tier1), and
+whether the 80-byte `BetweenEnumerator`, which carries three object references (source, left, right) and so takes
+checked write barriers when copied, costs more than it looks. A next step would be a smaller enumerator for string
+delimiters, holding only the source, the two delimiters and the position.
+
+### Split(Regex) (item 10)
+
+**Goal:** 1.77x at 8 characters. The input has no match, so the cost was renting a 16-element pooled array (and
+clearing it on return) to hold one piece.
+
+**Kept:** `ToArray` takes the first match before renting anything, and returns the whole view as a one-element array
+when there is none, or when `count` is 1. Quick run: 8 characters 0.82x (the committed code read 1.84x in the same
+session), 32 and 256 unchanged.
+
+**Tried, not kept:** the pieces' bounds on the stack (`IntBuffer`, 16 pieces before it rents) and an exact-size array
+for every input, removing the pooled `Stringlet[]`: 1.35x at 8, 0.89x at 32, 0.91x at 256, against 1.84x / 0.90x /
+0.86x for the committed code. The early return does better at 8 and is simpler.
+
+**Measuring note:** on this pair, quick runs read 32 and 256 characters at about 0.9x where the stored full run says
+0.71x and 0.62x, for the same code. Comparing a quick run with the stored ratio made both attempts look like
+regressions at first; compare against a quick run of the committed code instead (`git stash`, run, `git stash pop`).
 
