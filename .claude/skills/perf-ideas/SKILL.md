@@ -49,6 +49,15 @@ repository, at `D:\Projects\stringlet`, to check details). End the prompt with t
   does). Unchecked reads (`Unsafe.Add`, `MemoryMarshal.GetReference` plus offsets, pointers) are allowed only over a
   range that was checked against that same string reference, after it was copied into a local. A torn view may give
   a wrong answer or an exception, but never memory corruption or a read past the string.
+- **Loop unrolling is worth considering** for the plain loops we run on short inputs, below a size threshold (for
+  example the separator scan in `Stringlet.Split.cs`, the short line-index count in `Stringlet.Navigation.cs`). The
+  .NET JIT doesn't unroll ordinary loops itself. Reading several characters at once (as `CompareOrdinalShort` in
+  `Stringlet.Equality.cs` reads four as a `ulong`) is a related option. The costs to weigh: an unrolled method is
+  bigger, and a method past the JIT's inlining budget stops being inlined, which can cost more than the unrolling
+  saves (a struct copy or call per use); it can also push its caller past the budget. It needs a tail loop for the
+  remainder, which is one more path for tests to cover on both sides. Long inputs gain nothing: they go through BCL
+  methods (`IndexOf`, `SequenceEqual`, copies) that are already vectorized and unrolled. Say for each unrolling idea
+  whether the method is inlined today, and how its size would change.
 - **Public behavior and API stay as they are.** Results must match the BCL member exactly, cultures included.
 - **Measuring:** quick benchmark runs on one machine (x64, AVX2, Windows). Noise is about ±1–2 ns at 8 characters,
   so a gain under about 1 ns at 8 can't be shown.
