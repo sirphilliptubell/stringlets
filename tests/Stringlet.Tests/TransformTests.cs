@@ -262,4 +262,20 @@ public class TransformTests
             }
         }
     }
+
+    [Test]
+    public async Task InvariantCasingOfLatin1CharactersMatchesString()
+    {
+        // Each of U+0080..U+00FF alone, among ASCII, and next to a character past Latin-1, in both directions.
+        for (int c = 0x80; c <= 0xFF; c++)
+        {
+            string one = ((char)c).ToString();
+            foreach (string text in new[] { one, "ab" + one + "CD", "AB" + one + "cd", "xyz" + one, one + "\u0101Q", "123" + one + "4" })
+            {
+                var view = new Stringlet("<" + text + ">", 1, text.Length);
+                await Assert.That(view.ToUpperInvariant().ToString()).IsEqualTo(text.ToUpperInvariant()).Because($"U+{c:X4} in {text}");
+                await Assert.That(view.ToLowerInvariant().ToString()).IsEqualTo(text.ToLowerInvariant()).Because($"U+{c:X4} in {text}");
+            }
+        }
+    }
 }

@@ -782,6 +782,27 @@ public readonly partial struct Stringlet
     // inline loop, instead of a search call, string.Create's state and the Ascii conversion's entry.
     private const int ShortInvariantCasing = 32;
 
+    /// <summary>
+    /// The invariant culture's upper and lower case of U+0080 to U+00FF, taken from the runtime's own conversion once, so
+    /// they follow its globalization mode (ICU, NLS or invariant). Invariant casing maps each of these characters alone,
+    /// whatever surrounds it.
+    /// </summary>
+    private static class LatinInvariantCasing
+    {
+        public static readonly char[] Upper = Create(toUpper: true);
+        public static readonly char[] Lower = Create(toUpper: false);
+
+        private static char[] Create(bool toUpper)
+        {
+            var source = new char[0x80];
+            for (int k = 0; k < source.Length; k++) source[k] = (char)(0x80 + k);
+            var cased = new char[0x80];
+            if (toUpper) source.AsSpan().ToUpperInvariant(cased);
+            else source.AsSpan().ToLowerInvariant(cased);
+            return cased;
+        }
+    }
+
     private const ulong AsciiLanes = 0xFF80_FF80_FF80_FF80;
     private const ulong LaneHighBits = 0x0080_0080_0080_0080;
 
@@ -800,19 +821,30 @@ public readonly partial struct Stringlet
         ulong first = firstLetter * 0x0001_0001_0001_0001UL;
         ulong end = (firstLetter + 26UL) * 0x0001_0001_0001_0001UL;
 
-        // Find whether anything changes; any non-ASCII character goes to the general path.
+        // Find whether anything changes. Latin-1 characters are looked up; any later character goes to the general path.
+        char[] latin = toUpper ? LatinInvariantCasing.Upper : LatinInvariantCasing.Lower;
         int i = 0;
         for (; i <= n - 4; i += 4)
         {
             ulong chars = Unsafe.ReadUnaligned<ulong>(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref s, i)));
-            if ((chars & AsciiLanes) != 0) return ChangeCase(CultureInfo.InvariantCulture, toUpper);
+            if ((chars & AsciiLanes) != 0) break;
             if (CaseBits(chars, first, end) != 0) goto Convert;
         }
         for (; i < n; i++)
         {
             char c = Unsafe.Add(ref s, i);
-            if (c >= 0x80) return ChangeCase(CultureInfo.InvariantCulture, toUpper);
-            if ((uint)(c - firstLetter) < 26) goto Convert;
+            if (c < 0x80)
+            {
+                if ((uint)(c - firstLetter) < 26) goto Convert;
+            }
+            else if (c <= 0xFF)
+            {
+                if (latin[c - 0x80] != c) goto Convert;
+            }
+            else
+            {
+                return ChangeCase(CultureInfo.InvariantCulture, toUpper);
+            }
         }
         return this;
 
@@ -829,7 +861,12 @@ public readonly partial struct Stringlet
         for (; j < n; j++)
         {
             char c = Unsafe.Add(ref s, j);
-            if (c >= 0x80)
+            if (c >= 0x80 && c <= 0xFF)
+            {
+                Unsafe.Add(ref d, j) = latin[c - 0x80];
+                continue;
+            }
+            if (c > 0xFF)
             {
                 // The rest, from the first non-ASCII character, by the culture, as the general path does.
                 if (toUpper) src.Slice(j).ToUpper(destination.Slice(j), CultureInfo.InvariantCulture);
