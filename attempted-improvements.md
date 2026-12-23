@@ -593,3 +593,12 @@ first version stays.
 overloads (measured before only on .NET 10), a 2-3 separator collector without `IndexOfAny` calls, passing scalars
 instead of views into `Whole`/`Build` on .NET 8, a short path without `PositionBuffer` and `try/finally`, and a scalar
 pass on .NET Framework.
+
+### Split(string): no-separator check (.NET 8: 1.5-1.6x at 8)
+
+The 8-character input is the same `"ddnegsni"`, without ", ", so the same idea as Split(char[]) applies.
+
+**Kept:** below 16 characters, with the default options, `Split(Stringlet)` (which a string argument binds to)
+searches once for the separator and returns the view as the only piece when it does not occur. .NET 8 and later. Two
+rounds against the committed code at 8: .NET 8 23.8-24.4 ns against 41.1-44.3 (0.87-0.93x string, was 1.5-1.6x);
+.NET 10 19.7-19.8 against 33.0-35.2. 32 and 256 level.

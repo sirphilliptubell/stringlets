@@ -172,4 +172,22 @@ public class SplitTests
             }
         }
     }
+
+    [Test]
+    public async Task ShortTextWithAStringSeparatorSplitsLikeString()
+    {
+        // Both sides of the no-separator check (16 characters on .NET 8 and later), with no separator, a partial one,
+        // one inside, and one at either end.
+        for (int length = 1; length <= 24; length++)
+        {
+            string plain = new string('x', length);
+            foreach (string text in new[] { plain, ", " + plain, plain + ",", plain.Substring(1) + ", ", plain.Insert(length / 2, ", ") })
+            {
+                var view = new Stringlet("<" + text + ">", 1, text.Length);
+                string[] expected = text.Split(new[] { ", " }, StringSplitOptions.None);
+                Stringlet[] actual = view.Split(", ");
+                await Assert.That(Array.ConvertAll(actual, p => p.ToString())).IsEquivalentTo(expected).Because(text);
+            }
+        }
+    }
 }

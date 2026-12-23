@@ -73,8 +73,30 @@ public readonly partial struct Stringlet
     /// <summary>Splits at each occurrence of <paramref name="separator"/> (ordinal). A null or empty separator yields the whole view.</summary>
     // A string argument converts to both Stringlet and ReadOnlySpan<char> (C# 14); bind it as System.String would.
     [OverloadResolutionPriority(1)]
-    public Stringlet[] Split(Stringlet separator, StringSplitOptions options = StringSplitOptions.None) =>
-        ToArray(EnumerateSplit(separator, int.MaxValue, options));
+    public Stringlet[] Split(Stringlet separator, StringSplitOptions options = StringSplitOptions.None)
+    {
+#if NET8_0_OR_GREATER
+        if (options == StringSplitOptions.None) return SplitString(separator);
+#endif
+        return ToArray(EnumerateSplit(separator, int.MaxValue, options));
+    }
+
+#if NET8_0_OR_GREATER
+    // Below this length, Split(Stringlet) first checks whether the separator occurs at all: text without it is
+    // returned as one piece without building the enumerable and running the array builder.
+    private const int StringNoSeparatorCheck = 16;
+
+    private Stringlet[] SplitString(Stringlet separator)
+    {
+        Stringlet self = this; // one copy: the searched text and the returned piece are the same view, even if torn
+        if (self._length != 0 && self._length < StringNoSeparatorCheck && separator._length != 0
+            && self.AsSpan().IndexOf(separator.AsSpan()) < 0)
+        {
+            return [self];
+        }
+        return ToArray(EnumerateSplit(separator, int.MaxValue, StringSplitOptions.None));
+    }
+#endif
 
     /// <summary>Splits at each occurrence of <paramref name="separator"/> into at most <paramref name="count"/> pieces.</summary>
     // A string argument converts to both Stringlet and ReadOnlySpan<char> (C# 14); bind it as System.String would.
