@@ -4,6 +4,10 @@ using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
+#if NET8_0_OR_GREATER
+using System.Numerics;
+using System.Runtime.Intrinsics;
+#endif
 
 namespace Stringlets;
 
@@ -469,27 +473,39 @@ public readonly partial struct Stringlet
     {
         if (replacementText._value is null) ThrowHelper.ThrowArgumentNull(nameof(replacementText));
         ReadOnlySpan<char> replacement = replacementText.AsSpan();
-        ReadOnlySpan<char> text = AsSpan();
+        int first = IndexOfNewlineChar(AsSpan(), new NewlineReplacement(replacement), out int stride);
+        // The writing is a separate method: its stack buffer and finally block make a costly frame, which text with
+        // nothing to replace (the usual case) should not pay for.
+        return first < 0 ? this : ReplaceLineEndingsFrom(first, stride, replacement);
+    }
 
-        int first = IndexOfNewlineChar(text, replacement, out int stride);
-        if (first < 0) return this;
+    private Stringlet ReplaceLineEndingsFrom(int first, int stride, ReadOnlySpan<char> replacement)
+    {
+        ReadOnlySpan<char> text = AsSpan();
+        var kind = new NewlineReplacement(replacement);
 
         // Find every line ending first, then write the result once (change perf-parity-round-1).
         var breaks = new IntBuffer(stackalloc int[32]); // pairs: index of a line ending, its length
         try
         {
-            long newLength = _length;
+            long newLength = _length + replacement.Length - stride;
+            breaks.Add(first);
+            breaks.Add(stride);
+#if NET8_0_OR_GREATER
+            CollectLineEndings(text, first + stride, kind, replacement.Length, ref breaks, ref newLength);
+#else
             int at = first;
             while (true)
             {
-                breaks.Add(at);
-                breaks.Add(stride);
-                newLength += replacement.Length - stride;
-                int next = IndexOfNewlineChar(text.Slice(at + stride), replacement, out int nextStride);
+                int next = IndexOfNewlineChar(text.Slice(at + stride), kind, out int nextStride);
                 if (next < 0) break;
                 at += stride + next;
                 stride = nextStride;
+                breaks.Add(at);
+                breaks.Add(stride);
+                newLength += replacement.Length - stride;
             }
+#endif
             if (newLength > int.MaxValue) ThrowHelper.ThrowOutOfMemory();
             if (newLength == 0) return new Stringlet(string.Empty);
 
@@ -514,18 +530,114 @@ public readonly partial struct Stringlet
         }
     }
 
-    /// <summary>Returns the index of the first newline sequence that is not already <paramref name="replacementText"/>.</summary>
-    private static int IndexOfNewlineChar(ReadOnlySpan<char> text, ReadOnlySpan<char> replacementText, out int stride)
+#if NET8_0_OR_GREATER
+    /// <summary>
+    /// Adds every line ending from <paramref name="from"/> on that the replacement changes to <paramref name="breaks"/>
+    /// (pairs: index, length), in one vectorized pass: each candidate is taken from a comparison bitmask, so short lines
+    /// cost no search call each.
+    /// </summary>
+    private static void CollectLineEndings(ReadOnlySpan<char> text, int from, NewlineReplacement kind, int replacementLength, ref IntBuffer breaks, ref long newLength)
+    {
+        int i = from, next = from; // next: the first index not inside an ending already handled (the \n of a \r\n)
+        ref ushort source = ref Unsafe.As<char, ushort>(ref MemoryMarshal.GetReference(text));
+        if (Vector256.IsHardwareAccelerated)
+        {
+            for (; i <= text.Length - Vector256<ushort>.Count; i += Vector256<ushort>.Count)
+            {
+                Vector256<ushort> chars = Vector256.LoadUnsafe(ref source, (nuint)i);
+                // \n \f \r, NEL, and LS/PS (0x2028 and 0x2029 differ in their lowest bit only).
+                Vector256<ushort> hits = Vector256.Equals(chars, Vector256.Create((ushort)'\n'))
+                    | Vector256.Equals(chars, Vector256.Create((ushort)'\f'))
+                    | Vector256.Equals(chars, Vector256.Create((ushort)'\r'))
+                    | Vector256.Equals(chars, Vector256.Create((ushort)0x85))
+                    | Vector256.Equals(chars & Vector256.Create(unchecked((ushort)~1)), Vector256.Create((ushort)0x2028));
+                uint mask = hits.ExtractMostSignificantBits();
+                while (mask != 0)
+                {
+                    AddLineEnding(text, i + BitOperations.TrailingZeroCount(mask), kind, replacementLength, ref next, ref breaks, ref newLength);
+                    mask &= mask - 1;
+                }
+            }
+        }
+        else if (Vector128.IsHardwareAccelerated)
+        {
+            for (; i <= text.Length - Vector128<ushort>.Count; i += Vector128<ushort>.Count)
+            {
+                Vector128<ushort> chars = Vector128.LoadUnsafe(ref source, (nuint)i);
+                Vector128<ushort> hits = Vector128.Equals(chars, Vector128.Create((ushort)'\n'))
+                    | Vector128.Equals(chars, Vector128.Create((ushort)'\f'))
+                    | Vector128.Equals(chars, Vector128.Create((ushort)'\r'))
+                    | Vector128.Equals(chars, Vector128.Create((ushort)0x85))
+                    | Vector128.Equals(chars & Vector128.Create(unchecked((ushort)~1)), Vector128.Create((ushort)0x2028));
+                uint mask = hits.ExtractMostSignificantBits();
+                while (mask != 0)
+                {
+                    AddLineEnding(text, i + BitOperations.TrailingZeroCount(mask), kind, replacementLength, ref next, ref breaks, ref newLength);
+                    mask &= mask - 1;
+                }
+            }
+        }
+        for (; i < text.Length; i++)
+        {
+            char c = text[i];
+            if (c is '\n' or '\f' or '\r' or '\u0085' or '\u2028' or '\u2029')
+            {
+                AddLineEnding(text, i, kind, replacementLength, ref next, ref breaks, ref newLength);
+            }
+        }
+    }
+
+    /// <summary>Handles the newline character at <paramref name="index"/> for <see cref="CollectLineEndings"/>.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static void AddLineEnding(ReadOnlySpan<char> text, int index, NewlineReplacement kind, int replacementLength, ref int next, ref IntBuffer breaks, ref long newLength)
+    {
+        if (index < next) return; // the \n of a \r\n already handled
+        char c = text[index];
+        int stride = 1;
+        if (c == '\r' && index + 1 < text.Length && text[index + 1] == '\n')
+        {
+            stride = 2;
+            next = index + 2;
+            if (kind.IsCrLf) return;
+        }
+        else if (c == kind.Single)
+        {
+            return;
+        }
+        breaks.Add(index);
+        breaks.Add(stride);
+        newLength += replacementLength - stride;
+    }
+#endif
+
+    /// <summary>
+    /// What <see cref="IndexOfNewlineChar"/> may skip because replacing it changes nothing: the replacement as one
+    /// character (or <c>'\0'</c>, which is no newline character, when it is not one character), and whether it is CRLF.
+    /// Worked out once per call, not once per line ending.
+    /// </summary>
+    private readonly struct NewlineReplacement
+    {
+        public readonly char Single;
+        public readonly bool IsCrLf;
+
+        public NewlineReplacement(ReadOnlySpan<char> replacement)
+        {
+            Single = replacement.Length == 1 ? replacement[0] : '\0';
+            IsCrLf = replacement.Length == 2 && replacement[0] == '\r' && replacement[1] == '\n';
+        }
+    }
+
+    /// <summary>Returns the index of the first newline sequence that is not already the <paramref name="replacement"/>.</summary>
+    private static int IndexOfNewlineChar(ReadOnlySpan<char> text, NewlineReplacement replacement, out int stride)
     {
         stride = 0;
         int offset = 0;
-        bool replacementIsLf = replacementText.Length == 1 && replacementText[0] == '\n';
         while (true)
         {
 #if NET8_0_OR_GREATER
-            int idx = text.IndexOfAny(replacementIsLf ? NewLineSearchExceptLineFeed : NewLineSearch);
+            int idx = text.IndexOfAny(replacement.Single == '\n' ? NewLineSearchExceptLineFeed : NewLineSearch);
 #else
-            int idx = replacementIsLf
+            int idx = replacement.Single == '\n'
                 ? text.IndexOfAny(NewLineCharsExceptLineFeed.AsSpan())
                 : text.IndexOfAny(NewLineChars.AsSpan());
 #endif
@@ -533,20 +645,21 @@ public readonly partial struct Stringlet
 
             offset += idx;
             stride = 1;
-            if (text[idx] == '\r')
+            char c = text[idx];
+            if (c == '\r')
             {
                 int nextCharIdx = idx + 1;
                 if ((uint)nextCharIdx < (uint)text.Length && text[nextCharIdx] == '\n')
                 {
                     stride = 2;
-                    if (!replacementText.SequenceEqual("\r\n".AsSpan())) return offset;
+                    if (!replacement.IsCrLf) return offset;
                 }
-                else if (!(replacementText.Length == 1 && replacementText[0] == '\r'))
+                else if (replacement.Single != '\r')
                 {
                     return offset;
                 }
             }
-            else if (replacementText.Length != 1 || replacementText[0] != text[idx])
+            else if (replacement.Single != c)
             {
                 return offset;
             }

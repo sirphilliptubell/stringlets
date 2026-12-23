@@ -155,6 +155,19 @@ public class TransformTests
         await Assert.That(() => ((Stringlet)"a").Normalize((NormalizationForm)3)).Throws<ArgumentException>();
     }
 
+#if NET6_0_OR_GREATER
+    /// <summary>Long, newline-dense text: every vector width and a \r\n across each chunk boundary.</summary>
+    [Test]
+    public void ReplaceLineEndingsMatchesStringOnLongText() =>
+        Gen.Select(Gen.String[Gen.Char["ab\r\n\f\v\u0085\u2028\u2029\u2027\u202A"], 0, 100], Gen.Int[0, 5], Gen.OneOfConst("\n", "\r\n", "\r", "", "\u2028", "<br>")).Sample((text, start, nl) =>
+        {
+            start = Math.Min(start, text.Length);
+            string str = text.Substring(start);
+            var view = new Stringlet(text, start, text.Length - start);
+            Diff.Same(() => str.ReplaceLineEndings(nl), () => view.ReplaceLineEndings(nl), () => $"{Slice.Escape(str)}.ReplaceLineEndings({Slice.Escape(nl)})");
+        }, iter: 3000);
+#endif
+
     [Test]
     public async Task ReplaceLineEndingsMatchesString()
     {
