@@ -647,3 +647,8 @@ both rounds moved the same way: .NET 10 at 32 82.8 and 93.6 ns against 92.1 and 
 
 **Still open:** .NET 10 at 32 about 1.15x; .NET 8 at 8 1.3-1.4x (no line ending, so only the first search: 21 ns against
 16).
+
+**Kept:** the 128-bit step now also runs after the 256-bit loop, for a tail of 8 to 15 characters (before, it ran only
+on hardware without 256-bit vectors, and such a tail went character by character). .NET 8 at 32 105.9 and 106.1 ns
+against 117.5 and 129.3. .NET 10 at 32 79.6 and 86.8 against 77.6 and 97.8: level within this session's noise (string's
+own time moved 15 ns between rounds). 256 level on both.

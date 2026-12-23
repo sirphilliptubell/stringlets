@@ -623,7 +623,8 @@ public readonly partial struct Stringlet
                 }
             }
         }
-        else if (Vector128.IsHardwareAccelerated)
+        // Also after the 256-bit loop, for a tail of 8 to 15 characters.
+        if (Vector128.IsHardwareAccelerated)
         {
             for (; i <= text.Length - Vector128<ushort>.Count; i += Vector128<ushort>.Count)
             {
