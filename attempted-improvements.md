@@ -462,3 +462,8 @@ guess of 16 measured about the same, within noise.
 
 **Still open:** .NET 8 at 8 is 45 ns against string's 24 ns for a single piece. The search is ~2 ns of that; the rest
 is building and copying the ~100-byte enumerator (see items 18/38).
+
+**Kept, the rest of .NET 8's gap at 8:** the .NET 8 JIT didn't inline `SplitEnumerator`'s nine-argument constructor.
+`foreach` built the enumerator in a temporary, copied it (112 bytes) into its own local, and zeroed a 288-byte frame.
+`AggressiveInlining` on the constructor and `GetEnumerator` builds it in place. Two rounds: .NET 8 at 8, 30.6-31.7 ns
+against 43.8-45.0 ns (1.24-1.26x, was 1.71-1.88x); at 32, 50.7-50.9 ns against 65.8-66.3 ns. .NET 10 is level.

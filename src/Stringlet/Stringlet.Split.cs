@@ -244,6 +244,7 @@ public readonly struct SplitEnumerable : IEnumerable<Stringlet>
     }
 
     /// <summary>Returns the enumerator.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public SplitEnumerator GetEnumerator() => new(_source, _mode, _char, _chars, _separator, _separators, _stringSeparators, _count, _options);
 
     /// <summary>The pieces as an array (what <c>Split</c> returns).</summary>
@@ -280,6 +281,8 @@ public struct SplitEnumerator : IEnumerator<Stringlet>
     private uint _mask;      // direct path: separators found but not yet returned, one bit per char from _maskBase
 #endif
 
+    // Inlined, so foreach builds the enumerator in place instead of in a temporary it then copies (.NET 8).
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal SplitEnumerator(Stringlet source, SplitMode mode, char c, char[]? chars, Stringlet separator, Stringlet[]? separators, string?[]? stringSeparators, int count, StringSplitOptions options)
     {
         _source = source;
