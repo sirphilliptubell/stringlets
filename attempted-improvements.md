@@ -21,10 +21,10 @@ Ratios are Stringlet time / BCL time at the 8 / 32 / 256 character lengths; `+N 
 | 8 | EnumerateBetween (String) | 8: 1.81x | not improved: fixed ~20 ns in MoveNext not found yet (see attempts) |
 | 9 | ReadLinesAsync | 8: 1.81x +24B | kept earlier tonight: hand-written async enumerator + StringReader path (1.81x at 8, 0.68x at 256) |
 | 10 | Split (Regex) | 8: 1.77x | kept: 8: 0.82x (was 1.84x in the same quick run), 32 and 256 unchanged |
-| 11 | ToUpper | 8: 1.75x, 32: 1.58x, 256: 1.48x | pending |
-| 12 | ToUpperInvariant | 8: 1.72x, 32: 1.56x, 256: 1.44x | pending |
-| 13 | ToLowerInvariant | 8: 1.71x, 32: 1.63x, 256: 1.39x | pending |
-| 14 | ToLower | 8: 1.69x, 32: 1.50x, 256: 1.35x | pending |
+| 11 | ToUpper | 8: 1.75x, 32: 1.58x, 256: 1.48x | kept: ASCII path; 8/32/256 about 1.2x (committed code in the same session: 1.56/1.66/1.53x) |
+| 12 | ToUpperInvariant | 8: 1.72x, 32: 1.56x, 256: 1.44x | kept: same change; about 1.2-1.5x at 8, 1.2-1.4x at 32 and 256 |
+| 13 | ToLowerInvariant | 8: 1.71x, 32: 1.63x, 256: 1.39x | kept: same change; 1.33/1.17/1.16x (same-session baseline 1.73/1.54/1.40x) |
+| 14 | ToLower | 8: 1.69x, 32: 1.50x, 256: 1.35x | kept: same change; about 1.15-1.2x |
 | 15 | EnumerateBetween (IgnoreCase) | 8: 1.60x | not improved: same cause as item 8 (see attempts) |
 | 16 | ToLower (NonAscii) | 256: 1.50x | pending |
 | 17 | ToLowerOrdinal | 8: 1.50x, 32: 1.35x | pending |
@@ -154,4 +154,29 @@ for every input, removing the pooled `Stringlet[]`: 1.35x at 8, 0.89x at 32, 0.9
 **Measuring note:** on this pair, quick runs read 32 and 256 characters at about 0.9x where the stored full run says
 0.71x and 0.62x, for the same code. Comparing a quick run with the stored ratio made both attempts look like
 regressions at first; compare against a quick run of the committed code instead (`git stash`, run, `git stash pop`).
+
+### Culture and invariant ToUpper/ToLower (items 11 to 14; the NonAscii variants, items 16, 24, 29, 37)
+
+**Goal:** about 1.5-1.75x at every length for ASCII text. The conversion went through a scratch buffer: convert,
+compare with the source, then copy into a new string. Three passes, plus zeroing a 256-character stack buffer
+(the library has no `SkipLocalsInit`).
+
+**Kept:** on .NET 8+, ASCII text (`Ascii.IsValid`) changes exactly when it holds a letter of the other case, in every
+culture. The Turkish mappings of `I` and `i` are within those ranges, so the check stays exact. So test that
+(`ContainsAnyInRange`), and convert straight into the result string when it holds one. Quick runs against the
+committed code in the same session: `ToLowerInvariant` 1.73/1.54/1.40x → 1.33/1.17/1.16x, `ToUpper` 1.56/1.66/1.53x →
+1.21/1.18/1.17x (8/32/256). Non-ASCII text keeps the buffer path, within a few ns of before (the extra `IsValid`
+scan). A test generator of ASCII text with `I`/`i` now runs against Invariant, en-US, tr-TR and el-GR.
+
+**Tried, not kept** (all quick runs, compared with the committed code in the same session):
+1. *A stack buffer sized to the view* (`stackalloc char[_length]` instead of 256): faster at 8 and 32 (1.73x → 1.37x),
+   but together with the ASCII path the non-ASCII cases at 256 lost 30-50 ns. A variable-size `stackalloc` seems to be
+   zeroed more slowly than a constant one.
+2. *Two constant sizes* (32, else 256): did not remove the non-ASCII loss at 256.
+3. *Non-ASCII text whose ASCII start holds a letter of the other case converted directly too* (it certainly changes,
+   so the buffer's comparison isn't needed): better at 8, worse at 32 and 256 in two alternating runs (e.g.
+   `ToUpperInvariant` NonAscii at 256: 1.40-1.74x against 1.16-1.20x). The two extra scans cost more than the copy saves.
+4. *The buffer path moved into its own method*, so the ASCII path's frame carries no stack buffer or `finally`:
+   unexpectedly made the ASCII path slower (34 ns against 24 at 8 characters, reproduced). Not understood; the
+   version kept has both paths in one method.
 

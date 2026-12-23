@@ -699,6 +699,15 @@ public readonly partial struct Stringlet
         // change and writing the result directly (measured in perf-parity-round-1: 31 ns against 51 ns at 8 characters
         // on .NET 10, level at 256).
         ReadOnlySpan<char> src = AsSpan();
+#if NET8_0_OR_GREATER
+        // An ASCII letter of the other case changes in every culture (the Turkish mappings of I and i included), so
+        // ASCII text changes exactly when it holds one: then convert straight into the result, without the scratch
+        // buffer, its comparison and its copy.
+        if (System.Text.Ascii.IsValid(src))
+        {
+            return (toUpper ? src.ContainsAnyInRange('a', 'z') : src.ContainsAnyInRange('A', 'Z')) ? CaseConverted(culture, toUpper) : this;
+        }
+#endif
         char[]? rented = null;
         Span<char> buffer = _length <= StringFactory.StackLimit
             ? stackalloc char[StringFactory.StackLimit]
@@ -721,6 +730,16 @@ public readonly partial struct Stringlet
 #endif
     }
 
+#if NET8_0_OR_GREATER
+    /// <summary>This view converted to the other case by <paramref name="culture"/>, known to differ from it.</summary>
+    private Stringlet CaseConverted(CultureInfo culture, bool toUpper) =>
+        new(string.Create(_length, (view: this, culture, toUpper), static (destination, state) =>
+        {
+            if (state.toUpper) state.view.AsSpan().ToUpper(destination, state.culture);
+            else state.view.AsSpan().ToLower(destination, state.culture);
+        }));
+
+#endif
     /// <summary>
     /// Returns the characters of this view as a string, converted as <paramref name="casing"/> specifies, allocating at
     /// most one string. Returns <see cref="OriginalString"/> itself, without allocating, when this view covers the whole

@@ -63,10 +63,13 @@ public class FastPathTests
         Gen.OneOf(Gen.Const("\uD83D\uDE00"), Gen.Const("\uD834\uDD1E"), Gen.Const("AB1 "), Gen.Const("ab1 "), Gen.Const("\uD801\uDC28"))
             .Array[0, 20].Select(parts => string.Concat(parts));
 
+    /// <summary>ASCII only, with the Turkish I and i: text the ASCII casing path handles.</summary>
+    private static readonly Gen<string> AsciiLetters = Gen.String[Gen.Char["iIaAzZ1 ~"], 0, 40];
+
     [Test]
     public async Task CultureCasingMatchesStringAndKeepsUnchangedViews()
     {
-        Gen.Select(Gen.OneOf(MixedText, SurrogateText), Gen.Int[0, Cultures.Length - 1], Gen.Bool).Sample((text, ci, up) =>
+        Gen.Select(Gen.OneOf(MixedText, SurrogateText, AsciiLetters), Gen.Int[0, Cultures.Length - 1], Gen.Bool).Sample((text, ci, up) =>
         {
             CultureInfo culture = Cultures[ci];
             var view = new Stringlet("<" + text + ">", 1, text.Length);
