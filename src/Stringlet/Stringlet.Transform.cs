@@ -797,8 +797,9 @@ public readonly partial struct Stringlet
             var source = new char[0x80];
             for (int k = 0; k < source.Length; k++) source[k] = (char)(0x80 + k);
             var cased = new char[0x80];
-            if (toUpper) source.AsSpan().ToUpperInvariant(cased);
-            else source.AsSpan().ToLowerInvariant(cased);
+            ReadOnlySpan<char> range = source;
+            if (toUpper) range.ToUpperInvariant(cased);
+            else range.ToLowerInvariant(cased);
             return cased;
         }
     }

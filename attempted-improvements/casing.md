@@ -134,3 +134,19 @@ String takes about 20 ns at 8 and 27-29 at 32, so ASCII text is now faster than 
 not take the path and was within noise (one outlier of 156 ns). **Slower in both rounds:** ToLowerInvariant of
 non-ASCII text at 32, by about 5 ns, unexplained: ToUpperInvariant of the same shape got faster. The limit of 32 was
 not swept yet (the benchmarks have only 8, 32 and 256).
+
+**Kept (.NET 8, the short path above):** characters U+0080 to U+00FF are cased from two 128-entry tables, filled once
+from the runtime's own `ToUpperInvariant`/`ToLowerInvariant` of that range (so they follow ICU, NLS or invariant
+globalization mode), instead of handing the rest of the text to the culture, whose call costs 27-37 ns for one
+character. Later characters still go to the culture. A test checks each of the 128 characters alone and among other
+text, both ways, against string. Two rounds against the committed code (string: about 42 ns at 8, 47-54 at 32):
+
+| (ns) | New | Committed |
+|---|---|---|
+| ToLowerInvariant non-ASCII at 8 | 20.1, 18.8 | 54.7, 53.4 |
+| ToLowerInvariant non-ASCII at 32 | 29.3, 29.5 | 72.4, 68.4 |
+| ToUpperInvariant non-ASCII at 8 | 19.9, 24.1 | 39.5, 39.9 |
+| ToUpperInvariant non-ASCII at 32 | 32.0, 29.7 | 55.3, 53.6 |
+
+ASCII text level (one ToUpperInvariant run at 32 read 37.5, the other 26.7). 256 doesn't take the path: still
+1.1-1.5x for non-ASCII text.
