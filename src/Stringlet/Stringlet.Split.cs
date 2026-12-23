@@ -22,6 +22,13 @@ public readonly partial struct Stringlet
     public Stringlet[] Split(char separator, StringSplitOptions options = StringSplitOptions.None)
     {
         // Straight to the array builder, without building and copying the lazy enumerable (change perf-parity-round-1).
+#if NET8_0_OR_GREATER
+        if (options == StringSplitOptions.None)
+        {
+            Stringlet self = this; // one copy: the searched text and the returned piece are the same view, even if torn
+            if (self._length != 0 && self._length < CharNoSeparatorCheck && self.AsSpan().IndexOf(separator) < 0) return [self];
+        }
+#endif
         ValidateSplit(int.MaxValue, options);
         return SplitArray.TryBuild(this, SplitMode.Char, separator, null, default, int.MaxValue, options)
             ?? EnumerateToArray(EnumerateSplit(separator, int.MaxValue, options));
@@ -35,6 +42,10 @@ public readonly partial struct Stringlet
     public Stringlet[] Split(params char[]? separator) => SplitAnyChar(separator);
 
 #if NET8_0_OR_GREATER
+    // Below this length, Split(char) first checks whether the separator occurs at all: text without it is returned as
+    // one piece without running the array builder.
+    private const int CharNoSeparatorCheck = 16;
+
     // Below this length, Split(char[]) with two or three separators first checks whether any occurs at all: text that
     // has none is returned as one piece without building the enumerable and running the array builder. 16 is where the
     // array builder's own vectorized pass starts; at or above it the check would only repeat that pass.

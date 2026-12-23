@@ -602,3 +602,18 @@ The 8-character input is the same `"ddnegsni"`, without ", ", so the same idea a
 searches once for the separator and returns the view as the only piece when it does not occur. .NET 8 and later. Two
 rounds against the committed code at 8: .NET 8 23.8-24.4 ns against 41.1-44.3 (0.87-0.93x string, was 1.5-1.6x);
 .NET 10 19.7-19.8 against 33.0-35.2. 32 and 256 level.
+
+### Split(char): no-separator check (.NET 8: 1.2-1.3x at 8)
+
+Same input, `"ddnegsni"` without a space.
+
+**Kept:** below 16 characters, with the default options, `Split(char)` searches once and returns the view as the only
+piece when the separator does not occur (.NET 8 and later). Two rounds at 8: .NET 8 11.3-12.2 ns against 25.7-25.9
+(0.53-0.58x string, was 1.2x); .NET 10 9.7-10.4 against 19.5 (0.51-0.53x). 32 and 256 level on .NET 8. **.NET 10 at 256
+read 226-229 ns against 208-210 in both rounds**, though that path never enters the check; over all four baseline runs
+of this session the same case spread 208-223 ns, so this may be layout or noise, but it is unconfirmed. Re-check it in
+the full recording.
+
+**Tried, not kept:** the check in a `NoInlining` helper, so the long path's code stays as before: .NET 10 at 256 level
+(216-224 against 220-223), but 8 lost part of the gain (.NET 8 14.5-15.6 ns, .NET 10 12.2-14.5) and .NET 8 at 32 read
+54.6-55.7 against 46.0-46.8 in both rounds.
