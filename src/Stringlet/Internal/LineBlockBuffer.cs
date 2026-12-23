@@ -8,8 +8,13 @@ namespace Stringlets;
 /// from a reader until <see cref="NeedsData"/> is false, then calls <see cref="Publish"/>, which turns every complete line
 /// in the buffer into one string and moves the partial last line to the front. <see cref="TryNextLine"/> then yields the
 /// lines of that string as views. Lines end at CR, LF or CRLF, as with <c>TextReader.ReadLine</c>.
+/// <para>
+/// A mutable struct (change rewrite-read-lines), so a reader holds it inline instead of as an object of its own: keep it
+/// in a field or local and call it in place (through <c>ref</c>); a copy would lose its state. The array is rented on
+/// first use, so a reader that is never enumerated rents nothing.
+/// </para>
 /// </summary>
-internal sealed class LineBlockBuffer : IDisposable
+internal struct LineBlockBuffer : IDisposable
 {
     private char[]? _buffer;
     private int _capacity;
@@ -22,11 +27,15 @@ internal sealed class LineBlockBuffer : IDisposable
     public LineBlockBuffer(int blockSize)
     {
         _capacity = blockSize;
-        _buffer = ArrayPool<char>.Shared.Rent(blockSize);
+        _buffer = null;
+        _count = 0;
+        _endOfInput = false;
+        _block = null;
+        _position = 0;
     }
 
-    /// <summary>The array to read into, at <see cref="Count"/> for up to <see cref="Free"/> characters.</summary>
-    public char[] Buffer => _buffer ?? throw new ObjectDisposedException(nameof(LineBlockBuffer));
+    /// <summary>The array to read into, at <see cref="Count"/> for up to <see cref="Free"/> characters; rented on first use.</summary>
+    public char[] Buffer => _buffer ??= ArrayPool<char>.Shared.Rent(_capacity);
 
     /// <summary>The number of characters read and not yet published.</summary>
     public int Count => _count;

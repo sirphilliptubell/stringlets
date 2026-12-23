@@ -53,7 +53,7 @@ public readonly partial struct Stringlet
     {
         if (reader is null) ThrowHelper.ThrowArgumentNull(nameof(reader));
         if (blockSize <= 0) ThrowHelper.ThrowArgumentOutOfRange(nameof(blockSize));
-        return new ReaderLineSequence(reader, blockSize);
+        return new LineReader(reader, ownsReader: false, blockSize);
     }
 
     /// <summary>
@@ -130,7 +130,7 @@ public readonly partial struct Stringlet
     {
         if (reader is null) ThrowHelper.ThrowArgumentNull(nameof(reader));
         if (blockSize <= 0) ThrowHelper.ThrowArgumentOutOfRange(nameof(blockSize));
-        return new AsyncReaderLineSequence(reader, blockSize, cancellationToken);
+        return new AsyncLineReader(reader, ownsReader: false, blockSize, cancellationToken);
     }
 
     /// <summary>
@@ -157,54 +157,14 @@ public readonly partial struct Stringlet
     private static async IAsyncEnumerable<Stringlet> ReadLinesFileAsync(string path, Encoding encoding, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         using StreamReader reader = OpenReadLinesFile(path, encoding, asynchronous: true);
-        await foreach (Stringlet line in ReadLinesCoreAsync(reader, DefaultReadLinesBlockSize, cancellationToken).ConfigureAwait(false))
+        await foreach (Stringlet line in ((IAsyncEnumerable<Stringlet>)new AsyncLineReader(reader, ownsReader: false, DefaultReadLinesBlockSize, cancellationToken)).ConfigureAwait(false))
         {
             yield return line;
         }
     }
 
-    internal static async IAsyncEnumerable<Stringlet> ReadLinesCoreAsync(TextReader reader, int blockSize, [EnumeratorCancellation] CancellationToken cancellationToken)
-    {
-        using var blocks = new LineBlockBuffer(blockSize);
-        while (true)
-        {
-            while (blocks.TryNextLine(out Stringlet line)) yield return line;
-            if (blocks.Finished) yield break;
-            while (blocks.NeedsData)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                int read = await reader.ReadAsync(blocks.Buffer.AsMemory(blocks.Count, blocks.Free), cancellationToken).ConfigureAwait(false);
-                blocks.Advance(read);
-            }
-            blocks.Publish();
-        }
-    }
-
     #endregion
 #endif
-}
-
-/// <summary>The lines of a caller-owned reader; enumerable once (spec: line-reading).</summary>
-internal sealed class ReaderLineSequence : IEnumerable<Stringlet>
-{
-    private TextReader? _reader;
-    private readonly int _blockSize;
-
-    public ReaderLineSequence(TextReader reader, int blockSize)
-    {
-        _reader = reader;
-        _blockSize = blockSize;
-    }
-
-    public IEnumerator<Stringlet> GetEnumerator()
-    {
-        TextReader? reader = _reader;
-        _reader = null;
-        if (reader is null) throw new InvalidOperationException("The lines of a TextReader can be enumerated only once.");
-        return new LineReaderEnumerator(reader, ownsReader: false, _blockSize);
-    }
-
-    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }
 
 /// <summary>The lines of a file, reopened for each enumeration.</summary>
@@ -220,24 +180,40 @@ internal sealed class FileLineSequence : IEnumerable<Stringlet>
     }
 
     public IEnumerator<Stringlet> GetEnumerator() =>
-        new LineReaderEnumerator(Stringlet.OpenReadLinesFile(_path, _encoding, asynchronous: false), ownsReader: true, Stringlet.DefaultReadLinesBlockSize);
+        new LineReader(Stringlet.OpenReadLinesFile(_path, _encoding, asynchronous: false), ownsReader: true, Stringlet.DefaultReadLinesBlockSize);
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }
 
-internal sealed class LineReaderEnumerator : IEnumerator<Stringlet>
+/// <summary>
+/// The lines of a reader, as one object that is both the sequence and its enumerator (change rewrite-read-lines). For a
+/// caller's reader, <see cref="GetEnumerator"/> hands out this object once (spec: line-reading, single enumeration);
+/// <see cref="FileLineSequence"/> creates one that owns its file for each enumeration.
+/// </summary>
+internal sealed class LineReader : IEnumerable<Stringlet>, IEnumerator<Stringlet>
 {
     private TextReader? _reader;
     private readonly bool _ownsReader;
-    private readonly LineBlockBuffer _blocks;
+    private bool _enumerated;
+    private LineBlockBuffer _blocks; // mutable struct: used in place, never copied
     private Stringlet _current;
 
-    public LineReaderEnumerator(TextReader reader, bool ownsReader, int blockSize)
+    public LineReader(TextReader reader, bool ownsReader, int blockSize)
     {
         _reader = reader;
         _ownsReader = ownsReader;
+        _enumerated = ownsReader; // a file's reader is already its enumeration's
         _blocks = new LineBlockBuffer(blockSize);
     }
+
+    public IEnumerator<Stringlet> GetEnumerator()
+    {
+        if (_enumerated) throw new InvalidOperationException("The lines of a TextReader can be enumerated only once.");
+        _enumerated = true;
+        return this;
+    }
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     public Stringlet Current => _current;
 
@@ -252,7 +228,7 @@ internal sealed class LineReaderEnumerator : IEnumerator<Stringlet>
             return false;
         }
 
-        LineBlockBuffer blocks = _blocks;
+        ref LineBlockBuffer blocks = ref _blocks;
         while (true)
         {
             if (blocks.TryNextLine(out _current)) return true;
@@ -278,28 +254,119 @@ internal sealed class LineReaderEnumerator : IEnumerator<Stringlet>
 }
 
 #if NET6_0_OR_GREATER
-/// <summary>The lines of a caller-owned reader, read asynchronously; enumerable once.</summary>
-internal sealed class AsyncReaderLineSequence : IAsyncEnumerable<Stringlet>
+/// <summary>
+/// The lines of a reader, read asynchronously, as one object that is both the sequence and its enumerator (change
+/// rewrite-read-lines). <see cref="MoveNextAsync"/> completes synchronously, without allocating, when the next line is
+/// in the current block or the reader's read completes synchronously; only a pending read goes through an async method.
+/// </summary>
+internal sealed class AsyncLineReader : IAsyncEnumerable<Stringlet>, IAsyncEnumerator<Stringlet>
 {
     private TextReader? _reader;
-    private readonly int _blockSize;
-    private readonly System.Threading.CancellationToken _cancellationToken;
+    private readonly bool _ownsReader;
+    private bool _enumerated;
+    private LineBlockBuffer _blocks; // mutable struct: used in place, never copied
+    private Stringlet _current;
+    private CancellationToken _cancellationToken;
+    private CancellationTokenSource? _linked;
 
-    public AsyncReaderLineSequence(TextReader reader, int blockSize, System.Threading.CancellationToken cancellationToken)
+    public AsyncLineReader(TextReader reader, bool ownsReader, int blockSize, CancellationToken cancellationToken)
     {
         _reader = reader;
-        _blockSize = blockSize;
+        _ownsReader = ownsReader;
+        _blocks = new LineBlockBuffer(blockSize);
         _cancellationToken = cancellationToken;
     }
 
-    public IAsyncEnumerator<Stringlet> GetAsyncEnumerator(System.Threading.CancellationToken cancellationToken = default)
+    public IAsyncEnumerator<Stringlet> GetAsyncEnumerator(CancellationToken cancellationToken = default)
+    {
+        if (_enumerated) throw new InvalidOperationException("The lines of a TextReader can be enumerated only once.");
+        _enumerated = true;
+        // Honor both the method's token and this one (spec: "Asynchronous cancellation"), linking them only when both
+        // can be canceled, as the compiler's async iterators do.
+        if (cancellationToken.CanBeCanceled)
+        {
+            if (_cancellationToken.CanBeCanceled)
+            {
+                _linked = CancellationTokenSource.CreateLinkedTokenSource(_cancellationToken, cancellationToken);
+                _cancellationToken = _linked.Token;
+            }
+            else
+            {
+                _cancellationToken = cancellationToken;
+            }
+        }
+        return this;
+    }
+
+    public Stringlet Current => _current;
+
+    public ValueTask<bool> MoveNextAsync()
+    {
+        TextReader? reader = _reader;
+        if (reader is null)
+        {
+            _current = default;
+            return new ValueTask<bool>(false);
+        }
+
+        try
+        {
+            ref LineBlockBuffer blocks = ref _blocks;
+            while (true)
+            {
+                if (blocks.TryNextLine(out _current)) return new ValueTask<bool>(true);
+                if (blocks.Finished)
+                {
+                    _current = default;
+                    return new ValueTask<bool>(false);
+                }
+                while (blocks.NeedsData)
+                {
+                    _cancellationToken.ThrowIfCancellationRequested();
+                    ValueTask<int> read = reader.ReadAsync(blocks.Buffer.AsMemory(blocks.Count, blocks.Free), _cancellationToken);
+                    if (!read.IsCompletedSuccessfully) return MoveNextAfterReadAsync(reader, read);
+                    blocks.Advance(read.Result);
+                }
+                blocks.Publish();
+            }
+        }
+        catch (Exception e)
+        {
+            // Fail through the returned task, as an async method would.
+            return new ValueTask<bool>(Task.FromException<bool>(e));
+        }
+    }
+
+    /// <summary>The rest of <see cref="MoveNextAsync"/> once a read is pending.</summary>
+    private async ValueTask<bool> MoveNextAfterReadAsync(TextReader reader, ValueTask<int> pending)
+    {
+        _blocks.Advance(await pending.ConfigureAwait(false));
+        while (true)
+        {
+            while (_blocks.NeedsData)
+            {
+                _cancellationToken.ThrowIfCancellationRequested();
+                _blocks.Advance(await reader.ReadAsync(_blocks.Buffer.AsMemory(_blocks.Count, _blocks.Free), _cancellationToken).ConfigureAwait(false));
+            }
+            _blocks.Publish();
+            if (_blocks.TryNextLine(out _current)) return true;
+            if (_blocks.Finished)
+            {
+                _current = default;
+                return false;
+            }
+        }
+    }
+
+    public ValueTask DisposeAsync()
     {
         TextReader? reader = _reader;
         _reader = null;
-        if (reader is null) throw new InvalidOperationException("The lines of a TextReader can be enumerated only once.");
-        // The iterator's [EnumeratorCancellation] parameter receives the method's token; the compiler links it with
-        // the token passed here.
-        return Stringlet.ReadLinesCoreAsync(reader, _blockSize, _cancellationToken).GetAsyncEnumerator(cancellationToken);
+        _blocks.Dispose();
+        _linked?.Dispose();
+        _linked = null;
+        if (_ownsReader) reader?.Dispose();
+        return default;
     }
 }
 #endif

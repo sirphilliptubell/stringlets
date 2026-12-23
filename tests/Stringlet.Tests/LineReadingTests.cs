@@ -378,6 +378,55 @@ public class LineReadingTests
         await Assert.ThrowsAsync<OperationCanceledException>(async () => await e.MoveNextAsync());
     }
 
+    /// <summary>A reader whose async reads wait until the test releases them.</summary>
+    private sealed class GatedReader : TextReader
+    {
+        private readonly string _text;
+        private int _position;
+        public readonly TaskCompletionSource Gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public GatedReader(string text) => _text = text;
+
+        public override async ValueTask<int> ReadAsync(Memory<char> buffer, CancellationToken cancellationToken = default)
+        {
+            await Gate.Task.ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+            int n = Math.Min(buffer.Length, _text.Length - _position);
+            _text.AsSpan(_position, n).CopyTo(buffer.Span);
+            _position += n;
+            return n;
+        }
+    }
+
+    [Test]
+    public async Task APendingReadHonorsATokenCanceledMeanwhile()
+    {
+        using var cts = new CancellationTokenSource();
+        var reader = new GatedReader("ab\ncd");
+        IAsyncEnumerator<Stringlet> e = Stringlet.ReadLinesAsync(reader, cts.Token).GetAsyncEnumerator();
+        ValueTask<bool> pending = e.MoveNextAsync();
+        await Assert.That(pending.IsCompleted).IsFalse();
+        cts.Cancel();
+        reader.Gate.SetResult();
+        await Assert.ThrowsAsync<OperationCanceledException>(async () => await pending);
+        await e.DisposeAsync();
+        await e.DisposeAsync();
+        await Assert.That(await e.MoveNextAsync()).IsFalse();
+    }
+
+    [Test]
+    public async Task DisposingAfterAnEarlyExitIsClean()
+    {
+        var reader = new GatedReader("ab\ncd\nef");
+        reader.Gate.SetResult();
+        IAsyncEnumerator<Stringlet> e = Stringlet.ReadLinesAsync(reader, 4).GetAsyncEnumerator();
+        await Assert.That(await e.MoveNextAsync()).IsTrue();
+        await Assert.That(e.Current.ToString()).IsEqualTo("ab");
+        await e.DisposeAsync();
+        await Assert.That(await e.MoveNextAsync()).IsFalse();
+        await e.DisposeAsync();
+    }
+
     [Test]
     public async Task AsyncEnumeratorTokenCancels()
     {
