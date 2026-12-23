@@ -7,8 +7,8 @@
 
 The benchmarks run each member at 8, 32 and 256 characters. Several members are slower than `string` at 8 only.
 The code that wins on long text (a vectorized pass, a rented or stack buffer, collecting positions before building
-the result) has a fixed setup cost, and on very short text that cost is most of the time. Item 1 of
-`attempted-improvements.md` already does this: a scalar line count for views that start within the first 32
+the result) has a fixed setup cost, and on very short text that cost is most of the time. Item 1 of the first loop's work list in
+`attempted-improvements/` already does this: a scalar line count for views that start within the first 32
 characters.
 
 ## Decision
@@ -19,7 +19,7 @@ overall.
 
 - **The threshold is measured, not guessed.** Run the member's quick benchmark over a sweep of lengths around the
   crossover, such as 4, 8, 12, 16, 24 and 32, and set the threshold where the two algorithms meet. Record the sweep
-  in `attempted-improvements.md` or the commit message.
+  in the topic's file in `attempted-improvements/` or the commit message.
 - **Any length can be the threshold, not just multiples of 4.** Once the coarse sweep finds the crossover, sweep
   in single steps around it. Use the finer value when it is measurably better; when neighboring values measure the
   same, any of them will do.

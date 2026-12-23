@@ -1,0 +1,95 @@
+# Building strings
+
+Attempts in the order they were tried. Entries from the first loop (.NET 10) refer to its work list by item
+number, in [README.md](README.md); later entries name their goal in their heading. Ratios are Stringlet time /
+BCL time at 8 / 32 / 256 characters.
+
+## Join (item 20)
+
+**Goal:** 1.45x at 8, 1.48x at 32: four parts joined with `", "`, about 13 ns more than `string.Join`.
+
+**Tried, not kept:** `StringFactory.AllocateForFill` allocating with `new string('\0', n)` (the runtime skips the fill
+for `'\0'`) instead of `string.Create` with an empty delegate: 1.52/1.59/1.35x against 1.47/1.49/1.28x for the committed
+code in the same session, no gain. That helper is used by six members, so the result applies to them too.
+
+**Not tried, needs a decision:** each part's `AsSpan()` checks `_start` and `_length` against its string. An unchecked
+span (`MemoryMarshal.CreateReadOnlySpan` over `Unsafe.Add`) would remove that from every member, but a torn `Stringlet`
+(a 16-byte struct read while another thread writes it) would then read outside its string instead of throwing.
+`Memory<T>.Span` keeps its check for the same reason.
+
+## Replace(string, string) with a one-character old value (item 21)
+
+**Kept:** when the old value is one character, all its positions are collected in one vectorized pass
+(`SplitArray.CollectChar`, as `Split` does) instead of one `IndexOf` call per match, after a plain `IndexOf` check so
+text without a match returns at once. Quick run against the committed code in the same session: 0.73/0.87/0.72x
+(was 1.41/1.37/1.24x) at 8/32/256. Without that first check, text with no match went from 8.8 to 21 ns, paying for
+the collector's stack buffer and `finally` block. Adds a differential test over long, match-dense text.
+
+## Replace(char, char) (item 30)
+
+**Tried, not kept:** copying with `new string(span)` and then replacing in place in the new string (no `string.Create`
+delegate): 1.27/1.67/1.54x against 1.11/1.17/1.19x for the committed code in the same session. The current code
+(search, then copy the prefix and `Replace` the rest straight into the result) is already close to string, and in
+this session's baseline it was level at 8 and 256 and within 1.2x at 32.
+
+## IsNormalized and Normalize (items 31, 33, 44)
+
+**Kept:** on .NET 10+, `IsNormalized` on non-ASCII text checks the span (`MemoryExtensions.IsNormalized`, new in
+.NET 10) instead of copying the view to a string first. The extra allocation (+40/+88/+536 B) is gone. Time is level:
+1.07/1.04/1.14x against 1.11/1.10/1.10x for the committed code in the same session.
+
+**Tried, not kept:** `Normalize` on .NET 10+ through the span APIs (`IsNormalized`, then `GetNormalizedLength` and
+`TryNormalize` into the result). This removes the copy, but the span normalization is much slower than
+`string.Normalize`: 405/692/1303 ns against 154/185/467 ns at 8/32/256. `Normalize` keeps copying to a string. Item
+31 (ASCII text at 256, 1.29x stored) read 1.07-1.09x in this session and was not changed.
+
+## Format (item 24)
+
+**Not changed:** `Format` copies a view that is not its whole string, because `string.Format` takes only a `string`
+(or a `CompositeFormat`, parsed beforehand). Hence the extra allocation and time. Removing it needs a composite-format
+parser over a span, feeding `DefaultInterpolatedStringHandler`, that matches `string.Format` exactly (escapes,
+alignment, format strings, `ICustomFormatter`, error cases). Too large and too risky for an unattended change.
+
+## PadLeft and PadRight (items 36, 39)
+
+**Kept for PadLeft:** writing the result through `StringFactory.AllocateForFill` (no state struct) instead of
+`string.Create` with a 24-byte state. Two alternating rounds of quick runs: 1.01-1.04x at 8 and 0.85-1.03x at 32,
+against 1.14-1.33x and 1.18-1.52x for the committed code; 256 unchanged.
+
+**Not kept for PadRight:** the same change measured no better in two alternating rounds (1.16-1.22x against
+0.98-1.05x at 8). In those rounds the committed `PadRight` was level anyway.
+
+## Concat (item 40)
+
+**Not changed:** `Concat` of two views already calls `string.Concat(ReadOnlySpan<char>, ReadOnlySpan<char>)`. The
+~2.5 ns over string at 8 characters is the two bounds-checked `AsSpan()` calls: the unchecked-span decision noted
+under Join.
+
+## Replace(char, char) (.NET 8: 1.70x at 8; .NET 10: 1.37x at 8)
+
+At 8 characters the text holds no space, so both sides search and return the original. **Kept on .NET 10:**
+`Replace` only searches; building the result is a method of its own, written in place with `AllocateForFill`
+instead of `string.Create` and its state. Two rounds against the committed code: 0.99-1.05 / 1.12-1.19 /
+1.12-1.18x (was 1.33-1.39 / 1.13-1.53 / 1.17-1.41x).
+
+**Not kept on .NET 8:**
+- The same split brought 8 to 1.06-1.15x (from 1.51-1.61x).
+- But it made replacing slower in three alternating rounds: 1.30-1.31x against 1.09-1.14x at 32, and 1.24-1.79x
+  against 0.94-1.10x at 256.
+- With `AllocateForFill` as well, 32 was 1.46-1.55x.
+
+## Concat (.NET 8: 1.40x at 8, 1.36x at 32)
+
+**Tried, not kept:** `AggressiveInlining` on `Concat(Stringlet, Stringlet)`, so the views aren't copied to pass
+them. Two rounds were within noise on both runtimes: on .NET 8, 1.31-1.47x against 1.32-1.64x at 8, and
+1.33x against 1.15-1.17x at 32.
+
+## Insert (.NET 8: 1.33x at 8, 1.25x at 32)
+
+**Tried, not kept:** allocating the result with `AllocateForFill` and copying the three parts, instead of
+`string.Concat` over three spans. Two rounds: .NET 8 level with the committed code (23.7-24.9 against 23.8-23.9 ns
+at 8); .NET 10 about 1 ns slower at 8 and 32.
+
+## PadLeft / PadRight
+
+**Not tried:** measured level on both runtimes (within 2-5 ns of string at every length).

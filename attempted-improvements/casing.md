@@ -1,0 +1,112 @@
+# Casing
+
+Attempts in the order they were tried. Entries from the first loop (.NET 10) refer to its work list by item
+number, in [README.md](README.md); later entries name their goal in their heading. Ratios are Stringlet time /
+BCL time at 8 / 32 / 256 characters.
+
+## Culture and invariant ToUpper/ToLower (items 11 to 14; the NonAscii variants, items 16, 23, 29, 37)
+
+**Goal:** about 1.5-1.75x at every length for ASCII text. The conversion went through a scratch buffer: convert,
+compare with the source, then copy into a new string. Three passes, plus zeroing a 256-character stack buffer
+(the library has no `SkipLocalsInit`).
+
+**Kept:** on .NET 8+, ASCII text (`Ascii.IsValid`) changes exactly when it holds a letter of the other case, in every
+culture. The Turkish mappings of `I` and `i` are within those ranges, so the check stays exact. So test that
+(`ContainsAnyInRange`), and convert straight into the result string when it holds one. Quick runs against the
+committed code in the same session: `ToLowerInvariant` 1.73/1.54/1.40x → 1.33/1.17/1.16x, `ToUpper` 1.56/1.66/1.53x →
+1.21/1.18/1.17x (8/32/256). Non-ASCII text keeps the buffer path, within a few ns of before (the extra `IsValid`
+scan). A test generator of ASCII text with `I`/`i` now runs against Invariant, en-US, tr-TR and el-GR.
+
+**Tried, not kept** (all quick runs, compared with the committed code in the same session):
+1. *A stack buffer sized to the view* (`stackalloc char[_length]` instead of 256): faster at 8 and 32 (1.73x → 1.37x),
+   but together with the ASCII path the non-ASCII cases at 256 lost 30-50 ns. A variable-size `stackalloc` seems to be
+   zeroed more slowly than a constant one.
+2. *Two constant sizes* (32, else 256): did not remove the non-ASCII loss at 256.
+3. *Non-ASCII text whose ASCII start holds a letter of the other case converted directly too* (it certainly changes,
+   so the buffer's comparison isn't needed): better at 8, worse at 32 and 256 in two alternating runs (e.g.
+   `ToUpperInvariant` NonAscii at 256: 1.40-1.74x against 1.16-1.20x). The two extra scans cost more than the copy saves.
+4. *The buffer path moved into its own method*, so the ASCII path's frame carries no stack buffer or `finally`:
+   unexpectedly made the ASCII path slower (34 ns against 24 at 8 characters, reproduced). Not understood; the
+   version kept has both paths in one method.
+
+## ToUpperOrdinal / ToLowerOrdinal (items 17, 19, 43)
+
+**Goal:** 1.5x at 8 characters, 1.25-1.35x at 32 (against `ToUpperInvariant`/`ToLowerInvariant`).
+
+**Tried, not kept:** the ASCII path from the culture casing above, with `Ascii.ToUpper`/`Ascii.ToLower` writing
+straight into the result (`Ascii.IsValid`, then `ContainsAnyInRange`). Worse in almost every case against the
+committed code in the same session: `ToLowerOrdinal` 1.48/1.50/1.33x against 1.33/1.30/0.98x, `ToUpperOrdinal` NonAscii
+at 8: 1.19x against 0.88x. The current scan to the first change followed by `OrdinalCasing.Change` is already cheaper
+than two vectorized passes plus `Ascii`'s conversion. In the same-session baseline the ordinal members are closer to
+string than the stored run says (1.33-1.39x at 8, 0.98-1.16x at 256): the remaining gap is a few ns of fixed cost.
+
+## ToString(Casing) (item 28)
+
+**Tried, not kept:** the ASCII path of items 11-14 for the culture-based casings: 1.19/1.02/0.53x against
+1.24/0.95/0.51x for the committed code in the same session, within noise. The string side here is `Substring` plus
+`ToUpperInvariant`, two allocations, and in this session's baseline the gap was a few ns at 8 only.
+
+## Culture casing of non-ASCII text on .NET 8 (regression from items 11-14)
+
+**Kept:** check for an ASCII letter of the other case first. If there is one, the text changes in every culture,
+whatever else it holds, so convert straight into the result. Only text without one goes on: ASCII-only text is
+returned unchanged, and anything else takes the scratch-buffer path. The previous order scanned the whole text with
+`Ascii.IsValid` first, which non-ASCII text failed at its end. Two alternating rounds, against the committed code:
+
+| (absolute times; string's own times varied too much between runs for ratios) | Committed code | Now |
+|---|---|---|
+| ToUpperInvariant (NonAscii) at 256, .NET 8 | 137-151 ns | 105-122 ns |
+| ToLowerInvariant (NonAscii) at 256, .NET 10 | 120-150 ns | 87-90 ns |
+| ToUpperInvariant at 8, .NET 8 | 1.66x | 1.30x |
+| ToLower at 256, .NET 10 | 1.19x | 1.02x |
+
+**Tried, not kept:** moving the scratch-buffer path into a method of its own, so the ASCII path doesn't set up the
+stack buffer. Within noise on .NET 8 and worse on .NET 10.
+
+## Invariant casing (.NET 8: ToLowerInvariant 1.52x at 32, 1.24-1.39x at 256)
+
+**Kept on .NET 8:** when the text changes and the culture is the invariant one, `System.Text.Ascii.ToUpper/ToLower`
+converts the ASCII run in one pass, and the culture converts the rest from the first non-ASCII character. Two rounds
+against the committed code: ToLowerInvariant 36.1-39.4 ns at 32 against 44.9-45.6 ns, 81.7-87.5 ns at 256 against
+99.9-104.5 ns. ToUpperInvariant is level. At 8 both are level; the remaining ~9 ns there is the search for a letter to
+change plus `string.Create`'s state.
+
+**Not used on .NET 10:** its own conversion is as fast, and the extra check cost about 1 ns at 8.
+
+## Invariant casing of non-ASCII text (.NET 8: 1.5-1.7x at every length)
+
+The benchmark's non-ASCII text is ASCII ending in one `é`. A probe on .NET 8 (Stopwatch, 5 M calls) at 256: string
+`ToLowerInvariant` 93 ns; `Ascii.ToLower` over the whole text, stopping at the `é`, 45 ns; the culture's span
+conversion of the whole text 66 ns; the culture's conversion of the one leftover character 27 ns. So the kept
+"ASCII run first, then the rest by the culture" pays more than the culture's own pass when the text is not all ASCII.
+
+**Tried, not kept:** `Ascii.IsValid` first, the ASCII pass only for all-ASCII text and the culture for the whole of any
+other. All-ASCII text got slower (8: 34.7-35.5 ns against 28.2-28.8; ToLowerInvariant at 256 88.9-113.6 against
+76.1-77.8), and non-ASCII improved only partly and unevenly (ToLowerInvariant at 256 114.0 and 126.8 against 120.7 and
+132.7).
+
+**Next:** skip the ASCII pass when it stopped early only after a short run, or find what makes `Ascii.ToLower` slow on
+text it can't finish.
+
+**perf-ideas round (agent's diagnosis, from reading the code):** the ASCII gap at 8 and 32 is fixed cost: the
+`ContainsAnyInRange` call, `string.Create` with a 32-byte tuple state passed through a delegate, and the `Ascii.ToLower`
+entry. The non-ASCII gap is `Ascii.ToLower`'s slow exit on text it can't finish, plus a second public culture call
+for the one leftover character.
+
+**Tried, not kept:** `CaseConverted` writing into `StringFactory.AllocateForFill`'s string instead of `string.Create`
+with a tuple state (all culture and invariant casing, .NET 8 and .NET 10). Mixed, in two rounds against the committed
+code:
+- Better on .NET 8: ToLowerInvariant non-ASCII at 32 74.2 and 69.6 ns against 92.3 and 79.6; ToUpperInvariant non-ASCII
+  at 32 69.9 and 69.6 against 82.2 and 80.2; ASCII ToLowerInvariant at 8 and 32 about 2 ns faster.
+- Worse: .NET 8 ToLowerInvariant at 256 81.3 and 80.8 against 76.7 and 72.9; .NET 8 ToLower (culture) at 32 46.9 and
+  47.4 against 42.6 and 39.6; .NET 8 ToUpper (culture) non-ASCII at 8 65.4 and 64.3 against 46.1 and 53.8; .NET 10
+  ToLowerInvariant non-ASCII at 256 90.5 and 84.6 against 77.9 and 75.7.
+
+**Kept:** test the first character before the `ContainsAnyInRange` call (culture and invariant casing, .NET 8 and .NET
+10): text that starts with a letter to change, the usual shape, skips the search call. Two rounds against the
+committed code, 48 cases: 37 faster on average, 30 of them beyond the spread in both rounds. Examples: .NET 8
+ToLowerInvariant 22.5-25.7 ns at 8 against 28.1-30.5, 31.3-32.2 at 32 against 36.9-39.8; ToUpperInvariant at 32
+27.2-27.3 against 38.2-38.6; ToLowerInvariant non-ASCII at 256 101.5-103.8 against 125.9-134.1; .NET 10 ToUpper at 8
+19.9-20.3 against 22.7-23.5. **Slower in both rounds:** .NET 8 ToUpper (culture) non-ASCII at 8, 52.0-57.5 against
+45.2-48.0; .NET 10 ToLowerInvariant non-ASCII at 8, 40.8-42.1 against 37.9-39.2. That text takes the same path as
+before (its first character is a letter to change too), so these may be layout; unconfirmed.

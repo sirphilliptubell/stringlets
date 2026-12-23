@@ -20,8 +20,8 @@ For the member (say `Replace(string, string)` on .NET 10), collect:
 - **The code.** The member and everything it calls inside `src/Stringlet` (`graft callers <member> --direction out
   --depth 2` lists them), each with its `#if` branches intact, and the internal helpers it uses (`StringFactory`,
   buffers and so on). Give file paths and line numbers too.
-- **The past attempts.** Every section of `attempted-improvements.md` that names the member or a helper it shares,
-  verbatim: what was tried, the numbers, and why it was kept or dropped.
+- **The past attempts.** Every section in `attempted-improvements/` (one file per topic, listed in its README) that names
+  the member or a helper it shares, verbatim: what was tried, the numbers, and why it was kept or dropped.
 - **The constraints.** Copy the section below into the brief, as is.
 
 ## 2. Spawn the agent
@@ -80,5 +80,5 @@ counterpart does less work because of what the benchmark measures.
 ## 3. Afterwards
 
 Show the user the ideas, briefly. Then try them one at a time, best first, following the benchmarks skill and the
-loop's rules: quick runs against a baseline, keep what's faster, and log in `attempted-improvements.md` what was not
-kept, with its numbers.
+loop's rules: quick runs against a baseline, keep what's faster, and log at the end of the topic's file in
+`attempted-improvements/` what was not kept, with its numbers.
