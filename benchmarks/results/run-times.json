@@ -86,9 +86,9 @@
     },
     "net8.0": {
       "StringletCasingReference": {
-        "seconds": 721.6,
+        "seconds": 684.3,
         "cases": 48,
-        "date": "2026-12-22"
+        "date": "2026-12-23"
       },
       "StringletEqualityReference": {
         "seconds": 474,
@@ -101,9 +101,9 @@
         "date": "2026-12-22"
       },
       "StringletSearchReference": {
-        "seconds": 1515.1,
-        "cases": 96,
-        "date": "2026-12-22"
+        "seconds": 265.5,
+        "cases": 18,
+        "date": "2026-12-23"
       },
       "StringletSliceReference": {
         "seconds": 1395.1,
@@ -111,14 +111,14 @@
         "date": "2026-12-22"
       },
       "StringletSplitReference": {
-        "seconds": 881.2,
-        "cases": 60,
-        "date": "2026-12-22"
+        "seconds": 768.3,
+        "cases": 54,
+        "date": "2026-12-23"
       },
       "StringletTransformReference": {
-        "seconds": 1414.4,
-        "cases": 90,
-        "date": "2026-12-22"
+        "seconds": 362.2,
+        "cases": 24,
+        "date": "2026-12-23"
       },
       "StringletUtf8Reference": {
         "seconds": 292.9,

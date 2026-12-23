@@ -5,7 +5,7 @@ Every public member of the types below, timed against its Microsoft counterpart 
 [ADR 0002](adr/0002-performance-parity-with-bcl.md) requires. The hand-written workload stories are in
 [benchmarks.md](benchmarks.md), which also says how to run and update these numbers.
 
-**Machine:** AMD Ryzen 7 2700X, 8 physical / 16 logical cores, Windows 11 (10.0.26300.10251). **Measured:** 2026-12-22. **Runtimes:** .NET Framework 4.8, .NET 8.0.34, .NET 10.0.16.
+**Machine:** AMD Ryzen 7 2700X, 8 physical / 16 logical cores, Windows 11 (10.0.26300.10251). **Measured:** 2026-12-22 to 2026-12-23. **Runtimes:** .NET Framework 4.8, .NET 8.0.34, .NET 10.0.16.
 
 **How to read a cell.** The Stringlet member's mean time divided by its counterpart's, at view lengths
 8 · 32 · 256 (one number where the input has a natural length). Lower is better; 1.00 is parity. The counterpart runs
@@ -65,8 +65,8 @@ on a `string` that already holds the characters; the Stringlet member runs on a 
 | `GetHashCode` | 1.28 · 1.36 · 1.44 [⚠](#slow-stringlet-gethashcode) | 1.30 · 1.11 · 1.02 | 1.25 · 1.10 · 1.04 |
 | `GetHashCode` (IgnoreCase) | 2.75 · 2.76 · 2.09 +546 B [⚠](#slow-stringlet-gethashcode) | 0.95 · 0.97 · 1.00 | 1.08 · 1.03 · 1.02 |
 | `GetHashCode` (IgnoreCase NonAscii) | 1.81 · 1.91 · 1.65 +546 B [⚠](#slow-stringlet-gethashcode) | 1.00 · 0.99 · 0.99 | 1.00 · 1.02 · 1.00 |
-| `GetLineIndex` † | 33.4 · 2.40 · 0.88 [⚠](#slow-stringlet-getlineindex) | 6496 · 1.14 · 0.23 [⚠](#slow-stringlet-getlineindex) | 340 · 0.95 · 0.22 [⚠](#slow-stringlet-getlineindex) |
-| `GetLinePosition` † | 1.67 · 2.33 · 0.87 [⚠](#slow-stringlet-getlineposition) | 1.76 · 1.07 · 0.24 [⚠](#slow-stringlet-getlineposition) | 23.0 · 0.94 · 0.24 [⚠](#slow-stringlet-getlineposition) |
+| `GetLineIndex` † | 33.4 · 2.40 · 0.88 [⚠](#slow-stringlet-getlineindex) | 599 · 1.28 · 0.22 [⚠](#slow-stringlet-getlineindex) | 340 · 0.95 · 0.22 [⚠](#slow-stringlet-getlineindex) |
+| `GetLinePosition` † | 1.67 · 2.33 · 0.87 [⚠](#slow-stringlet-getlineposition) | 1.16 · 1.52 · 0.24 [⚠](#slow-stringlet-getlineposition) | 23.0 · 0.94 · 0.24 [⚠](#slow-stringlet-getlineposition) |
 | `GetUtf8ByteCount` † | 0.66 · 1.49 · 1.73 [⚠](#slow-stringlet-getutf8bytecount) | 1.05 · 0.98 · 1.03 | 1.03 · 1.01 · 1.01 |
 | `GetUtf8ByteCount` (NonAscii) † | 0.62 · 1.67 · 1.72 [⚠](#slow-stringlet-getutf8bytecount) | 1.16 · 1.19 · 1.02 [⚠](#slow-stringlet-getutf8bytecount) | 0.97 · 0.91 · 1.06 |
 | `IndexOf` | 1.31 · 1.21 · 0.40 [⚠](#slow-stringlet-indexof) | 1.12 · 1.09 · 1.05 | 1.27 · 1.17 · 1.16 |
@@ -79,14 +79,14 @@ on a `string` that already holds the characters; the Stringlet member runs on a 
 | `IsNormalized` (NonAscii) | 1.60 · 1.96 · 2.39 +546 B [⚠](#slow-stringlet-isnormalized) | 1.17 · 1.18 · 1.16 +536 B [⚠](#slow-stringlet-isnormalized) | 1.10 · 1.25 · 1.20 +536 B [⚠](#slow-stringlet-isnormalized) |
 | `IsNullOrWhiteSpace` | 0.96 · 0.92 · 0.87 ✅ | 1.35 · 0.33 · 0.14 🚀 | 0.97 · 0.22 · 0.09 🚀 |
 | `Join` | 3.97 · 4.59 · 3.33 [⚠](#slow-stringlet-join) | 1.14 · 1.11 · 1.09 [⚠](#slow-stringlet-join) | 1.45 · 1.48 · 1.13 [⚠](#slow-stringlet-join) |
-| `LastIndexOf` | 1.30 · 0.99 · 0.45 🚀 | 1.38 · 1.29 · 1.20 [⚠](#slow-stringlet-lastindexof) | 1.12 · 1.29 · 1.03 |
-| `LastIndexOf` (IgnoreCase) | 0.83 · 0.45 · 0.12 🚀 | 1.17 · 1.05 · 1.01 [⚠](#slow-stringlet-lastindexof) | 0.96 · 0.88 · 1.01 ✅ |
-| `LastIndexOf` (String) | 0.65 · 0.56 · 0.59 ✅ | 1.09 · 1.11 · 1.09 | 1.16 · 1.24 · 1.14 [⚠](#slow-stringlet-lastindexof) |
+| `LastIndexOf` | 1.30 · 0.99 · 0.45 🚀 | 1.37 · 1.30 · 1.19 [⚠](#slow-stringlet-lastindexof) | 1.12 · 1.29 · 1.03 |
+| `LastIndexOf` (IgnoreCase) | 0.83 · 0.45 · 0.12 🚀 | 1.18 · 1.05 · 1.01 [⚠](#slow-stringlet-lastindexof) | 0.96 · 0.88 · 1.01 ✅ |
+| `LastIndexOf` (String) | 0.65 · 0.56 · 0.59 ✅ | 0.89 · 0.84 · 1.03 ✅ | 1.16 · 1.24 · 1.14 [⚠](#slow-stringlet-lastindexof) |
 | `LastIndexOfAny` | 1.06 · 0.51 · 0.27 🚀 | 1.13 · 1.11 · 1.04 | 1.16 · 1.09 · 1.03 |
 | `Left` † | 0.36 · 0.34 · 0.13 🚀 | 0.18 · 0.16 · 0.07 🚀 | 0.19 · 0.16 · 0.06 🚀 |
 | `Normalize` | 3.74 · 8.36 · 52.0 [⚠](#slow-stringlet-normalize) | 1.33 · 1.31 · 1.17 | 1.41 · 1.32 · 1.29 [⚠](#slow-stringlet-normalize) |
 | `Normalize` (NonAscii) | 1.29 · 1.39 · 1.51 +546 B [⚠](#slow-stringlet-normalize) | 1.05 · 1.08 · 1.07 +536 B [⚠](#slow-stringlet-normalize) | 1.12 · 1.07 · 1.13 +536 B [⚠](#slow-stringlet-normalize) |
-| `PadLeft` | 2.45 · 2.26 · 1.93 [⚠](#slow-stringlet-padleft) | 1.16 · 1.11 · 1.06 | 1.21 · 1.18 · 0.99 [⚠](#slow-stringlet-padleft) |
+| `PadLeft` | 2.45 · 2.26 · 1.93 [⚠](#slow-stringlet-padleft) | 1.03 · 1.11 · 1.06 | 1.21 · 1.18 · 0.99 [⚠](#slow-stringlet-padleft) |
 | `PadRight` | 2.53 · 2.27 · 1.88 [⚠](#slow-stringlet-padright) | 1.28 · 1.16 · 1.23 [⚠](#slow-stringlet-padright) | 1.24 · 1.15 · 1.02 [⚠](#slow-stringlet-padright) |
 | `ParseByte` † | 0.37 🚀 | 1.24 [⚠](#slow-stringlet-parsebyte) | 1.04 |
 | `ParseGuid` † | 0.44 🚀 | 1.06 | 1.10 |
@@ -98,39 +98,39 @@ on a `string` that already holds the characters; the Stringlet member runs on a 
 | `ParseUInt32` † | 0.33 🚀 | 1.11 | 1.03 |
 | `ParseUInt64` † | 0.46 🚀 | 1.11 | 0.96 |
 | `Preceding` † | 0.15 · 0.12 · 0.04 🚀 | 0.16 · 0.13 · 0.04 🚀 | 0.16 · 0.12 · 0.04 🚀 |
-| `ReadLines` † | 3.97 · 2.50 · 1.82 +185 B [⚠](#slow-stringlet-readlines) | 6.73 · 1.77 · 0.98 +176 B [⚠](#slow-stringlet-readlines) | 2.88 · 1.14 · 0.80 +80 B [⚠](#slow-stringlet-readlines) |
-| `ReadLinesAsync` † | n/a | 4.08 · 2.11 · 1.28 +224 B [⚠](#slow-stringlet-readlinesasync) | 1.81 · 0.90 · 0.68 +24 B [⚠](#slow-stringlet-readlinesasync) |
+| `ReadLines` † | 3.97 · 2.50 · 1.82 +185 B [⚠](#slow-stringlet-readlines) | 2.85 · 1.11 · 0.79 +80 B [⚠](#slow-stringlet-readlines) | 2.88 · 1.14 · 0.80 +80 B [⚠](#slow-stringlet-readlines) |
+| `ReadLinesAsync` † | n/a | 1.58 · 0.93 · 0.73 +24 B [⚠](#slow-stringlet-readlinesasync) | 1.81 · 0.90 · 0.68 +24 B [⚠](#slow-stringlet-readlinesasync) |
 | `Remove` | 7.18 · 7.05 · 4.16 [⚠](#slow-stringlet-remove) | 1.04 · 1.06 · 1.02 | 1.07 · 1.08 · 0.87 |
 | `RemovePrefix` † | 1.17 · 1.18 · 0.73 [⚠](#slow-stringlet-removeprefix) | 0.88 · 0.81 · 0.43 ✅ | 0.54 · 0.51 · 0.32 🚀 |
 | `RemovePrefix` (IgnoreCase) † | 0.99 · 0.89 · 0.44 🚀 | 1.19 · 0.76 · 0.71 [⚠](#slow-stringlet-removeprefix) | 0.66 · 0.57 · 0.54 ✅ |
 | `RemoveSuffix` † | 1.36 · 1.42 · 0.75 [⚠](#slow-stringlet-removesuffix) | 0.86 · 0.71 · 0.50 ✅ | 0.58 · 0.50 · 0.31 🚀 |
 | `RemoveSuffix` (IgnoreCase) † | 1.16 · 0.88 · 0.41 [⚠](#slow-stringlet-removesuffix) | 1.15 · 0.99 · 0.70 ✅ | 0.71 · 0.60 · 0.55 ✅ |
-| `Replace` | 2.65 · 2.75 · 2.05 [⚠](#slow-stringlet-replace) | 1.69 · 1.11 · 1.20 [⚠](#slow-stringlet-replace) | 1.37 · 1.29 · 1.19 [⚠](#slow-stringlet-replace) |
-| `Replace` (IgnoreCase) | 0.60 · 0.49 · 0.53 🚀 | 1.27 · 1.25 · 1.05 [⚠](#slow-stringlet-replace) | 1.14 · 1.04 · 1.34 [⚠](#slow-stringlet-replace) |
-| `Replace` (String) | 1.43 · 3.46 · 2.61 [⚠](#slow-stringlet-replace) | 1.92 · 1.60 · 1.56 [⚠](#slow-stringlet-replace) | 1.43 · 1.41 · 1.24 [⚠](#slow-stringlet-replace) |
-| `ReplaceLineEndings` | 1.78 · 1.81 · 1.81 [⚠](#slow-stringlet-replacelineendings) | 1.77 · 1.31 · 1.21 [⚠](#slow-stringlet-replacelineendings) | 2.67 · 1.36 · 1.29 [⚠](#slow-stringlet-replacelineendings) |
+| `Replace` | 2.65 · 2.75 · 2.05 [⚠](#slow-stringlet-replace) | 1.70 · 1.10 · 1.07 [⚠](#slow-stringlet-replace) | 1.37 · 1.29 · 1.19 [⚠](#slow-stringlet-replace) |
+| `Replace` (IgnoreCase) | 0.60 · 0.49 · 0.53 🚀 | 0.92 · 0.95 · 0.59 ✅ | 1.14 · 1.04 · 1.34 [⚠](#slow-stringlet-replace) |
+| `Replace` (String) | 1.43 · 3.46 · 2.61 [⚠](#slow-stringlet-replace) | 1.44 · 0.92 · 0.77 [⚠](#slow-stringlet-replace) | 1.43 · 1.41 · 1.24 [⚠](#slow-stringlet-replace) |
+| `ReplaceLineEndings` | 1.78 · 1.81 · 1.81 [⚠](#slow-stringlet-replacelineendings) | 1.51 · 1.15 · 0.81 [⚠](#slow-stringlet-replacelineendings) | 2.67 · 1.36 · 1.29 [⚠](#slow-stringlet-replacelineendings) |
 | `Right` † | 0.31 · 0.28 · 0.13 🚀 | 0.20 · 0.18 · 0.08 🚀 | 0.21 · 0.18 · 0.06 🚀 |
-| `Split` | 5.13 · 1.24 · 0.68 [⚠](#slow-stringlet-split) | 3.08 · 0.65 · 0.50 +8 B [⚠](#slow-stringlet-split) | 3.38 · 0.62 · 0.55 +8 B [⚠](#slow-stringlet-split) |
-| `Split` (AnyOf) | 7.09 · 2.11 · 1.45 [⚠](#slow-stringlet-split) | 4.44 · 0.89 · 0.92 +8 B [⚠](#slow-stringlet-split) | 3.92 · 0.88 · 0.65 +8 B [⚠](#slow-stringlet-split) |
-| `Split` (Regex) | 2.16 · 1.08 · 1.03 +8 B [⚠](#slow-stringlet-split) | 1.77 · 1.02 · 1.02 [⚠](#slow-stringlet-split) | 1.77 · 0.71 · 0.62 [⚠](#slow-stringlet-split) |
-| `Split` (String) | 6.63 · 1.16 · 0.77 [⚠](#slow-stringlet-split) | 2.95 · 0.69 · 0.46 +8 B [⚠](#slow-stringlet-split) | 2.44 · 0.57 · 0.47 +8 B [⚠](#slow-stringlet-split) |
+| `Split` | 5.13 · 1.24 · 0.68 [⚠](#slow-stringlet-split) | 1.27 · 0.56 · 0.50 +8 B [⚠](#slow-stringlet-split) | 3.38 · 0.62 · 0.55 +8 B [⚠](#slow-stringlet-split) |
+| `Split` (AnyOf) | 7.09 · 2.11 · 1.45 [⚠](#slow-stringlet-split) | 2.26 · 0.87 · 0.87 +8 B [⚠](#slow-stringlet-split) | 3.92 · 0.88 · 0.65 +8 B [⚠](#slow-stringlet-split) |
+| `Split` (Regex) | 2.16 · 1.08 · 1.03 +8 B [⚠](#slow-stringlet-split) | 1.09 · 1.03 · 0.95 | 1.77 · 0.71 · 0.62 [⚠](#slow-stringlet-split) |
+| `Split` (String) | 6.63 · 1.16 · 0.77 [⚠](#slow-stringlet-split) | 1.57 · 0.63 · 0.47 +8 B [⚠](#slow-stringlet-split) | 2.44 · 0.57 · 0.47 +8 B [⚠](#slow-stringlet-split) |
 | `StartsWith` | 0.97 · 0.95 · 1.17 [⚠](#slow-stringlet-startswith) | 0.83 · 0.86 · 0.87 | 0.91 · 0.89 · 0.85 |
 | `StartsWith` (IgnoreCase) | 0.94 · 0.75 · 0.41 🚀 | 0.94 · 0.96 · 1.02 | 1.69 · 1.16 · 1.03 |
 | `Substring` | 0.26 · 0.25 · 0.11 🚀 | 0.19 · 0.17 · 0.08 🚀 | 0.24 · 0.21 · 0.08 🚀 |
 | `Through` † | 1.02 · 0.78 · 0.22 🚀 | 0.47 · 0.40 · 0.12 🚀 | 0.21 · 0.14 · 0.05 🚀 |
 | `ToCharArray` | 1.55 · 1.33 · 1.09 [⚠](#slow-stringlet-tochararray) | 1.22 · 1.24 · 0.96 [⚠](#slow-stringlet-tochararray) | 1.04 · 0.84 · 0.99 |
-| `ToLower` | 1.22 · 1.21 · 1.11 +545 B [⚠](#slow-stringlet-tolower) | 1.72 · 1.58 · 1.34 [⚠](#slow-stringlet-tolower) | 1.69 · 1.50 · 1.35 [⚠](#slow-stringlet-tolower) |
-| `ToLower` (NonAscii) | 1.28 · 1.23 · 1.13 +545 B [⚠](#slow-stringlet-tolower) | 1.42 · 1.25 · 1.15 [⚠](#slow-stringlet-tolower) | 1.10 · 1.06 · 1.50 [⚠](#slow-stringlet-tolower) |
-| `ToLowerInvariant` | 1.49 · 1.26 · 1.06 +545 B [⚠](#slow-stringlet-tolowerinvariant) | 1.98 · 1.65 · 1.54 [⚠](#slow-stringlet-tolowerinvariant) | 1.71 · 1.63 · 1.39 [⚠](#slow-stringlet-tolowerinvariant) |
-| `ToLowerInvariant` (NonAscii) | 1.36 · 1.35 · 1.12 +545 B [⚠](#slow-stringlet-tolowerinvariant) | 1.43 · 1.26 · 1.61 [⚠](#slow-stringlet-tolowerinvariant) | 1.31 · 1.27 · 1.22 [⚠](#slow-stringlet-tolowerinvariant) |
+| `ToLower` | 1.22 · 1.21 · 1.11 +545 B [⚠](#slow-stringlet-tolower) | 1.46 · 1.45 · 1.26 [⚠](#slow-stringlet-tolower) | 1.69 · 1.50 · 1.35 [⚠](#slow-stringlet-tolower) |
+| `ToLower` (NonAscii) | 1.28 · 1.23 · 1.13 +545 B [⚠](#slow-stringlet-tolower) | 1.37 · 1.35 · 1.17 [⚠](#slow-stringlet-tolower) | 1.10 · 1.06 · 1.50 [⚠](#slow-stringlet-tolower) |
+| `ToLowerInvariant` | 1.49 · 1.26 · 1.06 +545 B [⚠](#slow-stringlet-tolowerinvariant) | 1.70 · 1.54 · 1.41 [⚠](#slow-stringlet-tolowerinvariant) | 1.71 · 1.63 · 1.39 [⚠](#slow-stringlet-tolowerinvariant) |
+| `ToLowerInvariant` (NonAscii) | 1.36 · 1.35 · 1.12 +545 B [⚠](#slow-stringlet-tolowerinvariant) | 1.55 · 1.70 · 1.26 [⚠](#slow-stringlet-tolowerinvariant) | 1.31 · 1.27 · 1.22 [⚠](#slow-stringlet-tolowerinvariant) |
 | `ToLowerOrdinal` † | 1.52 · 1.74 · 1.75 [⚠](#slow-stringlet-tolowerordinal) | 1.50 · 1.34 · 1.19 [⚠](#slow-stringlet-tolowerordinal) | 1.50 · 1.35 · 1.09 [⚠](#slow-stringlet-tolowerordinal) |
 | `ToLowerOrdinal` (NonAscii) † | 1.79 · 2.12 · 1.67 [⚠](#slow-stringlet-tolowerordinal) | 1.02 · 1.09 · 1.08 | 1.14 · 1.11 · 0.93 [⚠](#slow-stringlet-tolowerordinal) |
 | `ToString` | 1.16 · 1.04 · 1.35 [⚠](#slow-stringlet-tostring) | 1.02 · 0.99 · 0.65 ✅ | 1.11 · 1.02 · 1.00 |
 | `ToString` (Casing) | 1.57 · 2.13 · 4.08 [⚠](#slow-stringlet-tostring) | 1.19 · 1.02 · 0.56 [⚠](#slow-stringlet-tostring) | 1.31 · 1.00 · 0.53 [⚠](#slow-stringlet-tostring) |
-| `ToUpper` | 1.27 · 1.24 · 1.11 +545 B [⚠](#slow-stringlet-toupper) | 1.73 · 1.35 · 1.22 [⚠](#slow-stringlet-toupper) | 1.75 · 1.58 · 1.48 [⚠](#slow-stringlet-toupper) |
-| `ToUpper` (NonAscii) | 1.27 · 1.25 · 1.12 +545 B [⚠](#slow-stringlet-toupper) | 1.71 · 1.40 · 1.42 [⚠](#slow-stringlet-toupper) | 1.16 · 1.37 · 1.40 [⚠](#slow-stringlet-toupper) |
-| `ToUpperInvariant` | 1.47 · 1.40 · 1.20 +545 B [⚠](#slow-stringlet-toupperinvariant) | 1.79 · 1.62 · 1.34 [⚠](#slow-stringlet-toupperinvariant) | 1.72 · 1.56 · 1.44 [⚠](#slow-stringlet-toupperinvariant) |
-| `ToUpperInvariant` (NonAscii) | 1.33 · 1.38 · 1.15 +545 B [⚠](#slow-stringlet-toupperinvariant) | 1.29 · 1.23 · 1.26 [⚠](#slow-stringlet-toupperinvariant) | 1.17 · 1.14 · 1.23 [⚠](#slow-stringlet-toupperinvariant) |
+| `ToUpper` | 1.27 · 1.24 · 1.11 +545 B [⚠](#slow-stringlet-toupper) | 1.28 · 1.30 · 1.33 [⚠](#slow-stringlet-toupper) | 1.75 · 1.58 · 1.48 [⚠](#slow-stringlet-toupper) |
+| `ToUpper` (NonAscii) | 1.27 · 1.25 · 1.12 +545 B [⚠](#slow-stringlet-toupper) | 1.43 · 1.36 · 1.30 [⚠](#slow-stringlet-toupper) | 1.16 · 1.37 · 1.40 [⚠](#slow-stringlet-toupper) |
+| `ToUpperInvariant` | 1.47 · 1.40 · 1.20 +545 B [⚠](#slow-stringlet-toupperinvariant) | 1.67 · 1.70 · 1.25 [⚠](#slow-stringlet-toupperinvariant) | 1.72 · 1.56 · 1.44 [⚠](#slow-stringlet-toupperinvariant) |
+| `ToUpperInvariant` (NonAscii) | 1.33 · 1.38 · 1.15 +545 B [⚠](#slow-stringlet-toupperinvariant) | 1.48 · 1.45 · 1.45 [⚠](#slow-stringlet-toupperinvariant) | 1.17 · 1.14 · 1.23 [⚠](#slow-stringlet-toupperinvariant) |
 | `ToUpperOrdinal` † | 1.76 · 1.81 · 2.64 [⚠](#slow-stringlet-toupperordinal) | 1.56 · 1.38 · 1.11 [⚠](#slow-stringlet-toupperordinal) | 1.49 · 1.25 · 1.21 [⚠](#slow-stringlet-toupperordinal) |
 | `ToUpperOrdinal` (NonAscii) † | 1.87 · 2.08 · 2.23 [⚠](#slow-stringlet-toupperordinal) | 0.89 · 0.96 · 1.07 ✅ | 1.09 · 0.98 · 0.88 |
 | `ToUtf8Bytes` † | 0.83 · 1.20 · 1.32 [⚠](#slow-stringlet-toutf8bytes) | 1.59 · 1.52 · 0.99 [⚠](#slow-stringlet-toutf8bytes) | 1.13 · 1.16 · 0.99 [⚠](#slow-stringlet-toutf8bytes) |
@@ -568,18 +568,18 @@ In the Stringlet columns, 🚀 marks a time at most half of `string`'s or no all
 | GetLineIndex | .NET Framework 4.8 | 8 | 0.383 | 12.80 ⚠ | 0.010 | 0.086 | 0 | 0 |
 | GetLineIndex | .NET Framework 4.8 | 32 | 17.98 | 43.06 ⚠ | 0.136 | 0.739 | 0 | 0 |
 | GetLineIndex | .NET Framework 4.8 | 256 | 309.60 | 272.30 ✅ | 2.122 | 3.698 | 0 | 0 |
-| GetLineIndex | .NET 8 | 8 | 0.002 | 12.99 ⚠ | 0.006 | 0.069 | 0 | 0 |
-| GetLineIndex | .NET 8 | 32 | 14.92 | 17.06 ⚠ | 0.151 | 0.261 | 0 | 0 |
-| GetLineIndex | .NET 8 | 256 | 178.90 | 41.71 🚀 | 1.564 | 0.543 | 0 | 0 |
+| GetLineIndex | .NET 8 | 8 | 0.015 | 8.992 ⚠ | 0.031 | 0.141 | 0 | 0 |
+| GetLineIndex | .NET 8 | 32 | 15.64 | 20.09 ⚠ | 1.010 | 0.189 | 0 | 0 |
+| GetLineIndex | .NET 8 | 256 | 183.00 | 40.94 🚀 | 1.765 | 0.411 | 0 | 0 |
 | GetLineIndex | .NET 10 | 8 | 0.021 | 7.143 ⚠ | 0.008 | 0.105 | 0 | 0 |
 | GetLineIndex | .NET 10 | 32 | 14.12 | 13.35 | 0.090 | 0.227 | 0 | 0 |
 | GetLineIndex | .NET 10 | 256 | 140.80 | 31.22 🚀 | 0.920 | 0.475 | 0 | 0 |
 | GetLinePosition | .NET Framework 4.8 | 8 | 7.214 | 12.06 ⚠ | 0.074 | 0.081 | 0 | 0 |
 | GetLinePosition | .NET Framework 4.8 | 32 | 18.02 | 41.94 ⚠ | 0.226 | 0.495 | 0 | 0 |
 | GetLinePosition | .NET Framework 4.8 | 256 | 320.70 | 280.30 ✅ | 1.736 | 2.241 | 0 | 0 |
-| GetLinePosition | .NET 8 | 8 | 6.913 | 12.18 ⚠ | 0.043 | 0.098 | 0 | 0 |
-| GetLinePosition | .NET 8 | 32 | 15.21 | 16.33 | 0.184 | 0.123 | 0 | 0 |
-| GetLinePosition | .NET 8 | 256 | 172.50 | 41.23 🚀 | 1.046 | 0.907 | 0 | 0 |
+| GetLinePosition | .NET 8 | 8 | 7.115 | 8.276 | 0.109 | 0.140 | 0 | 0 |
+| GetLinePosition | .NET 8 | 32 | 15.43 | 23.49 ⚠ | 0.095 | 0.431 | 0 | 0 |
+| GetLinePosition | .NET 8 | 256 | 174.40 | 41.64 🚀 | 2.052 | 0.367 | 0 | 0 |
 | GetLinePosition | .NET 10 | 8 | 0.322 | 7.396 ⚠ | 0.014 | 0.054 | 0 | 0 |
 | GetLinePosition | .NET 10 | 32 | 14.37 | 13.50 | 0.226 | 0.206 | 0 | 0 |
 | GetLinePosition | .NET 10 | 256 | 132.20 | 31.70 🚀 | 1.123 | 0.399 | 0 | 0 |
@@ -694,27 +694,27 @@ In the Stringlet columns, 🚀 marks a time at most half of `string`'s or no all
 | LastIndexOf | .NET Framework 4.8 | 8 | 5.391 | 6.992 | 0.080 | 0.066 | 0 | 0 |
 | LastIndexOf | .NET Framework 4.8 | 32 | 15.13 | 14.98 | 0.245 | 0.278 | 0 | 0 |
 | LastIndexOf | .NET Framework 4.8 | 256 | 92.91 | 41.38 🚀 | 5.837 | 0.429 | 0 | 0 |
-| LastIndexOf | .NET 8 | 8 | 3.391 | 4.689 | 0.043 | 0.033 | 0 | 0 |
-| LastIndexOf | .NET 8 | 32 | 4.469 | 5.778 | 0.064 | 0.037 | 0 | 0 |
-| LastIndexOf | .NET 8 | 256 | 11.90 | 14.27 ⚠ | 0.137 | 0.063 | 0 | 0 |
+| LastIndexOf | .NET 8 | 8 | 3.473 | 4.774 | 0.026 | 0.071 | 0 | 0 |
+| LastIndexOf | .NET 8 | 32 | 4.523 | 5.885 | 0.057 | 0.060 | 0 | 0 |
+| LastIndexOf | .NET 8 | 256 | 12.29 | 14.63 ⚠ | 0.181 | 0.218 | 0 | 0 |
 | LastIndexOf | .NET 10 | 8 | 1.170 | 1.315 | 0.029 | 0.022 | 0 | 0 |
 | LastIndexOf | .NET 10 | 32 | 3.507 | 4.518 | 0.056 | 0.038 | 0 | 0 |
 | LastIndexOf | .NET 10 | 256 | 14.86 | 15.23 | 0.339 | 0.289 | 0 | 0 |
 | LastIndexOf (IgnoreCase) | .NET Framework 4.8 | 8 | 128.90 | 107.20 ✅ | 1.107 | 0.658 | 0 | 0 |
 | LastIndexOf (IgnoreCase) | .NET Framework 4.8 | 32 | 255.40 | 113.80 🚀 | 1.785 | 0.720 | 0 | 0 |
 | LastIndexOf (IgnoreCase) | .NET Framework 4.8 | 256 | 1,368.7 | 168.70 🚀 | 12.32 | 1.104 | 0 | 0 |
-| LastIndexOf (IgnoreCase) | .NET 8 | 8 | 29.06 | 33.94 ⚠ | 0.228 | 0.274 | 0 | 0 |
-| LastIndexOf (IgnoreCase) | .NET 8 | 32 | 87.95 | 92.12 | 1.503 | 0.836 | 0 | 0 |
-| LastIndexOf (IgnoreCase) | .NET 8 | 256 | 551.90 | 559.80 | 11.84 | 4.290 | 0 | 0 |
+| LastIndexOf (IgnoreCase) | .NET 8 | 8 | 29.14 | 34.45 ⚠ | 0.307 | 0.462 | 0 | 0 |
+| LastIndexOf (IgnoreCase) | .NET 8 | 32 | 90.31 | 95.27 | 1.565 | 0.871 | 0 | 0 |
+| LastIndexOf (IgnoreCase) | .NET 8 | 256 | 558.10 | 562.90 | 9.468 | 8.774 | 0 | 0 |
 | LastIndexOf (IgnoreCase) | .NET 10 | 8 | 29.52 | 28.36 | 0.328 | 0.465 | 0 | 0 |
 | LastIndexOf (IgnoreCase) | .NET 10 | 32 | 102.40 | 89.84 ✅ | 1.214 | 0.643 | 0 | 0 |
 | LastIndexOf (IgnoreCase) | .NET 10 | 256 | 673.30 | 679.30 | 7.109 | 8.832 | 0 | 0 |
 | LastIndexOf (String) | .NET Framework 4.8 | 8 | 59.81 | 38.64 ✅ | 0.931 | 0.321 | 0 | 0 |
 | LastIndexOf (String) | .NET Framework 4.8 | 32 | 82.21 | 46.25 ✅ | 0.461 | 0.325 | 0 | 0 |
 | LastIndexOf (String) | .NET Framework 4.8 | 256 | 199.30 | 118.20 ✅ | 1.532 | 1.323 | 0 | 0 |
-| LastIndexOf (String) | .NET 8 | 8 | 20.35 | 22.17 | 0.270 | 0.210 | 0 | 0 |
-| LastIndexOf (String) | .NET 8 | 32 | 20.02 | 22.31 | 0.285 | 0.261 | 0 | 0 |
-| LastIndexOf (String) | .NET 8 | 256 | 33.72 | 36.65 | 0.263 | 0.349 | 0 | 0 |
+| LastIndexOf (String) | .NET 8 | 8 | 20.50 | 18.19 ✅ | 0.119 | 0.174 | 0 | 0 |
+| LastIndexOf (String) | .NET 8 | 32 | 20.33 | 17.04 ✅ | 0.135 | 0.215 | 0 | 0 |
+| LastIndexOf (String) | .NET 8 | 256 | 34.68 | 35.65 | 0.595 | 0.580 | 0 | 0 |
 | LastIndexOf (String) | .NET 10 | 8 | 7.552 | 8.796 | 0.069 | 0.059 | 0 | 0 |
 | LastIndexOf (String) | .NET 10 | 32 | 10.15 | 12.62 ⚠ | 0.110 | 0.115 | 0 | 0 |
 | LastIndexOf (String) | .NET 10 | 256 | 24.93 | 28.37 ⚠ | 0.265 | 0.266 | 0 | 0 |
@@ -757,9 +757,9 @@ In the Stringlet columns, 🚀 marks a time at most half of `string`'s or no all
 | PadLeft | .NET Framework 4.8 | 8 | 33.84 | 82.89 ⚠ | 0.545 | 0.798 | 64 | 64 |
 | PadLeft | .NET Framework 4.8 | 32 | 38.27 | 86.49 ⚠ | 0.642 | 2.545 | 112 | 112 |
 | PadLeft | .NET Framework 4.8 | 256 | 59.71 | 115.10 ⚠ | 2.166 | 1.449 | 562 | 562 |
-| PadLeft | .NET 8 | 8 | 16.68 | 19.31 | 0.376 | 3.146 | 56 | 56 |
-| PadLeft | .NET 8 | 32 | 17.26 | 19.23 | 0.343 | 0.591 | 104 | 104 |
-| PadLeft | .NET 8 | 256 | 42.55 | 44.97 | 1.456 | 1.639 | 552 | 552 |
+| PadLeft | .NET 8 | 8 | 18.02 | 18.63 | 0.410 | 0.687 | 56 | 56 |
+| PadLeft | .NET 8 | 32 | 19.42 | 21.52 | 0.521 | 0.800 | 104 | 104 |
+| PadLeft | .NET 8 | 256 | 46.73 | 49.37 | 1.707 | 2.377 | 552 | 552 |
 | PadLeft | .NET 10 | 8 | 12.54 | 15.14 ⚠ | 0.250 | 0.407 | 56 | 56 |
 | PadLeft | .NET 10 | 32 | 15.58 | 18.35 | 0.720 | 0.478 | 104 | 104 |
 | PadLeft | .NET 10 | 256 | 41.57 | 41.08 | 0.923 | 1.321 | 552 | 552 |
@@ -811,15 +811,15 @@ In the Stringlet columns, 🚀 marks a time at most half of `string`'s or no all
 | ReadLines | .NET Framework 4.8 | 8 | 55.65 | 220.70 ⚠ | 0.585 | 2.245 | 40 | 225 ⚠ |
 | ReadLines | .NET Framework 4.8 | 32 | 134.50 | 335.60 ⚠ | 2.752 | 4.425 | 241 | 273 ⚠ |
 | ReadLines | .NET Framework 4.8 | 256 | 801.20 | 1,461.7 ⚠ | 18.83 | 17.13 | 1508 | 722 ✅ |
-| ReadLines | .NET 8 | 8 | 13.31 | 89.61 ⚠ | 0.265 | 1.817 | 32 | 208 ⚠ |
-| ReadLines | .NET 8 | 32 | 81.28 | 143.70 ⚠ | 1.979 | 2.033 | 208 | 256 ⚠ |
-| ReadLines | .NET 8 | 256 | 589.80 | 579.70 | 13.57 | 8.664 | 1320 | 704 ✅ |
+| ReadLines | .NET 8 | 8 | 13.43 | 38.32 ⚠ | 0.389 | 0.785 | 32 | 112 ⚠ |
+| ReadLines | .NET 8 | 32 | 85.65 | 95.49 | 1.501 | 1.563 | 208 | 112 ✅ |
+| ReadLines | .NET 8 | 256 | 619.90 | 491.20 ✅ | 16.74 | 5.626 | 1320 | 112 ✅ |
 | ReadLines | .NET 10 | 8 | 12.71 | 36.66 ⚠ | 0.244 | 1.128 | 32 | 112 ⚠ |
 | ReadLines | .NET 10 | 32 | 79.34 | 90.12 | 2.820 | 1.904 | 208 | 112 ✅ |
 | ReadLines | .NET 10 | 256 | 582.80 | 465.30 ✅ | 39.00 | 3.862 | 1320 | 112 ✅ |
-| ReadLinesAsync | .NET 8 | 8 | 45.79 | 186.60 ⚠ | 1.156 | 3.916 | 176 | 400 ⚠ |
-| ReadLinesAsync | .NET 8 | 32 | 150.80 | 318.40 ⚠ | 3.821 | 7.159 | 640 | 448 ✅ |
-| ReadLinesAsync | .NET 8 | 256 | 941.40 | 1,203.8 ⚠ | 27.16 | 17.85 | 3912 | 896 ✅ |
+| ReadLinesAsync | .NET 8 | 8 | 46.31 | 73.12 ⚠ | 0.837 | 1.581 | 176 | 200 ⚠ |
+| ReadLinesAsync | .NET 8 | 32 | 173.40 | 161.60 | 3.970 | 2.170 | 640 | 200 ✅ |
+| ReadLinesAsync | .NET 8 | 256 | 984.50 | 715.70 ✅ | 21.43 | 5.722 | 3912 | 200 ✅ |
 | ReadLinesAsync | .NET 10 | 8 | 35.76 | 64.91 ⚠ | 0.409 | 5.422 | 176 | 200 ⚠ |
 | ReadLinesAsync | .NET 10 | 32 | 137.10 | 123.10 | 12.12 | 0.990 | 640 | 200 ✅ |
 | ReadLinesAsync | .NET 10 | 256 | 835.40 | 570.20 ✅ | 22.12 | 14.58 | 3912 | 200 ✅ |
@@ -871,36 +871,36 @@ In the Stringlet columns, 🚀 marks a time at most half of `string`'s or no all
 | Replace | .NET Framework 4.8 | 8 | 7.036 | 18.62 ⚠ | 0.101 | 0.141 | 0 | 0 |
 | Replace | .NET Framework 4.8 | 32 | 53.24 | 146.30 ⚠ | 0.677 | 1.718 | 96 | 96 |
 | Replace | .NET Framework 4.8 | 256 | 327.70 | 671.70 ⚠ | 5.779 | 5.758 | 546 | 546 |
-| Replace | .NET 8 | 8 | 5.820 | 9.808 ⚠ | 0.079 | 0.052 | 0 | 0 |
-| Replace | .NET 8 | 32 | 23.62 | 26.18 | 0.495 | 0.398 | 88 | 88 |
-| Replace | .NET 8 | 256 | 49.29 | 59.23 ⚠ | 1.281 | 0.808 | 536 | 536 |
+| Replace | .NET 8 | 8 | 5.910 | 10.06 ⚠ | 0.054 | 0.091 | 0 | 0 |
+| Replace | .NET 8 | 32 | 25.58 | 28.18 | 0.517 | 1.432 | 88 | 88 |
+| Replace | .NET 8 | 256 | 52.71 | 56.51 | 2.221 | 1.959 | 536 | 536 |
 | Replace | .NET 10 | 8 | 3.654 | 5.021 | 0.060 | 0.056 | 0 | 0 |
 | Replace | .NET 10 | 32 | 18.20 | 23.42 ⚠ | 0.537 | 0.399 | 88 | 88 |
 | Replace | .NET 10 | 256 | 42.61 | 50.72 ⚠ | 1.335 | 1.680 | 536 | 536 |
 | Replace (IgnoreCase) | .NET Framework 4.8 | 8 | 742.40 | 442.10 ✅ | 6.283 | 4.200 | 666 | 185 ✅ |
 | Replace (IgnoreCase) | .NET Framework 4.8 | 32 | 1,212.5 | 588.80 🚀 | 9.857 | 7.058 | 1027 | 329 ✅ |
 | Replace (IgnoreCase) | .NET Framework 4.8 | 256 | 5,578.2 | 2,982.7 ✅ | 58.48 | 37.93 | 4309 | 1677 ✅ |
-| Replace (IgnoreCase) | .NET 8 | 8 | 73.84 | 94.10 ⚠ | 0.555 | 0.596 | 40 | 40 |
-| Replace (IgnoreCase) | .NET 8 | 32 | 96.22 | 120.30 ⚠ | 1.359 | 0.866 | 88 | 88 |
-| Replace (IgnoreCase) | .NET 8 | 256 | 410.20 | 431.10 | 8.815 | 4.447 | 536 | 536 |
+| Replace (IgnoreCase) | .NET 8 | 8 | 76.40 | 70.30 | 0.621 | 0.550 | 40 | 40 |
+| Replace (IgnoreCase) | .NET 8 | 32 | 100.40 | 95.52 | 1.266 | 1.896 | 88 | 88 |
+| Replace (IgnoreCase) | .NET 8 | 256 | 414.90 | 244.00 ✅ | 5.928 | 5.259 | 536 | 536 |
 | Replace (IgnoreCase) | .NET 10 | 8 | 51.39 | 58.42 | 0.837 | 1.074 | 40 | 40 |
 | Replace (IgnoreCase) | .NET 10 | 32 | 80.21 | 83.23 | 3.209 | 1.567 | 88 | 88 |
 | Replace (IgnoreCase) | .NET 10 | 256 | 278.10 | 374.00 ⚠ | 6.241 | 10.30 | 536 | 536 |
 | Replace (String) | .NET Framework 4.8 | 8 | 27.72 | 39.55 ⚠ | 0.203 | 0.357 | 0 | 0 |
 | Replace (String) | .NET Framework 4.8 | 32 | 120.70 | 417.70 ⚠ | 0.943 | 4.425 | 104 | 104 |
 | Replace (String) | .NET Framework 4.8 | 256 | 1,079.0 | 2,818.5 ⚠ | 16.04 | 25.87 | 610 | 610 |
-| Replace (String) | .NET 8 | 8 | 9.483 | 18.20 ⚠ | 0.130 | 0.167 | 0 | 0 |
-| Replace (String) | .NET 8 | 32 | 88.77 | 141.80 ⚠ | 1.314 | 1.602 | 96 | 96 |
-| Replace (String) | .NET 8 | 256 | 668.90 | 1,045.4 ⚠ | 9.872 | 11.35 | 608 | 608 |
+| Replace (String) | .NET 8 | 8 | 9.742 | 13.98 ⚠ | 0.177 | 0.242 | 0 | 0 |
+| Replace (String) | .NET 8 | 32 | 94.23 | 87.15 | 1.666 | 0.917 | 96 | 96 |
+| Replace (String) | .NET 8 | 256 | 677.10 | 519.90 ✅ | 8.195 | 4.073 | 608 | 608 |
 | Replace (String) | .NET 10 | 8 | 6.185 | 8.841 ⚠ | 0.074 | 0.256 | 0 | 0 |
 | Replace (String) | .NET 10 | 32 | 86.96 | 122.30 ⚠ | 1.610 | 1.701 | 96 | 96 |
 | Replace (String) | .NET 10 | 256 | 690.70 | 853.90 ⚠ | 8.349 | 11.43 | 608 | 608 |
 | ReplaceLineEndings | .NET Framework 4.8 | 8 | 54.96 | 97.69 ⚠ | 0.509 | 0.774 | 0 | 0 |
 | ReplaceLineEndings | .NET Framework 4.8 | 32 | 279.50 | 505.30 ⚠ | 4.176 | 6.371 | 201 | 104 ✅ |
 | ReplaceLineEndings | .NET Framework 4.8 | 256 | 2,020.3 | 3,663.9 ⚠ | 32.36 | 50.89 | 1155 | 610 ✅ |
-| ReplaceLineEndings | .NET 8 | 8 | 15.26 | 26.97 ⚠ | 0.138 | 0.272 | 0 | 0 |
-| ReplaceLineEndings | .NET 8 | 32 | 102.80 | 134.60 ⚠ | 1.728 | 2.487 | 96 | 96 |
-| ReplaceLineEndings | .NET 8 | 256 | 727.00 | 883.10 ⚠ | 13.14 | 8.925 | 608 | 608 |
+| ReplaceLineEndings | .NET 8 | 8 | 15.74 | 23.78 ⚠ | 0.200 | 0.141 | 0 | 0 |
+| ReplaceLineEndings | .NET 8 | 32 | 110.10 | 126.60 ⚠ | 1.620 | 1.173 | 96 | 96 |
+| ReplaceLineEndings | .NET 8 | 256 | 744.10 | 599.60 ✅ | 14.88 | 7.869 | 608 | 608 |
 | ReplaceLineEndings | .NET 10 | 8 | 5.850 | 15.63 ⚠ | 0.057 | 0.472 | 0 | 0 |
 | ReplaceLineEndings | .NET 10 | 32 | 68.87 | 93.85 ⚠ | 1.806 | 2.049 | 96 | 96 |
 | ReplaceLineEndings | .NET 10 | 256 | 467.20 | 600.40 ⚠ | 4.577 | 5.477 | 608 | 608 |
@@ -916,36 +916,36 @@ In the Stringlet columns, 🚀 marks a time at most half of `string`'s or no all
 | Split | .NET Framework 4.8 | 8 | 35.66 | 182.90 ⚠ | 0.570 | 1.176 | 120 | 40 ✅ |
 | Split | .NET Framework 4.8 | 32 | 142.00 | 175.40 ⚠ | 3.209 | 2.661 | 449 | 104 ✅ |
 | Split | .NET Framework 4.8 | 256 | 1,008.3 | 690.30 ✅ | 19.82 | 6.182 | 2856 | 586 ✅ |
-| Split | .NET 8 | 8 | 22.80 | 70.11 ⚠ | 2.286 | 1.459 | 32 | 40 ⚠ |
-| Split | .NET 8 | 32 | 86.42 | 55.94 ✅ | 1.105 | 2.011 | 240 | 104 ✅ |
-| Split | .NET 8 | 256 | 506.40 | 255.50 ✅ | 14.11 | 6.017 | 1592 | 584 ✅ |
+| Split | .NET 8 | 8 | 21.84 | 27.66 ⚠ | 0.266 | 0.720 | 32 | 40 ⚠ |
+| Split | .NET 8 | 32 | 92.48 | 52.01 ✅ | 1.808 | 1.951 | 240 | 104 ✅ |
+| Split | .NET 8 | 256 | 530.90 | 266.80 ✅ | 15.54 | 5.723 | 1592 | 584 ✅ |
 | Split | .NET 10 | 8 | 18.09 | 61.19 ⚠ | 0.478 | 0.545 | 32 | 40 ⚠ |
 | Split | .NET 10 | 32 | 73.01 | 45.32 ✅ | 2.887 | 1.182 | 240 | 104 ✅ |
 | Split | .NET 10 | 256 | 447.40 | 245.30 ✅ | 6.110 | 5.388 | 1592 | 584 ✅ |
 | Split (AnyOf) | .NET Framework 4.8 | 8 | 33.88 | 240.30 ⚠ | 0.518 | 1.878 | 88 | 40 ✅ |
 | Split (AnyOf) | .NET Framework 4.8 | 32 | 174.90 | 368.70 ⚠ | 4.201 | 1.952 | 441 | 168 ✅ |
 | Split (AnyOf) | .NET Framework 4.8 | 256 | 1,196.3 | 1,731.9 ⚠ | 23.49 | 15.90 | 2856 | 1003 ✅ |
-| Split (AnyOf) | .NET 8 | 8 | 22.09 | 98.10 ⚠ | 0.378 | 1.915 | 32 | 40 ⚠ |
-| Split (AnyOf) | .NET 8 | 32 | 111.90 | 99.82 | 2.924 | 1.399 | 264 | 168 ✅ |
-| Split (AnyOf) | .NET 8 | 256 | 610.10 | 558.50 | 16.15 | 18.90 | 1656 | 1000 ✅ |
+| Split (AnyOf) | .NET 8 | 8 | 22.32 | 50.52 ⚠ | 0.755 | 0.818 | 32 | 40 ⚠ |
+| Split (AnyOf) | .NET 8 | 32 | 121.30 | 105.90 | 3.074 | 2.635 | 264 | 168 ✅ |
+| Split (AnyOf) | .NET 8 | 256 | 646.20 | 561.20 | 15.62 | 14.21 | 1656 | 1000 ✅ |
 | Split (AnyOf) | .NET 10 | 8 | 18.73 | 73.51 ⚠ | 0.556 | 0.998 | 32 | 40 ⚠ |
 | Split (AnyOf) | .NET 10 | 32 | 88.65 | 77.73 | 1.712 | 1.473 | 264 | 168 ✅ |
 | Split (AnyOf) | .NET 10 | 256 | 583.90 | 380.80 ✅ | 20.05 | 5.281 | 1656 | 1000 ✅ |
 | Split (Regex) | .NET Framework 4.8 | 8 | 211.40 | 457.50 ⚠ | 1.275 | 5.422 | 32 | 40 ⚠ |
 | Split (Regex) | .NET Framework 4.8 | 32 | 1,993.1 | 2,147.5 | 16.75 | 17.41 | 1444 | 939 ✅ |
 | Split (Regex) | .NET Framework 4.8 | 256 | 15,710.4 | 16,179.0 | 283.50 | 217.20 | 11385 | 7678 ✅ |
-| Split (Regex) | .NET 8 | 8 | 65.94 | 116.90 ⚠ | 1.995 | 1.124 | 64 | 40 ✅ |
-| Split (Regex) | .NET 8 | 32 | 540.00 | 550.00 | 6.003 | 5.679 | 416 | 104 ✅ |
-| Split (Regex) | .NET 8 | 256 | 3,949.2 | 4,029.4 | 62.21 | 49.31 | 2736 | 584 ✅ |
+| Split (Regex) | .NET 8 | 8 | 64.99 | 70.99 | 0.625 | 0.972 | 64 | 40 ✅ |
+| Split (Regex) | .NET 8 | 32 | 547.60 | 561.80 | 7.423 | 11.67 | 416 | 104 ✅ |
+| Split (Regex) | .NET 8 | 256 | 4,163.4 | 3,949.4 | 80.37 | 44.64 | 2736 | 584 ✅ |
 | Split (Regex) | .NET 10 | 8 | 46.55 | 82.31 ⚠ | 0.443 | 0.864 | 64 | 40 ✅ |
 | Split (Regex) | .NET 10 | 32 | 634.70 | 453.50 ✅ | 6.441 | 3.212 | 416 | 104 ✅ |
 | Split (Regex) | .NET 10 | 256 | 5,051.4 | 3,138.6 ✅ | 211.40 | 46.74 | 2736 | 584 ✅ |
 | Split (String) | .NET Framework 4.8 | 8 | 33.24 | 220.20 ⚠ | 0.662 | 2.081 | 144 | 40 ✅ |
 | Split (String) | .NET Framework 4.8 | 32 | 200.10 | 231.70 ⚠ | 3.380 | 0.840 | 562 | 104 ✅ |
 | Split (String) | .NET Framework 4.8 | 256 | 1,272.9 | 985.60 ✅ | 24.21 | 10.77 | 3667 | 522 ✅ |
-| Split (String) | .NET 8 | 8 | 31.84 | 93.84 ⚠ | 1.270 | 1.161 | 32 | 40 ⚠ |
-| Split (String) | .NET 8 | 32 | 161.70 | 110.80 ✅ | 6.412 | 0.764 | 232 | 104 ✅ |
-| Split (String) | .NET 8 | 256 | 1,041.6 | 476.60 🚀 | 19.22 | 8.250 | 1416 | 520 ✅ |
+| Split (String) | .NET 8 | 8 | 28.46 | 44.81 ⚠ | 0.358 | 0.299 | 32 | 40 ⚠ |
+| Split (String) | .NET 8 | 32 | 165.60 | 103.70 ✅ | 2.437 | 1.708 | 232 | 104 ✅ |
+| Split (String) | .NET 8 | 256 | 1,090.0 | 514.70 🚀 | 13.35 | 7.014 | 1416 | 520 ✅ |
 | Split (String) | .NET 10 | 8 | 26.79 | 65.34 ⚠ | 0.252 | 0.958 | 32 | 40 ⚠ |
 | Split (String) | .NET 10 | 32 | 133.90 | 75.94 ✅ | 3.089 | 0.688 | 232 | 104 ✅ |
 | Split (String) | .NET 10 | 256 | 885.70 | 418.70 🚀 | 8.328 | 9.080 | 1416 | 520 ✅ |
@@ -997,36 +997,36 @@ In the Stringlet columns, 🚀 marks a time at most half of `string`'s or no all
 | ToLower | .NET Framework 4.8 | 8 | 102.50 | 125.50 ⚠ | 3.181 | 1.765 | 48 | 96 ⚠ |
 | ToLower | .NET Framework 4.8 | 32 | 133.90 | 162.50 ⚠ | 1.240 | 2.415 | 96 | 193 ⚠ |
 | ToLower | .NET Framework 4.8 | 256 | 492.30 | 546.10 | 10.07 | 14.48 | 546 | 1091 ⚠ |
-| ToLower | .NET 8 | 8 | 27.98 | 48.02 ⚠ | 0.649 | 0.514 | 40 | 40 |
-| ToLower | .NET 8 | 32 | 34.53 | 54.43 ⚠ | 0.426 | 0.497 | 88 | 88 |
-| ToLower | .NET 8 | 256 | 82.46 | 110.10 ⚠ | 6.409 | 1.606 | 536 | 536 |
+| ToLower | .NET 8 | 8 | 28.89 | 42.05 ⚠ | 0.567 | 1.782 | 40 | 40 |
+| ToLower | .NET 8 | 32 | 38.27 | 55.66 ⚠ | 1.937 | 0.806 | 88 | 88 |
+| ToLower | .NET 8 | 256 | 79.36 | 100.10 ⚠ | 3.851 | 8.422 | 536 | 536 |
 | ToLower | .NET 10 | 8 | 20.08 | 33.98 ⚠ | 0.387 | 1.233 | 40 | 40 |
 | ToLower | .NET 10 | 32 | 25.28 | 37.98 ⚠ | 1.771 | 0.739 | 88 | 88 |
 | ToLower | .NET 10 | 256 | 65.19 | 88.18 ⚠ | 2.919 | 3.032 | 536 | 536 |
 | ToLower (NonAscii) | .NET Framework 4.8 | 8 | 99.49 | 127.10 ⚠ | 1.563 | 2.627 | 48 | 96 ⚠ |
 | ToLower (NonAscii) | .NET Framework 4.8 | 32 | 134.40 | 165.90 ⚠ | 1.322 | 2.702 | 96 | 193 ⚠ |
 | ToLower (NonAscii) | .NET Framework 4.8 | 256 | 484.90 | 548.90 | 14.05 | 10.53 | 546 | 1091 ⚠ |
-| ToLower (NonAscii) | .NET 8 | 8 | 47.46 | 67.30 ⚠ | 0.294 | 0.549 | 40 | 40 |
-| ToLower (NonAscii) | .NET 8 | 32 | 59.90 | 74.63 ⚠ | 1.436 | 1.854 | 88 | 88 |
-| ToLower (NonAscii) | .NET 8 | 256 | 110.90 | 127.20 | 3.680 | 3.553 | 536 | 536 |
+| ToLower (NonAscii) | .NET 8 | 8 | 49.22 | 67.60 ⚠ | 1.231 | 0.936 | 40 | 40 |
+| ToLower (NonAscii) | .NET 8 | 32 | 63.03 | 84.83 ⚠ | 2.720 | 2.552 | 88 | 88 |
+| ToLower (NonAscii) | .NET 8 | 256 | 112.20 | 131.40 ⚠ | 3.899 | 3.320 | 536 | 536 |
 | ToLower (NonAscii) | .NET 10 | 8 | 44.28 | 48.74 | 0.377 | 0.722 | 40 | 40 |
 | ToLower (NonAscii) | .NET 10 | 32 | 51.15 | 54.21 | 0.899 | 1.117 | 88 | 88 |
 | ToLower (NonAscii) | .NET 10 | 256 | 83.37 | 125.20 ⚠ | 1.562 | 1.701 | 536 | 536 |
 | ToLowerInvariant | .NET Framework 4.8 | 8 | 66.02 | 98.10 ⚠ | 0.635 | 0.757 | 48 | 96 ⚠ |
 | ToLowerInvariant | .NET Framework 4.8 | 32 | 111.30 | 139.80 ⚠ | 0.652 | 2.201 | 96 | 193 ⚠ |
 | ToLowerInvariant | .NET Framework 4.8 | 256 | 521.90 | 552.00 | 10.75 | 7.572 | 546 | 1091 ⚠ |
-| ToLowerInvariant | .NET 8 | 8 | 20.99 | 41.52 ⚠ | 0.498 | 0.752 | 40 | 40 |
-| ToLowerInvariant | .NET 8 | 32 | 29.74 | 49.11 ⚠ | 1.105 | 1.343 | 88 | 88 |
-| ToLowerInvariant | .NET 8 | 256 | 69.76 | 107.20 ⚠ | 2.904 | 4.047 | 536 | 536 |
+| ToLowerInvariant | .NET 8 | 8 | 22.52 | 38.31 ⚠ | 1.069 | 0.553 | 40 | 40 |
+| ToLowerInvariant | .NET 8 | 32 | 30.75 | 47.25 ⚠ | 1.325 | 0.702 | 88 | 88 |
+| ToLowerInvariant | .NET 8 | 256 | 70.41 | 99.48 ⚠ | 2.802 | 3.239 | 536 | 536 |
 | ToLowerInvariant | .NET 10 | 8 | 17.38 | 29.73 ⚠ | 0.303 | 1.326 | 40 | 40 |
 | ToLowerInvariant | .NET 10 | 32 | 21.85 | 35.58 ⚠ | 0.539 | 1.213 | 88 | 88 |
 | ToLowerInvariant | .NET 10 | 256 | 60.69 | 84.46 ⚠ | 3.051 | 2.993 | 536 | 536 |
 | ToLowerInvariant (NonAscii) | .NET Framework 4.8 | 8 | 74.38 | 101.40 ⚠ | 0.696 | 2.254 | 48 | 96 ⚠ |
 | ToLowerInvariant (NonAscii) | .NET Framework 4.8 | 32 | 103.40 | 139.30 ⚠ | 0.902 | 1.591 | 96 | 193 ⚠ |
 | ToLowerInvariant (NonAscii) | .NET Framework 4.8 | 256 | 575.00 | 645.90 | 8.302 | 11.14 | 546 | 1091 ⚠ |
-| ToLowerInvariant (NonAscii) | .NET 8 | 8 | 43.49 | 62.38 ⚠ | 0.477 | 1.466 | 40 | 40 |
-| ToLowerInvariant (NonAscii) | .NET 8 | 32 | 56.35 | 71.26 ⚠ | 1.023 | 1.043 | 88 | 88 |
-| ToLowerInvariant (NonAscii) | .NET 8 | 256 | 92.75 | 149.60 ⚠ | 2.152 | 15.14 | 536 | 536 |
+| ToLowerInvariant (NonAscii) | .NET 8 | 8 | 43.66 | 67.76 ⚠ | 0.627 | 6.891 | 40 | 40 |
+| ToLowerInvariant (NonAscii) | .NET 8 | 32 | 50.89 | 86.49 ⚠ | 1.332 | 5.626 | 88 | 88 |
+| ToLowerInvariant (NonAscii) | .NET 8 | 256 | 99.81 | 125.60 | 12.17 | 3.142 | 536 | 536 |
 | ToLowerInvariant (NonAscii) | .NET 10 | 8 | 36.18 | 47.33 ⚠ | 0.549 | 0.756 | 40 | 40 |
 | ToLowerInvariant (NonAscii) | .NET 10 | 32 | 46.26 | 58.62 ⚠ | 0.487 | 1.727 | 88 | 88 |
 | ToLowerInvariant (NonAscii) | .NET 10 | 256 | 88.92 | 108.50 ⚠ | 2.705 | 1.852 | 536 | 536 |
@@ -1069,36 +1069,36 @@ In the Stringlet columns, 🚀 marks a time at most half of `string`'s or no all
 | ToUpper | .NET Framework 4.8 | 8 | 100.90 | 128.40 ⚠ | 0.937 | 1.468 | 48 | 96 ⚠ |
 | ToUpper | .NET Framework 4.8 | 32 | 133.90 | 165.80 ⚠ | 2.107 | 2.547 | 96 | 193 ⚠ |
 | ToUpper | .NET Framework 4.8 | 256 | 490.90 | 546.00 | 10.15 | 8.529 | 546 | 1091 ⚠ |
-| ToUpper | .NET 8 | 8 | 25.09 | 43.37 ⚠ | 0.555 | 0.507 | 40 | 40 |
-| ToUpper | .NET 8 | 32 | 37.65 | 50.72 ⚠ | 2.304 | 0.837 | 88 | 88 |
-| ToUpper | .NET 8 | 256 | 82.43 | 100.50 | 6.438 | 2.964 | 536 | 536 |
+| ToUpper | .NET 8 | 8 | 28.39 | 36.35 ⚠ | 1.700 | 0.719 | 40 | 40 |
+| ToUpper | .NET 8 | 32 | 39.11 | 50.82 ⚠ | 1.888 | 0.778 | 88 | 88 |
+| ToUpper | .NET 8 | 256 | 83.19 | 110.70 ⚠ | 3.493 | 8.013 | 536 | 536 |
 | ToUpper | .NET 10 | 8 | 20.19 | 35.43 ⚠ | 0.599 | 1.378 | 40 | 40 |
 | ToUpper | .NET 10 | 32 | 24.25 | 38.41 ⚠ | 0.518 | 1.459 | 88 | 88 |
 | ToUpper | .NET 10 | 256 | 67.42 | 99.54 ⚠ | 4.567 | 10.10 | 536 | 536 |
 | ToUpper (NonAscii) | .NET Framework 4.8 | 8 | 100.10 | 127.40 ⚠ | 1.410 | 1.809 | 48 | 96 ⚠ |
 | ToUpper (NonAscii) | .NET Framework 4.8 | 32 | 133.80 | 167.80 ⚠ | 1.705 | 4.519 | 96 | 193 ⚠ |
 | ToUpper (NonAscii) | .NET Framework 4.8 | 256 | 488.10 | 545.60 | 3.872 | 8.704 | 546 | 1091 ⚠ |
-| ToUpper (NonAscii) | .NET 8 | 8 | 40.16 | 68.61 ⚠ | 0.776 | 1.179 | 40 | 40 |
-| ToUpper (NonAscii) | .NET 8 | 32 | 49.53 | 69.45 ⚠ | 1.685 | 1.639 | 88 | 88 |
-| ToUpper (NonAscii) | .NET 8 | 256 | 90.95 | 129.20 ⚠ | 5.667 | 5.133 | 536 | 536 |
+| ToUpper (NonAscii) | .NET 8 | 8 | 48.55 | 69.46 | 12.32 | 7.345 | 40 | 40 |
+| ToUpper (NonAscii) | .NET 8 | 32 | 55.28 | 74.92 ⚠ | 0.570 | 2.082 | 88 | 88 |
+| ToUpper (NonAscii) | .NET 8 | 256 | 98.96 | 128.80 ⚠ | 10.16 | 2.925 | 536 | 536 |
 | ToUpper (NonAscii) | .NET 10 | 8 | 45.22 | 52.52 ⚠ | 0.603 | 1.057 | 40 | 40 |
 | ToUpper (NonAscii) | .NET 10 | 32 | 50.93 | 69.54 ⚠ | 1.097 | 1.514 | 88 | 88 |
 | ToUpper (NonAscii) | .NET 10 | 256 | 87.86 | 123.10 ⚠ | 2.317 | 4.647 | 536 | 536 |
 | ToUpperInvariant | .NET Framework 4.8 | 8 | 67.38 | 99.09 ⚠ | 1.229 | 1.319 | 48 | 96 ⚠ |
 | ToUpperInvariant | .NET Framework 4.8 | 32 | 107.90 | 151.00 ⚠ | 0.951 | 2.447 | 96 | 193 ⚠ |
 | ToUpperInvariant | .NET Framework 4.8 | 256 | 372.20 | 444.90 ⚠ | 4.261 | 10.67 | 546 | 1091 ⚠ |
-| ToUpperInvariant | .NET 8 | 8 | 21.35 | 38.13 ⚠ | 1.156 | 0.791 | 40 | 40 |
-| ToUpperInvariant | .NET 8 | 32 | 26.82 | 43.56 ⚠ | 0.736 | 0.533 | 88 | 88 |
-| ToUpperInvariant | .NET 8 | 256 | 72.63 | 97.01 ⚠ | 1.474 | 1.355 | 536 | 536 |
+| ToUpperInvariant | .NET 8 | 8 | 21.04 | 35.24 ⚠ | 0.922 | 0.565 | 40 | 40 |
+| ToUpperInvariant | .NET 8 | 32 | 28.00 | 47.67 ⚠ | 2.071 | 0.565 | 88 | 88 |
+| ToUpperInvariant | .NET 8 | 256 | 75.20 | 94.12 ⚠ | 2.739 | 3.703 | 536 | 536 |
 | ToUpperInvariant | .NET 10 | 8 | 17.69 | 30.51 ⚠ | 0.411 | 0.676 | 40 | 40 |
 | ToUpperInvariant | .NET 10 | 32 | 22.39 | 35.03 ⚠ | 0.780 | 0.789 | 88 | 88 |
 | ToUpperInvariant | .NET 10 | 256 | 60.59 | 87.14 ⚠ | 2.706 | 3.887 | 536 | 536 |
 | ToUpperInvariant (NonAscii) | .NET Framework 4.8 | 8 | 74.68 | 99.18 ⚠ | 0.499 | 0.961 | 48 | 96 ⚠ |
 | ToUpperInvariant (NonAscii) | .NET Framework 4.8 | 32 | 113.90 | 156.90 ⚠ | 0.747 | 2.117 | 96 | 193 ⚠ |
 | ToUpperInvariant (NonAscii) | .NET Framework 4.8 | 256 | 456.70 | 527.40 | 3.151 | 21.98 | 546 | 1091 ⚠ |
-| ToUpperInvariant (NonAscii) | .NET 8 | 8 | 43.71 | 56.54 ⚠ | 0.739 | 1.035 | 40 | 40 |
-| ToUpperInvariant (NonAscii) | .NET 8 | 32 | 52.67 | 64.96 ⚠ | 0.722 | 0.940 | 88 | 88 |
-| ToUpperInvariant (NonAscii) | .NET 8 | 256 | 93.16 | 117.50 ⚠ | 7.160 | 2.005 | 536 | 536 |
+| ToUpperInvariant (NonAscii) | .NET 8 | 8 | 45.22 | 66.76 ⚠ | 1.344 | 2.502 | 40 | 40 |
+| ToUpperInvariant (NonAscii) | .NET 8 | 32 | 53.73 | 78.06 ⚠ | 2.233 | 7.491 | 88 | 88 |
+| ToUpperInvariant (NonAscii) | .NET 8 | 256 | 91.37 | 132.10 ⚠ | 1.185 | 5.957 | 536 | 536 |
 | ToUpperInvariant (NonAscii) | .NET 10 | 8 | 39.39 | 46.24 ⚠ | 0.461 | 1.049 | 40 | 40 |
 | ToUpperInvariant (NonAscii) | .NET 10 | 32 | 47.40 | 54.12 | 0.721 | 1.923 | 88 | 88 |
 | ToUpperInvariant (NonAscii) | .NET 10 | 256 | 89.21 | 109.80 ⚠ | 1.584 | 1.663 | 536 | 536 |
