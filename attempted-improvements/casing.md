@@ -150,3 +150,9 @@ text, both ways, against string. Two rounds against the committed code (string: 
 
 ASCII text level (one ToUpperInvariant run at 32 read 37.5, the other 26.7). 256 doesn't take the path: still
 1.1-1.5x for non-ASCII text.
+
+**Kept (.NET 8, longer text):** after the ASCII pass of the general invariant path stops at a non-ASCII character,
+the rest goes through the Latin-1 table (ASCII by bit) up to the first character past U+00FF, which alone goes to
+the culture. Two rounds against the committed code at 256: ToLowerInvariant non-ASCII 73.1 and 72.5 ns against 117.3
+and 108.4 (string 85-86); ToUpperInvariant non-ASCII 77.3 and 72.2 against 112.4 and 112.9 (string 84-94). ASCII
+text level.

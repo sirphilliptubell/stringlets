@@ -813,6 +813,25 @@ public readonly partial struct Stringlet
     private static ulong CaseBits(ulong chars, ulong first, ulong end) =>
         (((chars + LaneHighBits - first) ^ (chars + LaneHighBits - end)) & LaneHighBits) >> 2;
 
+    /// <summary>
+    /// Converts <paramref name="source"/> into <paramref name="destination"/> while its characters are at most U+00FF,
+    /// and returns how many it converted.
+    /// </summary>
+    private static int CaseLatin1Invariant(ReadOnlySpan<char> source, Span<char> destination, bool toUpper)
+    {
+        char[] latin = toUpper ? LatinInvariantCasing.Upper : LatinInvariantCasing.Lower;
+        char firstLetter = toUpper ? 'a' : 'A';
+        int k = 0;
+        for (; k < source.Length; k++)
+        {
+            char c = source[k];
+            if (c < 0x80) destination[k] = (uint)(c - firstLetter) < 26 ? (char)(c ^ 0x20) : c;
+            else if (c <= 0xFF) destination[k] = latin[c - 0x80];
+            else break;
+        }
+        return k;
+    }
+
     private Stringlet ChangeCaseInvariantShort(bool toUpper)
     {
         ReadOnlySpan<char> src = AsSpan();
@@ -942,6 +961,11 @@ public readonly partial struct Stringlet
                 if (status == OperationStatus.Done) return;
                 source = source.Slice(done);
                 destination = destination.Slice(done);
+                // Latin-1 and ASCII from here by table and bit, up to the first later character.
+                int k = CaseLatin1Invariant(source, destination, state.toUpper);
+                if (k == source.Length) return;
+                source = source.Slice(k);
+                destination = destination.Slice(k);
             }
 #endif
             if (state.toUpper) source.ToUpper(destination, state.culture);
