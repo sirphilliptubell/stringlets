@@ -299,6 +299,21 @@ public readonly partial struct Stringlet
     {
         if (oldChar == newChar) return this;
         int firstIndex = IndexOf(oldChar);
+#if NET10_0_OR_GREATER
+        // Building the result is a method of its own, so the common no-match return stays cheap. (On .NET 8 the
+        // split made replacing at 32 and 256 characters slower, so there it stays one method.)
+        return firstIndex < 0 ? this : ReplaceFrom(firstIndex, oldChar, newChar);
+    }
+
+    private Stringlet ReplaceFrom(int firstIndex, char oldChar, char newChar)
+    {
+        // Written in place, without string.Create's state.
+        string filled = StringFactory.AllocateForFill(_length, out Span<char> dest);
+        ReadOnlySpan<char> src = AsSpan();
+        src.Slice(0, firstIndex).CopyTo(dest);
+        src.Slice(firstIndex).Replace(dest.Slice(firstIndex), oldChar, newChar);
+        return new Stringlet(filled);
+#else
         if (firstIndex < 0) return this;
 
         string result = StringFactory.Create(_length, (self: this, firstIndex, oldChar, newChar), static (dest, s) =>
@@ -316,6 +331,7 @@ public readonly partial struct Stringlet
 #endif
         });
         return new Stringlet(result);
+#endif
     }
 
     /// <summary>Replaces every occurrence of <paramref name="oldValue"/> (ordinal) with <paramref name="newValue"/>. Returns this view when nothing matches.</summary>

@@ -425,3 +425,16 @@ Two rounds against the committed code on .NET 8:
 
 **Tried, not kept:** `AggressiveInlining` on `Contains(Stringlet)`, which is already one span call. Unchanged on .NET 8
 (1.17-1.22x).
+
+### Replace(char, char) (.NET 8: 1.70x at 8; .NET 10: 1.37x at 8)
+
+At 8 characters the text holds no space, so both sides search and return the original. **Kept on .NET 10:**
+`Replace` only searches; building the result is a method of its own, written in place with `AllocateForFill`
+instead of `string.Create` and its state. Two rounds against the committed code: 0.99-1.05 / 1.12-1.19 /
+1.12-1.18x (was 1.33-1.39 / 1.13-1.53 / 1.17-1.41x).
+
+**Not kept on .NET 8:**
+- The same split brought 8 to 1.06-1.15x (from 1.51-1.61x).
+- But it made replacing slower in three alternating rounds: 1.30-1.31x against 1.09-1.14x at 32, and 1.24-1.79x
+  against 0.94-1.10x at 256.
+- With `AllocateForFill` as well, 32 was 1.46-1.55x.
