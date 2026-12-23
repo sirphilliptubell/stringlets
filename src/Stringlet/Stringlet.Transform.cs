@@ -784,8 +784,22 @@ public readonly partial struct Stringlet
     private Stringlet CaseConverted(CultureInfo culture, bool toUpper) =>
         new(string.Create(_length, (view: this, culture, toUpper), static (destination, state) =>
         {
-            if (state.toUpper) state.view.AsSpan().ToUpper(destination, state.culture);
-            else state.view.AsSpan().ToLower(destination, state.culture);
+            ReadOnlySpan<char> source = state.view.AsSpan();
+#if !NET10_0_OR_GREATER
+            if (ReferenceEquals(state.culture, CultureInfo.InvariantCulture))
+            {
+                // Invariant casing maps ASCII to ASCII: convert the ASCII run in one vectorized pass, and the rest, from
+                // the first other character, by the culture. (.NET 10's own conversion is as fast.)
+                OperationStatus status = state.toUpper
+                    ? System.Text.Ascii.ToUpper(source, destination, out int done)
+                    : System.Text.Ascii.ToLower(source, destination, out done);
+                if (status == OperationStatus.Done) return;
+                source = source.Slice(done);
+                destination = destination.Slice(done);
+            }
+#endif
+            if (state.toUpper) source.ToUpper(destination, state.culture);
+            else source.ToLower(destination, state.culture);
         }));
 
 #endif

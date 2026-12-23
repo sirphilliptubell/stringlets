@@ -467,3 +467,20 @@ is building and copying the ~100-byte enumerator (see items 18/38).
 `foreach` built the enumerator in a temporary, copied it (112 bytes) into its own local, and zeroed a 288-byte frame.
 `AggressiveInlining` on the constructor and `GetEnumerator` builds it in place. Two rounds: .NET 8 at 8, 30.6-31.7 ns
 against 43.8-45.0 ns (1.24-1.26x, was 1.71-1.88x); at 32, 50.7-50.9 ns against 65.8-66.3 ns. .NET 10 is level.
+
+### EnumerateBetween (.NET 8: 1.54x / 1.82x at 8 with a string delimiter / ignoring case; .NET 10: 1.81x / 1.60x)
+
+**Tried, not kept:** the same in-place construction as `SplitEnumerator` (`AggressiveInlining` on the constructor
+and `GetEnumerator`). Two rounds were within noise of the committed code on both runtimes, every case (.NET 8 at 8
+ignoring case: 53.4-55.9 against 57.3-63.2 ns; with a string delimiter: 50.3-51.5 against 49.7-53.0 ns). Unlike
+split, the gap at 8 is not the enumerator copy.
+
+### Invariant casing (.NET 8: ToLowerInvariant 1.52x at 32, 1.24-1.39x at 256)
+
+**Kept on .NET 8:** when the text changes and the culture is the invariant one, `System.Text.Ascii.ToUpper/ToLower`
+converts the ASCII run in one pass, and the culture converts the rest from the first non-ASCII character. Two rounds
+against the committed code: ToLowerInvariant 36.1-39.4 ns at 32 against 44.9-45.6 ns, 81.7-87.5 ns at 256 against
+99.9-104.5 ns. ToUpperInvariant is level. At 8 both are level; the remaining ~9 ns there is the search for a letter to
+change plus `string.Create`'s state.
+
+**Not used on .NET 10:** its own conversion is as fast, and the extra check cost about 1 ns at 8.

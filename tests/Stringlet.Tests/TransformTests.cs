@@ -155,6 +155,18 @@ public class TransformTests
     }
 
     [Test]
+    public async Task InvariantCasingConvertsTheTextAfterAnAsciiRun()
+    {
+        // ASCII letters, then letters outside ASCII (one of them a surrogate pair), then ASCII again.
+        foreach (string text in new[] { "abcdefghijklmnopqrstuvwxyz éσ\uD801\uDC28ß ok", "ABCDEFGHIJKLMNOPQRSTUVWXYZ ÉΣ\uD801\uDC00 OK", "aé", "Aİ" })
+        {
+            var view = new Stringlet("[" + text + "]", 1, text.Length);
+            await Assert.That(view.ToUpperInvariant().ToString()).IsEqualTo(text.ToUpperInvariant());
+            await Assert.That(view.ToLowerInvariant().ToString()).IsEqualTo(text.ToLowerInvariant());
+        }
+    }
+
+    [Test]
     public async Task PaddingMatchesString()
     {
         Gen.Select(Inputs.Slice, Inputs.Index).Sample(t =>
