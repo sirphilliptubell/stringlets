@@ -36,22 +36,22 @@ Ratios are Stringlet time / BCL time at the 8 / 32 / 256 character lengths; `+N 
 | 23 | ToUpper (NonAscii) | 8: 1.16x, 32: 1.37x, 256: 1.40x | tried with items 11-14; buffer path kept, no gain found (see the casing attempts) |
 | 24 | Format | 8: 1.23x +40B, 32: 1.32x +88B, 256: 1.40x +536B | not changed: needs a span composite-format parser (see attempts) |
 | 25 | Replace (IgnoreCase) | 256: 1.34x | kept: 0.82/0.98/0.83x (same-session baseline 1.06/1.20/1.29x) |
-| 26 | EnumerateRunes | 8: 1.34x, 32: 1.15x | pending |
-| 27 | EncodeToUtf8 | 8: 1.32x | pending |
-| 28 | ToString (Casing) | 8: 1.31x | pending |
+| 26 | EnumerateRunes | 8: 1.34x, 32: 1.15x | not improved: fixed ~3.5 ns at 8, level from 32 (see attempts) |
+| 27 | EncodeToUtf8 | 8: 1.32x | not changed: ~2 ns wrapper cost; TryGetBytes conflicts with the spec (see attempts) |
+| 28 | ToString (Casing) | 8: 1.31x | not improved (see attempts) |
 | 29 | ToLowerInvariant (NonAscii) | 8: 1.31x, 32: 1.27x, 256: 1.22x | tried with items 11-14; buffer path kept, no gain found (see the casing attempts) |
 | 30 | Replace | 32: 1.29x, 256: 1.19x | not improved; the same-session baseline was 1.11/1.17/1.19x (see attempts) |
 | 31 | Normalize | 256: 1.29x | not changed: ASCII view check, 1.07-1.09x at 256 in the same session |
-| 32 | EncodeToUtf8 (NonAscii) | 32: 1.25x | pending |
+| 32 | EncodeToUtf8 (NonAscii) | 32: 1.25x | not changed: ~2 ns wrapper cost; TryGetBytes conflicts with the spec (see attempts) |
 | 33 | IsNormalized (NonAscii) | 8: 1.10x +40B, 32: 1.25x +88B, 256: 1.20x +536B | kept: no longer allocates (+40/+88/+536 B gone), time level (1.07/1.04/1.14x) |
 | 34 | Compare (IgnoreCase) | 8: 1.24x | not changed: ~3 ns of dispatch (see attempts) |
 | 35 | LastIndexOf (String) | 32: 1.24x, 256: 1.14x | pending |
-| 36 | PadRight | 8: 1.24x | pending |
+| 36 | PadRight | 8: 1.24x | not improved: the same change measured no better (see attempts) |
 | 37 | ToUpperInvariant (NonAscii) | 8: 1.17x, 256: 1.23x | tried with items 11-14; buffer path kept, no gain found (see the casing attempts) |
 | 38 | EnumerateSplit (String) | 8: 1.23x | pending |
-| 39 | PadLeft | 8: 1.21x | pending |
+| 39 | PadLeft | 8: 1.21x | kept: about 1.0x at 8 and 32 (same-session baseline 1.14-1.33x / 1.18-1.52x) |
 | 40 | Concat | 8: 1.20x | pending |
-| 41 | ToUtf8Bytes | 32: 1.16x | pending |
+| 41 | ToUtf8Bytes | 32: 1.16x | not changed: ~2 ns wrapper cost; TryGetBytes conflicts with the spec (see attempts) |
 | 42 | EnumerateLines | 32: 1.15x | pending |
 | 43 | ToLowerOrdinal (NonAscii) | 8: 1.14x | not improved: ASCII path was slower (see attempts) |
 | 44 | Normalize (NonAscii) | 8: 1.12x +40B, 32: 1.07x +88B, 256: 1.13x +536B | not improved: span normalization is 3-4x slower (see attempts) |
@@ -256,4 +256,32 @@ collected in one vectorized pass (`SplitArray.CollectEitherChar`) and replaced a
 character keeps the general ignore-case search, since characters such as U+017F may meet an ASCII letter under
 ordinal casing. Quick run against the committed code in the same session: 0.82/0.98/0.83x (was 1.06/1.20/1.29x).
 Adds a differential test with ASCII text and with U+017F, U+0131 and U+212A.
+
+### EnumerateRunes (item 26)
+
+**Tried, not kept:** creating each BMP `Rune` without the constructor's second surrogate check (reinterpreting the
+`uint`): 1.36/1.12/0.98x against 1.36/1.08/0.97x for the committed code, no change. The gap is a fixed ~3.5 ns at 8
+characters; from 32 on the per-rune cost matches string's.
+
+### EncodeToUtf8 and ToUtf8Bytes (items 27, 32, 41)
+
+**Not changed:** both call `Encoding.UTF8.GetBytes` like the string side; the ~2 ns more at 8 characters is the
+"always fits" check and the wrapper. `Encoding.TryGetBytes` (.NET 8+) would fold the check into the call, but it can
+write part of the destination before failing, and spec `utf8-output` requires the destination unchanged when it is
+too short.
+
+### ToString(Casing) (item 28)
+
+**Tried, not kept:** the ASCII path of items 11-14 for the culture-based casings: 1.19/1.02/0.53x against
+1.24/0.95/0.51x for the committed code in the same session, within noise. The string side here is `Substring` plus
+`ToUpperInvariant`, two allocations, and in this session's baseline the gap was a few ns at 8 only.
+
+### PadLeft and PadRight (items 36, 39)
+
+**Kept for PadLeft:** writing the result through `StringFactory.AllocateForFill` (no state struct) instead of
+`string.Create` with a 24-byte state. Two alternating rounds of quick runs: 1.01-1.04x at 8 and 0.85-1.03x at 32,
+against 1.14-1.33x and 1.18-1.52x for the committed code; 256 unchanged.
+
+**Not kept for PadRight:** the same change measured no better in two alternating rounds (1.16-1.22x against
+0.98-1.05x at 8). In those rounds the committed `PadRight` was level anyway.
 

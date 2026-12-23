@@ -267,11 +267,9 @@ public readonly partial struct Stringlet
         if (totalWidth < 0) ThrowHelper.ThrowArgumentOutOfRange(nameof(totalWidth));
         int count = totalWidth - _length;
         if (count <= 0) return this;
-        string result = StringFactory.Create(totalWidth, (self: this, count, paddingChar), static (dest, s) =>
-        {
-            dest.Slice(0, s.count).Fill(s.paddingChar);
-            s.self.AsSpan().CopyTo(dest.Slice(s.count));
-        });
+        string result = StringFactory.AllocateForFill(totalWidth, out Span<char> dest);
+        dest.Slice(0, count).Fill(paddingChar);
+        AsSpan().CopyTo(dest.Slice(count));
         return new Stringlet(result);
     }
 
