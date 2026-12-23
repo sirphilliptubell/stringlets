@@ -28,7 +28,7 @@ Ratios are Stringlet time / BCL time at the 8 / 32 / 256 character lengths; `+N 
 | 15 | EnumerateBetween (IgnoreCase) | 8: 1.60x | not improved: same cause as item 8 (see attempts) |
 | 16 | ToLower (NonAscii) | 256: 1.50x | tried with items 11-14; buffer path kept, no gain found (see the casing attempts) |
 | 17 | ToLowerOrdinal | 8: 1.50x, 32: 1.35x | not improved: ASCII path was slower (see attempts) |
-| 18 | EnumerateSplit | 8: 1.49x | pending |
+| 18 | EnumerateSplit | 8: 1.49x | not changed: fixed enumerator cost, needs an API decision (see attempts) |
 | 19 | ToUpperOrdinal | 8: 1.49x, 32: 1.25x, 256: 1.21x | not improved: ASCII path was slower (see attempts) |
 | 20 | Join | 8: 1.45x, 32: 1.48x | not improved (see attempts; one idea needs a decision) |
 | 21 | Replace (String) | 8: 1.43x, 32: 1.41x, 256: 1.24x | kept: 0.73/0.87/0.72x (same-session baseline 1.41/1.37/1.24x) |
@@ -48,11 +48,11 @@ Ratios are Stringlet time / BCL time at the 8 / 32 / 256 character lengths; `+N 
 | 35 | LastIndexOf (String) | 32: 1.24x, 256: 1.14x | kept: 0.84/0.83/0.91x (same-session baseline 1.19/1.22/1.11x) |
 | 36 | PadRight | 8: 1.24x | not improved: the same change measured no better (see attempts) |
 | 37 | ToUpperInvariant (NonAscii) | 8: 1.17x, 256: 1.23x | tried with items 11-14; buffer path kept, no gain found (see the casing attempts) |
-| 38 | EnumerateSplit (String) | 8: 1.23x | pending |
+| 38 | EnumerateSplit (String) | 8: 1.23x | not changed: fixed enumerator cost, needs an API decision (see attempts) |
 | 39 | PadLeft | 8: 1.21x | kept: about 1.0x at 8 and 32 (same-session baseline 1.14-1.33x / 1.18-1.52x) |
 | 40 | Concat | 8: 1.20x | not changed: already the BCL call; AsSpan checks (see Join) |
 | 41 | ToUtf8Bytes | 32: 1.16x | not changed: ~2 ns wrapper cost; TryGetBytes conflicts with the spec (see attempts) |
-| 42 | EnumerateLines | 32: 1.15x | pending |
+| 42 | EnumerateLines | 32: 1.15x | not changed: same per-line search as the BCL; view slicing (see attempts) |
 | 43 | ToLowerOrdinal (NonAscii) | 8: 1.14x | not improved: ASCII path was slower (see attempts) |
 | 44 | Normalize (NonAscii) | 8: 1.12x +40B, 32: 1.07x +88B, 256: 1.13x +536B | not improved: span normalization is 3-4x slower (see attempts) |
 
@@ -297,4 +297,19 @@ under Join.
 `span.LastIndexOf` directly, instead of going through `CompareInfo.LastIndexOf` with `CompareOptions.Ordinal`. The
 empty cases keep string's fix-ups. Quick run against the committed code in the same session: 0.84/0.83/0.91x (was
 1.19/1.22/1.11x).
+
+### EnumerateSplit and EnumerateLines (items 18, 38, 42)
+
+**Not changed.** Quick run of the committed code in this session:
+- EnumerateSplit: 1.25/0.64/0.36x.
+- EnumerateSplit(string): 1.12/0.91/0.57x.
+- EnumerateLines: 1.16/1.16/1.06x.
+
+At 8 characters each input is one piece without a separator. What remains is the fixed cost of building and copying
+the enumerator. `SplitEnumerator` serves every separator kind, so its fields total about 100 bytes. Shrinking it
+would mean a separate public enumerator type per mode, which changes the return type of `EnumerateSplit`: an API
+decision, the same as noted for EnumerateBetween.
+
+`LineEnumerator` makes the same `IndexOfAny(SearchValues)` call per line as `MemoryExtensions.EnumerateLines`. The
+remaining ~15% is slicing a three-field view instead of a two-field span, which has no cheaper form.
 
