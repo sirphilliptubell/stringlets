@@ -98,8 +98,8 @@ on a `string` that already holds the characters; the Stringlet member runs on a 
 | `ParseUInt32` † | 0.33 🚀 | 1.11 | 1.03 |
 | `ParseUInt64` † | 0.46 🚀 | 1.11 | 0.96 |
 | `Preceding` † | 0.15 · 0.12 · 0.04 🚀 | 0.16 · 0.13 · 0.04 🚀 | 0.16 · 0.12 · 0.04 🚀 |
-| `ReadLines` † | 3.97 · 2.50 · 1.82 +185 B [⚠](#slow-stringlet-readlines) | 6.73 · 1.77 · 0.98 +176 B [⚠](#slow-stringlet-readlines) | 5.56 · 1.53 · 0.97 +144 B [⚠](#slow-stringlet-readlines) |
-| `ReadLinesAsync` † | n/a | 4.08 · 2.11 · 1.28 +224 B [⚠](#slow-stringlet-readlinesasync) | 4.12 · 1.98 · 1.26 +224 B [⚠](#slow-stringlet-readlinesasync) |
+| `ReadLines` † | 3.97 · 2.50 · 1.82 +185 B [⚠](#slow-stringlet-readlines) | 6.73 · 1.77 · 0.98 +176 B [⚠](#slow-stringlet-readlines) | 2.88 · 1.14 · 0.80 +80 B [⚠](#slow-stringlet-readlines) |
+| `ReadLinesAsync` † | n/a | 4.08 · 2.11 · 1.28 +224 B [⚠](#slow-stringlet-readlinesasync) | 1.81 · 0.90 · 0.68 +24 B [⚠](#slow-stringlet-readlinesasync) |
 | `Remove` | 7.18 · 7.05 · 4.16 [⚠](#slow-stringlet-remove) | 1.04 · 1.06 · 1.02 | 1.07 · 1.08 · 0.87 |
 | `RemovePrefix` † | 1.17 · 1.18 · 0.73 [⚠](#slow-stringlet-removeprefix) | 0.88 · 0.81 · 0.43 ✅ | 0.54 · 0.51 · 0.32 🚀 |
 | `RemovePrefix` (IgnoreCase) † | 0.99 · 0.89 · 0.44 🚀 | 1.19 · 0.76 · 0.71 [⚠](#slow-stringlet-removeprefix) | 0.66 · 0.57 · 0.54 ✅ |
@@ -814,15 +814,15 @@ In the Stringlet columns, 🚀 marks a time at most half of `string`'s or no all
 | ReadLines | .NET 8 | 8 | 13.31 | 89.61 ⚠ | 0.265 | 1.817 | 32 | 208 ⚠ |
 | ReadLines | .NET 8 | 32 | 81.28 | 143.70 ⚠ | 1.979 | 2.033 | 208 | 256 ⚠ |
 | ReadLines | .NET 8 | 256 | 589.80 | 579.70 | 13.57 | 8.664 | 1320 | 704 ✅ |
-| ReadLines | .NET 10 | 8 | 12.53 | 69.66 ⚠ | 0.524 | 1.889 | 32 | 176 ⚠ |
-| ReadLines | .NET 10 | 32 | 78.66 | 120.50 ⚠ | 2.275 | 1.423 | 208 | 224 ⚠ |
-| ReadLines | .NET 10 | 256 | 585.80 | 567.20 | 10.07 | 19.16 | 1320 | 672 ✅ |
+| ReadLines | .NET 10 | 8 | 12.71 | 36.66 ⚠ | 0.244 | 1.128 | 32 | 112 ⚠ |
+| ReadLines | .NET 10 | 32 | 79.34 | 90.12 | 2.820 | 1.904 | 208 | 112 ✅ |
+| ReadLines | .NET 10 | 256 | 582.80 | 465.30 ✅ | 39.00 | 3.862 | 1320 | 112 ✅ |
 | ReadLinesAsync | .NET 8 | 8 | 45.79 | 186.60 ⚠ | 1.156 | 3.916 | 176 | 400 ⚠ |
 | ReadLinesAsync | .NET 8 | 32 | 150.80 | 318.40 ⚠ | 3.821 | 7.159 | 640 | 448 ✅ |
 | ReadLinesAsync | .NET 8 | 256 | 941.40 | 1,203.8 ⚠ | 27.16 | 17.85 | 3912 | 896 ✅ |
-| ReadLinesAsync | .NET 10 | 8 | 37.08 | 152.90 ⚠ | 2.222 | 6.634 | 176 | 400 ⚠ |
-| ReadLinesAsync | .NET 10 | 32 | 132.00 | 260.70 ⚠ | 6.641 | 4.538 | 640 | 448 ✅ |
-| ReadLinesAsync | .NET 10 | 256 | 794.90 | 1,001.5 ⚠ | 10.02 | 20.96 | 3912 | 896 ✅ |
+| ReadLinesAsync | .NET 10 | 8 | 35.76 | 64.91 ⚠ | 0.409 | 5.422 | 176 | 200 ⚠ |
+| ReadLinesAsync | .NET 10 | 32 | 137.10 | 123.10 | 12.12 | 0.990 | 640 | 200 ✅ |
+| ReadLinesAsync | .NET 10 | 256 | 835.40 | 570.20 ✅ | 22.12 | 14.58 | 3912 | 200 ✅ |
 | Remove | .NET Framework 4.8 | 8 | 11.85 | 85.14 ⚠ | 0.176 | 0.598 | 40 | 40 |
 | Remove | .NET Framework 4.8 | 32 | 12.70 | 89.53 ⚠ | 0.510 | 1.414 | 64 | 64 |
 | Remove | .NET Framework 4.8 | 256 | 25.79 | 107.30 ⚠ | 0.438 | 2.162 | 289 | 289 |
