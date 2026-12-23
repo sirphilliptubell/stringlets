@@ -841,7 +841,11 @@ public readonly partial struct Stringlet
     {
         CheckNormalizationForm(normalizationForm);
         if (IsAsciiView()) return true;
+#if NET10_0_OR_GREATER
+        return AsSpan().IsNormalized(normalizationForm); // no copy of the view
+#else
         return ToString().IsNormalized(normalizationForm);
+#endif
     }
 
     /// <summary>Returns the view in Unicode normalization form C. Returns this view when already normalized.</summary>

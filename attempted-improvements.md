@@ -32,19 +32,19 @@ Ratios are Stringlet time / BCL time at the 8 / 32 / 256 character lengths; `+N 
 | 19 | ToUpperOrdinal | 8: 1.49x, 32: 1.25x, 256: 1.21x | not improved: ASCII path was slower (see attempts) |
 | 20 | Join | 8: 1.45x, 32: 1.48x | not improved (see attempts; one idea needs a decision) |
 | 21 | Replace (String) | 8: 1.43x, 32: 1.41x, 256: 1.24x | kept: 0.73/0.87/0.72x (same-session baseline 1.41/1.37/1.24x) |
-| 22 | Equals (IgnoreCase) | 8: 1.41x | pending |
+| 22 | Equals (IgnoreCase) | 8: 1.41x | not improved; level in the same-session baseline (see attempts) |
 | 23 | ToUpper (NonAscii) | 8: 1.16x, 32: 1.37x, 256: 1.40x | tried with items 11-14; buffer path kept, no gain found (see the casing attempts) |
-| 24 | Format | 8: 1.23x +40B, 32: 1.32x +88B, 256: 1.40x +536B | pending |
+| 24 | Format | 8: 1.23x +40B, 32: 1.32x +88B, 256: 1.40x +536B | not changed: needs a span composite-format parser (see attempts) |
 | 25 | Replace (IgnoreCase) | 256: 1.34x | pending |
 | 26 | EnumerateRunes | 8: 1.34x, 32: 1.15x | pending |
 | 27 | EncodeToUtf8 | 8: 1.32x | pending |
 | 28 | ToString (Casing) | 8: 1.31x | pending |
 | 29 | ToLowerInvariant (NonAscii) | 8: 1.31x, 32: 1.27x, 256: 1.22x | tried with items 11-14; buffer path kept, no gain found (see the casing attempts) |
-| 30 | Replace | 32: 1.29x, 256: 1.19x | pending |
-| 31 | Normalize | 256: 1.29x | pending |
+| 30 | Replace | 32: 1.29x, 256: 1.19x | not improved; the same-session baseline was 1.11/1.17/1.19x (see attempts) |
+| 31 | Normalize | 256: 1.29x | not changed: ASCII view check, 1.07-1.09x at 256 in the same session |
 | 32 | EncodeToUtf8 (NonAscii) | 32: 1.25x | pending |
-| 33 | IsNormalized (NonAscii) | 8: 1.10x +40B, 32: 1.25x +88B, 256: 1.20x +536B | pending |
-| 34 | Compare (IgnoreCase) | 8: 1.24x | pending |
+| 33 | IsNormalized (NonAscii) | 8: 1.10x +40B, 32: 1.25x +88B, 256: 1.20x +536B | kept: no longer allocates (+40/+88/+536 B gone), time level (1.07/1.04/1.14x) |
+| 34 | Compare (IgnoreCase) | 8: 1.24x | not changed: ~3 ns of dispatch (see attempts) |
 | 35 | LastIndexOf (String) | 32: 1.24x, 256: 1.14x | pending |
 | 36 | PadRight | 8: 1.24x | pending |
 | 37 | ToUpperInvariant (NonAscii) | 8: 1.17x, 256: 1.23x | tried with items 11-14; buffer path kept, no gain found (see the casing attempts) |
@@ -54,7 +54,7 @@ Ratios are Stringlet time / BCL time at the 8 / 32 / 256 character lengths; `+N 
 | 41 | ToUtf8Bytes | 32: 1.16x | pending |
 | 42 | EnumerateLines | 32: 1.15x | pending |
 | 43 | ToLowerOrdinal (NonAscii) | 8: 1.14x | not improved: ASCII path was slower (see attempts) |
-| 44 | Normalize (NonAscii) | 8: 1.12x +40B, 32: 1.07x +88B, 256: 1.13x +536B | pending |
+| 44 | Normalize (NonAscii) | 8: 1.12x +40B, 32: 1.07x +88B, 256: 1.13x +536B | not improved: span normalization is 3-4x slower (see attempts) |
 
 ## Attempts
 
@@ -215,4 +215,37 @@ span (`MemoryMarshal.CreateReadOnlySpan` over `Unsafe.Add`) would remove that fr
 text without a match returns at once. Quick run against the committed code in the same session: 0.73/0.87/0.72x
 (was 1.41/1.37/1.24x) at 8/32/256. Without that first check, text with no match went from 8.8 to 21 ns, paying for
 the collector's stack buffer and `finally` block. Adds a differential test over long, match-dense text.
+
+### Replace(char, char) (item 30)
+
+**Tried, not kept:** copying with `new string(span)` and then replacing in place in the new string (no `string.Create`
+delegate): 1.27/1.67/1.54x against 1.11/1.17/1.19x for the committed code in the same session. The current code
+(search, then copy the prefix and `Replace` the rest straight into the result) is already close to string, and in
+this session's baseline it was level at 8 and 256 and within 1.2x at 32.
+
+### Equals and Compare with OrdinalIgnoreCase (items 22, 34)
+
+**Tried, not kept:** an explicit `OrdinalIgnoreCase` case in `EqualsCore`, checking the lengths first and passing a
+constant comparison to the span `Equals`. No gain: `Equals` at 8 read 1.28x against 0.88x for the committed code in
+the same session (a ~3 ns difference either way, at the edge of noise). The same session read the committed `Equals`
+as level at 8, 32 and 256, so item 22 may not be a real gap. `Compare` reads 1.24-1.28x at 8 in both runs: one
+`switch` in `MemoryExtensions.CompareTo` more than `string.Compare`, about 3 ns. Not changed.
+
+### IsNormalized and Normalize (items 31, 33, 44)
+
+**Kept:** on .NET 10+, `IsNormalized` on non-ASCII text checks the span (`MemoryExtensions.IsNormalized`, new in
+.NET 10) instead of copying the view to a string first. The extra allocation (+40/+88/+536 B) is gone. Time is level:
+1.07/1.04/1.14x against 1.11/1.10/1.10x for the committed code in the same session.
+
+**Tried, not kept:** `Normalize` on .NET 10+ through the span APIs (`IsNormalized`, then `GetNormalizedLength` and
+`TryNormalize` into the result). This removes the copy, but the span normalization is much slower than
+`string.Normalize`: 405/692/1303 ns against 154/185/467 ns at 8/32/256. `Normalize` keeps copying to a string. Item
+31 (ASCII text at 256, 1.29x stored) read 1.07-1.09x in this session and was not changed.
+
+### Format (item 24)
+
+**Not changed:** `Format` copies a view that is not its whole string, because `string.Format` takes only a `string`
+(or a `CompositeFormat`, parsed beforehand). Hence the extra allocation and time. Removing it needs a composite-format
+parser over a span, feeding `DefaultInterpolatedStringHandler`, that matches `string.Format` exactly (escapes,
+alignment, format strings, `ICustomFormatter`, error cases). Too large and too risky for an unattended change.
 
