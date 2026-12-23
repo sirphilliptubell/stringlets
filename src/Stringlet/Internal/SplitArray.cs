@@ -19,8 +19,8 @@ internal static class SplitArray
     private const int StackPositions = 128;
 
     /// <summary>
-    /// Returns the pieces, or null when the caller should use the general path: count &lt;= 1, an empty source, no
-    /// separator present (the single-piece rules), or several string separators.
+    /// Returns the pieces, or null when the caller should use the general path: count &lt;= 1, an empty source, or
+    /// several string separators.
     /// </summary>
     public static Stringlet[]? TryBuild(Stringlet source, SplitMode mode, char c, char[]? chars, Stringlet separator, int count, StringSplitOptions options)
     {
@@ -62,13 +62,25 @@ internal static class SplitArray
                     break;
             }
 
-            if (positions.Count == 0) return null;
+            if (positions.Count == 0) return Whole(source, options);
             return Build(source, positions.AsSpan(), separatorLength, count, options);
         }
         finally
         {
             positions.Dispose();
         }
+    }
+
+    /// <summary>
+    /// The result when no separator occurs: the whole source as one piece, trimmed with TrimEntries and dropped when
+    /// that leaves it empty under RemoveEmptyEntries, as the general path does, without enumerating the source a
+    /// second time.
+    /// </summary>
+    private static Stringlet[] Whole(Stringlet source, StringSplitOptions options)
+    {
+        Stringlet only = (options & Stringlet.TrimEntriesOption) != 0 ? source.Trim() : source;
+        if ((options & StringSplitOptions.RemoveEmptyEntries) != 0 && only.Length == 0) return Array.Empty<Stringlet>();
+        return new[] { only };
     }
 
     private static Stringlet[] Build(Stringlet source, ReadOnlySpan<int> separators, int separatorLength, int count, StringSplitOptions options)

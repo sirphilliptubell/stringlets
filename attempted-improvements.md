@@ -1,9 +1,9 @@
 # Attempted performance improvements
 
-A log of the overnight .NET 10 pass (started 2026-12-22, 23:50 EST): each member Stringlet runs slower than its BCL
-counterpart, worst first. Each was changed, measured with `run --quick --targets net10.0` on its own pairs, and kept
-(committed) only if the quick run showed it better. What did not help is described below with its numbers, so it is
-not tried again blindly.
+Performance improvements tried on .NET 10 for members where Stringlet is slower than its BCL counterpart, worst
+first. Each was changed, measured with `run --quick --targets net10.0` on its own benchmark pairs, and kept only if the
+quick run showed it better. Attempts that did not help are described below with their numbers, so they are not tried
+again blindly.
 
 Ratios are Stringlet time / BCL time at the 8 / 32 / 256 character lengths; `+N B` is extra allocation.
 
@@ -13,11 +13,11 @@ Ratios are Stringlet time / BCL time at the 8 / 32 / 256 character lengths; `+N 
 |---|---|---|---|
 | 1 | GetLineIndex | 8: 23.81x | kept: 8: 1.3 ns (was 7.1), level (scalar loop for views starting before char 32) |
 | 2 | GetLinePosition | 8: 22.97x | kept: 8: 1.5 ns (was 7.4), level (same change) |
-| 3 | Split (AnyOf) | 8: 3.92x +8B | pending |
-| 4 | Split | 8: 3.38x +8B | pending |
+| 3 | Split (AnyOf) | 8: 3.92x +8B | partly: 8: 1.58x (was 3.92x) after the same change; see attempts |
+| 4 | Split | 8: 3.38x +8B | kept: 8: 0.97x (was 3.38x), no-separator case returns the single piece directly |
 | 5 | ReadLines | 8: 2.88x +80B | kept earlier tonight: StringReader read without copying (3.20x at 8, 0.80x at 256) |
 | 6 | ReplaceLineEndings | 8: 2.67x, 32: 1.36x, 256: 1.29x | pending |
-| 7 | Split (String) | 8: 2.44x +8B | pending |
+| 7 | Split (String) | 8: 2.44x +8B | kept: 8: 1.05x (was 2.44x), same change |
 | 8 | EnumerateBetween (String) | 8: 1.81x | pending |
 | 9 | ReadLinesAsync | 8: 1.81x +24B | kept earlier tonight: hand-written async enumerator + StringReader path (1.81x at 8, 0.68x at 256) |
 | 10 | Split (Regex) | 8: 1.77x | pending |
