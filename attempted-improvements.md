@@ -438,3 +438,27 @@ instead of `string.Create` and its state. Two rounds against the committed code:
 - But it made replacing slower in three alternating rounds: 1.30-1.31x against 1.09-1.14x at 32, and 1.24-1.79x
   against 0.94-1.10x at 256.
 - With `AllocateForFill` as well, 32 was 1.46-1.55x.
+
+### Concat (.NET 8: 1.40x at 8, 1.36x at 32)
+
+**Tried, not kept:** `AggressiveInlining` on `Concat(Stringlet, Stringlet)`, so the views aren't copied to pass
+them. Two rounds were within noise on both runtimes: on .NET 8, 1.31-1.47x against 1.32-1.64x at 8, and
+1.33x against 1.15-1.17x at 32.
+
+### The char enumerator (.NET 8: 1.72x at 32)
+
+**Not tried:** `foreach` over a `string` compiles to an indexed loop whose bounds checks the JIT removes. Ours reads
+`_value[_index]` with a check on each `Current`. Removing the check means an unchecked read, which a torn enumerator
+(or `Current` before `MoveNext`) would turn into a read outside the string. ADR 0004 rules that out, as it does for
+`AsSpan`. .NET 10 is level.
+
+### EnumerateSplit(char) (.NET 8: 1.88x at 8; .NET 10: 1.49x at 8)
+
+**Kept:** when fewer than `ShortSeparatorScan` characters are left to search, the direct path scans for the
+separator with a scalar loop instead of `IndexOf`. Swept one length at a time, scalar against `IndexOf(char)` on text
+without the separator: the scalar loop wins below 10 characters on .NET 8 and below 8 on .NET 10. Two rounds against
+the committed code: .NET 8 at 32 went to 66.4 ns from 70.8-72.0 ns; 8 and 256, and all of .NET 10, are level. A first
+guess of 16 measured about the same, within noise.
+
+**Still open:** .NET 8 at 8 is 45 ns against string's 24 ns for a single piece. The search is ~2 ns of that; the rest
+is building and copying the ~100-byte enumerator (see items 18/38).

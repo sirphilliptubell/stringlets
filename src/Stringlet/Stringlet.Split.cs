@@ -457,6 +457,14 @@ public struct SplitEnumerator : IEnumerator<Stringlet>
     /// that point then caches every other separator in the following block as a bitmask, so short pieces (words, CSV
     /// fields) cost one <c>IndexOf</c> per block instead of one per piece, as in <see cref="SplitArray"/>.
     /// </remarks>
+    // Below this many characters left to search, a scalar scan beats IndexOf's setup. Swept one length at a time,
+    // scalar against IndexOf on text without the separator (x64, AVX2).
+#if NET10_0_OR_GREATER
+    private const int ShortSeparatorScan = 8;   // at 7: 6.4 against 7.2 ns; at 8: 6.9 against 5.2 ns
+#else
+    private const int ShortSeparatorScan = 10;  // .NET 8: at 9, 6.9 against 7.2 ns; at 10, 7.4 against 7.2 ns
+#endif
+
     private int NextCharSeparator()
     {
 #if NET8_0_OR_GREATER
@@ -468,7 +476,21 @@ public struct SplitEnumerator : IEnumerator<Stringlet>
         }
 #endif
         ReadOnlySpan<char> span = _source.AsSpan();
-        int relative = span.Slice(_scan).IndexOf(_char);
+        ReadOnlySpan<char> rest = span.Slice(_scan);
+        int relative;
+        if (rest.Length < ShortSeparatorScan)
+        {
+            // Short remainder: a scalar scan beats setting up the vectorized search.
+            relative = -1;
+            for (int i = 0; i < rest.Length; i++)
+            {
+                if (rest[i] == _char) { relative = i; break; }
+            }
+        }
+        else
+        {
+            relative = rest.IndexOf(_char);
+        }
         if (relative < 0)
         {
             _scan = span.Length;
