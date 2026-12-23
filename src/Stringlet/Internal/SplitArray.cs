@@ -209,7 +209,8 @@ internal static class SplitArray
         return n;
     }
 
-    private static void CollectChar(ReadOnlySpan<char> span, char separator, ref PositionBuffer positions)
+    /// <summary>Adds the index of every <paramref name="separator"/> in <paramref name="span"/>, in one vectorized pass.</summary>
+    internal static void CollectChar(ReadOnlySpan<char> span, char separator, ref PositionBuffer positions)
     {
         int i = 0;
 #if NET8_0_OR_GREATER
@@ -310,7 +311,7 @@ internal static class SplitArray
     }
 
     /// <summary>Growable list of ints that starts on the stack and grows into pooled arrays.</summary>
-    private ref struct PositionBuffer
+    internal ref struct PositionBuffer
     {
         private Span<int> _items;
         private int[]? _rented;

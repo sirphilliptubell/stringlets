@@ -52,6 +52,17 @@ public class TransformTests
         await Assert.That(new Stringlet(" \thi\t ").Trim(Array.Empty<char>()).ToString()).IsEqualTo("hi");
     }
 
+    /// <summary>A one-character old value over long, match-dense text: every vector width and more than 128 matches.</summary>
+    [Test]
+    public void ReplaceOneCharMatchesStringOnLongText() =>
+        Gen.Select(Gen.String[Gen.Char["ab,"], 0, 400], Gen.Int[0, 5], Gen.OneOfConst("", "-", "<>", ",,", "xyz")).Sample((text, start, replacement) =>
+        {
+            start = Math.Min(start, text.Length);
+            string str = text.Substring(start);
+            var view = new Stringlet(text, start, text.Length - start);
+            Diff.Same(() => str.Replace(",", replacement), () => view.Replace(",", replacement), () => $"{Slice.Escape(str)}.Replace(\",\", {Slice.Escape(replacement)})");
+        }, iter: 2000);
+
     [Test]
     public async Task ReplaceMatchesString()
     {

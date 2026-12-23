@@ -30,8 +30,8 @@ Ratios are Stringlet time / BCL time at the 8 / 32 / 256 character lengths; `+N 
 | 17 | ToLowerOrdinal | 8: 1.50x, 32: 1.35x | not improved: ASCII path was slower (see attempts) |
 | 18 | EnumerateSplit | 8: 1.49x | pending |
 | 19 | ToUpperOrdinal | 8: 1.49x, 32: 1.25x, 256: 1.21x | not improved: ASCII path was slower (see attempts) |
-| 20 | Join | 8: 1.45x, 32: 1.48x | pending |
-| 21 | Replace (String) | 8: 1.43x, 32: 1.41x, 256: 1.24x | pending |
+| 20 | Join | 8: 1.45x, 32: 1.48x | not improved (see attempts; one idea needs a decision) |
+| 21 | Replace (String) | 8: 1.43x, 32: 1.41x, 256: 1.24x | kept: 0.73/0.87/0.72x (same-session baseline 1.41/1.37/1.24x) |
 | 22 | Equals (IgnoreCase) | 8: 1.41x | pending |
 | 23 | ToUpper (NonAscii) | 8: 1.16x, 32: 1.37x, 256: 1.40x | tried with items 11-14; buffer path kept, no gain found (see the casing attempts) |
 | 24 | Format | 8: 1.23x +40B, 32: 1.32x +88B, 256: 1.40x +536B | pending |
@@ -133,6 +133,10 @@ and one checked write barrier for the result.
    inline both: no change with only the string path out of line. With both out of line, the string path went from 43
    to 40 ns, but the `char` path went from 21 to 24 ns.
 
+3. `AggressiveInlining` on `EnumerateBetween(Stringlet, Stringlet[, StringComparison])` and `GetEnumerator`, to
+   test whether copying the 80-byte structs (three object references each, so checked write barriers) is the cost:
+   41 ns against 43, no real change. The JIT output already showed the construction inlined into the caller.
+
 **Still open:** where the fixed 20 ns goes. Unexamined so far: the code of `MoveNext` itself (480 bytes at Tier1), and
 whether the 80-byte `BetweenEnumerator`, which carries three object references (source, left, right) and so takes
 checked write barriers when copied, costs more than it looks. A next step would be a smaller enumerator for string
@@ -190,4 +194,25 @@ committed code in the same session: `ToLowerOrdinal` 1.48/1.50/1.33x against 1.3
 at 8: 1.19x against 0.88x. The current scan to the first change followed by `OrdinalCasing.Change` is already cheaper
 than two vectorized passes plus `Ascii`'s conversion. In the same-session baseline the ordinal members are closer to
 string than the stored run says (1.33-1.39x at 8, 0.98-1.16x at 256): the remaining gap is a few ns of fixed cost.
+
+### Join (item 20)
+
+**Goal:** 1.45x at 8, 1.48x at 32: four parts joined with `", "`, about 13 ns more than `string.Join`.
+
+**Tried, not kept:** `StringFactory.AllocateForFill` allocating with `new string('\0', n)` (the runtime skips the fill
+for `'\0'`) instead of `string.Create` with an empty delegate: 1.52/1.59/1.35x against 1.47/1.49/1.28x for the committed
+code in the same session, no gain. That helper is used by six members, so the result applies to them too.
+
+**Not tried, needs a decision:** each part's `AsSpan()` checks `_start` and `_length` against its string. An unchecked
+span (`MemoryMarshal.CreateReadOnlySpan` over `Unsafe.Add`) would remove that from every member, but a torn `Stringlet`
+(a 16-byte struct read while another thread writes it) would then read outside its string instead of throwing.
+`Memory<T>.Span` keeps its check for the same reason.
+
+### Replace(string, string) with a one-character old value (item 21)
+
+**Kept:** when the old value is one character, all its positions are collected in one vectorized pass
+(`SplitArray.CollectChar`, as `Split` does) instead of one `IndexOf` call per match, after a plain `IndexOf` check so
+text without a match returns at once. Quick run against the committed code in the same session: 0.73/0.87/0.72x
+(was 1.41/1.37/1.24x) at 8/32/256. Without that first check, text with no match went from 8.8 to 21 ns, paying for
+the collector's stack buffer and `finally` block. Adds a differential test over long, match-dense text.
 

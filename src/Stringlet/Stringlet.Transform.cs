@@ -335,9 +335,31 @@ public readonly partial struct Stringlet
 
         ReadOnlySpan<char> src = AsSpan();
         ReadOnlySpan<char> old = oldValue.AsSpan();
+        if (old.Length == 1) return src.IndexOf(old[0]) < 0 ? this : ReplaceChar(src, old[0], newValue);
         int first = src.IndexOf(old);
         if (first < 0) return this;
         return ReplaceAt(src, first, old, newValue, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Replaces every <paramref name="oldChar"/> with <paramref name="newValue"/>: all positions in one vectorized pass,
+    /// as <c>Split</c> finds them, instead of one search call per match.
+    /// </summary>
+    private Stringlet ReplaceChar(ReadOnlySpan<char> src, char oldChar, Stringlet newValue)
+    {
+        var positions = new SplitArray.PositionBuffer(stackalloc int[Math.Min(src.Length, 128)]);
+        try
+        {
+            SplitArray.CollectChar(src, oldChar, ref positions);
+            if (positions.Count == 0) return this;
+            long newLength = _length + (long)(newValue._length - 1) * positions.Count;
+            if (newLength > int.MaxValue) ThrowHelper.ThrowOutOfMemory();
+            return new Stringlet(BuildReplacement(src, 1, newValue.AsSpan(), positions.AsSpan(), (int)newLength));
+        }
+        finally
+        {
+            positions.Dispose();
+        }
     }
 
     /// <summary>
