@@ -35,8 +35,23 @@ jobs:
             10.0.x
           global-json-file: global.json
 
+      # The library's tests only: CI also runs tests/Stringlet.BenchmarkTools.Tests, which check the benchmarks page
+      # against the stored results and must not hold back a release.
       - name: Test
-        run: dotnet test --solution Stringlet.slnx -c Release
+        shell: pwsh
+        run: |
+          $projects = @(
+            'tests/Stringlet.Tests',
+            'tests/Stringlet.Tests.NetStandard',
+            'tests/Stringlet.CompileTests',
+            'tests/Stringlet.Analyzers.Tests',
+            'tests/Stringlet.Embedded.Tests',
+            'tests/Stringlet.Embedded.IntegrationTests'
+          )
+          foreach ($project in $projects) {
+            dotnet test --project $project -c Release
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
 
       - name: Pack
         shell: pwsh
