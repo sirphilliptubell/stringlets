@@ -60,7 +60,7 @@ public class LinePositionTests
     // ---- Property: agreement with TextReader.ReadLine ----
 
     private static readonly Gen<(string Source, int Start)> Inputs_ =
-        from source in Gen.String[Gen.Char["ab\r\n"], 0, 80] // both sides of ShortLinePrefix (32)
+        from source in Gen.String[Gen.Char["ab\r\n"], 0, 80] // both sides of every ShortLine*Prefix (8 to 41)
         from start in Gen.Int[0, source.Length]
         select (source, start);
 
@@ -80,8 +80,12 @@ public class LinePositionTests
         int expectedColumn = endsWithBreak ? 0 : lines.Count == 0 ? 0 : lines[lines.Count - 1].Length;
         if (splitBreak) expectedColumn++;
 
-        var actual = new Stringlet(c.Source, c.Start, 0).GetLinePosition();
+        var view = new Stringlet(c.Source, c.Start, 0);
+        var actual = view.GetLinePosition();
         if (actual != (expectedLine, expectedColumn))
             throw new InvalidOperationException($"{Slice.Escape(c.Source)} at {c.Start}: {actual}, expected {(expectedLine, expectedColumn)}");
+        // GetLineIndex has its own count-only path.
+        if (view.GetLineIndex() != expectedLine)
+            throw new InvalidOperationException($"{Slice.Escape(c.Source)} at {c.Start}: GetLineIndex {view.GetLineIndex()}, expected {expectedLine}");
     }, iter: 10000);
 }

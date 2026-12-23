@@ -81,7 +81,18 @@ public readonly partial struct Stringlet
     /// Console.WriteLine(text.After("second\n").GetLineIndex()); // 2
     /// </code>
     /// </example>
-    public int GetLineIndex() => GetLinePosition().LineIndex;
+    public int GetLineIndex()
+    {
+        // Counts lines only, without GetLinePosition's column or tuple (on .NET 8 a returned tuple is written in two
+        // halves and read back whole, which stalls store forwarding: ~8 ns per call).
+        if (_value is null) return 0;
+        if (_start < ShortLineIndexPrefix) return ShortLineIndex(_value, _start);
+#if NET8_0_OR_GREATER
+        ReadOnlySpan<char> before = _value.AsSpan(0, _start);
+        if (!before.Contains('\r')) return before.Count('\n');
+#endif
+        return GetLinePosition().LineIndex;
+    }
 
     /// <summary>
     /// Returns the zero-based line and column this view starts at in <see cref="OriginalString"/>. The line is
@@ -99,9 +110,8 @@ public readonly partial struct Stringlet
     public (int LineIndex, int ColumnIndex) GetLinePosition()
     {
         if (_value is null) return (0, 0);
-        // A view near the start: one scalar pass is faster than setting up the three vectorized searches below
-        // (measured on .NET 10: 1.3 ns against 7.1 ns for 8 characters before the view).
-        if (_start < ShortLinePrefix) return ShortLinePosition(_value, _start);
+        // A view near the start: one scalar pass is faster than setting up the three vectorized searches below.
+        if (_start < ShortLinePositionPrefix) return ShortLinePosition(_value, _start);
         ReadOnlySpan<char> before = _value.AsSpan(0, _start);
 #if NET8_0_OR_GREATER
         // Text with only \n breaks (most text): count them in one vectorized pass (change perf-parity-round-1).
@@ -128,16 +138,29 @@ public readonly partial struct Stringlet
         return (line, _start - lineStart);
     }
 
-    /// <summary>Below this many characters before the view, <see cref="ShortLinePosition"/> counts the lines.</summary>
-    private const int ShortLinePrefix = 32;
+    // Below these many characters before the view, a scalar loop counts the lines; from there on, the vectorized
+    // searches are faster. Measured on x64 with AVX2 by sweeping the start one character at a time around the
+    // crossover: .NET 10 vectorizes short spans better than .NET 8, so its crossovers come much sooner. Other targets
+    // were not swept and keep 32.
+#if NET10_0_OR_GREATER
+    private const int ShortLineIndexPrefix = 8;      // Contains + Count
+    private const int ShortLinePositionPrefix = 15;  // Contains + Count + LastIndexOf
+#elif NET8_0_OR_GREATER
+    private const int ShortLineIndexPrefix = 25;
+    private const int ShortLinePositionPrefix = 41;
+#else
+    private const int ShortLineIndexPrefix = 32;
+    private const int ShortLinePositionPrefix = 32;
+#endif
 
-    /// <summary><see cref="GetLinePosition"/> for a view that starts at <paramref name="start"/> &lt; <see cref="ShortLinePrefix"/>.</summary>
+    /// <summary><see cref="GetLinePosition"/> for a view that starts at <paramref name="start"/> &lt; <see cref="ShortLinePositionPrefix"/>.</summary>
     private static (int LineIndex, int ColumnIndex) ShortLinePosition(string value, int start)
     {
         int line = 0, lineStart = 0;
-        for (int i = 0; i < start; i++)
+        ReadOnlySpan<char> before = value.AsSpan(0, start); // bounds checked once, not per character
+        for (int i = 0; i < before.Length; i++)
         {
-            char c = value[i];
+            char c = before[i];
             if (c == '\n')
             {
                 line++;
@@ -152,6 +175,20 @@ public readonly partial struct Stringlet
             }
         }
         return (line, start - lineStart);
+    }
+
+    /// <summary><see cref="GetLineIndex"/> for a view that starts at <paramref name="start"/> &lt; <see cref="ShortLineIndexPrefix"/>.</summary>
+    private static int ShortLineIndex(string value, int start)
+    {
+        int line = 0;
+        ReadOnlySpan<char> before = value.AsSpan(0, start);
+        for (int i = 0; i < before.Length; i++)
+        {
+            char c = before[i];
+            // \r\n is one break, counted at its \n; when that \n starts the view, the break is not before it.
+            if (c == '\n' || (c == '\r' && (i + 1 >= value.Length || value[i + 1] != '\n'))) line++;
+        }
+        return line;
     }
 
     #endregion
