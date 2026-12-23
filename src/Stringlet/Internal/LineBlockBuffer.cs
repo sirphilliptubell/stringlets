@@ -87,24 +87,33 @@ internal struct LineBlockBuffer : IDisposable
             return false;
         }
 
-        int start = _position;
+        _block = TakeLine(block, ref _position, out line);
+        return true;
+    }
+
+    /// <summary>
+    /// Takes the line of <paramref name="block"/> at <paramref name="position"/> (which is before its end) and moves
+    /// <paramref name="position"/> past its terminator. Returns <paramref name="block"/>, or null when no line is left.
+    /// </summary>
+    internal static string? TakeLine(string block, ref int position, out Stringlet line)
+    {
+        int start = position;
         ReadOnlySpan<char> rest = block.AsSpan(start);
         int index = rest.IndexOfAny('\r', '\n');
         if (index < 0)
         {
             // Only the final block can end without a terminator, and it holds at least one character here.
             line = Stringlet.CreateUnchecked(block, start, rest.Length);
-            _block = null;
-            return true;
+            return null;
         }
 
         line = Stringlet.CreateUnchecked(block, start, index);
         int next = start + index + 1;
         // A block never ends between CR and LF (see Publish), so the LF of a CRLF is always in this block.
         if (rest[index] == '\r' && next < block.Length && block[next] == '\n') next++;
-        if (next >= block.Length) _block = null;
-        else _position = next;
-        return true;
+        if (next >= block.Length) return null;
+        position = next;
+        return block;
     }
 
     /// <summary>

@@ -53,6 +53,8 @@ public readonly partial struct Stringlet
     {
         if (reader is null) ThrowHelper.ThrowArgumentNull(nameof(reader));
         if (blockSize <= 0) ThrowHelper.ThrowArgumentOutOfRange(nameof(blockSize));
+        // A StringReader's text is taken whole as the only block, so it needs none of the block logic.
+        if (reader.GetType() == typeof(StringReader)) return new StringReaderLines(reader);
         return new LineReader(reader, ownsReader: false, blockSize);
     }
 
@@ -185,6 +187,63 @@ internal sealed class FileLineSequence : IEnumerable<Stringlet>
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }
 
+
+/// <summary>
+/// The lines of a <see cref="StringReader"/> (exactly that type), as one object that is both the sequence and its
+/// enumerator. The reader's text is taken whole with <c>ReadToEnd</c> on the first <see cref="MoveNext"/>, which returns
+/// the string it reads without copying when nothing has been read from it, and the lines are views over it.
+/// </summary>
+internal sealed class StringReaderLines : IEnumerable<Stringlet>, IEnumerator<Stringlet>
+{
+    private TextReader? _reader;
+    private string? _text;
+    private int _position;
+    private bool _enumerated;
+    private Stringlet _current;
+
+    public StringReaderLines(TextReader reader) => _reader = reader;
+
+    public IEnumerator<Stringlet> GetEnumerator()
+    {
+        if (_enumerated) throw new InvalidOperationException("The lines of a TextReader can be enumerated only once.");
+        _enumerated = true;
+        return this;
+    }
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+    public Stringlet Current => _current;
+
+    object IEnumerator.Current => _current;
+
+    public bool MoveNext()
+    {
+        string? text = _text;
+        if (text is null)
+        {
+            TextReader? reader = _reader;
+            _reader = null;
+            if (reader is null || (text = reader.ReadToEnd()).Length == 0)
+            {
+                _current = default;
+                return false;
+            }
+            _text = text;
+            _position = 0;
+        }
+
+        _text = LineBlockBuffer.TakeLine(text, ref _position, out _current);
+        return true;
+    }
+
+    public void Reset() => throw new NotSupportedException();
+
+    public void Dispose()
+    {
+        _reader = null;
+        _text = null;
+    }
+}
 /// <summary>
 /// The lines of a reader, as one object that is both the sequence and its enumerator (change rewrite-read-lines). For a
 /// caller's reader, <see cref="GetEnumerator"/> hands out this object once (spec: line-reading, single enumeration);
