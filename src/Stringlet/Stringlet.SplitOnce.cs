@@ -105,7 +105,11 @@ public readonly partial struct Stringlet
     }
 
     /// <summary>The index of a non-empty <paramref name="value"/> in this view, or -1.</summary>
+#if NET10_0_OR_GREATER
+    private int FindOrdinal(in Stringlet value, StringComparison comparisonType, bool last) // by reference: see FindBetween
+#else
     private int FindOrdinal(Stringlet value, StringComparison comparisonType, bool last)
+#endif
     {
         ReadOnlySpan<char> source = AsSpan();
         if (comparisonType == StringComparison.Ordinal)

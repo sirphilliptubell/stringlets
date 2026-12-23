@@ -512,3 +512,27 @@ is small: the 512-byte buffers cost less to zero than the work done in them.
 
 Not affected: the 288-byte zeroing in a `foreach` over `EnumerateSplit` on .NET 8. That is in the caller's frame, and
 it zeroes the enumerator's object references, which the runtime always clears.
+
+### EnumerateBetween with string delimiters, from the perf-ideas agent
+
+A fresh agent read the code and past attempts and ranked seven ideas. Its leading diagnosis of the fixed cost: the
+delimiter views are copied by value several times per call, and each copy reads 16 bytes back that were written as
+three narrow stores (a store-forwarding stall); and with no match, `MoveNext` writes a result through `out _current`
+and then clears it.
+
+**Kept on .NET 10 (ideas 1 and 2):** the delimiters travel by reference (`in`) into `FindBetween`, a core that returns
+positions, and `MoveNext` writes `_current` once. Two rounds against the committed code:
+- string delimiter: 29.2-29.3 ns at 8 against 33.2-33.3 (1.63x, was 1.83x); 68.2-68.3 at 32 against 77.1-78.3;
+  413.9-414.3 at 256 against 443.3-455.3.
+- ignoring case: 28.7-34.1 ns at 8 against 33.3-35.7; 70.1-73.3 at 32 against 75.6-85.7; 478.7-526.2 at 256 against
+  557.3-576.6.
+- Between (String / IgnoreCase), which shares the core: level.
+
+**Not kept on .NET 8:** ignoring case got faster at 8 (50.5-50.7 against 56.8-60.1 ns) but slower at 32 (128.8-131.3
+against 119.1-119.3) and 256 (719.8-749.2 against 631.3-650.5). With the old `MoveNext` and only the by-reference
+core, 32 and 256 were still slower (134.1-142.0 and 713.3-740.6), and 8 lost its gain. So the .NET 8 slowdown is in
+the by-reference searches; why was not found.
+
+**Still open:** the remaining gap at 8 (.NET 10 string delimiter 1.63x, .NET 8 about 1.55-1.8x). Next from the list:
+a scalar search for short remainders (idea 3, with a threshold), then a smaller enumerator of scalars (idea 4), and,
+for .NET Framework, not re-checking the whole remaining text for ASCII on each ignore-case search (idea 7).
