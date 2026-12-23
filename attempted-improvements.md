@@ -552,3 +552,9 @@ Final two rounds against the committed code:
 **Still open:** ignoring case at 8 (.NET 8 about 1.6-1.75x, .NET 10 about 1.4x). A short-text loop for it needs the
 ASCII handling the agent described (idea 3's ignore-case form). Ideas 4 (smaller enumerator) and 7 (.NET Framework
 ASCII rescans) not tried yet.
+
+**Not built, idea 3's ignore-case form:** a plain loop folding ASCII letters, falling back to `IndexOf` when the text
+or delimiter holds a non-ASCII character (needed for exact OrdinalIgnoreCase results). Swept against
+`IndexOf(..., OrdinalIgnoreCase)` with `</B>` in lower-case text, not present: .NET 10 slower at every length (13.1
+against 10.6 ns at 8); .NET 8 at most 1.5 ns faster below 12 characters (15.0 against 15.3 at 8), within noise. The
+two ASCII checks alone cost about as much as the search they would replace.
