@@ -652,3 +652,13 @@ both rounds moved the same way: .NET 10 at 32 82.8 and 93.6 ns against 92.1 and 
 on hardware without 256-bit vectors, and such a tail went character by character). .NET 8 at 32 105.9 and 106.1 ns
 against 117.5 and 129.3. .NET 10 at 32 79.6 and 86.8 against 77.6 and 97.8: level within this session's noise (string's
 own time moved 15 ns between rounds). 256 level on both.
+
+**Kept (before .NET 10 only):** both overloads reach the work through a private method that takes the replacement as a
+span, so the parameterless one no longer passes `Environment.NewLine` as a view by value. Two rounds: .NET 8 at 8 18.5
+and 19.3 ns against 21.3 and 21.2 (1.25-1.29x string, was 1.43x); net48 at 8 60.8 and 60.3 against 69.7 and 70.0, at 32
+474.9 and 471.8 against 513.0 and 502.0. 32 and 256 level on .NET 8.
+
+**Tried, not kept on .NET 10:** the same change there doubled 8 (12.3-13.1 ns against 5.9) and slowed 32 (93-109 against
+78-83), with or without `AggressiveInlining` on the private method, so .NET 10 keeps the old code.
+
+**Still open:** .NET 8 at 8 about 1.25x (no line ending: one search); .NET Framework 1.6-1.7x at 32 and 256.

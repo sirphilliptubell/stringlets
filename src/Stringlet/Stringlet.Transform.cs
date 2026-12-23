@@ -517,13 +517,28 @@ public readonly partial struct Stringlet
 #endif
 
     /// <summary>Replaces all newline sequences (CR, LF, CRLF, NEL, LS, FF, PS) with <see cref="Environment.NewLine"/>. Returns this view when nothing changes.</summary>
+#if NET10_0_OR_GREATER
     public Stringlet ReplaceLineEndings() => ReplaceLineEndings(Environment.NewLine);
+#else
+    public Stringlet ReplaceLineEndings() => ReplaceLineEndings(Environment.NewLine.AsSpan());
+#endif
 
     /// <summary>Replaces all newline sequences (CR, LF, CRLF, NEL, LS, FF, PS) with <paramref name="replacementText"/>. Returns this view when nothing changes.</summary>
     public Stringlet ReplaceLineEndings(Stringlet replacementText)
     {
         if (replacementText._value is null) ThrowHelper.ThrowArgumentNull(nameof(replacementText));
+#if NET10_0_OR_GREATER
         ReadOnlySpan<char> replacement = replacementText.AsSpan();
+#else
+        return ReplaceLineEndings(replacementText.AsSpan());
+    }
+
+    // Before .NET 10 the parameterless overload passes the replacement as a span, not a view by value: there a 16-byte
+    // view passed by value is stored in parts and read back whole, which stalls. On .NET 10 this was slower.
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private Stringlet ReplaceLineEndings(ReadOnlySpan<char> replacement)
+    {
+#endif
         int first = IndexOfNewlineChar(AsSpan(), new NewlineReplacement(replacement), out int stride);
         // The writing is a separate method: its stack buffer and finally block make a costly frame, which text with
         // nothing to replace (the usual case) should not pay for.
