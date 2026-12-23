@@ -308,4 +308,35 @@ public class DelimiterSearchTests
             }
         }
     }
+
+    [Test]
+    public async Task IgnoringCaseNonAsciiTextAroundTheMatchFindsWhatStringFinds()
+    {
+        // Dotless i and the Kelvin sign fold to ASCII letters on some runtimes. Before the match or with no match they
+        // can move it; after the match they can't.
+        foreach (string text in new[]
+        {
+            "<b>x</b> \u0131 \u212A", "\u0131<b>x</b>", "<\u212A>x</b><b>y</b>", "<b>\u0131</B> tail", "no tags \u0131",
+            "<B>a</b> <b>b</B> \u212A\u0131", "\u0130<B>i</B>",
+        })
+        {
+            foreach (var (left, right) in new[] { ("<B>", "</B>"), ("<K>", "</K>"), ("<I>", "</I>") })
+            {
+                var expected = new List<string>();
+                for (int at = 0; ;)
+                {
+                    int l = text.IndexOf(left, at, StringComparison.OrdinalIgnoreCase);
+                    if (l < 0) break;
+                    int r = text.IndexOf(right, l + left.Length, StringComparison.OrdinalIgnoreCase);
+                    if (r < 0) break;
+                    expected.Add(text.Substring(l + left.Length, r - l - left.Length));
+                    at = r + right.Length;
+                }
+                var actual = new List<string>();
+                foreach (Stringlet piece in new Stringlet("[" + text + "]", 1, text.Length).EnumerateBetween(left, right, StringComparison.OrdinalIgnoreCase))
+                    actual.Add(piece.ToString());
+                await Assert.That(actual).IsEquivalentTo(expected).Because(text + " " + left);
+            }
+        }
+    }
 }
