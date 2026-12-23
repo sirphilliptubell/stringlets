@@ -85,6 +85,35 @@ public class FlagAndPageTests
     }
 
     [Test]
+    public async Task ScoresAreTheGeometricMeanOfTimesAndTheRatioOfTotalBytes()
+    {
+        var (catalog, results) = Sample();
+        TargetScore score = TargetScore.Compute(catalog, results)["net10.0"];
+        // Ratios 0.5, 2, 0.1, 1 and 0.8: their geometric mean is 0.08^(1/5). Bytes: (8 + 24) / (32 + 40).
+        await Assert.That(score.TimeScore).IsEqualTo(Math.Pow(0.08, 0.2)).Within(1e-9);
+        await Assert.That(score.AllocationScore!.Value).IsEqualTo(32.0 / 72).Within(1e-9);
+        await Assert.That(score.Cases).IsEqualTo(5);
+
+        // A sub-nanosecond time counts as 1 ns, so a near-zero counterpart can't swamp the score.
+        results["net10.0"].Cases[BenchmarkPair.CaseKey("SearchReference", "Trim_string", 8)] = Result(0.01);
+        results["net10.0"].Cases[BenchmarkPair.CaseKey("SearchReference", "Trim_Stringlet", 8)] = Result(3);
+        await Assert.That(TargetScore.Compute(catalog, results)["net10.0"].TimeScore).IsEqualTo(Math.Pow(0.08 * 3, 0.2)).Within(1e-9);
+    }
+
+    [Test]
+    public async Task HistoryKeepsOneRowPerCommitAndTarget()
+    {
+        var history = new SummaryHistory();
+        var day = new DateOnly(2026, 12, 23);
+        history.Record(day, "aaa", "net8.0", new TargetScore(1.2, 0.5, 10));
+        history.Record(day, "aaa", "net10.0", new TargetScore(1.0, 0.5, 10));
+        history.Record(day, "aaa", "net8.0", new TargetScore(1.1, 0.5, 12)); // a second run of the same commit
+        history.Record(day, "bbb", "net8.0", new TargetScore(0.9, 0.4, 12));
+        await Assert.That(history.Entries.Select(e => (e.Commit, e.Target, e.TimeScore)).ToArray())
+            .IsEquivalentTo(new[] { ("aaa", "net10.0", 1.0), ("aaa", "net8.0", 1.1), ("bbb", "net8.0", 0.9) });
+    }
+
+    [Test]
     public async Task RendersRatiosFlagsAndMissingCells()
     {
         var (catalog, results) = Sample();
@@ -126,7 +155,7 @@ public class FlagAndPageTests
     public async Task CheckedInPageMatchesTheResults()
     {
         RepoPaths paths = CoverageTests.Paths;
-        string expected = PageRenderer.Render(BenchmarkCatalog.Load(paths), CoverageList.Load(paths), Commands.LoadResults(paths));
+        string expected = PageRenderer.Render(BenchmarkCatalog.Load(paths), CoverageList.Load(paths), Commands.LoadResults(paths), SummaryHistory.Load(paths));
         string actual = (await File.ReadAllTextAsync(paths.ReferencePage)).Replace("\r\n", "\n", StringComparison.Ordinal);
         await Assert.That(actual).IsEqualTo(expected).Because("docs/benchmarks-reference.md is generated: run `dotnet run --project benchmarks/Stringlet.BenchmarkTools -- render`");
     }

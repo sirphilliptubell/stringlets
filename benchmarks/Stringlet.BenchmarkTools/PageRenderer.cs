@@ -30,7 +30,7 @@ internal static class PageRenderer
     public static bool IsAddition(string type, string member) =>
         Counterparts.TryGetValue(type, out Type[]? types) && !types.Any(t => t.GetMember(member).Length > 0);
 
-    public static string Render(BenchmarkCatalog catalog, CoverageList coverage, IReadOnlyDictionary<string, ResultFile> results)
+    public static string Render(BenchmarkCatalog catalog, CoverageList coverage, IReadOnlyDictionary<string, ResultFile> results, SummaryHistory? history = null)
     {
         var sb = new StringBuilder();
         void Line(string text = "") => sb.Append(text).Append('\n');
@@ -57,6 +57,7 @@ internal static class PageRenderer
         Line("- † no `string` member has this name, so the counterpart is the code you would write with `string`.");
         Line("- — not yet measured; n/a the member does not exist on that target.");
         Line();
+        RenderSummary(catalog, results, history, Line);
 
         Dictionary<string, PairCase> cases = FlagRule.Cases(catalog, results)
             .ToDictionary(c => Key(c.Pair, c.Target, c.Length), StringComparer.Ordinal);
@@ -145,6 +146,46 @@ internal static class PageRenderer
             Line();
         }
         return sb.ToString().TrimEnd('\n') + "\n";
+    }
+
+    /// <summary>Each target's overall scores, and how they moved over the recorded runs.</summary>
+    private static void RenderSummary(BenchmarkCatalog catalog, IReadOnlyDictionary<string, ResultFile> results, SummaryHistory? history, Action<string> line)
+    {
+        IReadOnlyDictionary<string, TargetScore> scores = TargetScore.Compute(catalog, results);
+        if (scores.Count == 0) return;
+        line("## Summary");
+        line("");
+        line("One score per target for watching the trend; lower is better for both, and 1.00 is parity with the BCL.");
+        line("");
+        line("- **Time:** the geometric mean of every case's time ratio (times under 1 ns count as 1 ns).");
+        line("- **Allocation:** the bytes Stringlet allocates across all cases, divided by the bytes its counterparts allocate.");
+        line("");
+        line("| Target | Time | Allocation | Cases |");
+        line("|---|---:|---:|---:|");
+        foreach (string target in Targets.All)
+        {
+            if (!scores.TryGetValue(target, out TargetScore? s)) continue;
+            line($"| {TargetTitles[target]} | {s.TimeScore.ToString("0.000", Inv)} | {(s.AllocationScore is double a ? a.ToString("0.000", Inv) : "n/a")} | {s.Cases.ToString(Inv)} |");
+        }
+        line("");
+        if (history is { Entries.Count: > 0 })
+        {
+            line("<details><summary>Score history</summary>");
+            line("");
+            line("The scores after each recorded run, newest first. A run that changes the number of cases (benchmarks added or");
+            line("removed) moves the scores by itself.");
+            line("");
+            line("| Date | Commit | Target | Time | Allocation | Cases |");
+            line("|---|---|---|---:|---:|---:|");
+            foreach (SummaryEntry e in Enumerable.Reverse(history.Entries))
+            {
+                string title = TargetTitles.GetValueOrDefault(e.Target, e.Target);
+                line($"| {e.Date.ToString("yyyy-MM-dd", Inv)} | `{e.Commit.Substring(0, Math.Min(7, e.Commit.Length))}` | {title} | {e.TimeScore.ToString("0.000", Inv)} | {(e.AllocationScore is double a ? a.ToString("0.000", Inv) : "n/a")} | {e.Cases.ToString(Inv)} |");
+            }
+            line("");
+            line("</details>");
+            line("");
+        }
     }
 
     private static string MachineLine(IReadOnlyDictionary<string, ResultFile> results)

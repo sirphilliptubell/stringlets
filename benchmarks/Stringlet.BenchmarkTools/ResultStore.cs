@@ -52,8 +52,15 @@ internal sealed class ResultFile
     {
         string file = paths.ResultFile(target);
         if (!File.Exists(file)) return new ResultFile { Target = target };
-        ResultFile result = JsonSerializer.Deserialize<ResultFile>(File.ReadAllText(file), Options) ?? new ResultFile();
+        ResultFile result = Parse(File.ReadAllText(file));
         result.Target = target;
+        return result;
+    }
+
+    /// <summary>Reads a result file's JSON (for example, an earlier commit's, from git).</summary>
+    public static ResultFile Parse(string json)
+    {
+        ResultFile result = JsonSerializer.Deserialize<ResultFile>(json, Options) ?? new ResultFile();
         result.Cases = new SortedDictionary<string, CaseResult>(result.Cases, StringComparer.Ordinal);
         return result;
     }

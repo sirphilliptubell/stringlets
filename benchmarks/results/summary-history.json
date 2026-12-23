@@ -1,0 +1,100 @@
+{
+  "entries": [
+    {
+      "date": "2026-12-22",
+      "commit": "82a45d1a5c7a85a7c0a78024191d547476457b5a",
+      "target": "net48",
+      "timeScore": 1.2536,
+      "allocationScore": 0.6773,
+      "cases": 322
+    },
+    {
+      "date": "2026-12-22",
+      "commit": "82a45d1a5c7a85a7c0a78024191d547476457b5a",
+      "target": "net8.0",
+      "timeScore": 1.0569,
+      "allocationScore": 0.5683,
+      "cases": 328
+    },
+    {
+      "date": "2026-12-22",
+      "commit": "82a45d1a5c7a85a7c0a78024191d547476457b5a",
+      "target": "net10.0",
+      "timeScore": 0.9542,
+      "allocationScore": 0.5664,
+      "cases": 328
+    },
+    {
+      "date": "2026-12-22",
+      "commit": "312f2fe04cd1093b2e3552c7bba758df5ac971bf",
+      "target": "net8.0",
+      "timeScore": 1.0561,
+      "allocationScore": 0.5683,
+      "cases": 328
+    },
+    {
+      "date": "2026-12-22",
+      "commit": "adb3499c6210e73ea95125e47dddea1961a4c8a9",
+      "target": "net48",
+      "timeScore": 1.1086,
+      "allocationScore": 0.6477,
+      "cases": 322
+    },
+    {
+      "date": "2026-12-22",
+      "commit": "adb3499c6210e73ea95125e47dddea1961a4c8a9",
+      "target": "net8.0",
+      "timeScore": 0.8943,
+      "allocationScore": 0.5187,
+      "cases": 328
+    },
+    {
+      "date": "2026-12-22",
+      "commit": "adb3499c6210e73ea95125e47dddea1961a4c8a9",
+      "target": "net10.0",
+      "timeScore": 0.8209,
+      "allocationScore": 0.5168,
+      "cases": 328
+    },
+    {
+      "date": "2026-12-22",
+      "commit": "f7c05fdee817aacf58e2e7b87ddf6307d155ed5e",
+      "target": "net48",
+      "timeScore": 1.0595,
+      "allocationScore": 0.6477,
+      "cases": 322
+    },
+    {
+      "date": "2026-12-22",
+      "commit": "f7c05fdee817aacf58e2e7b87ddf6307d155ed5e",
+      "target": "net8.0",
+      "timeScore": 0.8883,
+      "allocationScore": 0.5187,
+      "cases": 328
+    },
+    {
+      "date": "2026-12-22",
+      "commit": "f7c05fdee817aacf58e2e7b87ddf6307d155ed5e",
+      "target": "net10.0",
+      "timeScore": 0.8077,
+      "allocationScore": 0.5168,
+      "cases": 328
+    },
+    {
+      "date": "2026-12-22",
+      "commit": "637733bbcf017af657df2364667dbda6d5806562",
+      "target": "net10.0",
+      "timeScore": 0.7994,
+      "allocationScore": 0.4799,
+      "cases": 328
+    },
+    {
+      "date": "2026-12-23",
+      "commit": "4fec528db70e46d65b37c5bd48543d72f8b7d07d",
+      "target": "net8.0",
+      "timeScore": 0.8563,
+      "allocationScore": 0.4799,
+      "cases": 328
+    }
+  ]
+}

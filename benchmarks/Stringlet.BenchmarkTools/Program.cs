@@ -21,6 +21,8 @@ internal static class Program
                                            fold BenchmarkDotNet *-report-full.json output into benchmarks/results,
                                            and the run times in its log into run-times.json
           render                           regenerate docs/benchmarks-reference.md
+          summary [--backfill]             print each target's time and allocation scores; --backfill rebuilds
+                                           benchmarks/results/summary-history.json from the results' git history
           check [--no-stale]               flagged members need explanations; warn on stale results
         """;
 
@@ -35,6 +37,7 @@ internal static class Program
                 "run" => Commands.Run(paths, args, Console.Out),
                 "merge" when args.Length >= 2 => Commands.Merge(paths, args[1], Option(args, "--target") ?? throw new ArgumentException("merge needs --target <tfm>"), args.Contains("--accept-machine"), Console.Out),
                 "render" => Commands.Render(paths, Console.Out),
+                "summary" => Commands.Summary(paths, args.Contains("--backfill"), Console.Out),
                 "check" => Commands.Check(paths, Console.Out, stale: !args.Contains("--no-stale")),
                 _ => Help(),
             };
@@ -142,6 +145,7 @@ internal static class Commands
         int merged = ResultMerger.Merge(file, run, git.Head(), git.DirtyFiles("src/Stringlet").Count > 0, DateOnly.FromDateTime(DateTime.Now), acceptMachine);
         file.Save(paths);
         output.WriteLine($"Merged {merged} cases into {target}.json.");
+        RecordScore(paths, target, git.Head(), DateOnly.FromDateTime(DateTime.Now), output);
         // The run's log sits next to (or in) the results folder BenchmarkDotNet wrote.
         string full = Path.GetFullPath(folder);
         Dictionary<string, ClassRunTime> measured = RunTimes.ReadArtifacts(full, DateOnly.FromDateTime(DateTime.Now));
@@ -159,9 +163,33 @@ internal static class Commands
 
     public static int Render(RepoPaths paths, TextWriter output)
     {
-        string page = PageRenderer.Render(BenchmarkCatalog.Load(paths), CoverageList.Load(paths), LoadResults(paths));
+        string page = PageRenderer.Render(BenchmarkCatalog.Load(paths), CoverageList.Load(paths), LoadResults(paths), SummaryHistory.Load(paths));
         File.WriteAllText(paths.ReferencePage, page);
         output.WriteLine($"Wrote {Path.GetRelativePath(paths.Root, paths.ReferencePage)}.");
+        return 0;
+    }
+
+    /// <summary>After a merge: appends the target's scores to summary-history.json and prints them.</summary>
+    public static void RecordScore(RepoPaths paths, string target, string commit, DateOnly date, TextWriter output)
+    {
+        if (!TargetScore.Compute(BenchmarkCatalog.Load(paths), LoadResults(paths)).TryGetValue(target, out TargetScore? score)) return;
+        SummaryHistory history = SummaryHistory.Load(paths);
+        history.Record(date, commit, target, score);
+        history.Save(paths);
+        output.WriteLine($"{target} scores: time {score.TimeScore.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture)}, allocation {(score.AllocationScore is double a ? a.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) : "n/a")} over {score.Cases} cases.");
+    }
+
+    public static int Summary(RepoPaths paths, bool backfill, TextWriter output)
+    {
+        BenchmarkCatalog catalog = BenchmarkCatalog.Load(paths);
+        if (backfill)
+        {
+            SummaryHistory history = SummaryHistory.Backfill(paths, catalog);
+            history.Save(paths);
+            output.WriteLine($"Wrote {history.Entries.Count} entries to {Path.GetRelativePath(paths.Root, SummaryHistory.FilePath(paths))}.");
+        }
+        foreach ((string target, TargetScore score) in TargetScore.Compute(catalog, LoadResults(paths)).OrderBy(kv => Array.IndexOf(Targets.All, kv.Key)))
+            output.WriteLine($"{target}: time {score.TimeScore.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture)}, allocation {(score.AllocationScore is double a ? a.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) : "n/a")} over {score.Cases} cases");
         return 0;
     }
 

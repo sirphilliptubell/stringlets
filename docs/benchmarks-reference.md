@@ -20,6 +20,41 @@ on a `string` that already holds the characters; the Stringlet member runs on a 
 - † no `string` member has this name, so the counterpart is the code you would write with `string`.
 - — not yet measured; n/a the member does not exist on that target.
 
+## Summary
+
+One score per target for watching the trend; lower is better for both, and 1.00 is parity with the BCL.
+
+- **Time:** the geometric mean of every case's time ratio (times under 1 ns count as 1 ns).
+- **Allocation:** the bytes Stringlet allocates across all cases, divided by the bytes its counterparts allocate.
+
+| Target | Time | Allocation | Cases |
+|---|---:|---:|---:|
+| .NET Framework 4.8 | 1.060 | 0.648 | 322 |
+| .NET 8 | 0.856 | 0.480 | 328 |
+| .NET 10 | 0.799 | 0.480 | 328 |
+
+<details><summary>Score history</summary>
+
+The scores after each recorded run, newest first. A run that changes the number of cases (benchmarks added or
+removed) moves the scores by itself.
+
+| Date | Commit | Target | Time | Allocation | Cases |
+|---|---|---|---:|---:|---:|
+| 2026-12-23 | `4fec528` | .NET 8 | 0.856 | 0.480 | 328 |
+| 2026-12-22 | `637733b` | .NET 10 | 0.799 | 0.480 | 328 |
+| 2026-12-22 | `f7c05fd` | .NET 10 | 0.808 | 0.517 | 328 |
+| 2026-12-22 | `f7c05fd` | .NET 8 | 0.888 | 0.519 | 328 |
+| 2026-12-22 | `f7c05fd` | .NET Framework 4.8 | 1.060 | 0.648 | 322 |
+| 2026-12-22 | `adb3499` | .NET 10 | 0.821 | 0.517 | 328 |
+| 2026-12-22 | `adb3499` | .NET 8 | 0.894 | 0.519 | 328 |
+| 2026-12-22 | `adb3499` | .NET Framework 4.8 | 1.109 | 0.648 | 322 |
+| 2026-12-22 | `312f2fe` | .NET 8 | 1.056 | 0.568 | 328 |
+| 2026-12-22 | `82a45d1` | .NET 10 | 0.954 | 0.566 | 328 |
+| 2026-12-22 | `82a45d1` | .NET 8 | 1.057 | 0.568 | 328 |
+| 2026-12-22 | `82a45d1` | .NET Framework 4.8 | 1.254 | 0.677 | 322 |
+
+</details>
+
 ## Stringlet
 
 | Member | .NET Framework 4.8 | .NET 8 | .NET 10 |

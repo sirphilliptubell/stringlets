@@ -41,6 +41,12 @@ dotnet run --project benchmarks/Stringlet.BenchmarkTools -- run --all         # 
 and checks it: a member slower than its counterpart by more than 10% and 2 ns, or allocating more, needs an explanation
 in `coverage.json`. Leave the machine otherwise idle while it runs. `render` and `check` also work on their own.
 
+After each merge, `run` also scores each target and appends the scores to `benchmarks/results/summary-history.json`.
+The page shows them under "Summary": the time score is the geometric mean of every case's time ratio, and the
+allocation score is Stringlet's total bytes divided by the counterparts'. Lower is better for both, so the history
+should trend down. `summary` prints the current scores, and `summary --backfill` rebuilds the history from the
+results' git history.
+
 Each run records how long every benchmark class took in `benchmarks/results/run-times.json`, and the time `affected`
 and `run` print beforehand comes from those numbers. Each case takes about 15 seconds. The first full run, on
 2026-12-22, took:

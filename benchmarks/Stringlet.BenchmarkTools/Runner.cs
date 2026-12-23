@@ -139,6 +139,7 @@ internal static class Runner
                 int merged = ResultMerger.Merge(file, run, commit, dirty.Count > 0, today, options.AcceptMachine);
                 file.Save(paths);
                 output.WriteLine($"{target}: merged {merged} cases into {Path.GetRelativePath(paths.Root, paths.ResultFile(target))}.");
+                Commands.RecordScore(paths, target, commit, today, output);
                 foreach (string s in run.Skipped) output.WriteLine($"{target}: skipped {s}");
                 failures += run.Skipped.Count;
             }
