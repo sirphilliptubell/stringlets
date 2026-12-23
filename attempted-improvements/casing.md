@@ -110,3 +110,27 @@ ToLowerInvariant 22.5-25.7 ns at 8 against 28.1-30.5, 31.3-32.2 at 32 against 36
 19.9-20.3 against 22.7-23.5. **Slower in both rounds:** .NET 8 ToUpper (culture) non-ASCII at 8, 52.0-57.5 against
 45.2-48.0; .NET 10 ToLowerInvariant non-ASCII at 8, 40.8-42.1 against 37.9-39.2. That text takes the same path as
 before (its first character is a letter to change too), so these may be layout; unconfirmed.
+
+## Invariant casing of short text on .NET 8 (perf-ideas idea: an inline four-at-a-time ASCII loop)
+
+**Kept (.NET 8 only):** up to 32 characters (`ShortInvariantCasing`), `ToUpperInvariant` and `ToLowerInvariant` check
+and convert ASCII text four characters at a time as a `ulong` (a bit trick finds the letters to change in all four
+lanes at once), in one method: no search call, no `string.Create` state, no `Ascii` conversion entry. A non-ASCII
+character met before the first change sends the text to the general path; one met after it is converted, with the
+rest, by the culture, as the general path does. Two rounds against the committed code:
+
+| (ns) | New | Committed |
+|---|---|---|
+| ToLowerInvariant at 8 | 17.2, 17.3 | 25.0, 28.6 |
+| ToUpperInvariant at 8 | 17.0, 17.1 | 22.7, 22.4 |
+| ToLowerInvariant at 32 | 27.3, 26.0 | 32.1, 34.1 |
+| ToUpperInvariant at 32 | 27.8, 27.9 | 26.7, 34.9 |
+| ToLowerInvariant non-ASCII at 8 | 54.5, 43.2 | 60.2, 49.6 |
+| ToUpperInvariant non-ASCII at 8 | 40.8, 41.3 | 53.3, 49.2 |
+| ToUpperInvariant non-ASCII at 32 | 56.6, 55.1 | 68.5, 57.4 |
+| **ToLowerInvariant non-ASCII at 32** | **73.0, 73.7** | **66.3, 68.9** |
+
+String takes about 20 ns at 8 and 27-29 at 32, so ASCII text is now faster than string at 8 and level at 32. 256 does
+not take the path and was within noise (one outlier of 156 ns). **Slower in both rounds:** ToLowerInvariant of
+non-ASCII text at 32, by about 5 ns, unexplained: ToUpperInvariant of the same shape got faster. The limit of 32 was
+not swept yet (the benchmarks have only 8, 32 and 256).

@@ -760,7 +760,12 @@ public readonly partial struct Stringlet
     public Stringlet ToLower(CultureInfo? culture) => ChangeCase(culture ?? CultureInfo.CurrentCulture, toUpper: false);
 
     /// <summary>Returns the view converted to lowercase using the invariant culture. Returns this view when nothing changes.</summary>
+#if NET8_0_OR_GREATER && !NET10_0_OR_GREATER
+    public Stringlet ToLowerInvariant() =>
+        _length <= ShortInvariantCasing ? ChangeCaseInvariantShort(toUpper: false) : ChangeCase(CultureInfo.InvariantCulture, toUpper: false);
+#else
     public Stringlet ToLowerInvariant() => ChangeCase(CultureInfo.InvariantCulture, toUpper: false);
+#endif
 
     /// <summary>Returns the view converted to uppercase using the current culture. Returns this view when nothing changes.</summary>
     public Stringlet ToUpper() => ToUpper(null);
@@ -769,7 +774,75 @@ public readonly partial struct Stringlet
     public Stringlet ToUpper(CultureInfo? culture) => ChangeCase(culture ?? CultureInfo.CurrentCulture, toUpper: true);
 
     /// <summary>Returns the view converted to uppercase using the invariant culture. Returns this view when nothing changes.</summary>
+#if NET8_0_OR_GREATER && !NET10_0_OR_GREATER
+    public Stringlet ToUpperInvariant() =>
+        _length <= ShortInvariantCasing ? ChangeCaseInvariantShort(toUpper: true) : ChangeCase(CultureInfo.InvariantCulture, toUpper: true);
+
+    // Up to this length, invariant casing on .NET 8 checks and converts ASCII text four characters at a time in one
+    // inline loop, instead of a search call, string.Create's state and the Ascii conversion's entry.
+    private const int ShortInvariantCasing = 32;
+
+    private const ulong AsciiLanes = 0xFF80_FF80_FF80_FF80;
+    private const ulong LaneHighBits = 0x0080_0080_0080_0080;
+
+    /// <summary>0x20 in each of the four characters of <paramref name="chars"/> (all ASCII) from <paramref name="first"/>
+    /// up to, not including, <paramref name="end"/>: the bit that switches an ASCII letter's case.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static ulong CaseBits(ulong chars, ulong first, ulong end) =>
+        (((chars + LaneHighBits - first) ^ (chars + LaneHighBits - end)) & LaneHighBits) >> 2;
+
+    private Stringlet ChangeCaseInvariantShort(bool toUpper)
+    {
+        ReadOnlySpan<char> src = AsSpan();
+        int n = src.Length;
+        ref char s = ref MemoryMarshal.GetReference(src);
+        char firstLetter = toUpper ? 'a' : 'A';
+        ulong first = firstLetter * 0x0001_0001_0001_0001UL;
+        ulong end = (firstLetter + 26UL) * 0x0001_0001_0001_0001UL;
+
+        // Find whether anything changes; any non-ASCII character goes to the general path.
+        int i = 0;
+        for (; i <= n - 4; i += 4)
+        {
+            ulong chars = Unsafe.ReadUnaligned<ulong>(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref s, i)));
+            if ((chars & AsciiLanes) != 0) return ChangeCase(CultureInfo.InvariantCulture, toUpper);
+            if (CaseBits(chars, first, end) != 0) goto Convert;
+        }
+        for (; i < n; i++)
+        {
+            char c = Unsafe.Add(ref s, i);
+            if (c >= 0x80) return ChangeCase(CultureInfo.InvariantCulture, toUpper);
+            if ((uint)(c - firstLetter) < 26) goto Convert;
+        }
+        return this;
+
+    Convert:
+        string result = StringFactory.AllocateForFill(n, out Span<char> destination);
+        ref char d = ref MemoryMarshal.GetReference(destination);
+        int j = 0;
+        for (; j <= n - 4; j += 4)
+        {
+            ulong chars = Unsafe.ReadUnaligned<ulong>(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref s, j)));
+            if ((chars & AsciiLanes) != 0) break;
+            Unsafe.WriteUnaligned(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref d, j)), chars ^ CaseBits(chars, first, end));
+        }
+        for (; j < n; j++)
+        {
+            char c = Unsafe.Add(ref s, j);
+            if (c >= 0x80)
+            {
+                // The rest, from the first non-ASCII character, by the culture, as the general path does.
+                if (toUpper) src.Slice(j).ToUpper(destination.Slice(j), CultureInfo.InvariantCulture);
+                else src.Slice(j).ToLower(destination.Slice(j), CultureInfo.InvariantCulture);
+                break;
+            }
+            Unsafe.Add(ref d, j) = (uint)(c - firstLetter) < 26 ? (char)(c ^ 0x20) : c;
+        }
+        return new Stringlet(result);
+    }
+#else
     public Stringlet ToUpperInvariant() => ChangeCase(CultureInfo.InvariantCulture, toUpper: true);
+#endif
 
     private Stringlet ChangeCase(CultureInfo culture, bool toUpper)
     {

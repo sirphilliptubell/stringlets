@@ -235,4 +235,31 @@ public class TransformTests
         await Assert.That((default(Stringlet) + default(Stringlet)).IsNull).IsFalse();
         await Assert.That((a + (string?)null).ToString()).IsEqualTo("hello");
     }
+
+    [Test]
+    public async Task InvariantCasingOfShortAndLongTextMatchesString()
+    {
+        // Both sides of the short invariant path (32 characters on .NET 8): ASCII of either case and non-letters, with
+        // a non-ASCII character (or none) at each position, before and after the first letter to change.
+        string[] others = { "", "\u00E9", "\u00C9", "\u0131", "\u00DF", "\u00FF", "\u0130", "\uD83D\uDE00" };
+        var random = new Random(7);
+        const string ascii = "abcxyzABCXYZ09 @[`{~";
+        for (int length = 1; length <= 40; length++)
+        {
+            for (int round = 0; round < 6; round++)
+            {
+                var chars = new char[length];
+                for (int k = 0; k < length; k++) chars[k] = ascii[random.Next(ascii.Length)];
+                string text = new string(chars);
+                foreach (string other in others)
+                {
+                    int at = random.Next(length + 1);
+                    string mixed = text.Insert(at, other);
+                    var view = new Stringlet("<" + mixed + ">", 1, mixed.Length);
+                    await Assert.That(view.ToUpperInvariant().ToString()).IsEqualTo(mixed.ToUpperInvariant()).Because(mixed);
+                    await Assert.That(view.ToLowerInvariant().ToString()).IsEqualTo(mixed.ToLowerInvariant()).Because(mixed);
+                }
+            }
+        }
+    }
 }
