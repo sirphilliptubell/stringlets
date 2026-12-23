@@ -74,6 +74,9 @@ no-separator fix. `Split(char)` on the same lengths is level, so the gap is spec
 4. *1 and 3 together:* 28.6 ns at 8, 0.91x at 32, 0.63x at 256. About 1.5 ns, within the run-to-run spread, for ~25
    lines of code: not kept.
 
+**Correction (later):** the 8-character text is `"ddnegsni"`, with no separator, so the case is one search and one
+piece; the three-pieces idea below is wrong. See "Split(char[]): no-separator check" further down.
+
 **Not yet found:** where the remaining ~10 ns goes. The text has two adjacent separators (", ") and so three pieces,
 one of them empty, against two pieces in the `Split(char)` benchmark; per-piece cost (a 16-byte `Stringlet` per
 element) may be the difference rather than the search. A next step would be a BenchmarkDotNet micro-benchmark of
@@ -566,3 +569,27 @@ rounds on net48 against the committed code: EnumerateBetween ignoring case at 25
 265.4-270.6 against 235.2-235.7), EnumerateBetween at 8 by about 20 ns and at 32 by 85-110 ns, IndexOf and Contains
 ignoring case by 6-10 ns. Splitting the search out of `TryIndexOf` cost more on the .NET Framework JIT than the
 rescans did. The test it added (non-ASCII text before and after a match) is kept.
+
+### Split(char[]): no-separator check (.NET 8: 2.38x at 8; .NET 10: 1.61x)
+
+From a perf-ideas agent, which found that the 8-character input (`"ddnegsni"`) holds no separator: the case is "one
+search, one piece", and almost all the time went to the splitting machinery around that one search.
+
+**Tried, not kept:** `AggressiveInlining` on the `SplitEnumerable` constructor and `ToArray`, so `Split(char[])`
+doesn't build and copy the 72-byte enumerable. Two rounds: .NET 8 at 8 48.6-52.6 ns against 50.2-53.1, .NET 10 within
+noise.
+
+**Kept:** below 16 characters (where the array builder's own vectorized pass starts), `Split(char[])` with two or
+three separators searches once; when none occurs it returns the view as the only piece, skipping the enumerable and
+the array builder. .NET 8 and later. Two rounds against the committed code: .NET 8 at 8 18.1-20.8 ns against 51.9-56.6
+(0.85-1.03x string, was 2.4-2.5x); .NET 10 14.1-14.2 against 33.7-34.0 (0.78-0.80x). 32 and 256 level on .NET 8; on
+.NET 10, 256 read 399 against 380-384 ns in both rounds.
+
+**Also tried:** checking the length in `Split` itself, so long text goes straight to the old path: .NET 10 at 8 got
+worse (17.2-18.1 ns) and 256 was no better (385-400 against 377-387), so the 256 difference reads as noise and the
+first version stays.
+
+**Next from the agent's list:** text that does contain separators. Calling the array builder directly from the `char[]`
+overloads (measured before only on .NET 10), a 2-3 separator collector without `IndexOfAny` calls, passing scalars
+instead of views into `Whole`/`Build` on .NET 8, a short path without `PositionBuffer` and `try/finally`, and a scalar
+pass on .NET Framework.

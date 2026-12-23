@@ -150,4 +150,26 @@ public class SplitTests
         await Assert.That(Strings(new Stringlet("a\r\nb\n").EnumerateLines())).IsEquivalentTo(new[] { "a", "b", "" });
         await Assert.That(Strings(default(Stringlet).EnumerateLines())).IsEquivalentTo(new[] { "" });
     }
+
+    [Test]
+    public async Task ShortTextWithTwoOrThreeSeparatorsSplitsLikeString()
+    {
+        // Both sides of the no-separator check (16 characters on .NET 8 and later), with no separator, one inside, and
+        // one at either end.
+        foreach (char[] separators in new[] { new[] { ' ', ',' }, new[] { ' ', ',', ';' } })
+        {
+            for (int length = 1; length <= 24; length++)
+            {
+                string plain = new string('x', length);
+                foreach (string text in new[] { plain, ";" + plain, plain.Substring(1) + ",", plain.Insert(length / 2, " ") })
+                {
+                    var view = new Stringlet("<" + text + ">", 1, text.Length);
+                    string[] expected = text.Split(separators);
+                    Stringlet[] actual = view.Split(separators);
+                    await Assert.That(Array.ConvertAll(actual, p => p.ToString())).IsEquivalentTo(expected).Because(text);
+                    if (expected.Length == 1) await Assert.That(ReferenceEquals(actual[0].OriginalString, view.OriginalString)).IsTrue();
+                }
+            }
+        }
+    }
 }

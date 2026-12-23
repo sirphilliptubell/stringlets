@@ -32,7 +32,30 @@ public readonly partial struct Stringlet
         ToArray(EnumerateSplit(separator, count, options));
 
     /// <summary>Splits at each of the <paramref name="separator"/> characters (white-space when null or empty).</summary>
-    public Stringlet[] Split(params char[]? separator) => ToArray(EnumerateSplit(separator, int.MaxValue, StringSplitOptions.None));
+    public Stringlet[] Split(params char[]? separator) => SplitAnyChar(separator);
+
+#if NET8_0_OR_GREATER
+    // Below this length, Split(char[]) with two or three separators first checks whether any occurs at all: text that
+    // has none is returned as one piece without building the enumerable and running the array builder. 16 is where the
+    // array builder's own vectorized pass starts; at or above it the check would only repeat that pass.
+    private const int AnyCharNoSeparatorCheck = 16;
+#endif
+
+    private Stringlet[] SplitAnyChar(char[]? separator)
+    {
+#if NET8_0_OR_GREATER
+        Stringlet self = this; // one copy: the searched text and the returned piece are the same view, even if torn
+        if (separator is { Length: 2 or 3 } && self._length != 0 && self._length < AnyCharNoSeparatorCheck)
+        {
+            ReadOnlySpan<char> text = self.AsSpan();
+            int found = separator.Length == 2
+                ? text.IndexOfAny(separator[0], separator[1])
+                : text.IndexOfAny(separator[0], separator[1], separator[2]);
+            if (found < 0) return [self];
+        }
+#endif
+        return ToArray(EnumerateSplit(separator, int.MaxValue, StringSplitOptions.None));
+    }
 
     /// <summary>Splits at each of the <paramref name="separator"/> characters (white-space when empty).</summary>
     public Stringlet[] Split(params ReadOnlySpan<char> separator) =>
