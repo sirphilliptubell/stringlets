@@ -397,3 +397,11 @@ exact-size array, skipping `Encoding`'s virtual calls and fallback setup. Other 
 
 **Tried, not kept:** allocating arrays under 2 KB with `new byte[]` instead of `GC.AllocateUninitializedArray`, which
 falls back to that size anyway. Slightly worse in two rounds on both runtimes.
+
+### EncodeToUtf8 / TryEncodeToUtf8 (.NET 10: 1.32x at 8)
+
+**Tried, not kept:** the ToUtf8Bytes ASCII path, run only when the text is all ASCII and fits (so a too-short
+destination is never written). Worse in two rounds on both runtimes, for ASCII and non-ASCII text alike. On .NET 8,
+for example, 1.15-1.22x against 1.04x at 8; non-ASCII 1.63-1.73x against 1.02-1.03x. Unlike ToUtf8Bytes, which
+counts first and then encodes, this path is already one `Encoding.UTF8.GetBytes` call, so the extra `IsValid` scan
+only adds work.
