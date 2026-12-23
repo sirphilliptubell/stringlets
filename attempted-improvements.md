@@ -349,3 +349,20 @@ Quick run against the committed code:
 | GetLinePosition at 32, .NET 10 | 0.78x | 0.74x |
 
 The 256 cases are unchanged or faster. The property test now also checks `GetLineIndex`.
+
+### Culture casing of non-ASCII text on .NET 8 (regression from items 11-14)
+
+**Kept:** check for an ASCII letter of the other case first. If there is one, the text changes in every culture,
+whatever else it holds, so convert straight into the result. Only text without one goes on: ASCII-only text is
+returned unchanged, and anything else takes the scratch-buffer path. The previous order scanned the whole text with
+`Ascii.IsValid` first, which non-ASCII text failed at its end. Two alternating rounds, against the committed code:
+
+| (absolute times; string's own times varied too much between runs for ratios) | Committed code | Now |
+|---|---|---|
+| ToUpperInvariant (NonAscii) at 256, .NET 8 | 137-151 ns | 105-122 ns |
+| ToLowerInvariant (NonAscii) at 256, .NET 10 | 120-150 ns | 87-90 ns |
+| ToUpperInvariant at 8, .NET 8 | 1.66x | 1.30x |
+| ToLower at 256, .NET 10 | 1.19x | 1.02x |
+
+**Tried, not kept:** moving the scratch-buffer path into a method of its own, so the ASCII path doesn't set up the
+stack buffer. Within noise on .NET 8 and worse on .NET 10.

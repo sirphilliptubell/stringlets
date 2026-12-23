@@ -735,13 +735,11 @@ public readonly partial struct Stringlet
         // on .NET 10, level at 256).
         ReadOnlySpan<char> src = AsSpan();
 #if NET8_0_OR_GREATER
-        // An ASCII letter of the other case changes in every culture (the Turkish mappings of I and i included), so
-        // ASCII text changes exactly when it holds one: then convert straight into the result, without the scratch
-        // buffer, its comparison and its copy.
-        if (System.Text.Ascii.IsValid(src))
-        {
-            return (toUpper ? src.ContainsAnyInRange('a', 'z') : src.ContainsAnyInRange('A', 'Z')) ? CaseConverted(culture, toUpper) : this;
-        }
+        // An ASCII letter of the other case changes in every culture (the Turkish mappings of I and i included). Text
+        // that holds one changes, whatever else it holds: convert straight into the result, without the scratch
+        // buffer, its comparison and its copy. ASCII text without one is unchanged.
+        if (toUpper ? src.ContainsAnyInRange('a', 'z') : src.ContainsAnyInRange('A', 'Z')) return CaseConverted(culture, toUpper);
+        if (System.Text.Ascii.IsValid(src)) return this;
 #endif
         char[]? rented = null;
         Span<char> buffer = _length <= StringFactory.StackLimit
