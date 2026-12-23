@@ -43,6 +43,20 @@ public readonly partial struct Stringlet
     /// <summary>Determines whether this view starts with <paramref name="value"/> using <paramref name="comparisonType"/>.</summary>
     public bool StartsWith(Stringlet value, StringComparison comparisonType)
     {
+#if !NET6_0_OR_GREATER
+        // .NET Framework, short ordinal prefixes: string's own comparison over the ranges, in a method small enough to
+        // stay fast (change perf-parity-round-1); everything else goes to StartsWithCore.
+        if (comparisonType == StringComparison.Ordinal && !DictionaryHashing.RuntimeHashes && value._value is not null && value._length < DictionaryHashing.CompareCutoff)
+        {
+            return value._length <= _length
+                && (value._length == 0 || string.CompareOrdinal(_value, _start, value._value, value._start, value._length) == 0);
+        }
+#endif
+        return StartsWithCore(value, comparisonType);
+    }
+
+    private bool StartsWithCore(Stringlet value, StringComparison comparisonType)
+    {
         if (value._value is null) ThrowHelper.ThrowArgumentNull(nameof(value));
         if (value._length == 0 || SameView(value))
         {
@@ -52,13 +66,6 @@ public readonly partial struct Stringlet
         switch (comparisonType)
         {
             case StringComparison.Ordinal:
-#if !NET6_0_OR_GREATER
-                // .NET Framework: compare the strings' characters, not portable spans (change perf-parity-round-1).
-                if (!DictionaryHashing.RuntimeHashes)
-                {
-                    return value._length <= _length && DictionaryHashing.Equal(_value!, _start, value._value!, value._start, value._length, ignoreCase: false);
-                }
-#endif
                 return AsSpan().StartsWith(value.AsSpan());
 #if NET6_0_OR_GREATER
             default:
@@ -98,6 +105,18 @@ public readonly partial struct Stringlet
     /// <summary>Determines whether this view ends with <paramref name="value"/> using <paramref name="comparisonType"/>.</summary>
     public bool EndsWith(Stringlet value, StringComparison comparisonType)
     {
+#if !NET6_0_OR_GREATER
+        if (comparisonType == StringComparison.Ordinal && !DictionaryHashing.RuntimeHashes && value._value is not null && value._length < DictionaryHashing.CompareCutoff)
+        {
+            return value._length <= _length
+                && (value._length == 0 || string.CompareOrdinal(_value, _start + _length - value._length, value._value, value._start, value._length) == 0);
+        }
+#endif
+        return EndsWithCore(value, comparisonType);
+    }
+
+    private bool EndsWithCore(Stringlet value, StringComparison comparisonType)
+    {
         if (value._value is null) ThrowHelper.ThrowArgumentNull(nameof(value));
         if (value._length == 0 || SameView(value))
         {
@@ -107,12 +126,6 @@ public readonly partial struct Stringlet
         switch (comparisonType)
         {
             case StringComparison.Ordinal:
-#if !NET6_0_OR_GREATER
-                if (!DictionaryHashing.RuntimeHashes)
-                {
-                    return value._length <= _length && DictionaryHashing.Equal(_value!, _start + _length - value._length, value._value!, value._start, value._length, ignoreCase: false);
-                }
-#endif
                 return AsSpan().EndsWith(value.AsSpan());
 #if NET6_0_OR_GREATER
             default:
@@ -159,9 +172,10 @@ public readonly partial struct Stringlet
     public int IndexOf(char value)
     {
 #if !NET6_0_OR_GREATER
-        // .NET Framework: string's own search over the view's range (change perf-parity-round-1).
+        // .NET Framework, short views: string's own search over the view's range (change perf-parity-round-1).
         if (!DictionaryHashing.RuntimeHashes)
         {
+            if (_length >= DictionaryHashing.CharSearchCutoff) return IndexOfSpan(value);
             if (_length == 0) return -1;
             int found = _value!.IndexOf(value, _start, _length);
             return found < 0 ? -1 : found - _start;
@@ -169,6 +183,13 @@ public readonly partial struct Stringlet
 #endif
         return AsSpan().IndexOf(value);
     }
+
+#if !NET6_0_OR_GREATER
+    // The span path out of line, so the short-view path above stays small on .NET Framework, whose JIT otherwise slows
+    // the whole method down (measured: IndexOf on 8 characters, 12.8 ns inline against 7.4 ns out of line).
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private int IndexOfSpan(char value) => AsSpan().IndexOf(value);
+#endif
 
     /// <summary>Returns the index of the first occurrence of <paramref name="value"/> at or after <paramref name="startIndex"/>, or -1 (ordinal).</summary>
     public int IndexOf(char value, int startIndex) => IndexOf(value, startIndex, _length - startIndex);
@@ -225,6 +246,7 @@ public readonly partial struct Stringlet
 #if !NET6_0_OR_GREATER
         if (!DictionaryHashing.RuntimeHashes)
         {
+            if (_length >= DictionaryHashing.AnySearchCutoff) return IndexOfAnySpan(anyOf);
             if (_length == 0) return -1;
             int found = _value!.IndexOfAny(anyOf, _start, _length);
             return found < 0 ? -1 : found - _start;
@@ -232,6 +254,11 @@ public readonly partial struct Stringlet
 #endif
         return SearchHelpers.IndexOfAny(AsSpan(), anyOf);
     }
+
+#if !NET6_0_OR_GREATER
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private int IndexOfAnySpan(char[] anyOf) => SearchHelpers.IndexOfAny(AsSpan(), anyOf);
+#endif
 
     /// <summary>Returns the index of the first occurrence of any character in <paramref name="anyOf"/> at or after <paramref name="startIndex"/>, or -1.</summary>
     public int IndexOfAny(char[] anyOf, int startIndex) => IndexOfAny(anyOf, startIndex, _length - startIndex);
@@ -325,6 +352,7 @@ public readonly partial struct Stringlet
 #if !NET6_0_OR_GREATER
         if (!DictionaryHashing.RuntimeHashes)
         {
+            if (_length >= DictionaryHashing.CharSearchCutoff) return LastIndexOfSpan(value);
             if (_length == 0) return -1;
             int found = _value!.LastIndexOf(value, _start + _length - 1, _length);
             return found < 0 ? -1 : found - _start;
@@ -332,6 +360,11 @@ public readonly partial struct Stringlet
 #endif
         return AsSpan().LastIndexOf(value);
     }
+
+#if !NET6_0_OR_GREATER
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private int LastIndexOfSpan(char value) => AsSpan().LastIndexOf(value);
+#endif
 
     /// <summary>Returns the index of the last occurrence of <paramref name="value"/> at or before <paramref name="startIndex"/>, or -1 (ordinal).</summary>
     public int LastIndexOf(char value, int startIndex) => LastIndexOf(value, startIndex, startIndex + 1);
@@ -358,6 +391,7 @@ public readonly partial struct Stringlet
 #if !NET6_0_OR_GREATER
         if (!DictionaryHashing.RuntimeHashes)
         {
+            if (_length >= DictionaryHashing.AnySearchCutoff) return LastIndexOfAnySpan(anyOf);
             if (_length == 0) return -1;
             int found = _value!.LastIndexOfAny(anyOf, _start + _length - 1, _length);
             return found < 0 ? -1 : found - _start;
@@ -365,6 +399,11 @@ public readonly partial struct Stringlet
 #endif
         return SearchHelpers.LastIndexOfAny(AsSpan(), anyOf);
     }
+
+#if !NET6_0_OR_GREATER
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private int LastIndexOfAnySpan(char[] anyOf) => SearchHelpers.LastIndexOfAny(AsSpan(), anyOf);
+#endif
 
     /// <summary>Returns the index of the last occurrence of any character in <paramref name="anyOf"/> at or before <paramref name="startIndex"/>, or -1.</summary>
     public int LastIndexOfAny(char[] anyOf, int startIndex) => LastIndexOfAny(anyOf, startIndex, startIndex + 1);

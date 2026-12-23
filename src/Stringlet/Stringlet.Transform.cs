@@ -582,44 +582,31 @@ public readonly partial struct Stringlet
     {
         if (_length == 0) return this;
 #if NET6_0_OR_GREATER
-        // Find the first character the culture changes, then write the result once (change perf-parity-round-1).
-        Casing casing = toUpper ? Casing.Upper : Casing.Lower;
-        int first = FirstCultureChange(AsSpan(), casing, culture, toUpper);
-        if (first < 0) return this;
-        return new Stringlet(string.Create(_length, (view: this, first, casing, culture), static (destination, state) =>
-            state.view.FillCased(destination, state.first, state.casing, state.culture)));
+        // Convert into a scratch buffer and compare, then copy once: for culture casing this beats finding the first
+        // change and writing the result directly (measured in perf-parity-round-1: 31 ns against 51 ns at 8 characters
+        // on .NET 10, level at 256).
+        ReadOnlySpan<char> src = AsSpan();
+        char[]? rented = null;
+        Span<char> buffer = _length <= StringFactory.StackLimit
+            ? stackalloc char[StringFactory.StackLimit]
+            : (rented = ArrayPool<char>.Shared.Rent(_length));
+        buffer = buffer.Slice(0, _length);
+        try
+        {
+            if (toUpper) src.ToUpper(buffer, culture);
+            else src.ToLower(buffer, culture);
+            return buffer.SequenceEqual(src) ? this : new Stringlet(new string(buffer));
+        }
+        finally
+        {
+            if (rented is not null) ArrayPool<char>.Shared.Return(rented);
+        }
 #else
         string source = ToString();
         string converted = toUpper ? culture.TextInfo.ToUpper(source) : culture.TextInfo.ToLower(source);
         return ReferenceEquals(converted, source) || string.Equals(converted, source, StringComparison.Ordinal) ? this : new Stringlet(converted);
 #endif
     }
-
-#if NET6_0_OR_GREATER
-    /// <summary>
-    /// The index of the first character <paramref name="culture"/> changes, or -1. <see cref="CasingCore.IndexOfFirstChange(ReadOnlySpan{char}, Casing, CultureInfo?)"/>
-    /// stops at every surrogate; a surrogate (pair) that maps to itself is skipped here, so a view that does not change
-    /// is returned without allocating.
-    /// </summary>
-    private static int FirstCultureChange(ReadOnlySpan<char> source, Casing casing, CultureInfo culture, bool toUpper)
-    {
-        Span<char> converted = stackalloc char[2];
-        int i = 0;
-        while (true)
-        {
-            int next = CasingCore.IndexOfFirstChange(source.Slice(i), casing, culture);
-            if (next < 0) return -1;
-            i += next;
-            if (!char.IsSurrogate(source[i])) return i;
-            int width = char.IsHighSurrogate(source[i]) && i + 1 < source.Length && char.IsLowSurrogate(source[i + 1]) ? 2 : 1;
-            ReadOnlySpan<char> unit = source.Slice(i, width);
-            if (toUpper) unit.ToUpper(converted, culture);
-            else unit.ToLower(converted, culture);
-            if (!converted.Slice(0, width).SequenceEqual(unit)) return i;
-            i += width;
-        }
-    }
-#endif
 
     /// <summary>
     /// Returns the characters of this view as a string, converted as <paramref name="casing"/> specifies, allocating at

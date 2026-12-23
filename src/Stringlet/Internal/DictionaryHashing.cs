@@ -119,6 +119,19 @@ internal static class DictionaryHashing
     /// <summary>Below this length, ordinal equality compares char by char; at or above it, <c>SequenceEqual</c> wins.</summary>
     internal const int EqualityCutoff = 12;
 
+    // Below these lengths string's own (scalar) offset-and-length methods beat System.Memory's vectorized span methods
+    // on .NET Framework; at or above them the spans win. The reference benchmarks measured both at 8, 32 and 256
+    // characters (round 1 of perf parity); each cutoff is where the two measured lines cross.
+
+    /// <summary>For <c>string.IndexOf(char, int, int)</c> and <c>LastIndexOf</c>: about 0.33 ns a char against 0.07.</summary>
+    internal const int CharSearchCutoff = 40;
+
+    /// <summary>For <c>string.IndexOfAny(char[], int, int)</c> and <c>LastIndexOfAny</c>.</summary>
+    internal const int AnySearchCutoff = 16;
+
+    /// <summary>For <c>string.CompareOrdinal(a, ia, b, ib, n)</c>, used for ordinal equality and affixes.</summary>
+    internal const int CompareCutoff = 48;
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static uint Pair(string s, int i) => s[i] | ((uint)s[i + 1] << 16);
 

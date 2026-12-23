@@ -18,11 +18,23 @@ public readonly partial struct Stringlet
 #if !NET6_0_OR_GREATER
         // .NET Framework: string's own comparison over the two ranges, not portable spans (changes netframework-fast-path,
         // perf-parity-round-1).
-        // An empty range is not compared: .NET Framework's CompareOrdinal does not report two of them equal.
-        if (!DictionaryHashing.RuntimeHashes) return _length == 0 || string.CompareOrdinal(_value, _start, value._value, value._start, _length) == 0;
+        // An empty range is not compared: .NET Framework's CompareOrdinal does not report two of them equal. Long views
+        // compare faster as spans.
+        if (!DictionaryHashing.RuntimeHashes)
+        {
+            if (_length >= DictionaryHashing.CompareCutoff) return SequenceEqualSpan(value);
+            return _length == 0 || string.CompareOrdinal(_value, _start, value._value, value._start, _length) == 0;
+        }
 #endif
         return AsSpan().SequenceEqual(value.AsSpan());
     }
+
+#if !NET6_0_OR_GREATER
+    // The span path out of line, so the short-view path above stays small on .NET Framework, whose JIT otherwise slows
+    // the whole method down (measured: IndexOf on 8 characters, 12.8 ns inline against 7.4 ns out of line).
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private bool SequenceEqualSpan(Stringlet value) => AsSpan().SequenceEqual(value.AsSpan());
+#endif
 
     /// <summary>Determines whether this view has the same characters as <paramref name="value"/> (ordinal). The null state equals only <see langword="null"/>.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -31,10 +43,19 @@ public readonly partial struct Stringlet
         if (_value is null) return value is null;
         if (value is null || _length != value.Length) return false;
 #if !NET6_0_OR_GREATER
-        if (!DictionaryHashing.RuntimeHashes) return _length == 0 || string.CompareOrdinal(_value, _start, value, 0, _length) == 0;
+        if (!DictionaryHashing.RuntimeHashes)
+        {
+            if (_length >= DictionaryHashing.CompareCutoff) return SequenceEqualSpan(value);
+            return _length == 0 || string.CompareOrdinal(_value, _start, value, 0, _length) == 0;
+        }
 #endif
         return AsSpan().SequenceEqual(value.AsSpan());
     }
+
+#if !NET6_0_OR_GREATER
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private bool SequenceEqualSpan(string value) => AsSpan().SequenceEqual(value.AsSpan());
+#endif
 
     /// <summary>
     /// Determines whether <paramref name="obj"/> is a <see cref="Stringlet"/> or a <see cref="string"/> with the same characters (ordinal).
