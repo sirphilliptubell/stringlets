@@ -60,7 +60,7 @@ public class LinePositionTests
     // ---- Property: agreement with TextReader.ReadLine ----
 
     private static readonly Gen<(string Source, int Start)> Inputs_ =
-        from source in Gen.String[Gen.Char["ab\r\n"], 0, 24]
+        from source in Gen.String[Gen.Char["ab\r\n"], 0, 80] // both sides of ShortLinePrefix (32)
         from start in Gen.Int[0, source.Length]
         select (source, start);
 

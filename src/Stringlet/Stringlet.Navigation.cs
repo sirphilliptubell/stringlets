@@ -99,6 +99,8 @@ public readonly partial struct Stringlet
     public (int LineIndex, int ColumnIndex) GetLinePosition()
     {
         if (_value is null) return (0, 0);
+        // A view near the start: one scalar pass beats the vectorized searches' setup (overnight .NET 10 pass).
+        if (_start < ShortLinePrefix) return ShortLinePosition(_value, _start);
         ReadOnlySpan<char> before = _value.AsSpan(0, _start);
 #if NET8_0_OR_GREATER
         // Text with only \n breaks (most text): count them in one vectorized pass (change perf-parity-round-1).
@@ -123,6 +125,32 @@ public readonly partial struct Stringlet
             lineStart = end;
         }
         return (line, _start - lineStart);
+    }
+
+    /// <summary>Below this many characters before the view, <see cref="ShortLinePosition"/> counts the lines.</summary>
+    private const int ShortLinePrefix = 32;
+
+    /// <summary><see cref="GetLinePosition"/> for a view that starts at <paramref name="start"/> &lt; <see cref="ShortLinePrefix"/>.</summary>
+    private static (int LineIndex, int ColumnIndex) ShortLinePosition(string value, int start)
+    {
+        int line = 0, lineStart = 0;
+        for (int i = 0; i < start; i++)
+        {
+            char c = value[i];
+            if (c == '\n')
+            {
+                line++;
+                lineStart = i + 1;
+            }
+            else if (c == '\r')
+            {
+                // \r\n is one break, counted at its \n; when that \n starts the view, the break is not before it.
+                if (i + 1 < value.Length && value[i + 1] == '\n') continue;
+                line++;
+                lineStart = i + 1;
+            }
+        }
+        return (line, start - lineStart);
     }
 
     #endregion
