@@ -209,6 +209,47 @@ internal static class SplitArray
         return n;
     }
 
+#if NET8_0_OR_GREATER
+    /// <summary>Adds the index of every <paramref name="a"/> or <paramref name="b"/> in <paramref name="span"/>, in one vectorized pass.</summary>
+    internal static void CollectEitherChar(ReadOnlySpan<char> span, char a, char b, ref PositionBuffer positions)
+    {
+        int i = 0;
+        ref ushort source = ref Unsafe.As<char, ushort>(ref MemoryMarshal.GetReference(span));
+        if (Vector256.IsHardwareAccelerated && span.Length >= Vector256<ushort>.Count)
+        {
+            Vector256<ushort> va = Vector256.Create((ushort)a), vb = Vector256.Create((ushort)b);
+            for (; i <= span.Length - Vector256<ushort>.Count; i += Vector256<ushort>.Count)
+            {
+                Vector256<ushort> chars = Vector256.LoadUnsafe(ref source, (nuint)i);
+                uint mask = (Vector256.Equals(chars, va) | Vector256.Equals(chars, vb)).ExtractMostSignificantBits();
+                while (mask != 0)
+                {
+                    positions.Add(i + BitOperations.TrailingZeroCount(mask));
+                    mask &= mask - 1;
+                }
+            }
+        }
+        else if (Vector128.IsHardwareAccelerated && span.Length >= Vector128<ushort>.Count)
+        {
+            Vector128<ushort> va = Vector128.Create((ushort)a), vb = Vector128.Create((ushort)b);
+            for (; i <= span.Length - Vector128<ushort>.Count; i += Vector128<ushort>.Count)
+            {
+                Vector128<ushort> chars = Vector128.LoadUnsafe(ref source, (nuint)i);
+                uint mask = (Vector128.Equals(chars, va) | Vector128.Equals(chars, vb)).ExtractMostSignificantBits();
+                while (mask != 0)
+                {
+                    positions.Add(i + BitOperations.TrailingZeroCount(mask));
+                    mask &= mask - 1;
+                }
+            }
+        }
+        for (; i < span.Length; i++)
+        {
+            if (span[i] == a || span[i] == b) positions.Add(i);
+        }
+    }
+#endif
+
     /// <summary>Adds the index of every <paramref name="separator"/> in <paramref name="span"/>, in one vectorized pass.</summary>
     internal static void CollectChar(ReadOnlySpan<char> span, char separator, ref PositionBuffer positions)
     {

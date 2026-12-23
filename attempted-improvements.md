@@ -35,7 +35,7 @@ Ratios are Stringlet time / BCL time at the 8 / 32 / 256 character lengths; `+N 
 | 22 | Equals (IgnoreCase) | 8: 1.41x | not improved; level in the same-session baseline (see attempts) |
 | 23 | ToUpper (NonAscii) | 8: 1.16x, 32: 1.37x, 256: 1.40x | tried with items 11-14; buffer path kept, no gain found (see the casing attempts) |
 | 24 | Format | 8: 1.23x +40B, 32: 1.32x +88B, 256: 1.40x +536B | not changed: needs a span composite-format parser (see attempts) |
-| 25 | Replace (IgnoreCase) | 256: 1.34x | pending |
+| 25 | Replace (IgnoreCase) | 256: 1.34x | kept: 0.82/0.98/0.83x (same-session baseline 1.06/1.20/1.29x) |
 | 26 | EnumerateRunes | 8: 1.34x, 32: 1.15x | pending |
 | 27 | EncodeToUtf8 | 8: 1.32x | pending |
 | 28 | ToString (Casing) | 8: 1.31x | pending |
@@ -248,4 +248,12 @@ as level at 8, 32 and 256, so item 22 may not be a real gap. `Compare` reads 1.2
 (or a `CompositeFormat`, parsed beforehand). Hence the extra allocation and time. Removing it needs a composite-format
 parser over a span, feeding `DefaultInterpolatedStringHandler`, that matches `string.Format` exactly (escapes,
 alignment, format strings, `ICustomFormatter`, error cases). Too large and too risky for an unattended change.
+
+### Replace(string, string, OrdinalIgnoreCase) with a one-character old value (item 25)
+
+**Kept:** on .NET 8+, an ASCII old character in ASCII-only text matches exactly its two ASCII cases. Both are
+collected in one vectorized pass (`SplitArray.CollectEitherChar`) and replaced as in item 21. Text with any non-ASCII
+character keeps the general ignore-case search, since characters such as U+017F may meet an ASCII letter under
+ordinal casing. Quick run against the committed code in the same session: 0.82/0.98/0.83x (was 1.06/1.20/1.29x).
+Adds a differential test with ASCII text and with U+017F, U+0131 and U+212A.
 

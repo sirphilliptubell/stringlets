@@ -335,21 +335,26 @@ public readonly partial struct Stringlet
 
         ReadOnlySpan<char> src = AsSpan();
         ReadOnlySpan<char> old = oldValue.AsSpan();
-        if (old.Length == 1) return src.IndexOf(old[0]) < 0 ? this : ReplaceChar(src, old[0], newValue);
+        if (old.Length == 1) return src.IndexOf(old[0]) < 0 ? this : ReplaceChar(src, old[0], old[0], newValue);
         int first = src.IndexOf(old);
         if (first < 0) return this;
         return ReplaceAt(src, first, old, newValue, StringComparison.Ordinal);
     }
 
     /// <summary>
-    /// Replaces every <paramref name="oldChar"/> with <paramref name="newValue"/>: all positions in one vectorized pass,
-    /// as <c>Split</c> finds them, instead of one search call per match.
+    /// Replaces every <paramref name="oldChar"/> and every <paramref name="otherCase"/> (the same character when matching
+    /// ordinally) with <paramref name="newValue"/>: all positions in one vectorized pass, as <c>Split</c> finds them,
+    /// instead of one search call per match.
     /// </summary>
-    private Stringlet ReplaceChar(ReadOnlySpan<char> src, char oldChar, Stringlet newValue)
+    private Stringlet ReplaceChar(ReadOnlySpan<char> src, char oldChar, char otherCase, Stringlet newValue)
     {
         var positions = new SplitArray.PositionBuffer(stackalloc int[Math.Min(src.Length, 128)]);
         try
         {
+#if NET8_0_OR_GREATER
+            if (otherCase != oldChar) SplitArray.CollectEitherChar(src, oldChar, otherCase, ref positions);
+            else
+#endif
             SplitArray.CollectChar(src, oldChar, ref positions);
             if (positions.Count == 0) return this;
             long newLength = _length + (long)(newValue._length - 1) * positions.Count;
@@ -437,6 +442,16 @@ public readonly partial struct Stringlet
         ReadOnlySpan<char> old = oldValue.AsSpan();
         if (options == CompareOptions.OrdinalIgnoreCase)
         {
+#if NET8_0_OR_GREATER
+            // An ASCII character in ASCII text matches exactly its two ASCII cases (in other text, characters such as
+            // U+017F may match an ASCII letter too, so that takes the general search).
+            if (old.Length == 1 && old[0] < 0x80 && System.Text.Ascii.IsValid(searchSpace))
+            {
+                char c = old[0];
+                char other = (uint)((c | 0x20) - 'a') <= 'z' - 'a' ? (char)(c ^ 0x20) : c;
+                return searchSpace.IndexOfAny(c, other) < 0 ? this : ReplaceChar(searchSpace, c, other, newValue);
+            }
+#endif
             // Ordinal ignore-case matches always have the needle's length: use the vectorized search (perf-parity-round-1).
             int found = searchSpace.IndexOf(old, StringComparison.OrdinalIgnoreCase);
             return found < 0 ? this : ReplaceAt(searchSpace, found, old, newValue, StringComparison.OrdinalIgnoreCase);

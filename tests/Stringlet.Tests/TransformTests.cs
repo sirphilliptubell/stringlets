@@ -52,6 +52,23 @@ public class TransformTests
         await Assert.That(new Stringlet(" \thi\t ").Trim(Array.Empty<char>()).ToString()).IsEqualTo("hi");
     }
 
+#if NET6_0_OR_GREATER
+    /// <summary>
+    /// A one-character old value under OrdinalIgnoreCase: long ASCII text (the two-case path), and text with characters
+    /// whose ordinal case may meet an ASCII letter (U+017F, U+0131, U+212A), which takes the general search.
+    /// </summary>
+    [Test]
+    public void ReplaceOneCharIgnoreCaseMatchesString() =>
+        Gen.Select(Gen.OneOf(Gen.String[Gen.Char["aAeEsSiIkK,"], 0, 300], Gen.String[Gen.Char["eEsS\u017F\u0131iIkK\u212A"], 0, 40]),
+                   Gen.OneOfConst("e", "E", "s", "S", "i", "I", "k", ",", "\u017F"), Gen.OneOfConst("", "3", "<>")).Sample((text, old, replacement) =>
+        {
+            var view = new Stringlet("[" + text + "]", 1, text.Length);
+            Diff.Same(() => text.Replace(old, replacement, StringComparison.OrdinalIgnoreCase),
+                      () => view.Replace(old, replacement, StringComparison.OrdinalIgnoreCase),
+                      () => $"{Slice.Escape(text)}.Replace({Slice.Escape(old)}, {Slice.Escape(replacement)}, OrdinalIgnoreCase)");
+        }, iter: 3000);
+#endif
+
     /// <summary>A one-character old value over long, match-dense text: every vector width and more than 128 matches.</summary>
     [Test]
     public void ReplaceOneCharMatchesStringOnLongText() =>
