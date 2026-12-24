@@ -114,6 +114,7 @@ public class EqualityTests
     {
         // The netstandard2.0 build must pick a non-allocating strategy on .NET Framework with default (non-randomized) hashing.
         await Assert.That(StringletHashing.SelectedStrategy.ToString()).IsEqualTo(Environment.Is64BitProcess ? "Legacy64" : "Legacy32");
+        await Assert.That(StringletHashing.CanHashIgnoreCase).IsTrue();
     }
 #endif
 
@@ -124,6 +125,41 @@ public class EqualityTests
         await Assert.That(StringletHashing.SelectedStrategy.ToString()).IsEqualTo("SpanApi");
     }
 #endif
+
+    /// <summary>
+    /// The hash ignoring case, which .NET Framework computes in place, equals the runtime's for every UTF-16 character, every
+    /// surrogate pair, and text of every length around its groups of four, with characters just outside the view.
+    /// </summary>
+    [Test]
+    public void IgnoreCaseHashOfEveryCharacterMatchesStringComparer()
+    {
+        const StringComparison C = StringComparison.OrdinalIgnoreCase;
+        var comparer = StringComparer.OrdinalIgnoreCase;
+        void Check(string text)
+        {
+            var view = new Stringlet("e" + text + "\u0301", 1, text.Length);
+            if (view.GetHashCode(C) != comparer.GetHashCode(text)) throw new DiffException($"hash ignoring case of {Slice.Escape(text)}");
+        }
+        for (int c = 0; c <= 0xFFFF; c++)
+        {
+            Check(((char)c).ToString());
+            Check("ab" + (char)c + "cdefg");
+        }
+        for (int scalar = 0x10000; scalar <= 0x10FFFF; scalar += scalar < 0x20000 ? 1 : 61) Check("x" + char.ConvertFromUtf32(scalar) + "y");
+        foreach (string pattern in new[] { "Words of text, ", "w\u00F6rds \u0130\u0131\u212A ", "\u03BB\u03CC\u03B3\u03BF\u03C2 ", "a\uD83D\uDE00 \uD801\uDC28 \uDC00\uD800", "ab\0cd{`@[" })
+        {
+            string all = string.Concat(Enumerable.Repeat(pattern, 10));
+            for (int start = 0; start < pattern.Length; start++)
+            {
+                for (int length = 0; length <= 40; length++)
+                {
+                    string text = all.Substring(start, length);
+                    Check(text);
+                    if (new Stringlet(all, start, length).GetHashCode() != text.GetHashCode()) throw new DiffException($"hash of {Slice.Escape(text)}");
+                }
+            }
+        }
+    }
 
     [Test]
     public async Task HashWithComparisonIsConsistentWithEquality()

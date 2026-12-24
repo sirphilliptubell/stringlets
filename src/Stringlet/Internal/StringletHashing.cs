@@ -16,7 +16,7 @@ namespace Stringlets;
 /// <item>otherwise, hashing a materialized string (exact, but allocates).</item>
 /// </list>
 /// </remarks>
-internal static class StringletHashing
+internal static partial class StringletHashing
 {
 #if NET6_0_OR_GREATER
     public static int GetHashCode(string value, int start, int length) => string.GetHashCode(value.AsSpan(start, length));
@@ -43,6 +43,7 @@ internal static class StringletHashing
     private static readonly string[] s_probes =
     {
         "", "a", "ab", "abc", "abcd", "abcde", "abcdef", "Hello, World!", "a\0b", "\0", "\u00e9\u4e2d\ud83d\ude00", "The quick brown fox jumps over the lazy dog",
+        "\u00e9\u00c9\u00ff", "stra\u00dfe \u0131\u0130 \u0436\u03c3\u03c2 \u4e2d",
     };
 
     private static readonly SpanHasher? s_spanHasher = Bind<SpanHasher>(typeof(ReadOnlySpan<char>));
@@ -73,11 +74,91 @@ internal static class StringletHashing
         return Strategy.Materialize;
     }
 
-    private static bool Verify(Func<string, int> candidate)
+    // The upper case of characters outside ASCII, in pages of 256, each filled when it is first needed.
+    // Before CanHashIgnoreCase, whose initializer uses it.
+    private static readonly char[]?[] s_upperPages = new char[]?[256];
+
+    // For each high surrogate: 0 not known yet, 1 none of its pairs has another upper case, 2 some do.
+    private static readonly byte[] s_pairCase = new byte[0x400];
+
+    /// <summary>
+    /// Whether this runtime's <c>StringComparer.OrdinalIgnoreCase</c> hashes text as <see cref="TryHashIgnoreCase"/> does.
+    /// .NET Framework does, on 32 and 64 bits, unless it is set to randomize string hashes.
+    /// </summary>
+    internal static readonly bool CanHashIgnoreCase = Verify(static s => TryHashIgnoreCase(s, 0, s.Length, out int hash) ? hash : StringComparer.OrdinalIgnoreCase.GetHashCode(s), StringComparer.OrdinalIgnoreCase);
+
+    private const int IgnoreCaseSeed = 5381;
+
+    /// <summary>
+    /// The hash of .NET Framework's <c>StringComparer.OrdinalIgnoreCase</c>: each character in upper case, up to the first
+    /// '\0'. False when it first meets a high surrogate with pairs that have an upper case, which their halves don't show.
+    /// </summary>
+    internal static bool TryHashIgnoreCase(string text, int start, int length, out int hash)
+    {
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        return TryHashIgnoreCasePinned(text, start, length, out hash);
+#else
+        hash = IgnoreCaseSeed;
+        for (int i = start; i < start + length; i++)
+        {
+            char c = text[i];
+            if (c == 0) break;
+            if (c > 0x7F)
+            {
+                if (char.IsHighSurrogate(c) && PairsHaveCase(c)) return false;
+                c = (s_upperPages[c >> 8] ?? UpperPage(c >> 8))[c & 0xFF];
+            }
+            else if ((uint)(c - 'a') <= 'z' - 'a')
+            {
+                c = (char)(c - 0x20);
+            }
+            hash = unchecked(((hash << 5) + hash) ^ c);
+        }
+        return true;
+#endif
+    }
+
+    /// <summary>
+    /// Fills a page of upper-case characters from the runtime's own hashes of single characters, which are the seed's part
+    /// with the upper-case character over its low 16 bits. So the characters are those the runtime hashes, whichever
+    /// casing table it has.
+    /// </summary>
+    private static char[] UpperPage(int page)
+    {
+        char[] upper = new char[256];
+        for (int i = 0; i < upper.Length; i++)
+        {
+            char c = (char)((page << 8) | i);
+            upper[i] = (char)(StringComparer.OrdinalIgnoreCase.GetHashCode(c.ToString()) ^ (IgnoreCaseSeed * 33));
+        }
+        System.Threading.Volatile.Write(ref s_upperPages[page], upper);
+        return upper;
+    }
+
+    private static bool PairsHaveCase(char high)
+    {
+        byte known = s_pairCase[high & 0x3FF];
+        return known == 0 ? FindPairCase(high) : known == 2;
+    }
+
+    /// <summary>Asks the runtime for the hash of all 1024 pairs, once for each high surrogate that occurs.</summary>
+    private static bool FindPairCase(char high)
+    {
+        bool found = false;
+        int first = unchecked(((IgnoreCaseSeed * 33) ^ high) * 33);
+        for (int low = 0xDC00; low <= 0xDFFF && !found; low++)
+        {
+            found = StringComparer.OrdinalIgnoreCase.GetHashCode(new string([high, (char)low])) != (first ^ low);
+        }
+        s_pairCase[high & 0x3FF] = found ? (byte)2 : (byte)1;
+        return found;
+    }
+
+    private static bool Verify(Func<string, int> candidate, StringComparer? comparer = null)
     {
         foreach (string probe in s_probes)
         {
-            if (candidate(probe) != probe.GetHashCode()) return false;
+            if (candidate(probe) != (comparer is null ? probe.GetHashCode() : comparer.GetHashCode(probe))) return false;
         }
         return true;
     }
@@ -85,7 +166,11 @@ internal static class StringletHashing
     // The legacy ports read the view's own string through the string indexer: on .NET Framework, where they run, it costs
     // about half a portable span read (change netframework-fast-path). They return what the span ports return.
     public static int GetHashCode(string value, int start, int length) =>
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        !IsLegacy64 ? GetHashCodeOther(value, start, length) : length < PinnedHash ? Legacy64(value, start, length) : Legacy64Pinned(value, start, length);
+#else
         IsLegacy64 ? Legacy64(value, start, length) : GetHashCodeOther(value, start, length);
+#endif
 
     private static int GetHashCodeOther(string value, int start, int length) => SelectedStrategy switch
     {
@@ -111,7 +196,7 @@ internal static class StringletHashing
 
     public static int GetHashCode(Stringlet value, StringComparison comparisonType)
     {
-        if (s_spanComparisonHasher is not null) return s_spanComparisonHasher(value.AsSpan(), comparisonType);
+        if (s_spanComparisonHasher is not null) return HashSpan(value, comparisonType);
         string s = value.ToString();
         return comparisonType switch
         {
@@ -124,6 +209,10 @@ internal static class StringletHashing
             _ => throw new ArgumentException("The string comparison type passed in is currently not supported.", nameof(comparisonType)),
         };
     }
+
+    // Out of line, so GetHashCode has no span locals for .NET Framework to clear.
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static int HashSpan(in Stringlet value, StringComparison comparisonType) => s_spanComparisonHasher!(value.AsSpan(), comparisonType);
 
     /// <summary>Port of the .NET Framework 64-bit legacy string hash. It stops at the first '\0', like the original, which reads a null-terminated buffer.</summary>
     internal static int Legacy64(ReadOnlySpan<char> s)

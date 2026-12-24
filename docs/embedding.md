@@ -148,6 +148,7 @@ whole test suite against both builds.
 | `Compare` with `Ordinal` | about twice as fast up to 32 characters (16-20 against 31-35 ns), 20% faster at 256 | no change | no change |
 | `Compare` and `CompareTo` by culture, part of a string | about 20 ns less (102 against 125 ns at 8 characters, 310 against 399 at 256), and no copies; this doesn't need the symbol | no change | no change |
 | `IndexOf` and `Contains` with `OrdinalIgnoreCase`, ASCII text | 2.6 times as fast at 8 characters (35 against 93 ns), 2.4 times at 32 (45 against 108), 1.7 times at 256 (94 against 160) | no change | no change |
+| `GetHashCode` | level up to 8 characters, about 1.3-1.4 times as fast from 32 (20 against 26 ns at 32, 128 against 178 at 256) | no change | no change |
 | `CompareOrdinal` | about the same up to 32 characters, 1.6 times as fast at 256 (37 against 58) | no change | no change |
 | `Compare` with `OrdinalIgnoreCase`, ASCII text | almost twice as fast at 8 characters (22 against 42 ns), 40% faster at 32 (35 against 57), 23% at 256 (165 against 212) | no change | no change |
 | `PadLeft`, `PadRight` | about 3 times as fast at 8 and 32 characters (25-31 against 71-89 ns), twice at 256 (50-54 against 112-121) | no change | no change |

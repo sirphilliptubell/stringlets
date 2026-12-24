@@ -139,6 +139,13 @@ public readonly partial struct Stringlet
     public int GetHashCode(StringComparison comparisonType)
     {
         if (comparisonType == StringComparison.Ordinal) return GetHashCode();
+#if !NET6_0_OR_GREATER
+        if (comparisonType == StringComparison.OrdinalIgnoreCase && StringletHashing.CanHashIgnoreCase && _value is { } text
+            && StringletHashing.TryHashIgnoreCase(text, _start, _length, out int hash))
+        {
+            return hash;
+        }
+#endif
         return StringletHashing.GetHashCode(this, comparisonType);
     }
 

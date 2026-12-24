@@ -98,3 +98,32 @@ Two whole strings go to `string.Compare`, 5 ns faster than the ranges, and so do
 answers at once.
 
 The 20 ns that remain at 8 characters are the range checks in `CompareInfo` and passing the views.
+
+## GetHashCode ignoring case (2.7x string at 8 and 32, 2.1x at 256, extra bytes)
+
+**Kept (all builds for netstandard2.0; the pinned loop with `STRINGLET_UNSAFE`):** a port of .NET Framework's hash, checked against
+the runtime once per process, as the ordinal hash is. Before, the view was copied to a string for `StringComparer`. The hash is
+`h = h * 33 ^ c` from 5381 over the upper-case characters, up to the first `'\0'`. A character's upper case is read from the
+runtime's own hash of that character, in pages of 256 filled when needed, so it doesn't depend on a table of ours. A high
+surrogate is checked once for pairs that change case; text with one that has some still goes to the runtime. Two rounds on net48,
+ns, after against before (string):
+
+| | 8 | 32 | 256 |
+|---|---|---|---|
+| ASCII | 20 / 71-72 (23-24) | 41-42 / 122 (41) | 247-248 / 578-590 (276-290) |
+| with accents | 24 / 107 (58-59) | 46 / 197-199 (104-106) | 259 / 1206-1215 (728-741) |
+
+No bytes allocated. A probe with Greek text and emoji of 0 to 2000 characters gained at every length too.
+
+**Tried on the way, not kept:** ASCII text only: 10-20 ns lost on other text for the attempt. Looking the page up for every
+character: 2000 characters of Greek 6823 against 5863 before the change (now 4600).
+
+## GetHashCode (1.4x string at 8 and 32, 1.5x at 256)
+
+**Kept (`STRINGLET_UNSAFE`):** the 64-bit port reads the pinned string from 5 characters on (`Legacy64Pinned`). Two rounds on net48,
+ns, after against before (string): 8 9 against 10 (6); 32 20 against 26 (16); 256 127-130 against 178 (121-124).
+
+**Tried, not kept:** four characters at a time as one `ulong`, with one test for `'\0'`: 256 characters 159 against 171, where the
+plain loop over two characters takes 123.
+
+The 32-bit port still uses the string indexer.
