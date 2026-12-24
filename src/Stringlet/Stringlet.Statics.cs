@@ -325,20 +325,34 @@ public readonly partial struct Stringlet
         }
 
         long total = (long)(values.Length - 1) * separator.Length;
-        foreach (Stringlet v in values) total += v._length;
+        for (int i = 0; i < values.Length; i++) total += values[i]._length;
         if (total > int.MaxValue) ThrowHelper.ThrowOutOfMemory();
         if (total == 0) return Empty;
 
         string result = StringFactory.AllocateForFill((int)total, out Span<char> dest);
-        values[0].AsSpan().CopyTo(dest);
-        int pos = values[0]._length;
+        ReadOnlySpan<char> first = values[0].AsSpan();
+        first.CopyTo(dest);
+        int pos = first.Length;
         for (int i = 1; i < values.Length; i++)
         {
-            if (separator.Length == 1) dest[pos] = separator[0];
-            else separator.CopyTo(dest.Slice(pos));
+            // The usual separators are one or two characters (", "): write those directly.
+            if (separator.Length == 2)
+            {
+                dest[pos] = separator[0];
+                dest[pos + 1] = separator[1];
+            }
+            else if (separator.Length == 1)
+            {
+                dest[pos] = separator[0];
+            }
+            else
+            {
+                separator.CopyTo(dest.Slice(pos));
+            }
             pos += separator.Length;
-            values[i].AsSpan().CopyTo(dest.Slice(pos));
-            pos += values[i]._length;
+            ReadOnlySpan<char> part = values[i].AsSpan();
+            part.CopyTo(dest.Slice(pos));
+            pos += part.Length;
         }
         return new Stringlet(result);
     }

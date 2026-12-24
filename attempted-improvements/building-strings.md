@@ -93,3 +93,17 @@ at 8); .NET 10 about 1 ns slower at 8 and 32.
 ## PadLeft / PadRight
 
 **Not tried:** measured level on both runtimes (within 2-5 ns of string at every length).
+
+## Join (.NET 10: 1.52/1.55/1.31x; .NET 8: about 1.16x)
+
+**Kept:** a separator of one or two characters (`", "`) is written with direct stores instead of a `CopyTo` call per
+part, and the lengths are summed by index instead of copying each 16-byte view in a `foreach`. Two rounds against the
+committed code:
+
+| (ns) | .NET 8 | .NET 10 | .NET Framework |
+|---|---|---|---|
+| 8 | 36.0-36.3 against 46.3-46.7 (string 39) | 31.9-32.6 against 42.9-43.7 (string 28.5-28.9) | 162.9-166.3 against 195.4-196.2 (string 47-49) |
+| 32 | 36.8-37.2 against 48.1-49.8 (string 42-46) | 33.1-34.5 against 42.9-46.2 (string 28-29) | 160.7 against 225.0-225.9 |
+| 256 | 62.3-64.3 against 70.5-75.4 (string 66-70) | 56.8-61.6 against 67.3-70.4 (string 54-55) | 197.9-213.1 against 256.3-265.0 |
+
+**Still open:** .NET 10 about 1.1-1.2x; .NET Framework 2.6-3.4x.
