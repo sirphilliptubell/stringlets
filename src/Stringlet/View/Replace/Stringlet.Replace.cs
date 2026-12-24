@@ -21,6 +21,9 @@ public readonly partial struct Stringlet
 #else
         if (firstIndex < 0) return this;
 
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        if (!DictionaryHashing.RuntimeHashes) return new Stringlet(ReplacePinned(_value!, _start, _length, oldChar, newChar));
+#endif
         string result = StringFactory.Create(_length, (self: this, firstIndex, oldChar, newChar), static (dest, s) =>
         {
             ReadOnlySpan<char> src = s.self.AsSpan();

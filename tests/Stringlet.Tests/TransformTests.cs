@@ -317,4 +317,37 @@ public class TransformTests
             }
         }
     }
+
+    /// <summary>
+    /// .NET Framework replaces a character four at a time with bit arithmetic: pairs of characters that differ in one bit, or
+    /// in the bits a carry could cross, in every arrangement of four plus a tail.
+    /// </summary>
+    [Test]
+    public void ReplaceCharMatchesStringForEveryArrangement()
+    {
+        char[] chars = { '\0', '\u0001', ' ', '\u7FFF', '\u8000', '\u8001', '\uFFFE', '\uFFFF' };
+        foreach (char oldChar in chars)
+        {
+            foreach (char newChar in chars)
+            {
+                foreach (char other in chars)
+                {
+                    for (int matches = 0; matches < 64; matches++)
+                    {
+                        // Six characters, each oldChar or other, between two characters outside the view.
+                        string text = new(Enumerable.Range(0, 6).Select(i => (matches >> i & 1) != 0 ? oldChar : other).ToArray());
+                        for (int length = 1; length <= 6; length++)
+                        {
+                            string expected = text.Substring(0, length).Replace(oldChar, newChar);
+                            string actual = new Stringlet(oldChar + text + oldChar, 1, length).Replace(oldChar, newChar).ToString();
+                            if (!string.Equals(actual, expected, StringComparison.Ordinal))
+                            {
+                                throw new InvalidOperationException($"{Slice.Escape(text.Substring(0, length))}: {(int)oldChar:X4} to {(int)newChar:X4} gave {Slice.Escape(actual)}");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
