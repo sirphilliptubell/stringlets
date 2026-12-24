@@ -422,7 +422,20 @@ public readonly partial struct Stringlet
             int count = idx - srcIdx;
             src.Slice(srcIdx, count).CopyTo(dest.Slice(dstIdx));
             dstIdx += count;
-            newValue.CopyTo(dest.Slice(dstIdx));
+            // Short new values (", ", "_") are written directly, not through a CopyTo call per match.
+            if (newValue.Length == 2)
+            {
+                dest[dstIdx] = newValue[0];
+                dest[dstIdx + 1] = newValue[1];
+            }
+            else if (newValue.Length == 1)
+            {
+                dest[dstIdx] = newValue[0];
+            }
+            else
+            {
+                newValue.CopyTo(dest.Slice(dstIdx));
+            }
             dstIdx += newValue.Length;
             srcIdx = idx + oldLength;
         }

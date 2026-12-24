@@ -107,3 +107,13 @@ committed code:
 | 256 | 62.3-64.3 against 70.5-75.4 (string 66-70) | 56.8-61.6 against 67.3-70.4 (string 54-55) | 197.9-213.1 against 256.3-265.0 |
 
 **Still open:** .NET 10 about 1.1-1.2x; .NET Framework 2.6-3.4x.
+
+## Replace(string, string): short new values written directly
+
+**Kept:** `BuildReplacement` writes a new value of one or two characters with direct stores instead of a `CopyTo`
+call per match, as Join and ReplaceLineEndings now do. Two rounds against the committed code (benchmark: `" "` to
+`", "`):
+- .NET 8: 32 71.2-72.8 ns against 82.4-85.9; 256 345.6-355.6 against 489.5-497.8. 8 level.
+- .NET 10: 256 325.1-332.9 against 472.7-473.3; 32 63.9 and 91.1 against 74.0-76.6 (one outlier); 8 level.
+- .NET Framework: 32 309.9-310.0 against 360.3-365.7; 256 1516-1541 against 2116-2121.
+- Ignore-case replacement ("E" to "3") at 256: .NET 8 191-200 against 210-215, .NET 10 about 180 against 224.
