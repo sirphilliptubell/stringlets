@@ -1,4 +1,4 @@
-# Delimiters and comparison
+# Delimiters
 
 Attempts in the order they were tried. Entries from the first loop (.NET 10) refer to its work list by item
 number, in [README.md](README.md); later entries name their goal in their heading. Ratios are Stringlet time /
@@ -41,31 +41,6 @@ and one checked write barrier for the result.
 whether the 80-byte `BetweenEnumerator`, which carries three object references (source, left, right) and so takes
 checked write barriers when copied, costs more than it looks. A next step would be a smaller enumerator for string
 delimiters, holding only the source, the two delimiters and the position.
-
-## Equals and Compare with OrdinalIgnoreCase (items 22, 34)
-
-**Tried, not kept:** an explicit `OrdinalIgnoreCase` case in `EqualsCore`, checking the lengths first and passing a
-constant comparison to the span `Equals`. No gain: `Equals` at 8 read 1.28x against 0.88x for the committed code in
-the same session (a ~3 ns difference either way, at the edge of noise). The same session read the committed `Equals`
-as level at 8, 32 and 256, so item 22 may not be a real gap. `Compare` reads 1.24-1.28x at 8 in both runs: one
-`switch` in `MemoryExtensions.CompareTo` more than `string.Compare`, about 3 ns. Not changed.
-
-## CompareOrdinal (.NET 8: 1.91x at 8, 1.83x at 32)
-
-**Kept on .NET 10:** up to 32 common characters, compare four characters at a time as one 64-bit value (as
-`string.CompareOrdinal`'s own helper does) instead of `SequenceCompareTo`.
-- Single-step sweep, 4-at-a-time against span: it wins at every length up to 32 on .NET 10 (at 32: 6.6 against
-  10.0 ns), and the span compare wins from 33.
-- Quick run against the committed code: 0.72/0.82/0.76x (was 1.02/0.93/0.77x).
-
-**Not kept on .NET 8:**
-- In the probe it matched string's helper up to 32 (at 8: 5.8 ns against span's 8.6). In BenchmarkDotNet, 8 went
-  from 1.67-1.81x to 1.15x.
-- But 256, which never takes the new path, went from 20-21 ns to 24.5-25.8 ns in four runs out of four.
-- Marking the short path `NoInlining` lost the gain at 8 (1.42x) and left 256 at 25 ns.
-- A probe of the public method showed no 256 difference (23.0 against 22.2 ns), so the cause wasn't found.
-- What remains on .NET 8 is a fixed ~4 ns: passing two 16-byte views and building two checked spans, against
-  string's two references.
 
 ## EnumerateBetween (.NET 8: 1.54x / 1.82x at 8 with a string delimiter / ignoring case; .NET 10: 1.81x / 1.60x)
 
@@ -127,30 +102,3 @@ rounds on net48 against the committed code: EnumerateBetween ignoring case at 25
 265.4-270.6 against 235.2-235.7), EnumerateBetween at 8 by about 20 ns and at 32 by 85-110 ns, IndexOf and Contains
 ignoring case by 6-10 ns. Splitting the search out of `TryIndexOf` cost more on the .NET Framework JIT than the
 rescans did. The test it added (non-ASCII text before and after a match) is kept.
-
-## Equals with OrdinalIgnoreCase, non-ASCII text, on .NET Framework (2.9x string at 8, +96 B)
-
-**Kept:** text that the ASCII check can't decide compares the two ranges in place with
-`string.Compare(strA, indexA, strB, indexB, length, OrdinalIgnoreCase) == 0` (equal lengths) instead of copying both
-views to strings for `string.Equals`. No unsafe code; it applies to every netstandard2.0 run. Two rounds on net48
-against the committed code: 8 108.9-109.2 ns against 142.8-143.4 (string 48-49); 32 164.9-166.2 against 238.1-240.3
-(string 89-90); 256 805.3-808.9 against 1120.0-1150.0 (string 572-582). The two copies (96 B at 8) are gone.
-
-**Still open:** the ASCII check itself (`AsciiIgnoreCase.TryEquals` over portable spans) costs most of the rest: ASCII
-text at 8 is 43 ns against string's 15.
-
-**Kept (`STRINGLET_UNSAFE`):** on .NET Framework the ASCII check reads the pinned strings four characters at a time,
-lower-casing both sides by lanes only where they differ (`TryEqualsAsciiIgnoreCaseFramework`). Two rounds on net48
-against the committed code: ASCII 8 41.2-41.8 ns against 43.3-43.7 (string 15-16), 32 53.6-53.7 against 59.1-59.6,
-256 175.2-178.4 against 210.3-211.7 (string 222-227); non-ASCII 8 90.8-91.6 against 107.6-108.4, 256 749-766
-against 805-824. Test: `EqualityTests.IgnoreCaseEqualityOfMixedTextMatchesString`.
-
-**Tried, not kept:** skipping the ASCII check on .NET Framework and calling the range `string.Compare` directly:
-non-ASCII 8 68.4-68.9 against 109.6-109.8, but ASCII much slower (8 66.9-67.4 against 43.6-43.9; 256 594-605 against
-214-215). The range comparison has no ASCII fast path; `string.Equals` uses the string's cached ASCII flag.
-
-**Kept (netstandard2.0 build only):** `EqualsCore` and the .NET Framework ASCII check take the views `in` (by
-reference) instead of copying them. Two rounds on net48 against the committed code: ASCII 8 29.9 ns against
-40.9-41.3, 32 42.5 against 53.5-53.6, 256 162.5-163.4 against 172.3-174.4; non-ASCII 8 80.6-80.8 against 91.2-91.4.
-**Not kept on .NET 8 and .NET 10:** .NET 10 was slightly slower (ASCII at 8 8.0-9.1 against 7.9; non-ASCII at 8
-37.1-41.5 against 35.3-35.9), .NET 8 within about 1 ns either way.

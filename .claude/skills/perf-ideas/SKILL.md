@@ -59,7 +59,7 @@ repository, at `D:\Projects\stringlet`, to check details). End the prompt with t
 - **Loop unrolling is worth considering** for the plain loops we run on short inputs, below a size threshold (for
   example the separator scan in `Stringlet.Split.cs`, the short line-index count in `Stringlet.Navigation.cs`). The
   .NET JIT doesn't unroll ordinary loops itself. Reading several characters at once (as `CompareOrdinalShort` in
-  `Stringlet.Equality.cs` reads four as a `ulong`) is a related option. The costs to weigh: an unrolled method is
+  `Stringlet.Comparison.Net10.cs` reads four as a `ulong`) is a related option. The costs to weigh: an unrolled method is
   bigger, and a method past the JIT's inlining budget stops being inlined, which can cost more than the unrolling
   saves (a struct copy or call per use); it can also push its caller past the budget. It needs a tail loop for the
   remainder, which is one more path for tests to cover on both sides. Long inputs gain nothing: they go through BCL

@@ -1,0 +1,25 @@
+# Comparison: attempted improvements on .NET Framework
+
+What was tried for .NET Framework only, oldest first. [ATTEMPTS.md](ATTEMPTS.md) may also hold .NET Framework numbers,
+in entries that cover several runtimes. New entries go at the end.
+
+## Equals with OrdinalIgnoreCase, non-ASCII text, on .NET Framework (2.9x string at 8, +96 B)
+
+**Kept:** text that the ASCII check can't decide compares the two ranges in place with
+`string.Compare(strA, indexA, strB, indexB, length, OrdinalIgnoreCase) == 0` (equal lengths) instead of copying both
+views to strings for `string.Equals`. No unsafe code; it applies to every netstandard2.0 run. Two rounds on net48
+against the committed code: 8 108.9-109.2 ns against 142.8-143.4 (string 48-49); 32 164.9-166.2 against 238.1-240.3
+(string 89-90); 256 805.3-808.9 against 1120.0-1150.0 (string 572-582). The two copies (96 B at 8) are gone.
+
+**Still open:** the ASCII check itself (`AsciiIgnoreCase.TryEquals` over portable spans) costs most of the rest: ASCII
+text at 8 is 43 ns against string's 15.
+
+**Kept (`STRINGLET_UNSAFE`):** on .NET Framework the ASCII check reads the pinned strings four characters at a time,
+lower-casing both sides by lanes only where they differ (`TryEqualsAsciiIgnoreCaseFramework`). Two rounds on net48
+against the committed code: ASCII 8 41.2-41.8 ns against 43.3-43.7 (string 15-16), 32 53.6-53.7 against 59.1-59.6,
+256 175.2-178.4 against 210.3-211.7 (string 222-227); non-ASCII 8 90.8-91.6 against 107.6-108.4, 256 749-766
+against 805-824. Test: `EqualityTests.IgnoreCaseEqualityOfMixedTextMatchesString`.
+
+**Tried, not kept:** skipping the ASCII check on .NET Framework and calling the range `string.Compare` directly:
+non-ASCII 8 68.4-68.9 against 109.6-109.8, but ASCII much slower (8 66.9-67.4 against 43.6-43.9; 256 594-605 against
+214-215). The range comparison has no ASCII fast path; `string.Equals` uses the string's cached ASCII flag.
