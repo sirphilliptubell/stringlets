@@ -21,8 +21,12 @@ public readonly partial struct Stringlet
         // compare faster as spans.
         if (!DictionaryHashing.RuntimeHashes)
         {
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+            return _length == 0 || EqualsPinned(_value, _start, value._value, value._start, _length);
+#else
             if (_length >= DictionaryHashing.CompareCutoff) return SequenceEqualSpan(value);
             return _length == 0 || string.CompareOrdinal(_value, _start, value._value, value._start, _length) == 0;
+#endif
         }
 #endif
         return AsSpan().SequenceEqual(value.AsSpan());
@@ -37,8 +41,12 @@ public readonly partial struct Stringlet
 #if !NET6_0_OR_GREATER
         if (!DictionaryHashing.RuntimeHashes)
         {
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+            return _length == 0 || EqualsPinned(_value, _start, value, 0, _length);
+#else
             if (_length >= DictionaryHashing.CompareCutoff) return SequenceEqualSpan(value);
             return _length == 0 || string.CompareOrdinal(_value, _start, value, 0, _length) == 0;
+#endif
         }
 #endif
         return AsSpan().SequenceEqual(value.AsSpan());

@@ -127,7 +127,7 @@ whole test suite against both builds.
   itself below 72 characters, `EnumerateSplit` does at any length, and `Replace(char, char)` replaces four characters at a time.
   `PadLeft` and `PadRight` copy and fill the new string directly, and
   `Compare` with `OrdinalIgnoreCase` compares ASCII text four characters at a time.
-  `CompareOrdinal` and `Compare` with `Ordinal` compare up to 256 characters eight at a time.
+  `CompareOrdinal`, `Compare` with `Ordinal`, `Equals` and `==` compare up to about 256 characters eight at a time.
 
 | Member | .NET Framework 4.8 | .NET 8 | .NET 10 |
 |---|---|---|---|
@@ -139,6 +139,7 @@ whole test suite against both builds.
 | `ToUpperOrdinal`, `ToLowerOrdinal` | about 2.5-5 times as fast (40-42 against 98-110 ns at 8, 191-200 against 971-1097 at 256) | no change | no change |
 | `Remove`, `Insert` | `Remove` about 3.5 times as fast (24-26 against 91-95 ns at 8 and 32), `Insert` about 3 times (37-45 against 125-129) | no change | no change |
 | `Replace(string, string)`, 256 characters | about 27% faster (1096-1115 against 1522-1527 ns) | about 5% faster (508-523 against 536-544 ns) | about 5% faster (500-513 against 530-536 ns) |
+| `Equals` and `==` (ordinal) | about 20% faster (8.6 against 11 ns at 8 characters, 25 against 31 at 256), twice as fast from 48 to 128 | no change | no change |
 | `Compare` with `Ordinal` | about twice as fast up to 32 characters (16-20 against 31-35 ns), 20% faster at 256 | no change | no change |
 | `CompareOrdinal` | about the same up to 32 characters, 1.6 times as fast at 256 (37 against 58) | no change | no change |
 | `Compare` with `OrdinalIgnoreCase`, ASCII text | almost twice as fast at 8 characters (22 against 42 ns), 40% faster at 32 (35 against 57), 23% at 256 (165 against 212) | no change | no change |

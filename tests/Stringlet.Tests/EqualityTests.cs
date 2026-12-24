@@ -161,11 +161,12 @@ public class EqualityTests
     /// <summary>
     /// Ordinal comparison, which .NET Framework runs on the pinned strings eight characters at a time up to 256 characters and
     /// with vectors past that: one difference at every position, and views that differ only in length or outside their range.
+    /// Equality does the same up to 288.
     /// </summary>
     [Test]
     public void OrdinalComparisonFindsADifferenceAtEveryPosition()
     {
-        foreach (int length in Enumerable.Range(0, 34).Concat([255, 256, 257, 258, 300]))
+        foreach (int length in Enumerable.Range(0, 34).Concat([255, 256, 257, 258, 288, 289, 300]))
         {
             string text = string.Concat(Enumerable.Range(0, length).Select(i => (char)('a' + i % 26)));
             foreach (int extra in new[] { 0, 1, 9 })
@@ -185,6 +186,9 @@ public class EqualityTests
                         ];
                         if (actual.Any(sign => sign != expected))
                             throw new DiffException($"length {length} + {extra}, difference at {at}: expected {expected}, got {string.Join(", ", actual)}");
+                        bool[] equal = [x.Equals(y), y.Equals(x), x == other, text == y, x.Equals(y, StringComparison.Ordinal)];
+                        if (equal.Any(e => e != (expected == 0)))
+                            throw new DiffException($"length {length} + {extra}, difference at {at}: got equality {string.Join(", ", equal)}");
                     }
                 }
             }

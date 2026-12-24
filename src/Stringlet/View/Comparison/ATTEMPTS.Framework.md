@@ -69,3 +69,19 @@ characters in common, and from 257 with `SequenceCompareTo` over the pinned poin
 
 **Still open:** 2.2x string at 8. A comparison that the first character decides also takes 15, against 3 for string, so what is
 left is passing two views, their checks and pinning.
+
+## Equals, ordinal (2.2x string at 8, 1.8x at 32)
+
+**Kept (`STRINGLET_UNSAFE`):** `EqualsPinned` compares the pinned strings eight characters at a time up to 288 characters, and
+from 289 with `SequenceEqual` over the pinned pointers, unless the first four already differ. It replaces
+`string.CompareOrdinal` over the ranges (portable spans from 48 characters), also in `==` and in `Equals` with Ordinal. Two
+rounds on net48, ns: 8 8.6 against 10.7-11.2 (string 4.9); 32 10.1 against 13.4 (7.5); 256 25 against 31 (26-27).
+
+A probe, equal text / first character differs, after against before (string): 0 characters 3 / 4 (4); 48 10 / 20, 7 / 19 (9, 4);
+128 15 / 24, 7 / 19 (16, 4); 1000 71 / 69, 7 / 19 (90, 4). `Equals` with Ordinal: 11 against 23 at 8. Equal text of 320-400
+characters takes 2-3 ns more than before.
+
+**Tried, not kept:** vectors from 16 characters: 22-23 against 10 at 32. Choosing between the pinned and the span comparison inside
+`EqualsCore`: `Equals` with OrdinalIgnoreCase on non-ASCII text read 3-5 ns slower. With the choice out of line
+(`EqualsOrdinal`) the benchmark still reads 75 against 70 at 8 and 125 against 120 at 32, though nothing on that path changed; a probe
+of the same comparison with other text was 0-2 ns apart, so this looks like code placement.

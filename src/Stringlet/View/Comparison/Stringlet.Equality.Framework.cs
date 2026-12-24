@@ -30,7 +30,11 @@ public readonly partial struct Stringlet
         {
             case StringComparison.Ordinal:
                 CheckStringComparison(comparisonType);
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+                return a._length == b._length && EqualsOrdinal(a, b);
+#else
                 return a._length == b._length && SequenceEqualSpans(a, b);
+#endif
             case StringComparison.OrdinalIgnoreCase:
                 // Case folding never changes length, on any runtime; ASCII text is decided in place (AsciiIgnoreCase).
                 if (a._length != b._length) return false;
@@ -51,6 +55,54 @@ public readonly partial struct Stringlet
     }
 
 #if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+    /// <summary>From this many characters, ordinal equality uses vectors.</summary>
+    private const int PinnedEquals = 289;
+
+    /// <summary>
+    /// Whether two ranges of the same length have the same characters, from the pinned strings eight characters at a time.
+    /// Each range is checked against the string held in the parameter, so a torn view throws instead of reading past it.
+    /// </summary>
+    private static unsafe bool EqualsPinned(string textA, int startA, string textB, int startB, int length)
+    {
+        if ((uint)startA > (uint)textA.Length || (uint)length > (uint)(textA.Length - startA)
+            || (uint)startB > (uint)textB.Length || (uint)length > (uint)(textB.Length - startB))
+        {
+            ThrowHelper.ThrowArgumentOutOfRange(nameof(startA));
+        }
+        fixed (char* charsA = textA)
+        fixed (char* charsB = textB)
+        {
+            char* x = charsA + startA, y = charsB + startB;
+            if (length >= PinnedEquals) return *(ulong*)x == *(ulong*)y && EqualsPinnedSpans(x, y, length);
+            for (; length >= 8; length -= 8, x += 8, y += 8)
+            {
+                if (*(ulong*)x != *(ulong*)y || *(ulong*)(x + 4) != *(ulong*)(y + 4)) return false;
+            }
+            if ((length & 4) != 0)
+            {
+                if (*(ulong*)x != *(ulong*)y) return false;
+                x += 4;
+                y += 4;
+            }
+            if ((length & 2) != 0)
+            {
+                if (*(uint*)x != *(uint*)y) return false;
+                x += 2;
+                y += 2;
+            }
+            return (length & 1) == 0 || *x == *y;
+        }
+    }
+
+    // Out of line: choosing inside EqualsCore made its other cases slower.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static bool EqualsOrdinal(in Stringlet a, in Stringlet b) =>
+        DictionaryHashing.RuntimeHashes ? SequenceEqualSpans(a, b) : EqualsPinned(a._value!, a._start, b._value!, b._start, a._length);
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static unsafe bool EqualsPinnedSpans(char* x, char* y, int length) =>
+        new ReadOnlySpan<char>(x, length).SequenceEqual(new ReadOnlySpan<char>(y, length));
+
     /// <summary>
     /// <see cref="AsciiIgnoreCase.TryEquals"/> on .NET Framework, from the pinned strings four characters at a time:
     /// decides (returns true) unless it meets a non-ASCII character before a difference. Two ASCII characters that
