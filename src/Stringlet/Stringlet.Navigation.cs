@@ -157,6 +157,32 @@ public readonly partial struct Stringlet
     private static (int LineIndex, int ColumnIndex) ShortLinePosition(string value, int start)
     {
         int line = 0, lineStart = 0;
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        // On .NET Framework, indexing a portable span costs a call per character: read the pinned string instead,
+        // checked once against the string held here so a torn view can't read past it.
+        if ((uint)start > (uint)value.Length) ThrowHelper.ThrowArgumentOutOfRange(nameof(start));
+        unsafe
+        {
+            fixed (char* p = value)
+            {
+                for (int i = 0; i < start; i++)
+                {
+                    char c = p[i];
+                    if (c == '\n')
+                    {
+                        line++;
+                        lineStart = i + 1;
+                    }
+                    else if (c == '\r')
+                    {
+                        if (i + 1 < value.Length && p[i + 1] == '\n') continue;
+                        line++;
+                        lineStart = i + 1;
+                    }
+                }
+            }
+        }
+#else
         ReadOnlySpan<char> before = value.AsSpan(0, start); // bounds checked once, not per character
         for (int i = 0; i < before.Length; i++)
         {
@@ -174,6 +200,7 @@ public readonly partial struct Stringlet
                 lineStart = i + 1;
             }
         }
+#endif
         return (line, start - lineStart);
     }
 
@@ -181,6 +208,21 @@ public readonly partial struct Stringlet
     private static int ShortLineIndex(string value, int start)
     {
         int line = 0;
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        // As in ShortLinePosition: the pinned string, not a portable span, on .NET Framework.
+        if ((uint)start > (uint)value.Length) ThrowHelper.ThrowArgumentOutOfRange(nameof(start));
+        unsafe
+        {
+            fixed (char* p = value)
+            {
+                for (int i = 0; i < start; i++)
+                {
+                    char c = p[i];
+                    if (c == '\n' || (c == '\r' && (i + 1 >= value.Length || p[i + 1] != '\n'))) line++;
+                }
+            }
+        }
+#else
         ReadOnlySpan<char> before = value.AsSpan(0, start);
         for (int i = 0; i < before.Length; i++)
         {
@@ -188,6 +230,7 @@ public readonly partial struct Stringlet
             // \r\n is one break, counted at its \n; when that \n starts the view, the break is not before it.
             if (c == '\n' || (c == '\r' && (i + 1 >= value.Length || value[i + 1] != '\n'))) line++;
         }
+#endif
         return line;
     }
 
