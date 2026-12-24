@@ -50,6 +50,36 @@ internal static class StringFactory
         return result;
     }
 
+    /// <summary>
+    /// Copies <paramref name="source"/> to the start of <paramref name="destination"/>, which must be at least as long.
+    /// On .NET Framework, with <c>STRINGLET_UNSAFE</c>, through <c>Buffer.MemoryCopy</c>: a portable span copy is a
+    /// managed loop there. Both spans are already checked, and the copy is bounded by the destination's length.
+    /// </summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    public static void Copy(ReadOnlySpan<char> source, Span<char> destination)
+    {
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        if (!DictionaryHashing.RuntimeHashes)
+        {
+            CopyFramework(source, destination);
+            return;
+        }
+#endif
+        source.CopyTo(destination);
+    }
+
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+    private static unsafe void CopyFramework(ReadOnlySpan<char> source, Span<char> destination)
+    {
+        if (source.IsEmpty) return;
+        fixed (char* from = source)
+        fixed (char* to = destination)
+        {
+            Buffer.MemoryCopy(from, to, (long)destination.Length * sizeof(char), (long)source.Length * sizeof(char));
+        }
+    }
+#endif
+
     /// <summary>Creates a string holding <paramref name="chars"/>.</summary>
     public static string FromSpan(ReadOnlySpan<char> chars)
     {

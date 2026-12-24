@@ -124,3 +124,8 @@ range checked against that local's string; each copy is bounded by the room left
 throws instead of writing past it. Two rounds against the committed code on net48: 8 84.2-84.7 ns against
 164.1-164.3; 32 83.7-85.5 against 160.0-163.9; 256 110.0-117.8 against 197.9-201.3 (string 45-52 / 49-52 / 69-97).
 Builds without the symbol (Stringlets.Embedded without the opt-in) keep the span copies.
+
+**Kept (.NET Framework, `STRINGLET_UNSAFE`):** `StringFactory.Copy` copies one checked span into another with
+`Buffer.MemoryCopy` on .NET Framework (a plain `CopyTo` elsewhere, inlined), and `BuildReplacement` uses it for the
+text between matches and for longer new values. Two rounds on net48: 32 265.8-267.6 ns against 312.7-314.2; 256
+1096-1115 against 1522-1527 (string 1086-1107: now level); 8 level.

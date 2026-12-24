@@ -420,7 +420,7 @@ public readonly partial struct Stringlet
         foreach (int idx in indices)
         {
             int count = idx - srcIdx;
-            src.Slice(srcIdx, count).CopyTo(dest.Slice(dstIdx));
+            StringFactory.Copy(src.Slice(srcIdx, count), dest.Slice(dstIdx));
             dstIdx += count;
             // Short new values (", ", "_") are written directly, not through a CopyTo call per match.
             if (newValue.Length == 2)
@@ -434,12 +434,12 @@ public readonly partial struct Stringlet
             }
             else
             {
-                newValue.CopyTo(dest.Slice(dstIdx));
+                StringFactory.Copy(newValue, dest.Slice(dstIdx));
             }
             dstIdx += newValue.Length;
             srcIdx = idx + oldLength;
         }
-        src.Slice(srcIdx).CopyTo(dest.Slice(dstIdx));
+        StringFactory.Copy(src.Slice(srcIdx), dest.Slice(dstIdx));
         return result;
     }
 
