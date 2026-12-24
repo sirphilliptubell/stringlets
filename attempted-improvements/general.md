@@ -15,3 +15,11 @@ is small: the 512-byte buffers cost less to zero than the work done in them.
 
 Not affected: the 288-byte zeroing in a `foreach` over `EnumerateSplit` on .NET 8. That is in the caller's frame, and
 it zeroes the enumerator's object references, which the runtime always clears.
+
+## Static constructors
+
+**Found earlier (change `netframework-fast-path`):** `StringletHashing` had an explicit static constructor, so it
+lost `beforefieldinit` and every call read its strategy field behind an initialization check. That cost about 7 ns
+per slice hash on .NET Framework (1.64 / 1.57 of string); field initializers plus a direct 64-bit check brought it
+to 1.00 / 1.36. The rule is in [CLAUDE.md](../CLAUDE.md): no static constructors on types hot methods use, and
+one-time setup that needs one goes in a separate class only its users reference.
