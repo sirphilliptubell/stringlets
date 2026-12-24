@@ -184,3 +184,18 @@ time) and otherwise keeps the `TextInfo` path. The fields are copied to locals a
 Two rounds on net48 against the committed code: 8 41.8-42.9 ns against 139.3-140.7 (string, `Substring` plus
 `ToUpperInvariant`, 88-92); 32 62.1-63.9 against 299.4-300.5 (string 143-146); 256 162.1-170.8 against
 1768.5-1880.6 (string 429-491). Test: `TransformTests.ToStringWithCasingOfMixedTextMatchesString`.
+
+## Ordinal casing on .NET Framework (1.5-2.6x string)
+
+**Kept (`STRINGLET_UNSAFE`):** `ChangeCaseOrdinalFramework` finds the first change four characters at a time from the
+pinned string, copies the prefix with `Buffer.MemoryCopy`, and flips ASCII letters as 64-bit lanes into
+`new string('\0', n)`. From the first non-ASCII character on, the rest goes to `OrdinalCasing.Change` as before. The
+fields are copied to locals and checked against their own string. Two rounds on net48 against the committed code:
+
+| (ns) | 8 | 32 | 256 |
+|---|---|---|---|
+| ToUpperOrdinal | 40.3-41.7 against 97.9-98.3 (string 74-75) | 53.3-55.0 against 196.9-197.8 (109-115) | 190.7-199.8 against 970.9-979.7 (371-388) |
+| ToLowerOrdinal | 40.9-41.4 against 103.4-110.3 (72-92) | 52.5-53.0 against 204.7-221.8 (112-116) | 192.3-197.7 against 1020.5-1097.2 (522-583) |
+| ToUpperOrdinal non-ASCII | 98.0-98.3 against 134.0-137.6 (75-76) | 117.6-117.9 against 230.3-268.7 (115-154) | 261.4-267.4 against 1006.6-1050.1 (455-515) |
+
+**Still open:** non-ASCII text at 8 and 32 (the remainder's portable span path and `Memory<char>.Span`).
