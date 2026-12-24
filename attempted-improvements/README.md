@@ -6,18 +6,29 @@ Attempts that did not help are described with their numbers, so they are not tri
 
 Ratios are Stringlet time / BCL time at the 8 / 32 / 256 character lengths; `+N B` is extra allocation.
 
+## By member family
+
+A family with a folder of its own in `src/Stringlet/View/` keeps its attempts there: `ATTEMPTS.md`, and
+`ATTEMPTS.Framework.md` for .NET Framework only.
+
+| Family | Members |
+|---|---|
+| [Replace](../src/Stringlet/View/Replace/ATTEMPTS.md) ([.NET Framework](../src/Stringlet/View/Replace/ATTEMPTS.Framework.md)) | Replace, ReplaceLineEndings |
+
 ## By topic
+
+Families that have not moved yet, and changes that concern the whole library:
 
 | File | Members |
 |---|---|
 | [casing.md](casing.md) | ToUpper, ToLower and their invariant and ordinal forms, ToString(Casing) |
-| [splitting-and-lines.md](splitting-and-lines.md) | Split, EnumerateSplit, EnumerateLines, ReadLines, ReplaceLineEndings, GetLineIndex/GetLinePosition |
+| [splitting-and-lines.md](splitting-and-lines.md) | Split, EnumerateSplit, EnumerateLines, ReadLines, GetLineIndex/GetLinePosition |
 | [search-and-compare.md](search-and-compare.md) | IndexOf, LastIndexOf, Contains, Between, EnumerateBetween, Equals, Compare, CompareOrdinal |
-| [building-strings.md](building-strings.md) | Concat, Join, Insert, Replace, PadLeft/PadRight, Format, Normalize |
+| [building-strings.md](building-strings.md) | Concat, Join, Insert, Remove, PadLeft/PadRight, Format, Normalize |
 | [encoding-and-enumeration.md](encoding-and-enumeration.md) | ToUtf8Bytes, EncodeToUtf8, EnumerateRunes, the char enumerator |
 | [general.md](general.md) | Changes across the library, such as `[SkipLocalsInit]` |
 
-New entries go at the end of the topic's file.
+New entries go at the end of the family's file, or of the topic's if the family has not moved.
 
 ## Loops
 

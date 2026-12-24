@@ -28,31 +28,6 @@ one of them empty, against two pieces in the `Split(char)` benchmark; per-piece 
 element) may be the difference rather than the search. A next step would be a BenchmarkDotNet micro-benchmark of
 `TryBuild` alone with the same input, rather than a `Func`-based probe, whose delegate overhead hid the differences.
 
-## ReplaceLineEndings (item 6)
-
-**Goal:** 2.67x at 8, 1.36x at 32, 1.29x at 256 on net10.0. The 8-character input holds no line ending, so that case
-is only the "nothing to replace" check.
-
-**Kept:**
-- The body that writes the result moved to its own method. The front method searches once and returns this view;
-  the writer's `stackalloc` and `finally` block no longer set up a costly frame for text with nothing to replace.
-  8 characters: 6.4 ns, level with string (was 15.6 ns).
-- One vectorized pass collects the line endings from comparison bitmasks (`\n \f \r`, NEL, and LS/PS through one
-  masked compare), instead of a `SearchValues` search call per line ending. 256 characters: 0.97x (was 1.29x).
-- What the replacement makes skippable (the replacement as a single character, whether it is CRLF) is worked out once
-  per call, not on every line ending.
-
-**Tried, not kept:**
-- A smaller stack buffer (8 ints instead of 32), to test whether zeroing it costs much: 14.9 ns against 15.6 at 8, no
-  real difference. The library cannot use `[SkipLocalsInit]`, which needs `AllowUnsafeBlocks` (off because
-  Stringlets.Embedded compiles this source into its users' projects). That is a decision for the maintainer, and would
-  affect every `stackalloc` (58 of them).
-- An inlined `ContainsAny(NewLineSearch)` check at the top, before the method split: 13.0 ns at 8 (was 15.6). The
-  split above did better, so this was replaced.
-
-**Still open:** 32 characters at 1.34x (94 ns against 70). The text is exactly one 256-bit vector with four line
-endings, two of them `\r\n` that are skipped. Not yet measured piece by piece.
-
 ## Split(Regex) (item 10)
 
 **Goal:** 1.77x at 8 characters. The input has no match, so the cost was renting a 16-element pooled array (and
@@ -195,32 +170,3 @@ Two rounds against the committed code:
 
 **Still open:** 8 stays about 2x string (one allocation and the `IEnumerable` interface calls against a plain
 `ReadLine` loop over a `StringReader` that returns its own string); .NET Framework 1.5-2.2x at every length.
-
-## ReplaceLineEndings at 32 (.NET 10: 1.19-1.31x)
-
-The 32-character text has four line endings, two of them already `\r\n`; with `Environment.NewLine` ("\r\n") only the
-two lone `\n` are replaced.
-
-**Kept:** a replacement of one or two characters (`Environment.NewLine`, "\n", "|"...) is written with direct stores
-instead of a `CopyTo` call per line ending. A noisy session (string's own time at 32 on .NET 10 spread 70-80 ns), but
-both rounds moved the same way: .NET 10 at 32 82.8 and 93.6 ns against 92.1 and 96.8 (1.13-1.17x string, was
-1.25-1.31x), at 256 379 and 415 against 467 and 494; .NET 8 at 32 114.8 and 116.9 against 124.5 and 132.5. 8 unchanged
-(no line ending there).
-
-**Still open:** .NET 10 at 32 about 1.15x; .NET 8 at 8 1.3-1.4x (no line ending, so only the first search: 21 ns against
-16).
-
-**Kept:** the 128-bit step now also runs after the 256-bit loop, for a tail of 8 to 15 characters (before, it ran only
-on hardware without 256-bit vectors, and such a tail went character by character). .NET 8 at 32 105.9 and 106.1 ns
-against 117.5 and 129.3. .NET 10 at 32 79.6 and 86.8 against 77.6 and 97.8: level within this session's noise (string's
-own time moved 15 ns between rounds). 256 level on both.
-
-**Kept (before .NET 10 only):** both overloads reach the work through a private method that takes the replacement as a
-span, so the parameterless one no longer passes `Environment.NewLine` as a view by value. Two rounds: .NET 8 at 8 18.5
-and 19.3 ns against 21.3 and 21.2 (1.25-1.29x string, was 1.43x); net48 at 8 60.8 and 60.3 against 69.7 and 70.0, at 32
-474.9 and 471.8 against 513.0 and 502.0. 32 and 256 level on .NET 8.
-
-**Tried, not kept on .NET 10:** the same change there doubled 8 (12.3-13.1 ns against 5.9) and slowed 32 (93-109 against
-78-83), with or without `AggressiveInlining` on the private method, so .NET 10 keeps the old code.
-
-**Still open:** .NET 8 at 8 about 1.25x (no line ending: one search); .NET Framework 1.6-1.7x at 32 and 256.

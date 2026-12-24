@@ -50,14 +50,6 @@ the same session (a ~3 ns difference either way, at the edge of noise). The same
 as level at 8, 32 and 256, so item 22 may not be a real gap. `Compare` reads 1.24-1.28x at 8 in both runs: one
 `switch` in `MemoryExtensions.CompareTo` more than `string.Compare`, about 3 ns. Not changed.
 
-## Replace(string, string, OrdinalIgnoreCase) with a one-character old value (item 25)
-
-**Kept:** on .NET 8+, an ASCII old character in ASCII-only text matches exactly its two ASCII cases. Both are
-collected in one vectorized pass (`SplitArray.CollectEitherChar`) and replaced as in item 21. Text with any non-ASCII
-character keeps the general ignore-case search, since characters such as U+017F may meet an ASCII letter under
-ordinal casing. Quick run against the committed code in the same session: 0.82/0.98/0.83x (was 1.06/1.20/1.29x).
-Adds a differential test with ASCII text and with U+017F, U+0131 and U+212A.
-
 ## LastIndexOf(string, Ordinal) (item 35)
 
 **Kept:** `LastIndexOf(value, StringComparison.Ordinal)` over a non-empty view for a non-empty value is

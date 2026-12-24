@@ -41,10 +41,10 @@ Commits happen only when the user says so. Tasks marked "after commit" wait for 
 
 ## 4. Pilot: Replace
 
-- [ ] 4.1 Move `Replace` and `ReplaceLineEndings` to `src/Stringlet/View/Replace/` in the files D6 names, closing the
+- [x] 4.1 Move `Replace` and `ReplaceLineEndings` to `src/Stringlet/View/Replace/` in the files D6 names, closing the
   two split methods (D5); verify the solution builds without warnings, the layout test passes and `compare-builds`
   reports no difference against the baseline on all eight assemblies
-- [ ] 4.2 Move the family's sections from `building-strings.md`, `search-and-compare.md` and `splitting-and-lines.md`
+- [x] 4.2 Move the family's sections from `building-strings.md`, `search-and-compare.md` and `splitting-and-lines.md`
   to its logs (D7), move the misfiled `Join` paragraph, and update the index; verify that every moved paragraph is
   in exactly one place, word for word
 

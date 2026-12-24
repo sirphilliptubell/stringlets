@@ -17,21 +17,6 @@ span (`MemoryMarshal.CreateReadOnlySpan` over `Unsafe.Add`) would remove that fr
 (a 16-byte struct read while another thread writes it) would then read outside its string instead of throwing.
 `Memory<T>.Span` keeps its check for the same reason.
 
-## Replace(string, string) with a one-character old value (item 21)
-
-**Kept:** when the old value is one character, all its positions are collected in one vectorized pass
-(`SplitArray.CollectChar`, as `Split` does) instead of one `IndexOf` call per match, after a plain `IndexOf` check so
-text without a match returns at once. Quick run against the committed code in the same session: 0.73/0.87/0.72x
-(was 1.41/1.37/1.24x) at 8/32/256. Without that first check, text with no match went from 8.8 to 21 ns, paying for
-the collector's stack buffer and `finally` block. Adds a differential test over long, match-dense text.
-
-## Replace(char, char) (item 30)
-
-**Tried, not kept:** copying with `new string(span)` and then replacing in place in the new string (no `string.Create`
-delegate): 1.27/1.67/1.54x against 1.11/1.17/1.19x for the committed code in the same session. The current code
-(search, then copy the prefix and `Replace` the rest straight into the result) is already close to string, and in
-this session's baseline it was level at 8 and 256 and within 1.2x at 32.
-
 ## IsNormalized and Normalize (items 31, 33, 44)
 
 **Kept:** on .NET 10+, `IsNormalized` on non-ASCII text checks the span (`MemoryExtensions.IsNormalized`, new in
@@ -65,19 +50,6 @@ against 1.14-1.33x and 1.18-1.52x for the committed code; 256 unchanged.
 ~2.5 ns over string at 8 characters is the two bounds-checked `AsSpan()` calls: the unchecked-span decision noted
 under Join.
 
-## Replace(char, char) (.NET 8: 1.70x at 8; .NET 10: 1.37x at 8)
-
-At 8 characters the text holds no space, so both sides search and return the original. **Kept on .NET 10:**
-`Replace` only searches; building the result is a method of its own, written in place with `AllocateForFill`
-instead of `string.Create` and its state. Two rounds against the committed code: 0.99-1.05 / 1.12-1.19 /
-1.12-1.18x (was 1.33-1.39 / 1.13-1.53 / 1.17-1.41x).
-
-**Not kept on .NET 8:**
-- The same split brought 8 to 1.06-1.15x (from 1.51-1.61x).
-- But it made replacing slower in three alternating rounds: 1.30-1.31x against 1.09-1.14x at 32, and 1.24-1.79x
-  against 0.94-1.10x at 256.
-- With `AllocateForFill` as well, 32 was 1.46-1.55x.
-
 ## Concat (.NET 8: 1.40x at 8, 1.36x at 32)
 
 **Tried, not kept:** `AggressiveInlining` on `Concat(Stringlet, Stringlet)`, so the views aren't copied to pass
@@ -108,27 +80,12 @@ committed code:
 
 **Still open:** .NET 10 about 1.1-1.2x; .NET Framework 2.6-3.4x.
 
-## Replace(string, string): short new values written directly
-
-**Kept:** `BuildReplacement` writes a new value of one or two characters with direct stores instead of a `CopyTo`
-call per match, as Join and ReplaceLineEndings now do. Two rounds against the committed code (benchmark: `" "` to
-`", "`):
-- .NET 8: 32 71.2-72.8 ns against 82.4-85.9; 256 345.6-355.6 against 489.5-497.8. 8 level.
-- .NET 10: 256 325.1-332.9 against 472.7-473.3; 32 63.9 and 91.1 against 74.0-76.6 (one outlier); 8 level.
-- .NET Framework: 32 309.9-310.0 against 360.3-365.7; 256 1516-1541 against 2116-2121.
-- Ignore-case replacement ("E" to "3") at 256: .NET 8 191-200 against 210-215, .NET 10 about 180 against 224.
-
 **Kept (.NET Framework, `STRINGLET_UNSAFE`):** Join copies each part and the separator with `Buffer.MemoryCopy` from
 pinned strings instead of portable span copies, which are managed loops there. Each view is copied to a local and its
 range checked against that local's string; each copy is bounded by the room left in the result, so a torn view
 throws instead of writing past it. Two rounds against the committed code on net48: 8 84.2-84.7 ns against
 164.1-164.3; 32 83.7-85.5 against 160.0-163.9; 256 110.0-117.8 against 197.9-201.3 (string 45-52 / 49-52 / 69-97).
 Builds without the symbol (Stringlets.Embedded without the opt-in) keep the span copies.
-
-**Kept (.NET Framework, `STRINGLET_UNSAFE`):** `StringFactory.Copy` copies one checked span into another with
-`Buffer.MemoryCopy` on .NET Framework (a plain `CopyTo` elsewhere, inlined), and `BuildReplacement` uses it for the
-text between matches and for longer new values. Two rounds on net48: 32 265.8-267.6 ns against 312.7-314.2; 256
-1096-1115 against 1522-1527 (string 1086-1107: now level); 8 level.
 
 ## Concat of two views on .NET Framework (about 7x string)
 
@@ -155,16 +112,6 @@ steps above). `Unsafe.As<ReadOnlySpan<char>, Span<char>>` doesn't compile on net
 package's type parameters don't allow ref structs), and a pointer cast of a span local takes the address of a managed
 type, which older C# compilers (Stringlets.Embedded consumers) reject. `MemoryMarshal.CreateSpan` isn't in the
 netstandard2.0 System.Memory. Members that need the speed copy from pinned strings instead (Join, Concat).
-
-## Replace(char, char) on .NET 8, one method written in place
-
-**Tried, not kept:** keeping `Replace` one method (the split was slower before) but building the result with
-`AllocateForFill` instead of `string.Create` and its state tuple. Two rounds: 8 7.7 ns against 8.9-10.0 (string
-5.9), but 32 34.5-35.6 against 25.2-26.2 and 256 67.0-67.8 against 52.4-60.9. On .NET 8, writing into an
-`AllocateForFill` result has now lost to `string.Create` in three members (here, the casing `CaseConverted`, and the
-split Replace above); on .NET 10 it wins.
-
-A probe of the allocation alone on .NET 8 (copy 8/32/256 characters into the new string): `string.Create` with state 9.6 / 10.8 / 39.9 ns, the `AllocateForFill` pattern 11.5 / 13.0 / 39.2. That is about 2 ns, not the 9 ns lost at 32, so the rest is elsewhere (code layout or inlining around the call).
 
 ## Remove and Insert on .NET Framework (about 7x and 5.5x string)
 
