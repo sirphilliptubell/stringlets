@@ -114,6 +114,25 @@ public class FlagAndPageTests
     }
 
     [Test]
+    public async Task HistoryIsSortedByNewestRuntimeThenOldestRun()
+    {
+        var (catalog, results) = Sample();
+        var history = new SummaryHistory();
+        history.Record(new DateOnly(2026, 12, 22), "aaa", "net48", new TargetScore(1.3, 0.5, 10));
+        history.Record(new DateOnly(2026, 12, 22), "aaa", "net10.0", new TargetScore(1.0, 0.5, 10));
+        history.Record(new DateOnly(2026, 12, 22), "aaa", "net8.0", new TargetScore(1.1, 0.5, 10));
+        history.Record(new DateOnly(2026, 12, 24), "ccc", "net10.0", new TargetScore(0.8, 0.5, 10));
+        history.Record(new DateOnly(2026, 12, 23), "bbb", "net10.0", new TargetScore(0.9, 0.5, 10));
+        string page = PageRenderer.Render(catalog, new CoverageList(), results, history);
+
+        string[] rows = page.Split('\n').Where(l => l.StartsWith("| 2026-12-", StringComparison.Ordinal)).ToArray();
+        await Assert.That(rows.Select(r => r.Split('|')[2].Trim()).ToArray())
+            .IsEquivalentTo(new[] { "`aaa`", "`bbb`", "`ccc`", "`aaa`", "`aaa`" }, TUnit.Assertions.Enums.CollectionOrdering.Matching);
+        await Assert.That(rows.Select(r => r.Split('|')[3].Trim()).ToArray())
+            .IsEquivalentTo(new[] { ".NET 10", ".NET 10", ".NET 10", ".NET 8", ".NET Framework 4.8" }, TUnit.Assertions.Enums.CollectionOrdering.Matching);
+    }
+
+    [Test]
     public async Task RendersRatiosFlagsAndMissingCells()
     {
         var (catalog, results) = Sample();

@@ -172,12 +172,13 @@ internal static class PageRenderer
         {
             line("<details><summary>Score history</summary>");
             line("");
-            line("The scores after each recorded run, newest first. A run that changes the number of cases (benchmarks added or");
-            line("removed) moves the scores by itself.");
+            line("The scores after each recorded run, by target (newest runtime first), then oldest run first. A run that changes");
+            line("the number of cases (benchmarks added or removed) moves the scores by itself.");
             line("");
             line("| Date | Commit | Target | Time | Allocation | Cases |");
             line("|---|---|---|---:|---:|---:|");
-            foreach (SummaryEntry e in Enumerable.Reverse(history.Entries))
+            // Entries are stored oldest first; OrderBy is stable, so runs on the same date keep that order.
+            foreach (SummaryEntry e in history.Entries.OrderByDescending(e => Array.IndexOf(Targets.All, e.Target)).ThenBy(e => e.Date))
             {
                 string title = TargetTitles.GetValueOrDefault(e.Target, e.Target);
                 line($"| {e.Date.ToString("yyyy-MM-dd", Inv)} | `{e.Commit.Substring(0, Math.Min(7, e.Commit.Length))}` | {title} | {e.TimeScore.ToString("0.000", Inv)} | {(e.AllocationScore is double a ? a.ToString("0.000", Inv) : "n/a")} | {e.Cases.ToString(Inv)} |");

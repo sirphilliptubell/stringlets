@@ -35,26 +35,26 @@ One score per target for watching the trend; lower is better for both, and 1.00 
 
 <details><summary>Score history</summary>
 
-The scores after each recorded run, newest first. A run that changes the number of cases (benchmarks added or
-removed) moves the scores by itself.
+The scores after each recorded run, by target (newest runtime first), then oldest run first. A run that changes
+the number of cases (benchmarks added or removed) moves the scores by itself.
 
 | Date | Commit | Target | Time | Allocation | Cases |
 |---|---|---|---:|---:|---:|
-| 2026-12-24 | `a53826c` | .NET 10 | 0.735 | 0.466 | 328 |
-| 2026-12-24 | `a53826c` | .NET 8 | 0.802 | 0.479 | 328 |
-| 2026-12-24 | `a53826c` | .NET Framework 4.8 | 0.887 | 0.589 | 322 |
-| 2026-12-23 | `4fec528` | .NET 8 | 0.856 | 0.480 | 328 |
-| 2026-12-22 | `637733b` | .NET 10 | 0.799 | 0.480 | 328 |
-| 2026-12-22 | `f7c05fd` | .NET 10 | 0.808 | 0.517 | 328 |
-| 2026-12-22 | `f7c05fd` | .NET 8 | 0.888 | 0.519 | 328 |
-| 2026-12-22 | `f7c05fd` | .NET Framework 4.8 | 1.060 | 0.648 | 322 |
-| 2026-12-22 | `adb3499` | .NET 10 | 0.821 | 0.517 | 328 |
-| 2026-12-22 | `adb3499` | .NET 8 | 0.894 | 0.519 | 328 |
-| 2026-12-22 | `adb3499` | .NET Framework 4.8 | 1.109 | 0.648 | 322 |
-| 2026-12-22 | `312f2fe` | .NET 8 | 1.056 | 0.568 | 328 |
 | 2026-12-22 | `82a45d1` | .NET 10 | 0.954 | 0.566 | 328 |
+| 2026-12-22 | `adb3499` | .NET 10 | 0.821 | 0.517 | 328 |
+| 2026-12-22 | `f7c05fd` | .NET 10 | 0.808 | 0.517 | 328 |
+| 2026-12-22 | `637733b` | .NET 10 | 0.799 | 0.480 | 328 |
+| 2026-12-24 | `a53826c` | .NET 10 | 0.735 | 0.466 | 328 |
 | 2026-12-22 | `82a45d1` | .NET 8 | 1.057 | 0.568 | 328 |
+| 2026-12-22 | `312f2fe` | .NET 8 | 1.056 | 0.568 | 328 |
+| 2026-12-22 | `adb3499` | .NET 8 | 0.894 | 0.519 | 328 |
+| 2026-12-22 | `f7c05fd` | .NET 8 | 0.888 | 0.519 | 328 |
+| 2026-12-23 | `4fec528` | .NET 8 | 0.856 | 0.480 | 328 |
+| 2026-12-24 | `a53826c` | .NET 8 | 0.802 | 0.479 | 328 |
 | 2026-12-22 | `82a45d1` | .NET Framework 4.8 | 1.254 | 0.677 | 322 |
+| 2026-12-22 | `adb3499` | .NET Framework 4.8 | 1.109 | 0.648 | 322 |
+| 2026-12-22 | `f7c05fd` | .NET Framework 4.8 | 1.060 | 0.648 | 322 |
+| 2026-12-24 | `a53826c` | .NET Framework 4.8 | 0.887 | 0.589 | 322 |
 
 </details>
 
