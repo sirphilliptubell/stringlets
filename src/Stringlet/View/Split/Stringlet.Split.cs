@@ -1,0 +1,160 @@
+using System;
+using System.Buffers;
+using System.Runtime.CompilerServices;
+#if NETCOREAPP3_0_OR_GREATER
+using System.Text;
+#endif
+
+namespace Stringlets;
+
+public readonly partial struct Stringlet
+{
+    // StringSplitOptions.TrimEntries does not exist in netstandard2.0's enum, but its value is honored on every target.
+    internal const StringSplitOptions TrimEntriesOption = (StringSplitOptions)2;
+
+    /// <summary>Splits at each <paramref name="separator"/>. Pieces are zero-copy views over the original string.</summary>
+    public Stringlet[] Split(char separator, StringSplitOptions options = StringSplitOptions.None)
+    {
+        // Straight to the array builder, without building and copying the lazy enumerable (change perf-parity-round-1).
+#if NET8_0_OR_GREATER
+        if (options == StringSplitOptions.None)
+        {
+            Stringlet self = this; // one copy: the searched text and the returned piece are the same view, even if torn
+            if (self._length != 0 && self._length < CharNoSeparatorCheck && self.AsSpan().IndexOf(separator) < 0) return [self];
+        }
+#endif
+        ValidateSplit(int.MaxValue, options);
+        return SplitArray.TryBuild(this, SplitMode.Char, separator, null, default, int.MaxValue, options)
+            ?? EnumerateToArray(EnumerateSplit(separator, int.MaxValue, options));
+    }
+
+    /// <summary>Splits at each <paramref name="separator"/> into at most <paramref name="count"/> pieces.</summary>
+    public Stringlet[] Split(char separator, int count, StringSplitOptions options = StringSplitOptions.None) =>
+        ToArray(EnumerateSplit(separator, count, options));
+
+    /// <summary>Splits at each of the <paramref name="separator"/> characters (white-space when null or empty).</summary>
+    public Stringlet[] Split(params char[]? separator) => SplitAnyChar(separator);
+
+#if NET8_0_OR_GREATER
+    // Below this length, Split(char) first checks whether the separator occurs at all: text without it is returned as
+    // one piece without running the array builder.
+    private const int CharNoSeparatorCheck = 16;
+
+    // Below this length, Split(char[]) with two or three separators first checks whether any occurs at all: text that
+    // has none is returned as one piece without building the enumerable and running the array builder. 16 is where the
+    // array builder's own vectorized pass starts; at or above it the check would only repeat that pass.
+    private const int AnyCharNoSeparatorCheck = 16;
+#endif
+
+    private Stringlet[] SplitAnyChar(char[]? separator)
+    {
+#if NET8_0_OR_GREATER
+        Stringlet self = this; // one copy: the searched text and the returned piece are the same view, even if torn
+        if (separator is { Length: 2 or 3 } && self._length != 0 && self._length < AnyCharNoSeparatorCheck)
+        {
+            ReadOnlySpan<char> text = self.AsSpan();
+            int found = separator.Length == 2
+                ? text.IndexOfAny(separator[0], separator[1])
+                : text.IndexOfAny(separator[0], separator[1], separator[2]);
+            if (found < 0) return [self];
+        }
+#endif
+        return ToArray(EnumerateSplit(separator, int.MaxValue, StringSplitOptions.None));
+    }
+
+    /// <summary>Splits at each of the <paramref name="separator"/> characters (white-space when empty).</summary>
+    public Stringlet[] Split(params ReadOnlySpan<char> separator) =>
+        ToArray(EnumerateSplit(separator.Length == 0 ? null : separator.ToArray(), int.MaxValue, StringSplitOptions.None));
+
+    /// <summary>Splits at each of the <paramref name="separator"/> characters into at most <paramref name="count"/> pieces.</summary>
+    public Stringlet[] Split(char[]? separator, int count) => ToArray(EnumerateSplit(separator, count, StringSplitOptions.None));
+
+    /// <summary>Splits at each of the <paramref name="separator"/> characters.</summary>
+    public Stringlet[] Split(char[]? separator, StringSplitOptions options) => ToArray(EnumerateSplit(separator, int.MaxValue, options));
+
+    /// <summary>Splits at each of the <paramref name="separator"/> characters into at most <paramref name="count"/> pieces.</summary>
+    public Stringlet[] Split(char[]? separator, int count, StringSplitOptions options) => ToArray(EnumerateSplit(separator, count, options));
+
+    /// <summary>Splits at each occurrence of <paramref name="separator"/> (ordinal). A null or empty separator yields the whole view.</summary>
+    // A string argument converts to both Stringlet and ReadOnlySpan<char> (C# 14); bind it as System.String would.
+    [OverloadResolutionPriority(1)]
+    public Stringlet[] Split(Stringlet separator, StringSplitOptions options = StringSplitOptions.None)
+    {
+#if NET8_0_OR_GREATER
+        if (options == StringSplitOptions.None) return SplitString(separator);
+#endif
+        return ToArray(EnumerateSplit(separator, int.MaxValue, options));
+    }
+
+#if NET8_0_OR_GREATER
+    // Below this length, Split(Stringlet) first checks whether the separator occurs at all: text without it is
+    // returned as one piece without building the enumerable and running the array builder.
+    private const int StringNoSeparatorCheck = 16;
+#endif
+
+    /// <summary>Splits at each occurrence of <paramref name="separator"/> into at most <paramref name="count"/> pieces.</summary>
+    // A string argument converts to both Stringlet and ReadOnlySpan<char> (C# 14); bind it as System.String would.
+    [OverloadResolutionPriority(1)]
+    public Stringlet[] Split(Stringlet separator, int count, StringSplitOptions options = StringSplitOptions.None) =>
+        ToArray(EnumerateSplit(separator, count, options));
+
+    /// <summary>Splits at each occurrence of any of the <paramref name="separator"/> strings (white-space when null or empty).</summary>
+    public Stringlet[] Split(Stringlet[]? separator, StringSplitOptions options) => ToArray(EnumerateSplit(separator, int.MaxValue, options));
+
+    /// <summary>Splits at each occurrence of any of the <paramref name="separator"/> strings into at most <paramref name="count"/> pieces.</summary>
+    public Stringlet[] Split(Stringlet[]? separator, int count, StringSplitOptions options) => ToArray(EnumerateSplit(separator, count, options));
+
+    /// <summary>Splits at each occurrence of any of the <paramref name="separator"/> strings (white-space when null or empty).</summary>
+    public Stringlet[] Split(string?[]? separator, StringSplitOptions options) => ToArray(EnumerateSplit(separator, int.MaxValue, options));
+
+    /// <summary>Splits at each occurrence of any of the <paramref name="separator"/> strings into at most <paramref name="count"/> pieces.</summary>
+    public Stringlet[] Split(string?[]? separator, int count, StringSplitOptions options) => ToArray(EnumerateSplit(separator, count, options));
+
+    private static Stringlet[] ToArray(SplitEnumerable pieces) => pieces.ToArray();
+
+    /// <summary>General path for <see cref="SplitEnumerable.ToArray"/> (cases <see cref="SplitArray"/> does not handle).</summary>
+    internal static Stringlet[] EnumerateToArray(SplitEnumerable pieces)
+    {
+        SplitEnumerator e = pieces.GetEnumerator();
+        if (!e.MoveNext()) return Array.Empty<Stringlet>();
+        Stringlet first = e.Current;
+        if (!e.MoveNext()) return new[] { first };
+
+        Stringlet[] buffer = ArrayPool<Stringlet>.Shared.Rent(16);
+        try
+        {
+            buffer[0] = first;
+            buffer[1] = e.Current;
+            int n = 2;
+            while (e.MoveNext())
+            {
+                if (n == buffer.Length)
+                {
+                    Stringlet[] bigger = ArrayPool<Stringlet>.Shared.Rent(buffer.Length * 2);
+                    Array.Copy(buffer, bigger, n);
+                    ArrayPool<Stringlet>.Shared.Return(buffer, clearArray: true);
+                    buffer = bigger;
+                }
+                buffer[n++] = e.Current;
+            }
+            Stringlet[] result = new Stringlet[n];
+            Array.Copy(buffer, result, n);
+            return result;
+        }
+        finally
+        {
+            ArrayPool<Stringlet>.Shared.Return(buffer, clearArray: true);
+        }
+    }
+
+#if NETCOREAPP3_0_OR_GREATER
+    /// <summary>Splits this view at each occurrence of <paramref name="separator"/>; the pieces share this view's source.</summary>
+    public Stringlet[] Split(Rune separator, StringSplitOptions options = StringSplitOptions.None) => Split(separator, int.MaxValue, options);
+
+    /// <summary>Splits this view into at most <paramref name="count"/> pieces at each occurrence of <paramref name="separator"/>.</summary>
+    public Stringlet[] Split(Rune separator, int count, StringSplitOptions options = StringSplitOptions.None) =>
+        separator.IsBmp
+            ? Split((char)separator.Value, count, options)
+            : Split(new Stringlet(separator.ToString()), count, options);
+#endif
+}

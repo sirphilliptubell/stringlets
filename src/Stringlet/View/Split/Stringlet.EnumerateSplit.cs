@@ -1,5 +1,4 @@
 using System;
-using System.Buffers;
 using System.Collections;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -13,161 +12,6 @@ namespace Stringlets;
 
 public readonly partial struct Stringlet
 {
-    // StringSplitOptions.TrimEntries does not exist in netstandard2.0's enum, but its value is honored on every target.
-    internal const StringSplitOptions TrimEntriesOption = (StringSplitOptions)2;
-
-    #region Split
-
-    /// <summary>Splits at each <paramref name="separator"/>. Pieces are zero-copy views over the original string.</summary>
-    public Stringlet[] Split(char separator, StringSplitOptions options = StringSplitOptions.None)
-    {
-        // Straight to the array builder, without building and copying the lazy enumerable (change perf-parity-round-1).
-#if NET8_0_OR_GREATER
-        if (options == StringSplitOptions.None)
-        {
-            Stringlet self = this; // one copy: the searched text and the returned piece are the same view, even if torn
-            if (self._length != 0 && self._length < CharNoSeparatorCheck && self.AsSpan().IndexOf(separator) < 0) return [self];
-        }
-#endif
-        ValidateSplit(int.MaxValue, options);
-        return SplitArray.TryBuild(this, SplitMode.Char, separator, null, default, int.MaxValue, options)
-            ?? EnumerateToArray(EnumerateSplit(separator, int.MaxValue, options));
-    }
-
-    /// <summary>Splits at each <paramref name="separator"/> into at most <paramref name="count"/> pieces.</summary>
-    public Stringlet[] Split(char separator, int count, StringSplitOptions options = StringSplitOptions.None) =>
-        ToArray(EnumerateSplit(separator, count, options));
-
-    /// <summary>Splits at each of the <paramref name="separator"/> characters (white-space when null or empty).</summary>
-    public Stringlet[] Split(params char[]? separator) => SplitAnyChar(separator);
-
-#if NET8_0_OR_GREATER
-    // Below this length, Split(char) first checks whether the separator occurs at all: text without it is returned as
-    // one piece without running the array builder.
-    private const int CharNoSeparatorCheck = 16;
-
-    // Below this length, Split(char[]) with two or three separators first checks whether any occurs at all: text that
-    // has none is returned as one piece without building the enumerable and running the array builder. 16 is where the
-    // array builder's own vectorized pass starts; at or above it the check would only repeat that pass.
-    private const int AnyCharNoSeparatorCheck = 16;
-#endif
-
-    private Stringlet[] SplitAnyChar(char[]? separator)
-    {
-#if NET8_0_OR_GREATER
-        Stringlet self = this; // one copy: the searched text and the returned piece are the same view, even if torn
-        if (separator is { Length: 2 or 3 } && self._length != 0 && self._length < AnyCharNoSeparatorCheck)
-        {
-            ReadOnlySpan<char> text = self.AsSpan();
-            int found = separator.Length == 2
-                ? text.IndexOfAny(separator[0], separator[1])
-                : text.IndexOfAny(separator[0], separator[1], separator[2]);
-            if (found < 0) return [self];
-        }
-#endif
-        return ToArray(EnumerateSplit(separator, int.MaxValue, StringSplitOptions.None));
-    }
-
-    /// <summary>Splits at each of the <paramref name="separator"/> characters (white-space when empty).</summary>
-    public Stringlet[] Split(params ReadOnlySpan<char> separator) =>
-        ToArray(EnumerateSplit(separator.Length == 0 ? null : separator.ToArray(), int.MaxValue, StringSplitOptions.None));
-
-    /// <summary>Splits at each of the <paramref name="separator"/> characters into at most <paramref name="count"/> pieces.</summary>
-    public Stringlet[] Split(char[]? separator, int count) => ToArray(EnumerateSplit(separator, count, StringSplitOptions.None));
-
-    /// <summary>Splits at each of the <paramref name="separator"/> characters.</summary>
-    public Stringlet[] Split(char[]? separator, StringSplitOptions options) => ToArray(EnumerateSplit(separator, int.MaxValue, options));
-
-    /// <summary>Splits at each of the <paramref name="separator"/> characters into at most <paramref name="count"/> pieces.</summary>
-    public Stringlet[] Split(char[]? separator, int count, StringSplitOptions options) => ToArray(EnumerateSplit(separator, count, options));
-
-    /// <summary>Splits at each occurrence of <paramref name="separator"/> (ordinal). A null or empty separator yields the whole view.</summary>
-    // A string argument converts to both Stringlet and ReadOnlySpan<char> (C# 14); bind it as System.String would.
-    [OverloadResolutionPriority(1)]
-    public Stringlet[] Split(Stringlet separator, StringSplitOptions options = StringSplitOptions.None)
-    {
-#if NET8_0_OR_GREATER
-        if (options == StringSplitOptions.None) return SplitString(separator);
-#endif
-        return ToArray(EnumerateSplit(separator, int.MaxValue, options));
-    }
-
-#if NET8_0_OR_GREATER
-    // Below this length, Split(Stringlet) first checks whether the separator occurs at all: text without it is
-    // returned as one piece without building the enumerable and running the array builder.
-    private const int StringNoSeparatorCheck = 16;
-
-    private Stringlet[] SplitString(Stringlet separator)
-    {
-        Stringlet self = this; // one copy: the searched text and the returned piece are the same view, even if torn
-        if (self._length != 0 && self._length < StringNoSeparatorCheck && separator._length != 0
-            && self.AsSpan().IndexOf(separator.AsSpan()) < 0)
-        {
-            return [self];
-        }
-        return ToArray(EnumerateSplit(separator, int.MaxValue, StringSplitOptions.None));
-    }
-#endif
-
-    /// <summary>Splits at each occurrence of <paramref name="separator"/> into at most <paramref name="count"/> pieces.</summary>
-    // A string argument converts to both Stringlet and ReadOnlySpan<char> (C# 14); bind it as System.String would.
-    [OverloadResolutionPriority(1)]
-    public Stringlet[] Split(Stringlet separator, int count, StringSplitOptions options = StringSplitOptions.None) =>
-        ToArray(EnumerateSplit(separator, count, options));
-
-    /// <summary>Splits at each occurrence of any of the <paramref name="separator"/> strings (white-space when null or empty).</summary>
-    public Stringlet[] Split(Stringlet[]? separator, StringSplitOptions options) => ToArray(EnumerateSplit(separator, int.MaxValue, options));
-
-    /// <summary>Splits at each occurrence of any of the <paramref name="separator"/> strings into at most <paramref name="count"/> pieces.</summary>
-    public Stringlet[] Split(Stringlet[]? separator, int count, StringSplitOptions options) => ToArray(EnumerateSplit(separator, count, options));
-
-    /// <summary>Splits at each occurrence of any of the <paramref name="separator"/> strings (white-space when null or empty).</summary>
-    public Stringlet[] Split(string?[]? separator, StringSplitOptions options) => ToArray(EnumerateSplit(separator, int.MaxValue, options));
-
-    /// <summary>Splits at each occurrence of any of the <paramref name="separator"/> strings into at most <paramref name="count"/> pieces.</summary>
-    public Stringlet[] Split(string?[]? separator, int count, StringSplitOptions options) => ToArray(EnumerateSplit(separator, count, options));
-
-    private static Stringlet[] ToArray(SplitEnumerable pieces) => pieces.ToArray();
-
-    /// <summary>General path for <see cref="SplitEnumerable.ToArray"/> (cases <see cref="SplitArray"/> does not handle).</summary>
-    internal static Stringlet[] EnumerateToArray(SplitEnumerable pieces)
-    {
-        SplitEnumerator e = pieces.GetEnumerator();
-        if (!e.MoveNext()) return Array.Empty<Stringlet>();
-        Stringlet first = e.Current;
-        if (!e.MoveNext()) return new[] { first };
-
-        Stringlet[] buffer = ArrayPool<Stringlet>.Shared.Rent(16);
-        try
-        {
-            buffer[0] = first;
-            buffer[1] = e.Current;
-            int n = 2;
-            while (e.MoveNext())
-            {
-                if (n == buffer.Length)
-                {
-                    Stringlet[] bigger = ArrayPool<Stringlet>.Shared.Rent(buffer.Length * 2);
-                    Array.Copy(buffer, bigger, n);
-                    ArrayPool<Stringlet>.Shared.Return(buffer, clearArray: true);
-                    buffer = bigger;
-                }
-                buffer[n++] = e.Current;
-            }
-            Stringlet[] result = new Stringlet[n];
-            Array.Copy(buffer, result, n);
-            return result;
-        }
-        finally
-        {
-            ArrayPool<Stringlet>.Shared.Return(buffer, clearArray: true);
-        }
-    }
-
-    #endregion
-
-    #region EnumerateSplit
-
     /// <summary>Lazily splits at each <paramref name="separator"/> without allocating. Produces the same pieces as <see cref="Split(char, StringSplitOptions)"/>.</summary>
     /// <example>
     /// <code>
@@ -249,18 +93,6 @@ public readonly partial struct Stringlet
             ThrowHelper.ThrowArgument("Value of flags is invalid.", nameof(options));
         }
     }
-
-    #endregion
-
-    #region EnumerateLines
-
-    /// <summary>
-    /// Lazily enumerates the lines of this view without allocating. Lines end at CR, LF, CRLF, NEL, LS, PS or FF,
-    /// matching <c>MemoryExtensions.EnumerateLines</c>; text after the last terminator (even if empty) is the final line.
-    /// </summary>
-    public LineEnumerable EnumerateLines() => new(this);
-
-    #endregion
 }
 
 internal enum SplitMode : byte
@@ -508,14 +340,6 @@ public struct SplitEnumerator : IEnumerator<Stringlet>
         return false;
     }
 
-    /// <summary>
-    /// The direct path's search: the index (within the source) of the next <c>_char</c> at or after <c>_scan</c>, or -1.
-    /// </summary>
-    /// <remarks>
-    /// <c>IndexOf</c> jumps to the next separator, which is fast across long pieces. On net8.0+ one vector comparison at
-    /// that point then caches every other separator in the following block as a bitmask, so short pieces (words, CSV
-    /// fields) cost one <c>IndexOf</c> per block instead of one per piece, as in <see cref="SplitArray"/>.
-    /// </remarks>
     // Below this many characters left to search, a scalar scan beats IndexOf's setup. Swept one length at a time,
     // scalar against IndexOf on text without the separator (x64, AVX2).
 #if NET10_0_OR_GREATER
@@ -524,6 +348,14 @@ public struct SplitEnumerator : IEnumerator<Stringlet>
     private const int ShortSeparatorScan = 10;  // .NET 8: at 9, 6.9 against 7.2 ns; at 10, 7.4 against 7.2 ns
 #endif
 
+    /// <summary>
+    /// The direct path's search: the index (within the source) of the next <c>_char</c> at or after <c>_scan</c>, or -1.
+    /// </summary>
+    /// <remarks>
+    /// <c>IndexOf</c> jumps to the next separator, which is fast across long pieces. On net8.0+ one vector comparison at
+    /// that point then caches every other separator in the following block as a bitmask, so short pieces (words, CSV
+    /// fields) cost one <c>IndexOf</c> per block instead of one per piece, as in <see cref="SplitArray"/>.
+    /// </remarks>
     private int NextCharSeparator()
     {
 #if NET8_0_OR_GREATER
@@ -640,106 +472,6 @@ public struct SplitEnumerator : IEnumerator<Stringlet>
             }
         }
         return -1;
-    }
-
-    /// <summary>Not supported.</summary>
-    public void Reset() => throw new NotSupportedException();
-
-    /// <inheritdoc />
-    public readonly void Dispose()
-    {
-    }
-}
-
-/// <summary>A non-allocating sequence of the lines of a <see cref="Stringlet"/>.</summary>
-public readonly struct LineEnumerable : IEnumerable<Stringlet>
-{
-    private readonly Stringlet _source;
-
-    internal LineEnumerable(Stringlet source) => _source = source;
-
-    /// <summary>Returns the enumerator.</summary>
-    public LineEnumerator GetEnumerator() => new(_source);
-
-    IEnumerator<Stringlet> IEnumerable<Stringlet>.GetEnumerator() => GetEnumerator();
-
-    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
-}
-
-/// <summary>Enumerates the lines of a <see cref="Stringlet"/>.</summary>
-public struct LineEnumerator : IEnumerator<Stringlet>
-{
-    private const string NewLineChars = "\r\n\f\u0085\u2028\u2029";
-#if NET8_0_OR_GREATER
-    // Six values: plain IndexOfAny falls back to a slow probabilistic search above five, so use a static SearchValues
-    // (as MemoryExtensions.EnumerateLines does).
-    private static readonly System.Buffers.SearchValues<char> s_newLineChars = System.Buffers.SearchValues.Create(NewLineChars);
-#endif
-#if !NET6_0_OR_GREATER
-    private static readonly char[] s_newLineArray = NewLineChars.ToCharArray();
-#endif
-
-    private Stringlet _remaining;
-    private Stringlet _current;
-    private bool _active;
-
-    internal LineEnumerator(Stringlet source)
-    {
-        _remaining = source;
-        _current = default;
-        _active = true;
-    }
-
-    /// <summary>Gets the current line, without its terminator.</summary>
-    public readonly Stringlet Current => _current;
-
-    readonly object IEnumerator.Current => _current;
-
-    /// <summary>Advances to the next line.</summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public bool MoveNext()
-    {
-        if (!_active)
-        {
-            _current = default;
-            return false;
-        }
-
-        ReadOnlySpan<char> remaining = _remaining.AsSpan();
-#if NET8_0_OR_GREATER
-        int idx = remaining.IndexOfAny(s_newLineChars);
-#elif NET6_0_OR_GREATER
-        int idx = remaining.IndexOfAny(NewLineChars.AsSpan());
-#else
-        int idx;
-        if (!DictionaryHashing.RuntimeHashes)
-        {
-            // .NET Framework: string's own search over the remaining range (change perf-parity-round-1).
-            idx = remaining.Length == 0 ? -1 : _remaining.OriginalString!.IndexOfAny(s_newLineArray, _remaining.Start, remaining.Length);
-            if (idx >= 0) idx -= _remaining.Start;
-        }
-        else
-        {
-            idx = remaining.IndexOfAny(NewLineChars.AsSpan());
-        }
-#endif
-        if ((uint)idx < (uint)remaining.Length)
-        {
-            int stride = 1;
-            if (remaining[idx] == '\r' && (uint)(idx + 1) < (uint)remaining.Length && remaining[idx + 1] == '\n')
-            {
-                stride = 2;
-            }
-            _current = _remaining.SliceUnchecked(0, idx);
-            _remaining = _remaining.SliceUnchecked(idx + stride);
-        }
-        else
-        {
-            _current = _remaining;
-            _remaining = default;
-            _active = false;
-        }
-        return true;
     }
 
     /// <summary>Not supported.</summary>

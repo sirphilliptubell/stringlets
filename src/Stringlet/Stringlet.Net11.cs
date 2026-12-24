@@ -63,15 +63,6 @@ public readonly partial struct Stringlet
         return AsSpan().EndsWith(buffer.Slice(0, value.EncodeToUtf16(buffer)), comparisonType);
     }
 
-    /// <summary>Splits this view at each occurrence of <paramref name="separator"/>; the pieces share this view's source.</summary>
-    public Stringlet[] Split(Rune separator, StringSplitOptions options = StringSplitOptions.None) => Split(separator, int.MaxValue, options);
-
-    /// <summary>Splits this view into at most <paramref name="count"/> pieces at each occurrence of <paramref name="separator"/>.</summary>
-    public Stringlet[] Split(Rune separator, int count, StringSplitOptions options = StringSplitOptions.None) =>
-        separator.IsBmp
-            ? Split((char)separator.Value, count, options)
-            : Split(new Stringlet(separator.ToString()), count, options);
-
     /// <summary>Removes all leading and trailing occurrences of <paramref name="trimRune"/> (zero-copy).</summary>
     public Stringlet Trim(Rune trimRune)
     {
