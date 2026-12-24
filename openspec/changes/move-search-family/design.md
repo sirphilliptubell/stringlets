@@ -31,6 +31,12 @@ change only assigns the search members to files.
 The sections on `LastIndexOf` and on `IndexOf`/`Contains` move word for word. Neither is about .NET Framework only, so
 there is no `ATTEMPTS.Framework.md` yet. `search-and-compare.md` keeps the sections on delimiters and comparison.
 
+### D3. Expression bodies that differ by runtime
+
+Six overloads had an `#if` that opened after `=>` and closed after the `;`, which the layout rules don't allow. Each is
+written out in full in both branches, under one doc comment. A block body with a `return` in each branch compiles to the
+same code, but its tokens differ, so `affected` would list 19 pairs to measure again for nothing.
+
 ## Risks / Trade-offs
 
 - [A move changes compiled code] → `compare-builds` on the package's five targets and the embedded copy's three.

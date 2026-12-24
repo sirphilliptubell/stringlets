@@ -5,8 +5,8 @@ namespace Stringlets;
 
 // Split-once, Before/After and affix-removal helpers (specs: split-once, affix-removal). These are additions beyond
 // System.String, ordinal by default, and accept only Ordinal and OrdinalIgnoreCase. They search through the members in
-// Stringlet.Search.cs, so they allocate exactly when those do: never for ordinal work, and on netstandard2.0, for
-// OrdinalIgnoreCase only when the text is not ASCII (see that file's header).
+// View/Search, so they allocate exactly when those do: never for ordinal work, and on netstandard2.0, for
+// OrdinalIgnoreCase only when the text is not ASCII (see the header of Stringlet.IndexOf.cs).
 public readonly partial struct Stringlet
 {
     #region TrySplitFirst / TrySplitLast
