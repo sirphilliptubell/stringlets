@@ -57,7 +57,7 @@ repository, at `D:\Projects\stringlet`, to check details). End the prompt with t
   range that was checked against that same string reference, after it was copied into a local. A torn view may give
   a wrong answer or an exception, but never memory corruption or a read past the string.
 - **Loop unrolling is worth considering** for the plain loops we run on short inputs, below a size threshold (for
-  example the separator scan in `Stringlet.EnumerateSplit.cs`, the short line-index count in `Stringlet.Navigation.cs`).
+  example the separator scan in `Stringlet.EnumerateSplit.cs`, the short line-index count in `Stringlet.LinePosition.cs`).
   The .NET JIT doesn't unroll ordinary loops itself. Reading several characters at once (as `CompareOrdinalShort` in
   `Stringlet.Comparison.Net10.cs` reads four as a `ulong`) is a related option. The costs to weigh: an unrolled method is
   bigger, and a method past the JIT's inlining budget stops being inlined, which can cost more than the unrolling
