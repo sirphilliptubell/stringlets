@@ -18,6 +18,8 @@ public readonly partial struct Stringlet
     /// <summary>Replaces all newline sequences (CR, LF, CRLF, NEL, LS, FF, PS) with <see cref="Environment.NewLine"/>. Returns this view when nothing changes.</summary>
 #if NET10_0_OR_GREATER
     public Stringlet ReplaceLineEndings() => ReplaceLineEndings(Environment.NewLine);
+#elif STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+    public Stringlet ReplaceLineEndings() => ReplaceLineEndings(new Stringlet(Environment.NewLine));
 #else
     public Stringlet ReplaceLineEndings() => ReplaceLineEndings(Environment.NewLine.AsSpan());
 #endif
@@ -32,10 +34,18 @@ public readonly partial struct Stringlet
         // The writing is a separate method: its stack buffer and finally block make a costly frame, which text with
         // nothing to replace (the usual case) should not pay for.
         return first < 0 ? this : ReplaceLineEndingsFrom(first, stride, replacement);
+#elif STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        return DictionaryHashing.RuntimeHashes ? ReplaceLineEndingsSpans(replacementText) : ReplaceLineEndingsFramework(replacementText);
 #else
         return ReplaceLineEndings(replacementText.AsSpan());
 #endif
     }
+
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+    // Out of line, so ReplaceLineEndings has no span locals for .NET Framework to clear.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private Stringlet ReplaceLineEndingsSpans(in Stringlet replacementText) => ReplaceLineEndings(replacementText.AsSpan());
+#endif
 
 #if !NET10_0_OR_GREATER
     // Before .NET 10 the parameterless overload passes the replacement as a span, not a view by value: there a 16-byte

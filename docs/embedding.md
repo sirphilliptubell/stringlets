@@ -131,6 +131,8 @@ whole test suite against both builds.
 
 | Member | .NET Framework 4.8 | .NET 8 | .NET 10 |
 |---|---|---|---|
+| `EnumerateLines` | 1.3-1.7 times as fast (37 against 49 ns at 8 characters, 813 against 1287 at 256), up to 2.5 times on long lines | no change | no change |
+| `ReplaceLineEndings` | about twice as fast at 8 characters (34 against 61 ns), 3.5 times at 32 (136 against 475), 3.2 times at 256 (1012 against 3238) | no change | no change |
 | `Join` of four views | about three times as fast (52-60 against 160-164 ns at 8 and 32 characters) | no change | no change |
 | `Concat` of two views | about 2.5-3 times as fast (33-42 against 101-107 ns at 8 and 32 characters) | no change | no change |
 | `IsNormalized`, `Normalize` of ASCII text | about 7 and 5.5 times as fast at 256 characters (20.6 against 150-151 ns; 27-28 against 150-151) | no change | no change |

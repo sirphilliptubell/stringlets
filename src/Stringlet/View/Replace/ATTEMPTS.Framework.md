@@ -23,3 +23,17 @@ characters 170 against 439. Text without a match, which never reaches the new co
 
 **Tried, not kept:** finding the first match in the pinned string too, below 64 characters: text without a match got 2-5 ns
 slower at most lengths (8 24 against 19 in the benchmark).
+
+## ReplaceLineEndings (1.3x string at 8, 1.6x at 32, 1.5x at 256)
+
+**Kept (`STRINGLET_UNSAFE`):** two passes over the pinned string with `NewLineSearch` (see
+[EnumerateLines](../EnumerateLines/ATTEMPTS.Framework.md)): the first finds the length of the result, the second copies the text
+four characters at a time up to each line ending. No position buffer, no spans. Two rounds on net48, ns, after against before
+(string, two `Replace` calls): 8 30-37 against 60-61 (54-56); 32 135-137 against 474-477 (281-286); 256 1009-1015 against 3237-3240
+(2046-2070).
+
+A probe with `"\n"` and `"\r\n"` gained on every kind of text, 1.4-4 times at 256. Compared with string, one `Replace("\r\n", "\n")`
+is still faster on text of short lines (256 characters of words 896 against 1306), but it knows only that one ending.
+
+**Tried, not kept:** checking groups with a non-ASCII character one by one: 2000 characters of Chinese 7054 against 6381 before
+the change (now 4596).

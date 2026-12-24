@@ -17,7 +17,7 @@ A family with a folder of its own in `src/Stringlet/View/` keeps its attempts th
 | [Casing](../src/Stringlet/View/Casing/ATTEMPTS.md) ([.NET Framework](../src/Stringlet/View/Casing/ATTEMPTS.Framework.md)) | ToUpper, ToLower and their invariant and ordinal forms, ToString(Casing) |
 | [Comparison](../src/Stringlet/View/Comparison/ATTEMPTS.md) ([.NET Framework](../src/Stringlet/View/Comparison/ATTEMPTS.Framework.md)) | Equals, GetHashCode, Compare, CompareTo, CompareOrdinal |
 | [ConcatJoinFormat](../src/Stringlet/View/ConcatJoinFormat/ATTEMPTS.md) ([.NET Framework](../src/Stringlet/View/ConcatJoinFormat/ATTEMPTS.Framework.md)) | Concat, Join, Format |
-| [EnumerateLines](../src/Stringlet/View/EnumerateLines/ATTEMPTS.md) | EnumerateLines |
+| [EnumerateLines](../src/Stringlet/View/EnumerateLines/ATTEMPTS.md) ([.NET Framework](../src/Stringlet/View/EnumerateLines/ATTEMPTS.Framework.md)) | EnumerateLines |
 | [InsertRemove](../src/Stringlet/View/InsertRemove/ATTEMPTS.md) ([.NET Framework](../src/Stringlet/View/InsertRemove/ATTEMPTS.Framework.md)) | Insert, Remove |
 | [LinePosition](../src/Stringlet/View/LinePosition/ATTEMPTS.md) ([.NET Framework](../src/Stringlet/View/LinePosition/ATTEMPTS.Framework.md)) | GetLineIndex, GetLinePosition |
 | [Normalize](../src/Stringlet/View/Normalize/ATTEMPTS.md) ([.NET Framework](../src/Stringlet/View/Normalize/ATTEMPTS.Framework.md)) | Normalize, IsNormalized |

@@ -18,3 +18,9 @@ Two rounds against the committed code:
 
 **Still open:** 8 stays about 2x string (one allocation and the `IEnumerable` interface calls against a plain
 `ReadLine` loop over a `StringReader` that returns its own string); .NET Framework 1.5-2.2x at every length.
+
+## ReadLines on .NET Framework (1.8x string at 8, 1.5x at 32)
+
+**Tried, not kept:** finding CR and LF in the pinned string (`FindPinned`, as `EnumerateSplit` does) instead of `IndexOfAny` over a
+portable span: level on short lines, 256 characters of indented lines 425 against 381 and lines of 120 characters 290 against 264.
+At 8 the cost is the sequence object and its interface calls, not the search.

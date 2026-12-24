@@ -30,7 +30,7 @@ public readonly struct LineEnumerable : IEnumerable<Stringlet>
 }
 
 /// <summary>Enumerates the lines of a <see cref="Stringlet"/>.</summary>
-public struct LineEnumerator : IEnumerator<Stringlet>
+public partial struct LineEnumerator : IEnumerator<Stringlet>
 {
     private const string NewLineChars = "\r\n\f\u0085\u2028\u2029";
 #if NET8_0_OR_GREATER
@@ -62,6 +62,9 @@ public struct LineEnumerator : IEnumerator<Stringlet>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool MoveNext()
     {
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        return MoveNextFramework();
+#else
         if (!_active)
         {
             _current = default;
@@ -103,6 +106,7 @@ public struct LineEnumerator : IEnumerator<Stringlet>
             _active = false;
         }
         return true;
+#endif
     }
 
     /// <summary>Not supported.</summary>

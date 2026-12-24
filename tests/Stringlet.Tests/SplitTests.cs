@@ -120,6 +120,56 @@ public class SplitTests
         }
     }
 
+    /// <summary>
+    /// EnumerateLines and ReplaceLineEndings against a plain loop: every character that ends a line, and its neighbours that
+    /// don't, at every position of short texts in several scripts, with a line feed or a carriage return just outside the view.
+    /// .NET Framework tests four characters at a time with bit arithmetic, which must not take one for another.
+    /// </summary>
+    [Test]
+    public void LineEndingsAtEveryPositionMatchAPlainLoop()
+    {
+        const string Ends = "\n\f\r\u0085\u2028\u2029", Near = "\0\t\v\u000E\u007F\u0080\u0084\u0086\u2027\u202A\u7FFF\u8000\u8085\uFFFF";
+        foreach (char fill in "x \u00E9\u0430\u3042\u4E2D\uD83D")
+        {
+            for (int length = 1; length <= 11; length++)
+            {
+                for (int at = 0; at < length; at++)
+                {
+                    foreach (char c in Ends + Near)
+                    {
+                        foreach (char after in new[] { fill, '\n', '\r', '\v' })
+                        {
+                            char[] chars = new string(fill, length).ToCharArray();
+                            chars[at] = c;
+                            if (at + 1 < length) chars[at + 1] = after;
+                            string text = new(chars);
+                            var view = new Stringlet("\r" + text + "\n", 1, length);
+                            List<string> lines = [];
+                            foreach (string newLine in new[] { "\r\n", "\n", "\r", "", " <> " })
+                            {
+                                lines.Clear();
+                                int start = 0;
+                                for (int i = 0; i < length; i++)
+                                {
+                                    if (Ends.IndexOf(text[i]) < 0) continue;
+                                    lines.Add(text.Substring(start, i - start));
+                                    if (text[i] == '\r' && i + 1 < length && text[i + 1] == '\n') i++;
+                                    start = i + 1;
+                                }
+                                lines.Add(text.Substring(start));
+                                Stringlet replaced = view.ReplaceLineEndings(newLine);
+                                string expected = string.Join(newLine, lines);
+                                if (replaced.ToString() != expected) throw new DiffException($"{Slice.Escape(text)}.ReplaceLineEndings({Slice.Escape(newLine)}) gave {Slice.Escape(replaced.ToString())}");
+                                if (expected == text && !ReferenceEquals(replaced.OriginalString, view.OriginalString)) throw new DiffException($"{Slice.Escape(text)}.ReplaceLineEndings({Slice.Escape(newLine)}) copied unchanged text");
+                            }
+                            if (!Strings(view.EnumerateLines()).SequenceEqual(lines)) throw new DiffException($"EnumerateLines({Slice.Escape(text)})");
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     [Test]
     public async Task CharSeparators()
     {
