@@ -112,17 +112,22 @@ By default the embedded code needs no unsafe code, so embedding Stringlet never 
 This defines the `STRINGLET_UNSAFE` symbol for your project. Behavior is the same either way; the repository runs the
 whole test suite against both builds.
 
-**What you gain.** Today the only unsafe path is `[SkipLocalsInit]` on the embedded types that use stack buffers,
-on .NET 5 and later. It skips zeroing those buffers, which are filled before they are read. The gain is small:
+**What you gain.** Two unsafe paths today:
 
-| Member | .NET 8 | .NET 10 |
-|---|---|---|
-| `Replace(string, string)`, 256 characters | about 5% faster (508-523 against 536-544 ns) | about 5% faster (500-513 against 530-536 ns) |
-| `Split` to an array, casing of non-ASCII text | no measurable change | no measurable change |
+- `[SkipLocalsInit]` on the embedded types that use stack buffers, on .NET 5 and later. It skips zeroing those
+  buffers, which are filled before they are read.
+- On .NET Framework (netstandard2.0 builds running there), `Join` copies each part with `Buffer.MemoryCopy` from the
+  part's string instead of a portable span copy, which is a managed loop on .NET Framework.
 
-These come from quick benchmark runs on one machine (x64 with AVX2, Windows), two rounds each. Nothing changes on
-netstandard2.0 or .NET Framework. Later releases may add more paths behind the same setting; each is kept only if a
-benchmark shows it faster than the safe path, and it is listed here.
+| Member | .NET Framework 4.8 | .NET 8 | .NET 10 |
+|---|---|---|---|
+| `Join` of four views | about twice as fast (84-85 against 160-164 ns at 8 and 32 characters) | no change | no change |
+| `Replace(string, string)`, 256 characters | no change | about 5% faster (508-523 against 536-544 ns) | about 5% faster (500-513 against 530-536 ns) |
+| `Split` to an array, casing of non-ASCII text | no change | no measurable change | no measurable change |
+
+These come from quick benchmark runs on one machine (x64 with AVX2, Windows), two rounds each. Later releases may add
+more paths behind the same setting; each is kept only if a benchmark shows it faster than the safe path, and it is
+listed here.
 
 **What it costs.** `AllowUnsafeBlocks` applies to your whole project, not just the embedded code:
 
