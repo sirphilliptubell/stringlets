@@ -87,6 +87,21 @@ exactly the right size is counted first, which costs 5-55 ns more up to 256 ASCI
 - Pinning the span in `Utf8Core.GetByteCount` and `Encode`, which the builders also use. Pinning a span costs about 20 ns,
   so `StringletBuilder` got slower up to 8 characters (`GetUtf8ByteCount` 101-105 against 81-91 ns).
 
-**Not finished:** pinning in `Encode` only from 16 characters made `StringletBuilder.ToUtf8Bytes` faster from there on
-(197 against 240 ns at 32). It read 5-12 ns slower below 16, but so did a build whose builder code was unchanged (5-8 ns),
-so that may be the probe. Worth trying again as a change of its own.
+The entry below tries the builders again.
+
+## ValueStringletBuilder.TryEncodeToUtf8 (.NET Framework)
+
+No string counterpart; the goal is the gain that views got above. Probe numbers in ns, best of 15, three rounds.
+
+**Kept:** `Utf8Core.TryEncode` pins the span from 48 characters on. ASCII 48 characters 90 against 164, 256 178 against 604,
+2000 859 against 4261; accented text 48 134 against 180, 256 443 against 674. Below 48 level, and `StringletBuilder` level.
+Pinning a span costs about 20 ns: ASCII breaks even at 16 characters, accented text only at 48.
+
+**Tried, not kept, for `StringletBuilder` (`ToUtf8Bytes`, `EncodeToUtf8`):** each made long text much faster (256 ASCII
+characters 170-198 against 604) but text under 48 characters 5-10 ns slower (115 against 121-124 at 8), in every round:
+
+- the length check in `Encode`; the same with `Encode` as an inlined wrapper around the portable loop (slower still);
+- the check in `StringletBuilder.Run`, which leaves `Encode` as it was;
+- pinning only runs that fill the 256-character window, which short text never reaches. That it got slower anyway means the
+  cost isn't the check itself (not understood; perhaps how the JIT lays out `Transcode`). A separate `Transcode` for long
+  text is untried.

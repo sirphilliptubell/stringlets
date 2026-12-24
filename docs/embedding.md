@@ -123,7 +123,7 @@ whole test suite against both builds.
   Latin-1 by table), and `GetLinePosition` and `GetLineIndex` count lines from the string, up to eight
   characters at a time, instead of through a portable span, and `IsNullOrWhiteSpace` tests ASCII white space without a
   call per character. `EncodeToUtf8` and `TryEncodeToUtf8` of a view encode from the string, ASCII four characters at a
-  time.
+  time, and so does `ValueStringletBuilder` from 48 characters on.
 
 | Member | .NET Framework 4.8 | .NET 8 | .NET 10 |
 |---|---|---|---|

@@ -4,8 +4,7 @@ using System;
 namespace Stringlets;
 
 // UTF-8 over a pinned string, for .NET Framework, where a portable span costs a call per character. The runtime's own
-// pointer encoder is slower than this on short and on accented text. Spans (the builders) keep the portable loop: pinning
-// one costs about 20 ns, more than it saves on short text.
+// pointer encoder is slower than this on short and on accented text.
 internal static partial class Utf8Core
 {
     // Set in a ulong of four characters when any of them is not ASCII.
@@ -28,6 +27,20 @@ internal static partial class Utf8Core
             fixed (byte* d = destination) bytesWritten = EncodePinned(text + start, length, d, destination.Length);
             return true;
         }
+    }
+
+    /// <summary>
+    /// The shortest span worth pinning, which costs about 20 ns on .NET Framework: accented text breaks even here, ASCII
+    /// already at 16. The callers check it, because a check in <see cref="Encode"/> slows its loop down.
+    /// </summary>
+    public const int MinPinnedSpan = 48;
+
+    /// <summary><see cref="Encode"/> for a span of at least <see cref="MinPinnedSpan"/> characters.</summary>
+    public static unsafe int EncodePinned(ReadOnlySpan<char> source, Span<byte> destination)
+    {
+        fixed (char* text = source)
+        fixed (byte* d = destination)
+            return EncodePinned(text, source.Length, d, destination.Length);
     }
 
     /// <summary>The number of UTF-8 bytes of <paramref name="length"/> characters; an unpaired surrogate counts as U+FFFD.</summary>
@@ -56,7 +69,7 @@ internal static partial class Utf8Core
 
     /// <summary>
     /// Encodes <paramref name="length"/> characters and returns the bytes written. Each character is read once and each
-    /// write is checked against <paramref name="capacity"/>.
+    /// write is checked against <paramref name="capacity"/>: a builder's text can change after it was counted.
     /// </summary>
     private static unsafe int EncodePinned(char* source, int length, byte* destination, int capacity)
     {

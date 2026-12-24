@@ -196,6 +196,34 @@ public class Utf8Tests
         }
     }
 
+    /// <summary>.NET Framework pins a value builder's text from 48 characters on: lengths on both sides of that.</summary>
+    [Test]
+    public void ValueBuilderEncodesAroundThePinningThreshold()
+    {
+        foreach (string unit in new[] { "abcdefg", "a\u00E9b\u20ACc", "ab\uD83D\uDE00", "x\uD800" })
+        {
+            string text = string.Concat(Enumerable.Repeat(unit, 40));
+            foreach (int n in new[] { 46, 47, 48, 49, 50, 51, 52, 79 })
+            {
+                byte[] expected = Oracle(text.Substring(0, n));
+                foreach (int length in new[] { expected.Length - 1, expected.Length, n * 3 })
+                {
+                    byte[] buffer = Enumerable.Repeat((byte)0xAA, length).ToArray();
+                    var v = new ValueStringletBuilder(8);
+                    v.Append(text.Substring(0, n));
+                    bool ok = v.TryEncodeToUtf8(buffer, out int written);
+                    v.Dispose();
+                    bool fits = length >= expected.Length;
+                    if (ok != fits || written != (fits ? expected.Length : 0) || !buffer.AsSpan(0, written).SequenceEqual(expected.AsSpan(0, written))
+                        || buffer.Skip(written).Any(x => x != 0xAA))
+                    {
+                        throw new InvalidOperationException($"{Slice.Escape(unit)} x {n}: length {length} wrote {written}: {Hex(buffer)}");
+                    }
+                }
+            }
+        }
+    }
+
     // ---- Properties against Encoding.UTF8 ----
 
     [Test]

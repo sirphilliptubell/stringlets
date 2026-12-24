@@ -139,6 +139,13 @@ internal static partial class Utf8Core
             bytesWritten = 0;
             return false;
         }
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        if (source.Length >= MinPinnedSpan)
+        {
+            bytesWritten = EncodePinned(source, destination);
+            return true;
+        }
+#endif
         bytesWritten = Encode(source, destination);
         return true;
     }
