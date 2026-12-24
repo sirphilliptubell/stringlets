@@ -199,3 +199,29 @@ fields are copied to locals and checked against their own string. Two rounds on 
 | ToUpperOrdinal non-ASCII | 98.0-98.3 against 134.0-137.6 (75-76) | 117.6-117.9 against 230.3-268.7 (115-154) | 261.4-267.4 against 1006.6-1050.1 (455-515) |
 
 **Still open:** non-ASCII text at 8 and 32 (the remainder's portable span path and `Memory<char>.Span`).
+
+## Invariant casing on .NET Framework (1.2-1.5x string)
+
+**Kept (`STRINGLET_UNSAFE`):** `ToUpperInvariant` and `ToLowerInvariant` find the first change, then convert from the
+pinned string: ASCII text through `CaseAsciiFramework` (as `ToString(Casing)`), other text through
+`CaseLatinInvariantFramework`, which maps Latin-1 by `LatinInvariantCasing` (now also compiled for .NET Framework) and
+hands the text from the first character past U+00FF to `TextInfo` as one string. When nothing changed (possible
+only when the first candidate is not ASCII, for example a surrogate pair) it returns null and the old path returns
+the view. Two rounds on net48 against the committed code:
+
+| (ns) | 8 | 32 | 256 |
+|---|---|---|---|
+| ToUpperInvariant | 35.6-37.6 against 96.4-97.3 (string 73-76) | 49.1-49.8 against 155.3-160.1 (111-114) | 151.5-152.5 against 456.6-476.6 (385-415) |
+| ToLowerInvariant | 37.5-37.6 against 98.5-99.9 (73-75) | 44.7-45.2 against 153.7-155.6 (112-117) | 148.4-155.6 against 583.3-600.5 (526-551) |
+| ToUpperInvariant non-ASCII | 66.9-68.0 against 99.4-101.3 (76-77) | 82.4-83.4 against 161.6-162.1 (116-119) | 180.2-181.9 against 533.9-534.6 (463-524) |
+
+`ToString(Casing)`, whose code is unchanged, was flagged slower in both rounds: 43.2-44.1 against 41.8-42.5 at 8, and
+174.3-180.9 against 166.6-167.9 at 256. Probably layout; not confirmed.
+
+**Tried on the way, not kept** (each two rounds on net48):
+- Invariant casing through `CaseAsciiFramework` alone, falling back to the old path for non-ASCII: ASCII as above,
+  but non-ASCII 15-20 ns slower than the committed code (the scan before the fallback).
+- One method for ASCII and Latin-1 (`CaseAsciiFramework` with the table inside its loop): non-ASCII fast, but ASCII
+  `ToString(Casing)` at 256 slower in four shapes: one loop (236 ns against 165-173), a lane loop with a per-group
+  fallback (195-206), the same with a separate Latin-1 helper entered by `goto` (224-230), and an ASCII scan first
+  with the committed loop inside (287). The .NET Framework JIT seems to handle the larger method worse.

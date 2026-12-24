@@ -118,8 +118,9 @@ whole test suite against both builds.
   buffers, which are filled before they are read.
 - On .NET Framework (netstandard2.0 builds running there), `Join`, `Concat` of two views, `Remove`, `Insert` and
   `Replace(string, string)` copy with `Buffer.MemoryCopy` instead of a portable span copy, which is a managed loop on .NET Framework, the
-  ASCII check of `IsNormalized` and `Normalize` reads eight characters at a time, and `ToString(Casing)` and ordinal casing
-  convert ASCII text four characters at a time instead of one at a time.
+  ASCII check of `IsNormalized` and `Normalize` reads eight characters at a time, and `ToString(Casing)`, invariant and
+  ordinal casing convert ASCII text four characters at a time instead of one at a time (invariant casing maps
+  Latin-1 by table).
 
 | Member | .NET Framework 4.8 | .NET 8 | .NET 10 |
 |---|---|---|---|
@@ -127,6 +128,7 @@ whole test suite against both builds.
 | `Concat` of two views | about twice as fast (44-48 against 101-107 ns at 8 and 32 characters) | no change | no change |
 | `IsNormalized`, `Normalize` of ASCII text | about 7 and 5.5 times as fast at 256 characters (20.6 against 150-151 ns; 27-28 against 150-151) | no change | no change |
 | `ToString(Casing)`, invariant or ASCII casing of ASCII text | 3-10 times as fast (42-43 against 139-141 ns at 8, 162-171 against 1769-1881 at 256) | no change | no change |
+| `ToUpperInvariant`, `ToLowerInvariant` | about 2.5-4 times as fast (36-38 against 96-100 ns at 8, 148-196 against 456-677 at 256) | no change | no change |
 | `ToUpperOrdinal`, `ToLowerOrdinal` | about 2.5-5 times as fast (40-42 against 98-110 ns at 8, 191-200 against 971-1097 at 256) | no change | no change |
 | `Remove`, `Insert` | `Remove` about 3.5 times as fast (24-26 against 91-95 ns at 8 and 32), `Insert` about 2.7 times (44-49 against 125-129) | no change | no change |
 | `Replace(string, string)`, 256 characters | about 27% faster (1096-1115 against 1522-1527 ns) | about 5% faster (508-523 against 536-544 ns) | about 5% faster (500-513 against 530-536 ns) |

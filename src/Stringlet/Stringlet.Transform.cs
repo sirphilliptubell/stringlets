@@ -851,27 +851,6 @@ public readonly partial struct Stringlet
     // inline loop, instead of a search call, string.Create's state and the Ascii conversion's entry.
     private const int ShortInvariantCasing = 32;
 
-    /// <summary>
-    /// The invariant culture's upper and lower case of U+0080 to U+00FF, taken from the runtime's own conversion once, so
-    /// they follow its globalization mode (ICU, NLS or invariant). Invariant casing maps each of these characters alone,
-    /// whatever surrounds it.
-    /// </summary>
-    private static class LatinInvariantCasing
-    {
-        public static readonly char[] Upper = Create(toUpper: true);
-        public static readonly char[] Lower = Create(toUpper: false);
-
-        private static char[] Create(bool toUpper)
-        {
-            var source = new char[0x80];
-            for (int k = 0; k < source.Length; k++) source[k] = (char)(0x80 + k);
-            var cased = new char[0x80];
-            ReadOnlySpan<char> range = source;
-            if (toUpper) range.ToUpperInvariant(cased);
-            else range.ToLowerInvariant(cased);
-            return cased;
-        }
-    }
 
 
     /// <summary>
@@ -999,6 +978,17 @@ public readonly partial struct Stringlet
             if (rented is not null) ArrayPool<char>.Shared.Return(rented);
         }
 #else
+#if STRINGLET_UNSAFE
+        // .NET Framework: invariant casing converts from the string itself, ASCII and Latin-1 without a TextInfo call (ADR 0004).
+        if (!DictionaryHashing.RuntimeHashes && ReferenceEquals(culture, CultureInfo.InvariantCulture))
+        {
+            Casing casing = toUpper ? Casing.UpperInvariant : Casing.LowerInvariant;
+            int first = CasingCore.IndexOfFirstChange(_value!, _start, _length, casing, culture);
+            if (first < 0) return this;
+            string? cased = CaseAsciiFramework(first, toUpper, requireAscii: true) ?? CaseLatinInvariantFramework(first, toUpper, culture);
+            if (cased is not null) return new Stringlet(cased);
+        }
+#endif
         string source = ToString();
         string converted = toUpper ? culture.TextInfo.ToUpper(source) : culture.TextInfo.ToLower(source);
         return ReferenceEquals(converted, source) || string.Equals(converted, source, StringComparison.Ordinal) ? this : new Stringlet(converted);
@@ -1180,6 +1170,30 @@ public readonly partial struct Stringlet
 #endif
     }
 
+#if (NET8_0_OR_GREATER && !NET10_0_OR_GREATER) || (STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER)
+    /// <summary>
+    /// The invariant culture's upper and lower case of U+0080 to U+00FF, taken from the runtime's own conversion once, so
+    /// they follow its globalization mode (ICU, NLS or invariant). Invariant casing maps each of these characters alone,
+    /// whatever surrounds it.
+    /// </summary>
+    private static class LatinInvariantCasing
+    {
+        public static readonly char[] Upper = Create(toUpper: true);
+        public static readonly char[] Lower = Create(toUpper: false);
+
+        private static char[] Create(bool toUpper)
+        {
+            var source = new char[0x80];
+            for (int k = 0; k < source.Length; k++) source[k] = (char)(0x80 + k);
+            var cased = new char[0x80];
+            ReadOnlySpan<char> range = source;
+            if (toUpper) range.ToUpperInvariant(cased);
+            else range.ToLowerInvariant(cased);
+            return cased;
+        }
+    }
+#endif
+
 #if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
     /// <summary>
     /// <see cref="ToString(Casing)"/> on .NET Framework for ASCII casing, and for invariant casing when the text from
@@ -1240,6 +1254,76 @@ public readonly partial struct Stringlet
             }
             return result;
         }
+    }
+
+    /// <summary>
+    /// Invariant casing on .NET Framework of text that holds non-ASCII (<see cref="CaseAsciiFramework"/> returned null),
+    /// from <paramref name="first"/> on: ASCII four at a time where it can, Latin-1 from
+    /// <see cref="LatinInvariantCasing"/>, and the text from the first character past U+00FF on through the culture as
+    /// one string. Returns null when nothing changed, or in the unexpected case that the culture changes that text's
+    /// length. The fields are copied to locals and checked against their own string first.
+    /// </summary>
+    private unsafe string? CaseLatinInvariantFramework(int first, bool upper, CultureInfo invariant)
+    {
+        string? text = _value;
+        int start = _start, length = _length;
+        if (text is null || (uint)start > (uint)text.Length || (uint)length > (uint)(text.Length - start) || (uint)first > (uint)length) ThrowHelper.ThrowArgumentOutOfRange("this");
+        string result = new('\0', length);
+        int i;
+        fixed (char* chars = text)
+        fixed (char* destination = result)
+        {
+            char* source = chars + start;
+            Buffer.MemoryCopy(source, destination, (long)length * sizeof(char), (long)first * sizeof(char));
+            i = CaseLatinFramework(source, destination, first, length, upper, latin: true);
+        }
+        if (i < length)
+        {
+            string piece = text.Substring(start + i, length - i);
+            string rest = upper ? invariant.TextInfo.ToUpper(piece) : invariant.TextInfo.ToLower(piece);
+            if (rest.Length != piece.Length) return null;
+            fixed (char* restChars = rest)
+            fixed (char* destination = result)
+            {
+                Buffer.MemoryCopy(restChars, destination + i, (long)(length - i) * sizeof(char), (long)rest.Length * sizeof(char));
+            }
+        }
+        return string.CompareOrdinal(result, first, text, start + first, length - first) == 0 ? null : result;
+    }
+
+    /// <summary>
+    /// The rest of <see cref="CaseAsciiFramework"/> from the first group holding a non-ASCII character at
+    /// <paramref name="i"/>: ASCII four at a time where it can, Latin-1 from <see cref="LatinInvariantCasing"/> when
+    /// <paramref name="latin"/> (else non-ASCII is copied as is). Returns where it stopped: <paramref name="length"/>,
+    /// or the first character past U+00FF when <paramref name="latin"/>. The caller has checked the range.
+    /// </summary>
+    private static unsafe int CaseLatinFramework(char* source, char* destination, int i, int length, bool upper, bool latin)
+    {
+        const ulong HighBits = 0xFF80_FF80_FF80_FF80UL, LaneBits = 0x0080_0080_0080_0080UL;
+        char lo = upper ? 'a' : 'A';
+        ulong firstLanes = LaneBits - lo * 0x0001_0001_0001_0001UL;
+        ulong endLanes = LaneBits - (lo + 26u) * 0x0001_0001_0001_0001UL;
+        char[]? table = latin ? upper ? LatinInvariantCasing.Upper : LatinInvariantCasing.Lower : null;
+        while (i < length)
+        {
+            // One character at a time through the group that stopped the lanes, or the last few characters.
+            int end = Math.Min(i + 4, length);
+            for (; i < end; i++)
+            {
+                char c = source[i];
+                if (c < 0x80) destination[i] = (uint)(c - lo) <= 'z' - 'a' ? (char)(c ^ 0x20) : c;
+                else if (table is null) destination[i] = c;
+                else if (c <= 0xFF) destination[i] = table[c - 0x80];
+                else return i;
+            }
+            for (; i <= length - 4; i += 4)
+            {
+                ulong x = *(ulong*)(source + i);
+                if ((x & HighBits) != 0) break;
+                *(ulong*)(destination + i) = x ^ ((((x + firstLanes) ^ (x + endLanes)) & LaneBits) >> 2);
+            }
+        }
+        return i;
     }
 
     /// <summary>
