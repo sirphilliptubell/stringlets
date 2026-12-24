@@ -26,6 +26,10 @@ public readonly partial struct Stringlet
         // Counts lines only, without GetLinePosition's column or tuple (on .NET 8 a returned tuple is written in two
         // halves and read back whole, which stalls store forwarding: ~8 ns per call).
         if (_value is null) return 0;
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        // .NET Framework: its loop beats the searches at every length, not only near the start.
+        if (!DictionaryHashing.RuntimeHashes) return ShortLineIndex(_value, _start);
+#endif
         if (_start < ShortLineIndexPrefix) return ShortLineIndex(_value, _start);
 #if NET8_0_OR_GREATER
         ReadOnlySpan<char> before = _value.AsSpan(0, _start);
@@ -50,6 +54,9 @@ public readonly partial struct Stringlet
     public (int LineIndex, int ColumnIndex) GetLinePosition()
     {
         if (_value is null) return (0, 0);
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        if (!DictionaryHashing.RuntimeHashes) return ShortLinePosition(_value, _start); // as in GetLineIndex
+#endif
         // A view near the start: one scalar pass is faster than setting up the three vectorized searches below.
         if (_start < ShortLinePositionPrefix) return ShortLinePosition(_value, _start);
         ReadOnlySpan<char> before = _value.AsSpan(0, _start);

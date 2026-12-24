@@ -57,6 +57,36 @@ public class LinePositionTests
         await Assert.That(slice.Detach().GetLineIndex()).IsEqualTo(0);
     }
 
+    /// <summary>Loops that skip several characters at a time must stop at a break in any position, and only at one.</summary>
+    [Test]
+    [Arguments('a')]
+    [Arguments('\t')]
+    [Arguments('\v')]
+    [Arguments('\u000E')]
+    [Arguments('\u4E2D')]
+    [Arguments('\u800A')]
+    [Arguments('\u800D')]
+    [Arguments('\uFFFF')]
+    public async Task OneBreakAtEveryPositionInLongerText(char filler)
+    {
+        foreach (string lineBreak in new[] { "\n", "\r", "\r\n" })
+        {
+            for (int at = 0; at <= 26; at++)
+            {
+                string source = new string(filler, at) + lineBreak + new string(filler, 26);
+                for (int start = 0; start <= source.Length; start++)
+                {
+                    bool after = start >= at + lineBreak.Length;
+                    var expected = after ? (1, start - at - lineBreak.Length) : (0, start);
+                    var view = new Stringlet(source, start, 0);
+                    if (view.GetLinePosition() != expected || view.GetLineIndex() != expected.Item1)
+                        throw new InvalidOperationException($"{Slice.Escape(source)} at {start}: {view.GetLinePosition()}, {view.GetLineIndex()}, expected {expected}");
+                }
+            }
+        }
+        await Task.CompletedTask;
+    }
+
     // ---- Property: agreement with TextReader.ReadLine ----
 
     private static readonly Gen<(string Source, int Start)> Inputs_ =
