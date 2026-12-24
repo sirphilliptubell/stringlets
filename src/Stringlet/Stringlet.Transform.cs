@@ -393,6 +393,9 @@ public readonly partial struct Stringlet
     /// <summary>Replaces every occurrence of <paramref name="oldValue"/> (ordinal) with <paramref name="newValue"/>. Returns this view when nothing matches.</summary>
     /// <exception cref="ArgumentNullException"><paramref name="oldValue"/> is null.</exception>
     /// <exception cref="ArgumentException"><paramref name="oldValue"/> is empty.</exception>
+#if STRINGLET_UNSAFE && NET5_0_OR_GREATER
+    [System.Runtime.CompilerServices.SkipLocalsInit]
+#endif
     public Stringlet Replace(Stringlet oldValue, Stringlet newValue)
     {
         if (oldValue._value is null) ThrowHelper.ThrowArgumentNull(nameof(oldValue));
@@ -416,6 +419,11 @@ public readonly partial struct Stringlet
     /// ordinally) with <paramref name="newValue"/>: all positions in one vectorized pass, as <c>Split</c> finds them,
     /// instead of one search call per match.
     /// </summary>
+#if STRINGLET_UNSAFE && NET5_0_OR_GREATER
+    // Its stack buffer is only read where it was written (ADR 0004). On the method, not the struct: on the struct it
+    // made small members such as RemovePrefix about 3 ns slower on .NET 8 (see CLAUDE.md).
+    [System.Runtime.CompilerServices.SkipLocalsInit]
+#endif
     private Stringlet ReplaceChar(ReadOnlySpan<char> src, char oldChar, char otherCase, Stringlet newValue)
     {
         var positions = new SplitArray.PositionBuffer(stackalloc int[Math.Min(src.Length, 128)]);
@@ -441,6 +449,11 @@ public readonly partial struct Stringlet
     /// Replaces every match of <paramref name="old"/> from <paramref name="first"/> on, for comparisons whose matches
     /// always have <paramref name="old"/>'s length (ordinal, ordinal ignore-case).
     /// </summary>
+#if STRINGLET_UNSAFE && NET5_0_OR_GREATER
+    // Its stack buffer is only read where it was written (ADR 0004). On the method, not the struct: on the struct it
+    // made small members such as RemovePrefix about 3 ns slower on .NET 8 (see CLAUDE.md).
+    [System.Runtime.CompilerServices.SkipLocalsInit]
+#endif
     private Stringlet ReplaceAt(ReadOnlySpan<char> src, int first, ReadOnlySpan<char> old, Stringlet newValue, StringComparison comparison)
     {
         var indices = new IntBuffer(stackalloc int[16]);
