@@ -3,7 +3,8 @@
 ## Source layout
 
 `src/Stringlet/View/<Family>/` holds everything about one member family, so a task needs one folder, not the library.
-Families not moved yet are still in `src/Stringlet/Stringlet.<Area>.cs`.
+The other families are in `src/Stringlet/Stringlet.<Area>.cs`. Give one a folder only when it has become complicated
+enough; the `perf-loop` skill says when, and how to move it.
 
 - `Stringlet.<Family>.cs`: public members, docs, length thresholds, shared code. Start here.
 - `Stringlet.<Family>.<Suffix>.cs`: members only some runtimes compile, under one whole-file `#if`. `Framework` =
