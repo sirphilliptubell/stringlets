@@ -10,9 +10,10 @@ namespace Stringlets;
 
 // Search members. Each mirrors the corresponding System.String member (as of .NET 10): same overloads, same defaults
 // (culture-sensitive where string is), same argument validation. Indices are relative to this view.
-// On netstandard2.0, culture-sensitive work on a partial view materializes a string so results match the running
-// runtime's string implementation exactly. OrdinalIgnoreCase work is done in place when the text it needs is ASCII, on
-// which every runtime agrees (Internal/AsciiIgnoreCase), and materializes otherwise. Ordinal work never allocates, except
+// On netstandard2.0, culture-sensitive work is string's own search over the view's range of its string, so results match
+// the running runtime exactly without copying the view; only the value is copied, when it is part of a string. So is
+// OrdinalIgnoreCase work, except on ASCII text, on which every runtime agrees: that is searched in place. Empty views and
+// values, where runtimes differ, materialize. Ordinal work never allocates, except
 // LastIndexOf(string) with arguments at the edges (empty value, index at the end), where runtimes differ and the running
 // runtime decides.
 // The Rune overloads, and the char overloads that take both a range and a comparison, came with .NET 11; they follow its
@@ -81,12 +82,12 @@ public readonly partial struct Stringlet
                 Span<char> one = stackalloc char[1];
                 one[0] = value;
                 if (AsciiIgnoreCase.TryIndexOf(AsSpan(), one, out int index)) return index;
-                return ToString().IndexOf(value.ToString(), comparisonType);
+                return _length == 0 ? -1 : IndexOfInRange(value.ToString(), 0, _length, comparisonType);
             case StringComparison.CurrentCulture:
             case StringComparison.CurrentCultureIgnoreCase:
             case StringComparison.InvariantCulture:
             case StringComparison.InvariantCultureIgnoreCase:
-                return ToString().IndexOf(value.ToString(), comparisonType);
+                return _length == 0 ? string.Empty.IndexOf(value.ToString(), comparisonType) : IndexOfInRange(value.ToString(), 0, _length, comparisonType);
 #endif
             default:
                 ThrowHelper.ThrowStringComparison();
@@ -224,6 +225,13 @@ public readonly partial struct Stringlet
 #endif
         if ((uint)startIndex > (uint)_length) ThrowHelper.ThrowArgumentOutOfRange(nameof(startIndex));
         if ((uint)count > (uint)(_length - startIndex)) ThrowHelper.ThrowArgumentOutOfRange(nameof(count));
+#if !NET6_0_OR_GREATER
+        if (comparisonType != StringComparison.Ordinal && count != 0 && value._length != 0)
+        {
+            if (comparisonType == StringComparison.OrdinalIgnoreCase && TryIndexOfAsciiIgnoreCase(value, startIndex, count, out int found)) return found;
+            return IndexOfInRange(value.ToString(), startIndex, count, comparisonType);
+        }
+#endif
 
         ReadOnlySpan<char> source = AsSpan().Slice(startIndex, count);
         int result;
@@ -236,12 +244,8 @@ public readonly partial struct Stringlet
 #if NET6_0_OR_GREATER
             result = source.IndexOf(value.AsSpan(), comparisonType);
 #else
-            // An empty value's answer is the runtime's (see the file header); ASCII text is searched in place.
-            if (comparisonType != StringComparison.OrdinalIgnoreCase || value._length == 0 ||
-                !AsciiIgnoreCase.TryIndexOf(source, value.AsSpan(), out result))
-            {
-                return ToString().IndexOf(value.ToString(), startIndex, count, comparisonType);
-            }
+            // An empty range or an empty value: the answer is the runtime's (see the file header).
+            return ToString().IndexOf(value.ToString(), startIndex, count, comparisonType);
 #endif
         }
         return result >= 0 ? result + startIndex : result;
@@ -301,12 +305,12 @@ public readonly partial struct Stringlet
         ReadOnlySpan<char> valueChars = stackalloc char[1] { value };
         int result = ci.IndexOf(AsSpan(startIndex, count), valueChars, options);
 #else
-        int result = ci.IndexOf(ToString(startIndex, count), value, options);
+        if (count == 0) return ci.IndexOf(string.Empty, value, options) < 0 ? -1 : startIndex;
+        int result = ci.IndexOf(_value!, value, _start + startIndex, count, options);
+        if (result >= 0) result -= _start + startIndex;
 #endif
         return result >= 0 ? result + startIndex : result;
     }
-
-    private string ToString(int startIndex, int count) => count == 0 ? string.Empty : _value!.Substring(_start + startIndex, count);
 
     private static int IndexOfCharOrdinalIgnoreCase(ReadOnlySpan<char> source, char value)
     {

@@ -11,6 +11,74 @@ public class SearchTests
             .Select(t => (s, t.Item1, t.Item2, t.Item3, t.Item4)));
 
     /// <summary>
+    /// Searches by culture, and ignoring case outside ASCII, over ranges of a longer string: text just outside the view never
+    /// takes part, even where a culture would join it to the first or last character.
+    /// </summary>
+    [Test]
+    public void SearchesIgnoreTextOutsideTheView()
+    {
+        string[] texts = ["e", "ee", "xe", "ex", "\u00E9", "dz", "adza", "a\u00ADb", "\uD83D", "a\0b", "stra\u00DFe", "o\u0308o", "I\u0131i\u0130", "\u212Ak"];
+        string[] values = ["e", "E", "\u00E9", "d", "dz", "z", "\u00AD", "\uD83D", "ab", "\0", "ss", "\u00DF", "\u0308", "o", "i", "K", "\u212A", "missing"];
+        string[] outside = ["\u0301", "\uDE00", "z", "s", "\0", "\u200D", "\u00AD", "e"];
+        StringComparison[] comparisons = [StringComparison.CurrentCulture, StringComparison.CurrentCultureIgnoreCase, StringComparison.InvariantCulture, StringComparison.InvariantCultureIgnoreCase, StringComparison.OrdinalIgnoreCase];
+        foreach (string text in texts)
+        {
+            foreach (string value in values)
+            {
+                foreach (string extra in outside)
+                {
+                    var view = new Stringlet(extra + text + extra, extra.Length, text.Length);
+                    var sought = new Stringlet(extra + value + extra, extra.Length, value.Length);
+                    Diff.InCultures(() =>
+                    {
+                        foreach (StringComparison c in comparisons)
+                        {
+                            Diff.Same(() => text.IndexOf(value, c), () => view.IndexOf(sought, c), () => $"{Slice.Escape(text)}.IndexOf({Slice.Escape(value)}, {c}) next to {Slice.Escape(extra)}");
+                            Diff.Same(() => text.LastIndexOf(value, c), () => view.LastIndexOf(sought, c), () => $"{Slice.Escape(text)}.LastIndexOf({Slice.Escape(value)}, {c}) next to {Slice.Escape(extra)}");
+                            Diff.Same(() => text.IndexOf(value, text.Length - 1, 1, c), () => view.IndexOf(sought, text.Length - 1, 1, c), () => $"{Slice.Escape(text)}.IndexOf({Slice.Escape(value)}, last, 1, {c}) next to {Slice.Escape(extra)}");
+                        }
+                        Diff.Same(() => text.LastIndexOf(value), () => view.LastIndexOf(sought), () => $"{Slice.Escape(text)}.LastIndexOf({Slice.Escape(value)}) next to {Slice.Escape(extra)}");
+                    });
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// IndexOf ignoring case, which .NET Framework runs on the pinned string: matches at every position around its groups of
+    /// four and its limit of 128 positions, false starts, and a character outside ASCII before, in and after the match.
+    /// </summary>
+    [Test]
+    public void IndexOfIgnoringCaseAtEveryPositionMatchesString()
+    {
+        const StringComparison C = StringComparison.OrdinalIgnoreCase;
+        foreach (string value in new[] { "k", "#", "Key", "[end", "KkKkKk" })
+        {
+            foreach (int length in Enumerable.Range(0, 22).Concat([126, 127, 128, 129, 130, 131, 132, 133, 134, 150, 300]))
+            {
+                foreach (int at in Enumerable.Range(-1, 22).Concat([120, 127, 128, 129, 140, 290]))
+                {
+                    if (at > length - value.Length || (at < 0 && at != -1)) continue;
+                    foreach (string fill in new[] { "x", "k", "K{" })
+                    {
+                        char[] chars = string.Concat(Enumerable.Repeat(fill, length)).Substring(0, length).ToCharArray();
+                        if (at >= 0) value.ToUpperInvariant().CopyTo(0, chars, at, value.Length);
+                        foreach (int accent in new[] { -1, 0, at - 1, at, at + value.Length - 1, at + value.Length, length - 1 })
+                        {
+                            char[] changed = (char[])chars.Clone();
+                            if (accent >= 0 && accent < length) changed[accent] = '\u212A'; // the Kelvin sign, which some runtimes fold to k
+                            string text = new(changed);
+                            var view = new Stringlet(value + text + value, value.Length, length);
+                            int expected = text.IndexOf(value, C), actual = view.IndexOf(new Stringlet("<" + value + ">", 1, value.Length), C);
+                            if (actual != expected) throw new DiffException($"{Slice.Escape(text)}.IndexOf({value}, OrdinalIgnoreCase): {actual}, not {expected}");
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>
     /// StartsWith and EndsWith, which .NET Framework runs on the pinned strings: affixes of every length around the limits, with
     /// the first or the last character changed, in ASCII and other text, and an affix one longer than the view.
     /// </summary>

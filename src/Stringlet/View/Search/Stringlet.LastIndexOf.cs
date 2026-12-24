@@ -121,7 +121,9 @@ public readonly partial struct Stringlet
         LastIndexOf(value, _length - 1, _length, StringComparison.CurrentCulture);
 #else
     public int LastIndexOf(Stringlet value) =>
-        ToString().LastIndexOf(value.ToStringOrNull()!); // .NET Framework validates each overload differently; defer to the running runtime.
+        TryLastIndexOfInPlace(value, _length - 1, _length, StringComparison.CurrentCulture, out int result)
+            ? result
+            : ToString().LastIndexOf(value.ToStringOrNull()!); // .NET Framework validates each overload differently; defer to the running runtime.
 #endif
 
     /// <summary>Returns the index of the last occurrence of <paramref name="value"/> at or before <paramref name="startIndex"/> (culture-sensitive).</summary>
@@ -130,7 +132,9 @@ public readonly partial struct Stringlet
         LastIndexOf(value, startIndex, startIndex + 1, StringComparison.CurrentCulture);
 #else
     public int LastIndexOf(Stringlet value, int startIndex) =>
-        ToString().LastIndexOf(value.ToStringOrNull()!, startIndex); // .NET Framework validates each overload differently; defer to the running runtime.
+        TryLastIndexOfInPlace(value, startIndex, startIndex + 1, StringComparison.CurrentCulture, out int result)
+            ? result
+            : ToString().LastIndexOf(value.ToStringOrNull()!, startIndex); // .NET Framework validates each overload differently; defer to the running runtime.
 #endif
 
     /// <summary>Returns the index of the last occurrence of <paramref name="value"/> searching backward from <paramref name="startIndex"/> over <paramref name="count"/> characters (culture-sensitive).</summary>
@@ -139,7 +143,9 @@ public readonly partial struct Stringlet
         LastIndexOf(value, startIndex, count, StringComparison.CurrentCulture);
 #else
     public int LastIndexOf(Stringlet value, int startIndex, int count) =>
-        ToString().LastIndexOf(value.ToStringOrNull()!, startIndex, count); // .NET Framework validates each overload differently; defer to the running runtime.
+        TryLastIndexOfInPlace(value, startIndex, count, StringComparison.CurrentCulture, out int result)
+            ? result
+            : ToString().LastIndexOf(value.ToStringOrNull()!, startIndex, count); // .NET Framework validates each overload differently; defer to the running runtime.
 #endif
 
     /// <summary>Returns the index of the last occurrence of <paramref name="value"/> using <paramref name="comparisonType"/>.</summary>
@@ -294,8 +300,9 @@ public readonly partial struct Stringlet
         ReadOnlySpan<char> valueChars = stackalloc char[1] { value };
         int result = ci.LastIndexOf(AsSpan(startIndex, count), valueChars, options);
 #else
-        string region = ToString(startIndex, count);
-        int result = region.Length == 0 ? -1 : ci.LastIndexOf(region, value, region.Length - 1, region.Length, options);
+        if (count == 0) return -1;
+        int result = ci.LastIndexOf(_value!, value, _start + startIndex + count - 1, count, options);
+        if (result >= 0) result -= _start + startIndex;
 #endif
         return result >= 0 ? result + startIndex : result;
     }
