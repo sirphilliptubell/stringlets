@@ -4,6 +4,10 @@ Attempts in the order they were tried. Entries from the first loop (.NET 10) ref
 number, in [README.md](README.md); later entries name their goal in their heading. Ratios are Stringlet time /
 BCL time at 8 / 32 / 256 characters.
 
+Attempts on `StringFactory.AllocateForFill`, which several families use, are with Concat, Join and Format:
+[every runtime](../src/Stringlet/View/ConcatJoinFormat/ATTEMPTS.md) ("Join (item 20)") and
+[.NET Framework](../src/Stringlet/View/ConcatJoinFormat/ATTEMPTS.Framework.md) ("AllocateForFill's span").
+
 ## `[SkipLocalsInit]` (ADR 0004)
 
 **Kept:** `STRINGLET_UNSAFE` in the package, opt-in for Embedded (`StringletAllowUnsafe`, STRINGLET105 without

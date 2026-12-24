@@ -15,6 +15,7 @@ A family with a folder of its own in `src/Stringlet/View/` keeps its attempts th
 |---|---|
 | [Casing](../src/Stringlet/View/Casing/ATTEMPTS.md) ([.NET Framework](../src/Stringlet/View/Casing/ATTEMPTS.Framework.md)) | ToUpper, ToLower and their invariant and ordinal forms, ToString(Casing) |
 | [Comparison](../src/Stringlet/View/Comparison/ATTEMPTS.md) ([.NET Framework](../src/Stringlet/View/Comparison/ATTEMPTS.Framework.md)) | Equals, GetHashCode, Compare, CompareTo, CompareOrdinal |
+| [ConcatJoinFormat](../src/Stringlet/View/ConcatJoinFormat/ATTEMPTS.md) ([.NET Framework](../src/Stringlet/View/ConcatJoinFormat/ATTEMPTS.Framework.md)) | Concat, Join, Format |
 | [InsertRemove](../src/Stringlet/View/InsertRemove/ATTEMPTS.md) ([.NET Framework](../src/Stringlet/View/InsertRemove/ATTEMPTS.Framework.md)) | Insert, Remove |
 | [Replace](../src/Stringlet/View/Replace/ATTEMPTS.md) ([.NET Framework](../src/Stringlet/View/Replace/ATTEMPTS.Framework.md)) | Replace, ReplaceLineEndings |
 | [Search](../src/Stringlet/View/Search/ATTEMPTS.md) | IndexOf, IndexOfAny, LastIndexOf, LastIndexOfAny, Contains |
@@ -28,7 +29,7 @@ Families that have not moved yet, and changes that concern the whole library:
 |---|---|
 | [splitting-and-lines.md](splitting-and-lines.md) | Split(Regex), EnumerateLines, ReadLines, GetLineIndex/GetLinePosition |
 | [search-and-compare.md](search-and-compare.md) | Between, EnumerateBetween |
-| [building-strings.md](building-strings.md) | Concat, Join, PadLeft/PadRight, Format, Normalize |
+| [building-strings.md](building-strings.md) | PadLeft/PadRight, Normalize |
 | [encoding-and-enumeration.md](encoding-and-enumeration.md) | ToUtf8Bytes, EncodeToUtf8, EnumerateRunes, the char enumerator |
 | [general.md](general.md) | Changes across the library, such as `[SkipLocalsInit]` |
 

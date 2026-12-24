@@ -1,0 +1,39 @@
+# Concat, Join and Format: attempted improvements on .NET Framework
+
+What was tried for .NET Framework only, oldest first. [ATTEMPTS.md](ATTEMPTS.md) may also hold .NET Framework numbers,
+in entries that cover several runtimes. New entries go at the end.
+
+## Join (.NET 10: 1.52/1.55/1.31x; .NET 8: about 1.16x)
+
+**Kept (.NET Framework, `STRINGLET_UNSAFE`):** Join copies each part and the separator with `Buffer.MemoryCopy` from
+pinned strings instead of portable span copies, which are managed loops there. Each view is copied to a local and its
+range checked against that local's string; each copy is bounded by the room left in the result, so a torn view
+throws instead of writing past it. Two rounds against the committed code on net48: 8 84.2-84.7 ns against
+164.1-164.3; 32 83.7-85.5 against 160.0-163.9; 256 110.0-117.8 against 197.9-201.3 (string 45-52 / 49-52 / 69-97).
+Builds without the symbol (Stringlets.Embedded without the opt-in) keep the span copies.
+
+## Concat of two views on .NET Framework (about 7x string)
+
+**Kept (`STRINGLET_UNSAFE`):** `ConcatFramework` checks both views' ranges against their own strings (copied to locals)
+and copies them with `Buffer.MemoryCopy` into `new string('\0', n)`. Without the opt-in, the netstandard2.0 build uses
+`AllocateForFill` and `StringFactory.Copy` instead of `StringFactory.Create` with a state tuple. Two rounds on net48:
+8 43.9-44.6 ns against 101.2-103.7; 32 47.0-47.5 against 103.9-107.1; 256 69.3-80.4 against 139.5-143.7 (string 13-15
+/ 15-19 / 40-50). Join level.
+
+**Tried on the way, not kept:**
+- `AllocateForFill` plus `StringFactory.Copy` alone, with the opt-in: 71-75 ns at 8. `AllocateForFill` gets its span
+  through `Memory<char>.Span`, which is slow on .NET Framework, and each `AsSpan()` builds a portable span.
+- A helper `CopyFramework(Stringlet, char*, int)` shared by Concat and Join: Join 8-20 ns slower at 8 and 32 even with
+  `AggressiveInlining`, and still about 10 ns slower with Join's own loop restored while the helper existed (not
+  understood; removing the helper made Join level again).
+
+**Still open:** .NET Framework Concat about 3.3x string; the remaining cost is probably the pinning and the checks.
+
+## AllocateForFill's span on .NET Framework
+
+**Tried, not built:** reusing the new string's `ReadOnlySpan<char>` as a `Span<char>` (same layout) instead of
+`MemoryMarshal.AsMemory(...).Span`, which is slow on .NET Framework (about 25 ns per call, judging by the Concat
+steps above). `Unsafe.As<ReadOnlySpan<char>, Span<char>>` doesn't compile on netstandard2.0 (CS9244: the Unsafe
+package's type parameters don't allow ref structs), and a pointer cast of a span local takes the address of a managed
+type, which older C# compilers (Stringlets.Embedded consumers) reject. `MemoryMarshal.CreateSpan` isn't in the
+netstandard2.0 System.Memory. Members that need the speed copy from pinned strings instead (Join, Concat).

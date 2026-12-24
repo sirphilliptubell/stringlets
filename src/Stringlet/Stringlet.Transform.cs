@@ -379,17 +379,4 @@ public readonly partial struct Stringlet
     }
 
     #endregion
-
-    #region Concatenation operators
-
-    /// <summary>Concatenates two views into a new view.</summary>
-    public static Stringlet operator +(Stringlet left, Stringlet right) => Concat(left, right);
-
-    /// <summary>Concatenates a view and a string into a new view.</summary>
-    public static Stringlet operator +(Stringlet left, string? right) => Concat(left, new Stringlet(right));
-
-    /// <summary>Concatenates a string and a view into a new view.</summary>
-    public static Stringlet operator +(string? left, Stringlet right) => Concat(new Stringlet(left), right);
-
-    #endregion
 }
