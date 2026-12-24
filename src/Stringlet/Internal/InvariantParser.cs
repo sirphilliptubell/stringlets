@@ -184,13 +184,29 @@ internal static class InvariantParser
             || !TryParseGuidHex(text.Slice(14, 4), out c, ref overflow)
             || !TryParseGuidHex(text.Slice(19, 4), out de, ref overflow)
             || !TryParseGuidHex(text.Slice(24, 4), out fg, ref overflow)
-            || !TryParseStrictHex(text.Slice(28, 8), out hk))
+            || !TryParseStrictHex(TrimGuidNuls(text), out hk))
         {
             return false;
         }
         result = new Guid(a, (ushort)b, (ushort)c, (byte)(de >> 8), (byte)de, (byte)(fg >> 8), (byte)fg,
             (byte)(hk >> 24), (byte)(hk >> 16), (byte)(hk >> 8), (byte)hk);
         return true;
+    }
+
+    /// <summary>
+    /// The last eight characters of a D-format GUID, without the NULs at their end when the runtime ignores those: modern
+    /// .NET reads them with its number parser, but only in a GUID with a '+' or "0x" somewhere. At least one is kept.
+    /// </summary>
+    private static ReadOnlySpan<char> TrimGuidNuls(ReadOnlySpan<char> text)
+    {
+        ReadOnlySpan<char> last = text.Slice(28, 8);
+        if (last[7] != '\0' || text.IndexOfAny('+', 'x', 'X') < 0) return last;
+#if !NET6_0_OR_GREATER
+        if (!RuntimeQuirks.GuidIgnoresNulsAtEnd) return last;
+#endif
+        int length = 7;
+        while (length > 1 && last[length - 1] == '\0') length--;
+        return last.Slice(0, length);
     }
 
     // e.g. "d85b1407351d4694939203acc5870eb1": exactly 32 hex digits.

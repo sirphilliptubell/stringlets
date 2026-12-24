@@ -286,6 +286,36 @@ public class NumberParsingTests
         await Assert.That(() => default(Stringlet).ParseGuid()).Throws<FormatException>();
     }
 
+    /// <summary>
+    /// Modern .NET ignores NUL characters after the last digits of a D-format GUID, but only in its lenient reader, which it
+    /// uses when a group has a '+' or "0x". .NET Framework never does.
+    /// </summary>
+    [Test]
+    public void NulsAtTheEndOfAGuidMatchTheBcl()
+    {
+        foreach (string head in new[] { "6b334ccb-13f1-cddc-017b-964d", "6b334ccb-13f1-cddc-+17b-964d", "6b334ccb-13f1-cddc-0x7b-964d", "6b334ccb-0X1f-cddc-017b-964d", "6b334ccb-13f1-cddc-017b-+64d" })
+        {
+            foreach (string digits in new[] { "46a54e91", "+6a54e91", "0x6a54e9", "0000000a" })
+            {
+                for (int from = 0; from <= 8; from++)
+                {
+                    for (int to = from; to <= 8; to++) // NULs from..to: at the end, in front, in the middle, everywhere, nowhere
+                    {
+                        string last = digits.Substring(0, from) + new string('\0', to - from) + digits.Substring(to);
+                        foreach (string text in new[] { head + last, "{" + head + last + "}", "(" + head + last + ")", head + last + "\0" })
+                        {
+                            bool expectedOk = Guid.TryParse(text, out Guid expected);
+                            bool ok = ((Stringlet)text).TryParse(out Guid actual);
+                            bool portableOk = InvariantParser.TryParseGuid(text.AsSpan(), out Guid portable);
+                            if (ok != expectedOk || actual != expected || portableOk != expectedOk || portable != expected)
+                                throw new InvalidOperationException($"{Slice.Escape(text)}: BCL {expectedOk}/{expected}, Stringlet {ok}/{actual}, portable {portableOk}/{portable}");
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     // ---- Differential: GUIDs ----
 
     private const string GuidNoise = "0123456789abcdefABCDEF-{}(),x+ \t\0g\u00A0";
