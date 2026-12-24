@@ -4,10 +4,6 @@ using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
-#if NET8_0_OR_GREATER
-using System.Numerics;
-using System.Runtime.Intrinsics;
-#endif
 
 namespace Stringlets;
 
@@ -189,126 +185,6 @@ public readonly partial struct Stringlet
         }
         return SliceUnchecked(start, end - start + 1);
     }
-
-    #endregion
-
-    #region Remove / Insert
-
-    /// <summary>Returns the view with <paramref name="count"/> characters removed at <paramref name="startIndex"/>. Removing from either end is zero-copy.</summary>
-    public Stringlet Remove(int startIndex, int count)
-    {
-        if (startIndex < 0) ThrowHelper.ThrowArgumentOutOfRange(nameof(startIndex));
-        if (count < 0) ThrowHelper.ThrowArgumentOutOfRange(nameof(count));
-        if (count > _length - startIndex) ThrowHelper.ThrowArgumentOutOfRange(nameof(count));
-
-        if (count == 0) return this;
-        int newLength = _length - count;
-        if (newLength == 0) return Empty;
-        if (startIndex == 0) return SliceUnchecked(count);
-        if (startIndex + count == _length) return SliceUnchecked(0, startIndex);
-
-#if NETCOREAPP3_0_OR_GREATER
-        ReadOnlySpan<char> text = AsSpan();
-        return new Stringlet(string.Concat(text.Slice(0, startIndex), text.Slice(startIndex + count)));
-#else
-#if STRINGLET_UNSAFE
-        // .NET Framework: copy from the string itself (ADR 0004).
-        if (!DictionaryHashing.RuntimeHashes) return new Stringlet(RemoveFramework(startIndex, count));
-#endif
-        string result = StringFactory.Create(newLength, (self: this, startIndex, count), static (dest, s) =>
-        {
-            ReadOnlySpan<char> src = s.self.AsSpan();
-            src.Slice(0, s.startIndex).CopyTo(dest);
-            src.Slice(s.startIndex + s.count).CopyTo(dest.Slice(s.startIndex));
-        });
-        return new Stringlet(result);
-#endif
-    }
-
-    /// <summary>Returns a zero-copy view of the characters before <paramref name="startIndex"/>.</summary>
-    public Stringlet Remove(int startIndex)
-    {
-        if ((uint)startIndex > (uint)_length) ThrowHelper.ThrowArgumentOutOfRange(nameof(startIndex));
-#if !NET6_0_OR_GREATER
-        if (startIndex == _length && RuntimeQuirks.RemoveAtLengthThrows) ThrowHelper.ThrowArgumentOutOfRange(nameof(startIndex));
-#endif
-        return SliceUnchecked(0, startIndex);
-    }
-
-    /// <summary>Returns a new view with <paramref name="value"/> inserted at <paramref name="startIndex"/>.</summary>
-    public Stringlet Insert(int startIndex, Stringlet value)
-    {
-        if (value._value is null) ThrowHelper.ThrowArgumentNull(nameof(value));
-        if ((uint)startIndex > (uint)_length) ThrowHelper.ThrowArgumentOutOfRange(nameof(startIndex));
-        if (_length == 0) return value;
-        if (value._length == 0) return this;
-
-#if NETCOREAPP3_0_OR_GREATER
-        ReadOnlySpan<char> text = AsSpan();
-        return new Stringlet(string.Concat(text.Slice(0, startIndex), value.AsSpan(), text.Slice(startIndex)));
-#else
-#if STRINGLET_UNSAFE
-        // .NET Framework: copy from the strings themselves (ADR 0004).
-        if (!DictionaryHashing.RuntimeHashes) return new Stringlet(InsertFramework(startIndex, value));
-#endif
-        string result = StringFactory.Create(_length + value._length, (self: this, startIndex, value), static (dest, s) =>
-        {
-            ReadOnlySpan<char> src = s.self.AsSpan();
-            src.Slice(0, s.startIndex).CopyTo(dest);
-            s.value.AsSpan().CopyTo(dest.Slice(s.startIndex));
-            src.Slice(s.startIndex).CopyTo(dest.Slice(s.startIndex + s.value._length));
-        });
-        return new Stringlet(result);
-#endif
-    }
-
-#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
-    // .NET Framework paths for Remove and Insert: the fields are copied to locals and checked against their own string,
-    // and each copy is bounded by the room left in the result, so a torn view throws instead of reading past its string.
-
-    private unsafe string RemoveFramework(int startIndex, int count)
-    {
-        string? text = _value;
-        int start = _start, length = _length;
-        if (text is null || (uint)start > (uint)text.Length || (uint)length > (uint)(text.Length - start)
-            || (uint)startIndex > (uint)length || (uint)count > (uint)(length - startIndex))
-        {
-            ThrowHelper.ThrowArgumentOutOfRange(nameof(startIndex));
-        }
-        int total = length - count;
-        string result = new('\0', total);
-        fixed (char* destination = result)
-        fixed (char* source = text)
-        {
-            Buffer.MemoryCopy(source + start, destination, (long)total * sizeof(char), (long)startIndex * sizeof(char));
-            Buffer.MemoryCopy(source + start + startIndex + count, destination + startIndex, (long)(total - startIndex) * sizeof(char), (long)(total - startIndex) * sizeof(char));
-        }
-        return result;
-    }
-
-    private unsafe string InsertFramework(int startIndex, Stringlet value)
-    {
-        string? text = _value, inserted = value._value;
-        int start = _start, length = _length, valueStart = value._start, valueLength = value._length;
-        if (text is null || (uint)start > (uint)text.Length || (uint)length > (uint)(text.Length - start) || (uint)startIndex > (uint)length
-            || inserted is null || (uint)valueStart > (uint)inserted.Length || (uint)valueLength > (uint)(inserted.Length - valueStart))
-        {
-            ThrowHelper.ThrowArgumentOutOfRange(nameof(startIndex));
-        }
-        long total = (long)length + valueLength;
-        if (total > int.MaxValue) ThrowHelper.ThrowOutOfMemory();
-        string result = new('\0', (int)total);
-        fixed (char* destination = result)
-        fixed (char* source = text)
-        fixed (char* insertedChars = inserted)
-        {
-            Buffer.MemoryCopy(source + start, destination, total * sizeof(char), (long)startIndex * sizeof(char));
-            Buffer.MemoryCopy(insertedChars + valueStart, destination + startIndex, (total - startIndex) * sizeof(char), (long)valueLength * sizeof(char));
-            Buffer.MemoryCopy(source + start + startIndex, destination + startIndex + valueLength, (total - startIndex - valueLength) * sizeof(char), (long)(length - startIndex) * sizeof(char));
-        }
-        return result;
-    }
-#endif
 
     #endregion
 

@@ -56,12 +56,6 @@ under Join.
 them. Two rounds were within noise on both runtimes: on .NET 8, 1.31-1.47x against 1.32-1.64x at 8, and
 1.33x against 1.15-1.17x at 32.
 
-## Insert (.NET 8: 1.33x at 8, 1.25x at 32)
-
-**Tried, not kept:** allocating the result with `AllocateForFill` and copying the three parts, instead of
-`string.Concat` over three spans. Two rounds: .NET 8 level with the committed code (23.7-24.9 against 23.8-23.9 ns
-at 8); .NET 10 about 1 ns slower at 8 and 32.
-
 ## PadLeft / PadRight
 
 **Not tried:** measured level on both runtimes (within 2-5 ns of string at every length).
@@ -112,16 +106,6 @@ steps above). `Unsafe.As<ReadOnlySpan<char>, Span<char>>` doesn't compile on net
 package's type parameters don't allow ref structs), and a pointer cast of a span local takes the address of a managed
 type, which older C# compilers (Stringlets.Embedded consumers) reject. `MemoryMarshal.CreateSpan` isn't in the
 netstandard2.0 System.Memory. Members that need the speed copy from pinned strings instead (Join, Concat).
-
-## Remove and Insert on .NET Framework (about 7x and 5.5x string)
-
-**Kept (`STRINGLET_UNSAFE`):** as Concat: the fields are copied to locals and checked against their own strings
-(including the index and count against the local length), and each `Buffer.MemoryCopy` is bounded by the room left in
-`new string('\0', n)`. Two rounds on net48 against the committed code:
-- Remove: 8 23.7-24.9 ns against 90.8-91.4; 32 24.4-26.3 against 93.0-94.6; 256 34.5-35.7 against 107.7-130.5
-  (string 8-12 / 12 / 24-25).
-- Insert: 8 44.0-46.0 against 125.5-126.5; 32 46.4-49.4 against 128.3-128.8; 256 69.3-70.1 against 154.5-163.6
-  (string 18-19 / 18-21 / 45-47).
 
 ## IsNormalized and Normalize on .NET Framework (52-55x string at 256)
 

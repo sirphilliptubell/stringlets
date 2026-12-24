@@ -50,8 +50,8 @@ Commits happen only when the user says so. Tasks marked "after commit" wait for 
 
 ## 5. Pilot: Insert and Remove
 
-- [ ] 5.1 Move them to `src/Stringlet/View/InsertRemove/` (D6); verify as in 4.1
-- [ ] 5.2 Move their sections to `ATTEMPTS.md` and `ATTEMPTS.Framework.md` and update the index; verify as in 4.2
+- [x] 5.1 Move them to `src/Stringlet/View/InsertRemove/` (D6); verify as in 4.1
+- [x] 5.2 Move their sections to `ATTEMPTS.md` and `ATTEMPTS.Framework.md` and update the index; verify as in 4.2
 
 ## 6. Skills and integration
 
