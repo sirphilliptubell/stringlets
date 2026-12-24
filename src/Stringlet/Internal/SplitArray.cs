@@ -15,7 +15,9 @@ namespace Stringlets;
 /// Produces exactly the pieces <see cref="SplitEnumerator"/> produces (the differential tests compare both with string).
 /// </summary>
 #if STRINGLET_UNSAFE && NET5_0_OR_GREATER
-// Stack buffers here are only read where they were written, so they needn't be zeroed first (ADR 0004).
+// Stack buffers here are only read where they were written, so they needn't be zeroed first (ADR 0004). On the type,
+// unlike elsewhere (see CLAUDE.md): every member is on the split path, and with it on TryBuild alone Split by a char
+// at 32 characters was 3-5 ns slower.
 [System.Runtime.CompilerServices.SkipLocalsInit]
 #endif
 internal static class SplitArray

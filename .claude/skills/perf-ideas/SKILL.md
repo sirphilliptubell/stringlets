@@ -40,7 +40,8 @@ repository, at `D:\Projects\stringlet`, to check details). End the prompt with t
   on). Each threshold is a named constant, with tests on both sides of it.
 - **Unsafe code is allowed** (ADR 0004), behind `#if STRINGLET_UNSAFE`, with a safe fallback under `#else`. The
   package always defines the symbol. Stringlets.Embedded compiles the same source into users' projects and defines
-  it only when they opt in. `[SkipLocalsInit]` goes on our own types or methods, never on the module.
+  it only when they opt in. `[SkipLocalsInit]` goes on our own methods, never on the module, and
+  not on a type whose small members are hot: on `Stringlet` it slowed `RemovePrefix` by about 3 ns on .NET 8.
   `Unsafe.*` and `MemoryMarshal` need no `unsafe` keyword and are fine anywhere.
 - **Safe under threads, even when torn.** A `Stringlet` is 16 bytes: a string reference and two ints, `_start` and
   `_length`. A field holding one is not read or written in one step. One thread can read a field while another

@@ -17,10 +17,6 @@ internal enum ParseStatus : byte
 /// IFormatProvider)</c> and <c>Guid.Parse(ReadOnlySpan&lt;char&gt;)</c>; the differential tests compare them.
 /// Compiled on every target so tests and benchmarks can call it next to the BCL.
 /// </summary>
-#if STRINGLET_UNSAFE && NET5_0_OR_GREATER
-// Stack buffers here are only read where they were written, so they needn't be zeroed first (ADR 0004).
-[System.Runtime.CompilerServices.SkipLocalsInit]
-#endif
 internal static class InvariantParser
 {
     /// <summary>

@@ -114,8 +114,8 @@ whole test suite against both builds.
 
 **What you gain.** Two unsafe paths today:
 
-- `[SkipLocalsInit]` on the embedded types that use stack buffers, on .NET 5 and later. It skips zeroing those
-  buffers, which are filled before they are read.
+- `[SkipLocalsInit]` on the embedded methods whose stack buffers measured faster without zeroing (`Replace` and
+  `Split`), on .NET 5 and later. Those buffers are filled before they are read.
 - On .NET Framework (netstandard2.0 builds running there), `Join`, `Concat` of two views, `Remove`, `Insert` and
   `Replace(string, string)` copy with `Buffer.MemoryCopy` instead of a portable span copy, which is a managed loop on .NET Framework, the
   ASCII check of `IsNormalized` and `Normalize` reads eight characters at a time, and `ToString(Casing)`, invariant and
@@ -148,7 +148,7 @@ listed here.
 
 The embedded unsafe paths themselves stay memory-safe: they read only what they have written, and a view that one
 thread reads while another reassigns it still can't read outside its string (`AsSpan()` keeps its bounds check).
-`[SkipLocalsInit]` goes on the embedded types only, never on your own code.
+`[SkipLocalsInit]` goes on embedded code only, never on your own code.
 
 If you don't need the last few percent, leave the setting off. If you can take a package dependency, the `Stringlets`
 package has these paths without any setting in your project.

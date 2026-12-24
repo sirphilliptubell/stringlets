@@ -27,8 +27,8 @@ and it always comes with a safe fallback under `#else`.
   opts in with one property, `<StringletAllowUnsafe>true</StringletAllowUnsafe>`. The package's build targets then
   add `STRINGLET_UNSAFE` to `DefineConstants`. If the project doesn't also allow unsafe blocks, the build stops with
   a diagnostic that says to set `AllowUnsafeBlocks`.
-- `[SkipLocalsInit]` goes on Stringlet's own types or methods, never on the module. Embedded, a module-level
-  attribute would change the consumer's code too.
+- `[SkipLocalsInit]` goes on Stringlet's own methods (a type only where a quick run shows it pays, see CLAUDE.md),
+  never on the module. Embedded, a module-level attribute would change the consumer's code too.
 - Each unsafe path earns its place: a quick benchmark shows it faster than the safe path, and the tests run both
   ways (the package build and an Embedded build without the symbol).
 
