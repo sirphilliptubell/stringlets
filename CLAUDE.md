@@ -32,7 +32,7 @@ Tuned runtimes: .NET Framework (the netstandard2.0 build), .NET 8, .NET 10. net6
     `SipHash`), put it in a separate internal class that only the methods needing it reference, never on
     `Stringlet` or another type that every member touches.
   - Treat new static fields on the `Stringlet` struct itself the same way: prefer a small nested or internal holder
-    class (as the casing tables in `Stringlet.Transform.cs` do), so the struct's own initialization stays minimal.
+    class (as the casing tables in `Stringlet.Casing.cs` do), so the struct's own initialization stays minimal.
 - **Put `[SkipLocalsInit]` on methods, never on `Stringlet` or another type whose small members are hot.** On the
   `Stringlet` struct it applied to every member, and small members with no stack buffer (`RemovePrefix`,
   `RemoveSuffix`) got about 3 ns slower on .NET 8 (11 → 14 ns at 8 characters); bisecting found the commit that
