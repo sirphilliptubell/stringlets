@@ -155,3 +155,11 @@ steps above). `Unsafe.As<ReadOnlySpan<char>, Span<char>>` doesn't compile on net
 package's type parameters don't allow ref structs), and a pointer cast of a span local takes the address of a managed
 type, which older C# compilers (Stringlets.Embedded consumers) reject. `MemoryMarshal.CreateSpan` isn't in the
 netstandard2.0 System.Memory. Members that need the speed copy from pinned strings instead (Join, Concat).
+
+## Replace(char, char) on .NET 8, one method written in place
+
+**Tried, not kept:** keeping `Replace` one method (the split was slower before) but building the result with
+`AllocateForFill` instead of `string.Create` and its state tuple. Two rounds: 8 7.7 ns against 8.9-10.0 (string
+5.9), but 32 34.5-35.6 against 25.2-26.2 and 256 67.0-67.8 against 52.4-60.9. On .NET 8, writing into an
+`AllocateForFill` result has now lost to `string.Create` in three members (here, the casing `CaseConverted`, and the
+split Replace above); on .NET 10 it wins.
