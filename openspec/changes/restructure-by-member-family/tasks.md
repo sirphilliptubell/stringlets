@@ -22,12 +22,12 @@ Commits happen only when the user says so. Tasks marked "after commit" wait for 
 
 ## 2. Prove a move changes nothing
 
-- [ ] 2.1 Write `tools/compare-builds.cs` (D3) with its usage in the header comment; verify that two builds of the same
+- [x] 2.1 Write `tools/compare-builds.cs` (D3) with its usage in the header comment; verify that two builds of the same
   commit report no difference on all five targets
-- [ ] 2.2 Verify it catches changes, using temporary edits that are then undone: a changed statement, a removed
+- [x] 2.2 Verify it catches changes, using temporary edits that are then undone: a changed statement, a removed
   `[SkipLocalsInit]`, a removed `AggressiveInlining`, two swapped static fields (reported as reordered); and that moving
   a method with a lambda to another partial file reports nothing
-- [ ] 2.3 Build the unchanged source in Release and keep the package assemblies (five targets) and the
+- [x] 2.3 Build the unchanged source in Release and keep the package assemblies (five targets) and the
   `Stringlet.Embedded.Tests` assemblies (net48, net8.0, net10.0) outside the repository as the baseline; verify all
   eight files are there and note the commit they came from
 
