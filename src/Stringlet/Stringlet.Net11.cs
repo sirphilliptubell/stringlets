@@ -63,44 +63,6 @@ public readonly partial struct Stringlet
         return AsSpan().EndsWith(buffer.Slice(0, value.EncodeToUtf16(buffer)), comparisonType);
     }
 
-    /// <summary>Removes all leading and trailing occurrences of <paramref name="trimRune"/> (zero-copy).</summary>
-    public Stringlet Trim(Rune trimRune)
-    {
-        if (trimRune.IsBmp) return Trim((char)trimRune.Value);
-        Span<char> pair = stackalloc char[2];
-        trimRune.EncodeToUtf16(pair);
-        ReadOnlySpan<char> s = AsSpan();
-        int index = 0;
-        while ((uint)(index + 1) < (uint)s.Length && s[index] == pair[0] && s[index + 1] == pair[1]) index += 2;
-        int endIndex = s.Length - 2;
-        while (endIndex > index && s[endIndex] == pair[0] && s[endIndex + 1] == pair[1]) endIndex -= 2;
-        return SliceUnchecked(index, endIndex + 2 - index);
-    }
-
-    /// <summary>Removes all leading occurrences of <paramref name="trimRune"/> (zero-copy).</summary>
-    public Stringlet TrimStart(Rune trimRune)
-    {
-        if (trimRune.IsBmp) return TrimStart((char)trimRune.Value);
-        Span<char> pair = stackalloc char[2];
-        trimRune.EncodeToUtf16(pair);
-        ReadOnlySpan<char> s = AsSpan();
-        int index = 0;
-        while ((uint)(index + 1) < (uint)s.Length && s[index] == pair[0] && s[index + 1] == pair[1]) index += 2;
-        return SliceUnchecked(index, s.Length - index);
-    }
-
-    /// <summary>Removes all trailing occurrences of <paramref name="trimRune"/> (zero-copy).</summary>
-    public Stringlet TrimEnd(Rune trimRune)
-    {
-        if (trimRune.IsBmp) return TrimEnd((char)trimRune.Value);
-        Span<char> pair = stackalloc char[2];
-        trimRune.EncodeToUtf16(pair);
-        ReadOnlySpan<char> s = AsSpan();
-        int endIndex = s.Length - 2;
-        while ((uint)endIndex < (uint)s.Length && s[endIndex] == pair[0] && s[endIndex + 1] == pair[1]) endIndex -= 2;
-        return SliceUnchecked(0, endIndex + 2);
-    }
-
     #endregion
 #endif
 }
