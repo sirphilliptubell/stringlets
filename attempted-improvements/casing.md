@@ -174,3 +174,13 @@ lengths that never take the new path got slower:
 3. As 2 with `AggressiveInlining` on the public methods: 32 still 35.4-37.0 against 33.1-33.7; ToUpperOrdinal at 256
    78.2-82.4 against 71.9-76.0.
 Not understood: the long path's code is unchanged, so it may be layout or the caller's inlining.
+
+## ToString(Casing) on .NET Framework (4x string at 256)
+
+**Kept (`STRINGLET_UNSAFE`):** for the invariant and ASCII casings, `CaseAsciiFramework` copies the unchanged prefix
+with `Buffer.MemoryCopy` and flips letters four at a time (the lane trick of the short invariant path), per character
+where a group holds non-ASCII. Invariant casing first checks that the rest of the text is ASCII (eight characters at a
+time) and otherwise keeps the `TextInfo` path. The fields are copied to locals and checked against their own string.
+Two rounds on net48 against the committed code: 8 41.8-42.9 ns against 139.3-140.7 (string, `Substring` plus
+`ToUpperInvariant`, 88-92); 32 62.1-63.9 against 299.4-300.5 (string 143-146); 256 162.1-170.8 against
+1768.5-1880.6 (string 429-491). Test: `TransformTests.ToStringWithCasingOfMixedTextMatchesString`.

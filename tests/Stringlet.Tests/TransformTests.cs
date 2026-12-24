@@ -237,6 +237,45 @@ public class TransformTests
     }
 
     [Test]
+    public async Task ToStringWithCasingOfMixedTextMatchesString()
+    {
+        // ASCII text of either case and non-letters, with a non-ASCII character (or none) at each position, so the
+        // four-character steps of the .NET Framework path see it in every lane, before and after the first change.
+        string[] others = { "", "\u00E9", "\u00C9", "\u0131", "\u00DF", "\u0130", "\uD83D\uDE00" };
+        var random = new Random(11);
+        const string ascii = "abcxyzABCXYZ09 @[`{~";
+        for (int length = 1; length <= 40; length++)
+        {
+            for (int round = 0; round < 6; round++)
+            {
+                var chars = new char[length];
+                for (int k = 0; k < length; k++) chars[k] = ascii[random.Next(ascii.Length)];
+                string text = new string(chars);
+                foreach (string other in others)
+                {
+                    string mixed = text.Insert(random.Next(length + 1), other);
+                    var view = new Stringlet("<" + mixed + ">", 1, mixed.Length);
+                    await Assert.That(view.ToString(Casing.UpperInvariant)).IsEqualTo(mixed.ToUpperInvariant()).Because(mixed);
+                    await Assert.That(view.ToString(Casing.LowerInvariant)).IsEqualTo(mixed.ToLowerInvariant()).Because(mixed);
+                    await Assert.That(view.ToString(Casing.UpperAscii)).IsEqualTo(AsciiCase(mixed, upper: true)).Because(mixed);
+                    await Assert.That(view.ToString(Casing.LowerAscii)).IsEqualTo(AsciiCase(mixed, upper: false)).Because(mixed);
+                }
+            }
+        }
+
+        static string AsciiCase(string text, bool upper)
+        {
+            var result = text.ToCharArray();
+            for (int k = 0; k < result.Length; k++)
+            {
+                char c = result[k];
+                if (upper ? c is >= 'a' and <= 'z' : c is >= 'A' and <= 'Z') result[k] = (char)(c ^ 0x20);
+            }
+            return new string(result);
+        }
+    }
+
+    [Test]
     public async Task InvariantCasingOfShortAndLongTextMatchesString()
     {
         // Both sides of the short invariant path (32 characters on .NET 8): ASCII of either case and non-letters, with

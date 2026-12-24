@@ -1054,6 +1054,15 @@ public readonly partial struct Stringlet
             : CasingCore.IndexOfFirstChange(_value!, _start, _length, casing, culture);
 #endif
         if (first < 0) return ToString();
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        // .NET Framework: invariant casing of ASCII text, and ASCII casing, flip bits in place of a TextInfo call per
+        // character (ADR 0004).
+        if (!DictionaryHashing.RuntimeHashes && casing is not (Casing.Upper or Casing.Lower))
+        {
+            string? cased = CaseAsciiFramework(first, casing is Casing.UpperInvariant or Casing.UpperAscii, requireAscii: culture is not null);
+            if (cased is not null) return cased;
+        }
+#endif
 #if NET6_0_OR_GREATER
         return string.Create(_length, (view: this, first, casing, culture), static (destination, state) =>
             state.view.FillCased(destination, state.first, state.casing, state.culture));
@@ -1172,6 +1181,67 @@ public readonly partial struct Stringlet
     }
 
 #if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+    /// <summary>
+    /// <see cref="ToString(Casing)"/> on .NET Framework for ASCII casing, and for invariant casing when the text from
+    /// <paramref name="first"/> on is ASCII (<paramref name="requireAscii"/>; returns null otherwise). Letters are
+    /// flipped four at a time where four characters are ASCII. The fields are copied to locals and checked against
+    /// their own string first, so a torn view throws instead of reading past it.
+    /// </summary>
+    private unsafe string? CaseAsciiFramework(int first, bool upper, bool requireAscii)
+    {
+        string? text = _value;
+        int start = _start, length = _length;
+        if (text is null || (uint)start > (uint)text.Length || (uint)length > (uint)(text.Length - start) || (uint)first > (uint)length) ThrowHelper.ThrowArgumentOutOfRange("this");
+        const ulong HighBits = 0xFF80_FF80_FF80_FF80UL;
+        fixed (char* chars = text)
+        {
+            char* source = chars + start;
+            if (requireAscii)
+            {
+                int k = first;
+                for (; k <= length - 8; k += 8)
+                {
+                    if (((*(ulong*)(source + k) | *(ulong*)(source + k + 4)) & HighBits) != 0) return null;
+                }
+                for (; k < length; k++)
+                {
+                    if (source[k] > 0x7F) return null;
+                }
+            }
+            char lo = upper ? 'a' : 'A';
+            ulong firstLanes = 0x0080_0080_0080_0080UL - lo * 0x0001_0001_0001_0001UL;
+            ulong endLanes = 0x0080_0080_0080_0080UL - (lo + 26u) * 0x0001_0001_0001_0001UL;
+            string result = new('\0', length);
+            fixed (char* destination = result)
+            {
+                Buffer.MemoryCopy(source, destination, (long)length * sizeof(char), (long)first * sizeof(char));
+                int i = first;
+                for (; i <= length - 4; i += 4)
+                {
+                    ulong x = *(ulong*)(source + i);
+                    if ((x & HighBits) == 0)
+                    {
+                        *(ulong*)(destination + i) = x ^ ((((x + firstLanes) ^ (x + endLanes)) & 0x0080_0080_0080_0080UL) >> 2);
+                    }
+                    else
+                    {
+                        for (int j = i; j < i + 4; j++)
+                        {
+                            char c = source[j];
+                            destination[j] = (uint)(c - lo) <= 'z' - 'a' ? (char)(c ^ 0x20) : c;
+                        }
+                    }
+                }
+                for (; i < length; i++)
+                {
+                    char c = source[i];
+                    destination[i] = (uint)(c - lo) <= 'z' - 'a' ? (char)(c ^ 0x20) : c;
+                }
+            }
+            return result;
+        }
+    }
+
     /// <summary>
     /// <see cref="IsAsciiView"/> on .NET Framework: eight characters at a time, as two 64-bit reads. The fields are
     /// copied to locals and checked against their own string first, so a torn view throws instead of reading past it.
