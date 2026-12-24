@@ -10,6 +10,40 @@ public class SearchTests
         Inputs.Slice.SelectMany(s => Gen.Select(Inputs.NeedleFor(s), Inputs.Index, Inputs.Index, Inputs.Comparison)
             .Select(t => (s, t.Item1, t.Item2, t.Item3, t.Item4)));
 
+    /// <summary>
+    /// StartsWith and EndsWith, which .NET Framework runs on the pinned strings: affixes of every length around the limits, with
+    /// the first or the last character changed, in ASCII and other text, and an affix one longer than the view.
+    /// </summary>
+    [Test]
+    public void AffixesOfEveryLengthMatchString()
+    {
+        foreach (string pattern in new[] { "Words of text, ", "w\u00F6rds \u0130\u0131\u212A " })
+        {
+            string all = string.Concat(Enumerable.Repeat(pattern, 40));
+            foreach (int length in Enumerable.Range(0, 20).Concat([31, 32, 33, 288, 289, 290]))
+            {
+                string text = all.Substring(1, length);
+                var view = new Stringlet(all, 1, length);
+                foreach (int size in new[] { 0, 1, length / 2, length - 1, length, length + 1 }.Where(n => n >= 0).Distinct())
+                {
+                    foreach (string affix in new[] { all.Substring(1, size), all.Substring(1 + Math.Max(0, length - size), size) })
+                    {
+                        string[] variants = size == 0 ? [affix] : [affix, affix.ToUpperInvariant(), "#" + affix.Substring(1), affix.Substring(0, size - 1) + "#"];
+                        foreach (string value in variants)
+                        {
+                            var part = new Stringlet("<" + value + ">", 1, value.Length);
+                            foreach (StringComparison c in new[] { StringComparison.Ordinal, StringComparison.OrdinalIgnoreCase })
+                            {
+                                Diff.Same(() => text.StartsWith(value, c), () => view.StartsWith(part, c), () => $"\"{text}\".StartsWith(\"{value}\", {c})");
+                                Diff.Same(() => text.EndsWith(value, c), () => view.EndsWith(part, c), () => $"\"{text}\".EndsWith(\"{value}\", {c})");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     [Test]
     public async Task ContainsStartsWithEndsWith()
     {

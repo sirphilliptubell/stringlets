@@ -22,7 +22,13 @@ public readonly partial struct Stringlet
     /// <summary>Determines whether this view starts with <paramref name="value"/> using <paramref name="comparisonType"/>.</summary>
     public bool StartsWith(Stringlet value, StringComparison comparisonType)
     {
-#if !NET6_0_OR_GREATER
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        if (!DictionaryHashing.RuntimeHashes && value._value is not null)
+        {
+            if (comparisonType == StringComparison.Ordinal) return value._length <= _length && RangeEquals(0, value);
+            if (comparisonType == StringComparison.OrdinalIgnoreCase) return value._length <= _length && RangeEqualsIgnoreCase(0, value);
+        }
+#elif !NET6_0_OR_GREATER
         // .NET Framework, short ordinal prefixes: string's own comparison over the ranges, in a method small enough to
         // stay fast (change perf-parity-round-1); everything else goes to StartsWithCore.
         if (comparisonType == StringComparison.Ordinal && !DictionaryHashing.RuntimeHashes && value._value is not null && value._length < DictionaryHashing.CompareCutoff)
@@ -84,7 +90,13 @@ public readonly partial struct Stringlet
     /// <summary>Determines whether this view ends with <paramref name="value"/> using <paramref name="comparisonType"/>.</summary>
     public bool EndsWith(Stringlet value, StringComparison comparisonType)
     {
-#if !NET6_0_OR_GREATER
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        if (!DictionaryHashing.RuntimeHashes && value._value is not null)
+        {
+            if (comparisonType == StringComparison.Ordinal) return value._length <= _length && RangeEquals(_length - value._length, value);
+            if (comparisonType == StringComparison.OrdinalIgnoreCase) return value._length <= _length && RangeEqualsIgnoreCase(_length - value._length, value);
+        }
+#elif !NET6_0_OR_GREATER
         if (comparisonType == StringComparison.Ordinal && !DictionaryHashing.RuntimeHashes && value._value is not null && value._length < DictionaryHashing.CompareCutoff)
         {
             return value._length <= _length

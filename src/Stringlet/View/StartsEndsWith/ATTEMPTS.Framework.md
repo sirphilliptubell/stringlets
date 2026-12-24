@@ -1,0 +1,21 @@
+# StartsWith and EndsWith: attempted improvements on .NET Framework
+
+What was tried for .NET Framework only, oldest first. New entries go at the end.
+
+## StartsWith and EndsWith, ordinal (1.2x string at 8 and 256) and with OrdinalIgnoreCase (level at 8)
+
+**Kept (`STRINGLET_UNSAFE`):** both compare the range with what `Equals` uses: `EqualsPinned` for Ordinal, `EqualsCore` for
+OrdinalIgnoreCase. Before, ordinal used `string.CompareOrdinal` below 48 characters and portable spans above, and
+OrdinalIgnoreCase used spans for ASCII text and copied both views to strings for the rest. Two rounds on net48, ns, after
+against before (string):
+
+| | 8 | 32 | 256 |
+|---|---|---|---|
+| `StartsWith` | 10.0 / 10.9 (8.5) | 11.6 / 12.9 (11.3) | 21 / 32 (24) |
+| `StartsWith`, ignoring case | 24 / 35 (34) | 31 / 42 (55) | 87 / 114 (281) |
+| `EndsWith` | 10.5 / 10.7 (9.7) | 11.8 / 12.8 (11.9) | 21 / 33 (25) |
+| `EndsWith`, ignoring case | 24 / 39 (34) | 30 / 45-66 (54) | 86 / 116 (294) |
+
+In a probe, a prefix whose first character differs takes 9 against 26 from 48 characters on, and accented text ignoring case 70
+against 82 at 8, without allocating. An empty prefix, and one longer than the view, take 6 against 5 for ordinal and 7
+against 14 ignoring case. A whole 256-character prefix read 41 against 35 there for `StartsWith` but 34 against 38 for `EndsWith`.
