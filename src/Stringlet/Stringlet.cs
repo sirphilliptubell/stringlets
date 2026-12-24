@@ -495,12 +495,18 @@ public readonly partial struct Stringlet : IEnumerable<char>, IEquatable<Stringl
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool MoveNext()
         {
+#if NET10_0_OR_GREATER
             int next = _index + 1;
             if (next < _end)
             {
                 _index = next;
                 return true;
             }
+#else
+            // Before .NET 10, incrementing the field in place is faster (at 256 characters 108 against 137 ns on
+            // .NET 8); on .NET 10 it is slower at 32.
+            if (++_index < _end) return true;
+#endif
             _index = _end;
             return false;
         }

@@ -51,3 +51,16 @@ only adds work.
 **Tried, not kept:** `AggressiveInlining` on `EnumerateRunes` and the enumerator's constructor, so the view isn't
 copied to pass it. Two rounds were within noise of the committed code on both runtimes (.NET 8 at 8: 13.2-13.3 against
 13.7-14.1 ns; .NET 10: 13.6-14.0 against 13.4-13.5 ns). 32 and 256 are level or faster already.
+
+## GetEnumerator (.NET 8: 1.71x at 8, 1.72x at 32)
+
+**Kept before .NET 10:** `MoveNext` increments `_index` in place (`if (++_index < _end) return true;`) instead of
+through a local. Two rounds against the committed code:
+- .NET 8: 8 3.4 ns against 4.4-4.5 (string 2.3); 32 15.2-15.5 against 15.9-16.0 (string 10-11); 256 108.3 against
+  136.3-136.4 (string 99).
+- .NET Framework: 8 4.7 against 4.9-5.1; 256 133.2-134.2 against 137.3; 32 level.
+
+**Not kept on .NET 10:** the same change made 32 slower (14.6-14.7 against 11.9-12.0), so .NET 10 keeps the local.
+
+**Not tried:** an unchecked read in `Current`. The enumerator is a mutable public struct that can be kept in a shared
+field, so a torn copy could pair one string with another's end.
