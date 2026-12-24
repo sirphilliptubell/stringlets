@@ -12,3 +12,13 @@ in entries that cover several runtimes. New entries go at the end.
   (string 8-12 / 12 / 24-25).
 - Insert: 8 44.0-46.0 against 125.5-126.5; 32 46.4-49.4 against 128.3-128.8; 256 69.3-70.1 against 154.5-163.6
   (string 18-19 / 18-21 / 45-47).
+
+## Insert: fixed costs (2.3x string at 8)
+
+**Kept:** as Concat of two views: `InsertFramework` takes the inserted view by reference, and the portable branch is out of
+line (`InsertSpans`), so `Insert` has no large locals for .NET Framework to clear on every call. Two rounds on net48, ns:
+8 37 against 48-50 (string 19-21); 32 44-45 against 50-57 (21-23); 256 67 against 77-95 (47-51). A probe of every pair of
+lengths from 0, 1, 4, 16, 128 and 1000 gained 5-10 ns each.
+
+**Tried, not kept:** the same for `Remove`: 8 and 32 level, 256 40-44 against 36-38. Its portable branch has fewer locals, and
+it takes no other view.

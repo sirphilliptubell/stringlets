@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 
 namespace Stringlets;
 
@@ -36,6 +37,19 @@ public readonly partial struct Stringlet
 #endif
     }
 
+#if !NETCOREAPP3_0_OR_GREATER
+    // Out of line, so Insert has no large locals: .NET Framework clears them on every call, whichever branch runs.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private string InsertSpans(int startIndex, in Stringlet value) =>
+        StringFactory.Create(_length + value._length, (self: this, startIndex, value), static (dest, s) =>
+        {
+            ReadOnlySpan<char> src = s.self.AsSpan();
+            src.Slice(0, s.startIndex).CopyTo(dest);
+            s.value.AsSpan().CopyTo(dest.Slice(s.startIndex));
+            src.Slice(s.startIndex).CopyTo(dest.Slice(s.startIndex + s.value._length));
+        });
+#endif
+
     /// <summary>Returns a zero-copy view of the characters before <paramref name="startIndex"/>.</summary>
     public Stringlet Remove(int startIndex)
     {
@@ -62,14 +76,7 @@ public readonly partial struct Stringlet
         // .NET Framework: copy from the strings themselves (ADR 0004).
         if (!DictionaryHashing.RuntimeHashes) return new Stringlet(InsertFramework(startIndex, value));
 #endif
-        string result = StringFactory.Create(_length + value._length, (self: this, startIndex, value), static (dest, s) =>
-        {
-            ReadOnlySpan<char> src = s.self.AsSpan();
-            src.Slice(0, s.startIndex).CopyTo(dest);
-            s.value.AsSpan().CopyTo(dest.Slice(s.startIndex));
-            src.Slice(s.startIndex).CopyTo(dest.Slice(s.startIndex + s.value._length));
-        });
-        return new Stringlet(result);
+        return new Stringlet(InsertSpans(startIndex, value));
 #endif
     }
 }

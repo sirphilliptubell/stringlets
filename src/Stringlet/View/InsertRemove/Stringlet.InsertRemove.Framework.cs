@@ -28,7 +28,7 @@ public readonly partial struct Stringlet
         return result;
     }
 
-    private unsafe string InsertFramework(int startIndex, Stringlet value)
+    private unsafe string InsertFramework(int startIndex, in Stringlet value)
     {
         string? text = _value, inserted = value._value;
         int start = _start, length = _length, valueStart = value._start, valueLength = value._length;

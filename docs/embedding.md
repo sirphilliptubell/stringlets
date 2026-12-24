@@ -136,7 +136,7 @@ whole test suite against both builds.
 | `ToString(Casing)`, invariant or ASCII casing of ASCII text | 3-10 times as fast (42-43 against 139-141 ns at 8, 162-171 against 1769-1881 at 256) | no change | no change |
 | `ToUpperInvariant`, `ToLowerInvariant` | about 2.5-4 times as fast (36-38 against 96-100 ns at 8, 148-196 against 456-677 at 256) | no change | no change |
 | `ToUpperOrdinal`, `ToLowerOrdinal` | about 2.5-5 times as fast (40-42 against 98-110 ns at 8, 191-200 against 971-1097 at 256) | no change | no change |
-| `Remove`, `Insert` | `Remove` about 3.5 times as fast (24-26 against 91-95 ns at 8 and 32), `Insert` about 2.7 times (44-49 against 125-129) | no change | no change |
+| `Remove`, `Insert` | `Remove` about 3.5 times as fast (24-26 against 91-95 ns at 8 and 32), `Insert` about 3 times (37-45 against 125-129) | no change | no change |
 | `Replace(string, string)`, 256 characters | about 27% faster (1096-1115 against 1522-1527 ns) | about 5% faster (508-523 against 536-544 ns) | about 5% faster (500-513 against 530-536 ns) |
 | `Compare` with `OrdinalIgnoreCase`, ASCII text | almost twice as fast at 8 characters (22 against 42 ns), 40% faster at 32 (35 against 57), 23% at 256 (165 against 212) | no change | no change |
 | `PadLeft`, `PadRight` | about 3 times as fast at 8 and 32 characters (25-31 against 71-89 ns), twice at 256 (50-54 against 112-121) | no change | no change |
