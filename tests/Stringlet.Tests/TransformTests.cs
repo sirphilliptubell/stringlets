@@ -175,6 +175,16 @@ public class TransformTests
             Diff.Same(() => s.Str.PadLeft(w), () => s.View.PadLeft(w), () => $"{s}.PadLeft({w})");
             Diff.Same(() => s.Str.PadRight(w, '*'), () => s.View.PadRight(w, '*'), () => $"{s}.PadRight({w}, '*')");
         }, iter: 2000);
+        for (int length = 0; length <= 9; length++)
+        {
+            for (int pad = 0; pad <= 9; pad++)
+            {
+                Stringlet view = length == 0 && pad % 2 == 0 ? default : new("<abcdefghi>", 1, length);
+                string text = "abcdefghi".Substring(0, length);
+                await Assert.That(view.PadLeft(length + pad, '\uFFFE').ToString()).IsEqualTo(text.PadLeft(length + pad, '\uFFFE'));
+                await Assert.That(view.PadRight(length + pad, '\uFFFE').ToString()).IsEqualTo(text.PadRight(length + pad, '\uFFFE'));
+            }
+        }
         Stringlet v = new("xxabc", 2, 3);
         await Assert.That(ReferenceEquals(v.PadLeft(2).OriginalString, v.OriginalString)).IsTrue();
     }

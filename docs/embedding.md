@@ -125,6 +125,7 @@ whole test suite against both builds.
   call per character. `EncodeToUtf8` and `TryEncodeToUtf8` of a view encode from the string, ASCII four characters at a
   time, and so does `ValueStringletBuilder` from 48 characters on. `Split` to an array without options finds the separators in the string
   itself below 72 characters, and `Replace(char, char)` replaces four characters at a time.
+  `PadLeft` and `PadRight` copy and fill the new string directly.
 
 | Member | .NET Framework 4.8 | .NET 8 | .NET 10 |
 |---|---|---|---|
@@ -136,6 +137,7 @@ whole test suite against both builds.
 | `ToUpperOrdinal`, `ToLowerOrdinal` | about 2.5-5 times as fast (40-42 against 98-110 ns at 8, 191-200 against 971-1097 at 256) | no change | no change |
 | `Remove`, `Insert` | `Remove` about 3.5 times as fast (24-26 against 91-95 ns at 8 and 32), `Insert` about 2.7 times (44-49 against 125-129) | no change | no change |
 | `Replace(string, string)`, 256 characters | about 27% faster (1096-1115 against 1522-1527 ns) | about 5% faster (508-523 against 536-544 ns) | about 5% faster (500-513 against 530-536 ns) |
+| `PadLeft`, `PadRight` | about 3 times as fast at 8 and 32 characters (25-31 against 71-89 ns), twice at 256 (50-54 against 112-121) | no change | no change |
 | `Replace(char, char)` | twice as fast at 8 characters (9 against 19 ns), about 4 times at 32 and 256 (35-36 against 157-158, 170-194 against 712-719) | no change | no change |
 | `GetLinePosition`, `GetLineIndex` | `GetLinePosition` about 2.3 times as fast at 32 characters (28 against 63.5 ns), 25% faster at 256 (235 against 309-319); `GetLineIndex` about twice as fast (18 against 38-39 ns at 32, 134-138 against 288 at 256) | no change | no change |
 | `IsNullOrWhiteSpace` | twice as fast at 8 characters (11 against 23 ns), about 4 times at 256 (150 against 605-615) | no change | no change |

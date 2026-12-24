@@ -13,6 +13,9 @@ public readonly partial struct Stringlet
         if (totalWidth < 0) ThrowHelper.ThrowArgumentOutOfRange(nameof(totalWidth));
         int count = totalWidth - _length;
         if (count <= 0) return this;
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        if (!DictionaryHashing.RuntimeHashes) return new Stringlet(PadFramework(totalWidth, paddingChar, left: true));
+#endif
         string result = StringFactory.AllocateForFill(totalWidth, out Span<char> dest);
         dest.Slice(0, count).Fill(paddingChar);
         AsSpan().CopyTo(dest.Slice(count));
@@ -28,6 +31,9 @@ public readonly partial struct Stringlet
         if (totalWidth < 0) ThrowHelper.ThrowArgumentOutOfRange(nameof(totalWidth));
         int count = totalWidth - _length;
         if (count <= 0) return this;
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        if (!DictionaryHashing.RuntimeHashes) return new Stringlet(PadFramework(totalWidth, paddingChar, left: false));
+#endif
         string result = StringFactory.Create(totalWidth, (self: this, paddingChar), static (dest, s) =>
         {
             s.self.AsSpan().CopyTo(dest);
