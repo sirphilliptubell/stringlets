@@ -23,6 +23,12 @@ public readonly partial struct Stringlet
             if (self._length != 0 && self._length < CharNoSeparatorCheck && self.AsSpan().IndexOf(separator) < 0) return [self];
         }
 #endif
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        if (options == StringSplitOptions.None && _length != 0 && _length < PinnedSplit && !DictionaryHashing.RuntimeHashes)
+        {
+            return SplitPinned(_value!, _start, _length, separator);
+        }
+#endif
         ValidateSplit(int.MaxValue, options);
         return SplitArray.TryBuild(this, SplitMode.Char, separator, null, default, int.MaxValue, options)
             ?? EnumerateToArray(EnumerateSplit(separator, int.MaxValue, options));
@@ -59,6 +65,12 @@ public readonly partial struct Stringlet
             if (found < 0) return [self];
         }
 #endif
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        if (separator is { Length: 2 or 3 } && _length != 0 && _length < PinnedSplit && !DictionaryHashing.RuntimeHashes)
+        {
+            return SplitPinned(_value!, _start, _length, separator[0], separator[1], separator[separator.Length - 1]);
+        }
+#endif
         return ToArray(EnumerateSplit(separator, int.MaxValue, StringSplitOptions.None));
     }
 
@@ -82,6 +94,12 @@ public readonly partial struct Stringlet
     {
 #if NET8_0_OR_GREATER
         if (options == StringSplitOptions.None) return SplitString(separator);
+#elif STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        if (options == StringSplitOptions.None && _length != 0 && _length < PinnedSplit && separator._length != 0
+            && !DictionaryHashing.RuntimeHashes)
+        {
+            return SplitPinned(_value!, _start, _length, separator._value!, separator._start, separator._length);
+        }
 #endif
         return ToArray(EnumerateSplit(separator, int.MaxValue, options));
     }

@@ -53,6 +53,39 @@ public class SplitTests
         });
     }
 
+    /// <summary>
+    /// Split without options or a count, which .NET Framework runs on the pinned string below 72 characters: every length
+    /// up to 40 and around 72, texts with many, few and no separators, and characters just outside the view that would complete a separator.
+    /// </summary>
+    [Test]
+    public void SplitWithoutOptionsMatchesString()
+    {
+        string[] patterns = { ",", "a", ", ", "ab, cd,, ", "a,,b", " ,;", ",,,", "\u00E9\u4E2D,\uD83D\uDE00 " };
+        foreach (string pattern in patterns)
+        {
+            string filler = string.Concat(Enumerable.Repeat(pattern, 90));
+            foreach (int length in Enumerable.Range(0, 41).Concat([70, 71, 72, 73]))
+            {
+                for (int start = 0; start <= 2; start++)
+                {
+                    var view = new Stringlet(filler, start, length);
+                    string sub = filler.Substring(start, length);
+                    string label = $"\"{sub}\"";
+                    Diff.Same(() => sub.Split(','), () => Strings(view.Split(',')), () => $"{label}.Split(',')");
+                    foreach (string set in new[] { ",", ", ", ",,", " ,;", ", ;a" })
+                    {
+                        Diff.Same(() => sub.Split(set.ToCharArray()), () => Strings(view.Split(set.ToCharArray())), () => $"{label}.Split(any of \"{set}\")");
+                    }
+                    foreach (string separator in new[] { ",", ", ", ",,", ",,,", "ab,", filler.Substring(start, length + 1), "" })
+                    {
+                        Diff.Same(() => sub.Split(new[] { separator }, StringSplitOptions.None),
+                            () => Strings(view.Split(new Stringlet("<" + separator + ">", 1, separator.Length))), () => $"{label}.Split(\"{separator}\")");
+                    }
+                }
+            }
+        }
+    }
+
     [Test]
     public async Task CharSeparators()
     {

@@ -25,7 +25,7 @@ A family with a folder of its own in `src/Stringlet/View/` keeps its attempts th
 | [ReadLines](../src/Stringlet/View/ReadLines/ATTEMPTS.md) | ReadLines, ReadLinesAsync |
 | [Replace](../src/Stringlet/View/Replace/ATTEMPTS.md) ([.NET Framework](../src/Stringlet/View/Replace/ATTEMPTS.Framework.md)) | Replace, ReplaceLineEndings |
 | [Search](../src/Stringlet/View/Search/ATTEMPTS.md) | IndexOf, IndexOfAny, LastIndexOf, LastIndexOfAny, Contains |
-| [Split](../src/Stringlet/View/Split/ATTEMPTS.md) | Split, EnumerateSplit |
+| [Split](../src/Stringlet/View/Split/ATTEMPTS.md) ([.NET Framework](../src/Stringlet/View/Split/ATTEMPTS.Framework.md)) | Split, EnumerateSplit |
 
 ## By topic
 
