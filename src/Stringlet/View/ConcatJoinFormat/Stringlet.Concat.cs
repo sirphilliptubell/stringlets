@@ -85,14 +85,23 @@ public readonly partial struct Stringlet
         // .NET Framework: copy from the strings themselves (ADR 0004).
         if (!DictionaryHashing.RuntimeHashes) return new Stringlet(ConcatFramework(str0, str1));
 #endif
+        return new Stringlet(ConcatSpans(str0, str1));
+#endif
+    }
+
+#if !NETCOREAPP3_0_OR_GREATER
+    // Out of line, so Concat has no span locals: .NET Framework clears them on every call, whichever branch runs.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static string ConcatSpans(in Stringlet str0, in Stringlet str1)
+    {
         ReadOnlySpan<char> first = str0.AsSpan();
         ReadOnlySpan<char> second = str1.AsSpan();
         string result = StringFactory.AllocateForFill(first.Length + second.Length, out Span<char> dest);
         StringFactory.Copy(first, dest);
         StringFactory.Copy(second, dest.Slice(first.Length));
-        return new Stringlet(result);
-#endif
+        return result;
     }
+#endif
 
     /// <summary>Concatenates three views.</summary>
     // A string argument converts to both Stringlet and ReadOnlySpan<char> (C# 14); bind it as System.String would.

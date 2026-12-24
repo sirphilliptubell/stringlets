@@ -37,3 +37,12 @@ steps above). `Unsafe.As<ReadOnlySpan<char>, Span<char>>` doesn't compile on net
 package's type parameters don't allow ref structs), and a pointer cast of a span local takes the address of a managed
 type, which older C# compilers (Stringlets.Embedded consumers) reject. `MemoryMarshal.CreateSpan` isn't in the
 netstandard2.0 System.Memory. Members that need the speed copy from pinned strings instead (Join, Concat).
+
+## Concat of two views: fixed costs (3.2x string at 8, 3.1x at 32)
+
+**Kept:** `ConcatFramework` takes the views by reference instead of by value, and the branch that needs spans is out of line
+(`ConcatSpans`), so `Concat` has no span locals, which .NET Framework clears on every call. Two rounds on net48, ns: 8 33-35
+against 45 (string 14-15); 32 35-42 against 47-49 (16-19); 256 too noisy to tell (75-79 against 72-103). A probe of every
+pair of lengths from 0, 1, 4, 16, 128 and 1000 gained 6-19 ns each, also when one view is empty (14 against 23).
+
+**Still open:** about 2.3x string at 8. `Concat` of three and four views still goes through spans.

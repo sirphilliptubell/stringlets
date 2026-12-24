@@ -7,9 +7,10 @@ public readonly partial struct Stringlet
 {
     /// <summary>
     /// The two-view <see cref="Concat(Stringlet, Stringlet)"/> on .NET Framework, copied as in <see cref="JoinFramework"/>:
-    /// each view is a local whose range is checked against its own string, so a torn view throws.
+    /// each view's fields are copied to locals and its range checked against its own string, so a torn view throws. By
+    /// reference, because copying the two views costs several ns.
     /// </summary>
-    private static unsafe string ConcatFramework(Stringlet str0, Stringlet str1)
+    private static unsafe string ConcatFramework(in Stringlet str0, in Stringlet str1)
     {
         string? text0 = str0._value, text1 = str1._value;
         int start0 = str0._start, length0 = str0._length, start1 = str1._start, length1 = str1._length;
