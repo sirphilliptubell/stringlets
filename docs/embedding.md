@@ -120,7 +120,8 @@ whole test suite against both builds.
   `Replace(string, string)` copy with `Buffer.MemoryCopy` instead of a portable span copy, which is a managed loop on .NET Framework, the
   ASCII check of `IsNormalized` and `Normalize` reads eight characters at a time, and `ToString(Casing)`, invariant and
   ordinal casing convert ASCII text four characters at a time instead of one at a time (invariant casing maps
-  Latin-1 by table).
+  Latin-1 by table), and `GetLinePosition` and `GetLineIndex` of a view near the start of its string count lines
+  from the string instead of through a portable span.
 
 | Member | .NET Framework 4.8 | .NET 8 | .NET 10 |
 |---|---|---|---|
@@ -132,6 +133,7 @@ whole test suite against both builds.
 | `ToUpperOrdinal`, `ToLowerOrdinal` | about 2.5-5 times as fast (40-42 against 98-110 ns at 8, 191-200 against 971-1097 at 256) | no change | no change |
 | `Remove`, `Insert` | `Remove` about 3.5 times as fast (24-26 against 91-95 ns at 8 and 32), `Insert` about 2.7 times (44-49 against 125-129) | no change | no change |
 | `Replace(string, string)`, 256 characters | about 27% faster (1096-1115 against 1522-1527 ns) | about 5% faster (508-523 against 536-544 ns) | about 5% faster (500-513 against 530-536 ns) |
+| `GetLinePosition`, `GetLineIndex`, view within the first 32 characters | `GetLinePosition` about 35% faster (41 against 63.5 ns at 32), `GetLineIndex` about 40% faster (22 against 38-39 ns at 32) | no change | no change |
 | `Split` to an array, casing of non-ASCII text | no change | no measurable change | no measurable change |
 
 These come from quick benchmark runs on one machine (x64 with AVX2, Windows), two rounds each. Later releases may add
