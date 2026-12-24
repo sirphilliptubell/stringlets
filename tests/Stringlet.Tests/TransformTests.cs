@@ -38,6 +38,28 @@ public class TransformTests
         }
     }
 
+    /// <summary>CopyTo and ToCharArray, which .NET Framework runs on the string itself: every length around the copying limit, with nothing written past the end.</summary>
+    [Test]
+    public void CopiesOfEveryLengthMatchString()
+    {
+        string all = string.Concat(Enumerable.Range(0, 400).Select(i => (char)(0x100 + i)));
+        foreach (int length in Enumerable.Range(0, 40).Concat([64, 255, 256, 300]))
+        {
+            foreach (int start in new[] { 0, 1, 7 })
+            {
+                var view = new Stringlet(all, 5, length + start + 2);
+                string expected = all.Substring(5 + start, length);
+                char[] byArray = new char[length + 4], bySpan = new char[length + 4], tried = new char[length + 4];
+                view.CopyTo(start, byArray, 2, length);
+                view.Slice(start, length).CopyTo(bySpan.AsSpan(2, length));
+                bool fits = view.Slice(start, length).TryCopyTo(tried.AsSpan(2));
+                string framed = "\0\0" + expected + "\0\0";
+                if (!fits || new string(byArray) != framed || new string(bySpan) != framed || new string(tried) != framed || new string(view.ToCharArray(start, length)) != expected)
+                    throw new DiffException($"copies of {length} characters from {start}");
+            }
+        }
+    }
+
     /// <summary>
     /// Join over an array, which .NET Framework copies from the pinned strings, parts of up to 16 characters in a loop: every
     /// part length around that, separators of 0 to 3 characters, and null and empty parts.

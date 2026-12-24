@@ -48,7 +48,12 @@ public readonly partial struct Stringlet
         if (sourceIndex < 0) ThrowHelper.ThrowArgumentOutOfRange(nameof(sourceIndex));
         if (count > _length - sourceIndex) ThrowHelper.ThrowArgumentOutOfRange(nameof(sourceIndex));
         if (destinationIndex > destination.Length - count || destinationIndex < 0) ThrowHelper.ThrowArgumentOutOfRange(nameof(destinationIndex));
+#if NET6_0_OR_GREATER
         AsSpan().Slice(sourceIndex, count).CopyTo(destination.AsSpan(destinationIndex));
+#else
+        // string's own copy of the range, without a portable span on either side.
+        if (count != 0) _value!.CopyTo(_start + sourceIndex, destination, destinationIndex, count);
+#endif
     }
 
     /// <summary>Copies the characters of this view into <paramref name="destination"/>.</summary>
@@ -56,8 +61,35 @@ public readonly partial struct Stringlet
     public void CopyTo(Span<char> destination)
     {
         if ((uint)_length > (uint)destination.Length) ThrowHelper.ThrowArgument("Destination is too short.", nameof(destination));
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        if (!DictionaryHashing.RuntimeHashes)
+        {
+            CopyToFramework(destination);
+            return;
+        }
+#endif
         AsSpan().CopyTo(destination);
     }
+
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+    /// <summary>
+    /// Copies from the pinned string. The fields are copied to locals and checked against their own string and the
+    /// destination, so a torn view throws instead of reading or writing outside them.
+    /// </summary>
+    private unsafe void CopyToFramework(Span<char> destination)
+    {
+        string? text = _value;
+        int start = _start, length = _length;
+        if (length == 0) return;
+        CheckRange(text!, start, length);
+        if ((uint)length > (uint)destination.Length) ThrowHelper.ThrowArgument("Destination is too short.", nameof(destination));
+        fixed (char* source = text)
+        fixed (char* target = destination)
+        {
+            PinnedCopy.Copy(source + start, target, length);
+        }
+    }
+#endif
 
     /// <summary>Copies the characters of this view into <paramref name="destination"/> if it is long enough.</summary>
     public bool TryCopyTo(Span<char> destination) => AsSpan().TryCopyTo(destination);
@@ -82,7 +114,11 @@ public readonly partial struct Stringlet
             if (length == 0) return Array.Empty<char>();
             ThrowHelper.ThrowArgumentOutOfRange(nameof(length));
         }
+#if NET6_0_OR_GREATER
         return AsSpan().Slice(startIndex, length).ToArray();
+#else
+        return _value!.ToCharArray(_start + startIndex, length);
+#endif
     }
 
     /// <summary>
