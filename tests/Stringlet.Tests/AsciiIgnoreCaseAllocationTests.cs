@@ -36,6 +36,26 @@ public class AsciiIgnoreCaseAllocationTests
         _sink += n;
     });
 
+    /// <summary>The netstandard2.0 build compares ranges of the two strings, for any text.</summary>
+    [Test]
+    public Task CompareByCulture() => AssertNoAllocation(() =>
+    {
+        int n = Upper.CompareTo(Lower) + Stringlet.Compare(Upper, Header) + Stringlet.Compare(Upper, Lower, ignoreCase: true);
+        foreach (StringComparison c in Cultures)
+        {
+            n += Stringlet.Compare(Upper, Lower, c) + Stringlet.Compare(Accents, AccentsUpper, c);
+            n += Stringlet.Compare(Upper, 4, Lower, 4, 10, c);
+            if (Accents.Equals(AccentsUpper, c)) n++;
+        }
+        n += Stringlet.Compare(Accents, AccentsUpper, StringComparison.OrdinalIgnoreCase);
+        _sink += n;
+    });
+
+    private static readonly StringComparison[] Cultures =
+        [StringComparison.CurrentCulture, StringComparison.CurrentCultureIgnoreCase, StringComparison.InvariantCulture, StringComparison.InvariantCultureIgnoreCase];
+
+    private static readonly Stringlet Accents = new("<caf\u00E9>", 1, 4), AccentsUpper = new("<CAF\u00C9>", 1, 4);
+
     [Test]
     public Task Searches() => AssertNoAllocation(() =>
     {

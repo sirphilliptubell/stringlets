@@ -218,6 +218,37 @@ public class EqualityTests
         await Task.CompletedTask;
     }
 
+    /// <summary>
+    /// Text just outside a view never takes part in a comparison, even where a culture would join it to the last character:
+    /// combining marks, the second half of a surrogate pair, letters that sort as one (Hungarian "dzs"), ignorable characters.
+    /// </summary>
+    [Test]
+    public void CompareIgnoresTextOutsideTheView()
+    {
+        string[] texts = ["", "e", "E", "\u00E9", "ad", "adz", "az", "co-op", "coop", "\uD83D", "a\0b", "\u00AD", "stra\u00DFe", "STRASSE"];
+        string[] outside = ["\u0301", "\uDE00", "z", "zs", "\0", "\u200D", "\u00AD"];
+        foreach (string culture in new[] { "", "en-US", "hu-HU", "tr-TR" })
+        {
+            var info = CultureInfo.GetCultureInfo(culture);
+            foreach (string a in texts)
+            {
+                foreach (string b in texts)
+                {
+                    foreach (string extra in outside)
+                    {
+                        var x = new Stringlet(extra + a + extra, extra.Length, a.Length);
+                        var y = new Stringlet(b + extra, 0, b.Length);
+                        foreach (CompareOptions options in new[] { CompareOptions.None, CompareOptions.IgnoreCase, CompareOptions.IgnoreNonSpace, CompareOptions.Ordinal, CompareOptions.OrdinalIgnoreCase })
+                        {
+                            int expected = Math.Sign(string.Compare(a, b, info, options)), actual = Math.Sign(Stringlet.Compare(x, y, info, options));
+                            if (actual != expected) throw new DiffException($"Compare({Slice.Escape(a)}, {Slice.Escape(b)}, {culture}, {options}) next to {Slice.Escape(extra)}: {actual}, not {expected}");
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     [Test]
     public async Task CompareWithIndicesMatchesString()
     {

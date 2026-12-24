@@ -85,3 +85,16 @@ characters takes 2-3 ns more than before.
 `EqualsCore`: `Equals` with OrdinalIgnoreCase on non-ASCII text read 3-5 ns slower. With the choice out of line
 (`EqualsOrdinal`) the benchmark still reads 75 against 70 at 8 and 125 against 120 at 32, though nothing on that path changed; a probe
 of the same comparison with other text was 0-2 ns apart, so this looks like code placement.
+
+## Compare, CompareTo and Equals by culture (1.5-1.7x string at 8 and 32, extra bytes)
+
+**Kept (all builds for netstandard2.0, no unsafe code):** `CompareInfo.Compare` with an offset and a length for each string, in
+`CompareRanges`, instead of copying both views to strings. The same call answers `Compare` ignoring case when the text isn't
+ASCII, and the overloads with indexes. Two rounds on net48, ns, after against before (string): `Compare` 8 105-108 against 124-126
+(79-84); 32 128-133 against 155-160 (103-105); 256 310-312 against 392-397 (294-296). `CompareTo` the same within 5 ns. No bytes
+allocated; before, two strings.
+
+Two whole strings go to `string.Compare`, 5 ns faster than the ranges, and so do two empty views (12 against 103 ns), which it
+answers at once.
+
+The 20 ns that remain at 8 characters are the range checks in `CompareInfo` and passing the views.

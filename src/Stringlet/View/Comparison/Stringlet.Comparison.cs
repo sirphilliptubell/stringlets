@@ -9,7 +9,11 @@ public readonly partial struct Stringlet
     #region Ordering
 
     /// <summary>Compares this view with <paramref name="strB"/> using culture-sensitive rules, like <see cref="string.CompareTo(string)"/>.</summary>
+#if NET6_0_OR_GREATER
     public int CompareTo(Stringlet strB) => Compare(this, strB, StringComparison.CurrentCulture);
+#else
+    public int CompareTo(Stringlet strB) => CompareRanges(this, strB, StringComparison.CurrentCulture);
+#endif
 
     /// <summary>Compares this view with a <see cref="Stringlet"/> or <see cref="string"/>, like <see cref="string.CompareTo(object)"/>.</summary>
     /// <exception cref="ArgumentException"><paramref name="value"/> is not a <see cref="Stringlet"/> or <see cref="string"/>.</exception>
@@ -22,7 +26,11 @@ public readonly partial struct Stringlet
     };
 
     /// <summary>Compares two views using culture-sensitive rules.</summary>
+#if NET6_0_OR_GREATER
     public static int Compare(Stringlet strA, Stringlet strB) => Compare(strA, strB, StringComparison.CurrentCulture);
+#else
+    public static int Compare(Stringlet strA, Stringlet strB) => CompareRanges(strA, strB, StringComparison.CurrentCulture);
+#endif
 
     /// <summary>Compares two views, optionally ignoring case, using culture-sensitive rules.</summary>
     public static int Compare(Stringlet strA, Stringlet strB, bool ignoreCase) =>
@@ -52,9 +60,9 @@ public readonly partial struct Stringlet
                 {
                     return order;
                 }
-                return string.Compare(strA.ToString(), strB.ToString(), comparisonType);
+                return CompareRanges(strA, strB, comparisonType);
             default:
-                return string.Compare(strA.ToString(), strB.ToString(), comparisonType);
+                return CompareRanges(strA, strB, comparisonType);
 #else
             case StringComparison.Ordinal:
                 return CompareOrdinalCore(strA.AsSpan(), strB.AsSpan());
@@ -64,9 +72,9 @@ public readonly partial struct Stringlet
 #else
             case StringComparison.OrdinalIgnoreCase:
                 if (AsciiIgnoreCase.TryCompare(strA.AsSpan(), strB.AsSpan(), out int result)) return result;
-                return string.Compare(strA.ToString(), strB.ToString(), comparisonType);
+                return CompareRanges(strA, strB, comparisonType);
             default:
-                return string.Compare(strA.ToString(), strB.ToString(), comparisonType);
+                return CompareRanges(strA, strB, comparisonType);
 #endif
 #endif
         }
@@ -84,7 +92,7 @@ public readonly partial struct Stringlet
 #if NET6_0_OR_GREATER
         return ci.Compare(strA.AsSpan(), strB.AsSpan(), options);
 #else
-        return ci.Compare(strA.ToString(), strB.ToString(), options);
+        return CompareRanges(ci, strA, strB, options);
 #endif
     }
 
@@ -115,6 +123,10 @@ public readonly partial struct Stringlet
         if (strB._value is not null) lengthB = Math.Min(lengthB, strB._length - indexB);
         return CompareInfoCompare(ci, strA, indexA, lengthA, strB, indexB, lengthB, options);
 #else
+        if (strA._value is not null && strB._value is not null && HasTextToCompare(strA, indexA, strB, indexB, length))
+        {
+            return CompareRanges(ci, strA.FromAtMost(indexA, length), strB.FromAtMost(indexB, length), options);
+        }
         return string.Compare(strA.ToStringOrNull(), indexA, strB.ToStringOrNull(), indexB, length, culture ?? CultureInfo.CurrentCulture, options);
 #endif
     }
@@ -158,16 +170,11 @@ public readonly partial struct Stringlet
 #if !NET6_0_OR_GREATER
         if (comparisonType != StringComparison.Ordinal)
         {
-            // In-range arguments with something to compare are answered in place for ASCII text; every other
-            // combination goes to the runtime, whose validation differs between .NET Framework and .NET Core.
-            if (comparisonType == StringComparison.OrdinalIgnoreCase && length > 0 && indexA >= 0 && indexB >= 0 &&
-                indexA < strA._length && indexB < strB._length &&
-                AsciiIgnoreCase.TryCompare(
-                    strA.AsSpan(indexA, Math.Min(length, strA._length - indexA)),
-                    strB.AsSpan(indexB, Math.Min(length, strB._length - indexB)),
-                    out int result))
+            // In-range arguments with something to compare are answered in place; every other combination goes to the
+            // runtime, whose validation differs between .NET Framework and .NET Core.
+            if (HasTextToCompare(strA, indexA, strB, indexB, length))
             {
-                return result;
+                return Compare(strA.FromAtMost(indexA, length), strB.FromAtMost(indexB, length), comparisonType);
             }
             return string.Compare(strA.ToString(), indexA, strB.ToString(), indexB, length, comparisonType);
         }
@@ -225,6 +232,10 @@ public readonly partial struct Stringlet
         }
 #if !NET6_0_OR_GREATER
         // .NET Framework's native implementation has quirks (e.g. non-zero results for length 0); defer to the running runtime.
+        if (HasTextToCompare(strA, indexA, strB, indexB, length))
+        {
+            return CompareOrdinal(strA.FromAtMost(indexA, length), strB.FromAtMost(indexB, length));
+        }
         return string.CompareOrdinal(strA.ToString(), indexA, strB.ToString(), indexB, length);
 #else
         if (length < 0) throw new ArgumentOutOfRangeException(nameof(length));
