@@ -42,3 +42,39 @@ win on every kind; at 79 `Split(", ")` already loses 5-8% on pieces of about 15 
   few separators.
 
 **Still open:** splitting longer text by two or three characters: about 1.5x string on words from 128 characters on.
+
+## EnumerateSplit (2.8x string at 8 by one character, 3.2x by ", "), and Split's short path again
+
+**Kept (`STRINGLET_UNSAFE`):**
+
+- `FindPinned` finds the next separator in the pinned string, four characters at a time, for up to 128 characters (64 for
+  two or three separators), then goes on with `IndexOf` over the same pinned pointer. Getting a portable span over the
+  string was most of the cost per piece.
+- The enumerable is built in the caller, from views passed by reference: about 17 ns less per loop. Inlining alone, with the
+  views by value, gained nothing.
+- `Split`'s longer path is out of line (`SplitLong`), so its short path has no large locals to clear: 12-20 ns less.
+
+Two rounds on net48, ns, after against before (string):
+
+| | 8 | 32 | 256 |
+|---|---|---|---|
+| `EnumerateSplit(' ')` | 72 / 96-98 (38) | 136-138 / 191-198 (146-159) | 775-814 / 1050-1053 (1021) |
+| `EnumerateSplit(", ")` | 76-79 / 114-115 (35-37) | 212 / 330 (199-230) | 1164-1195 / 1792 (1316-1378) |
+| `Split(' ')` | 19-20 / 38-42 (35-39) | 67-82 / 84-90 (133-159) | level |
+| `Split(' ', ',')` | 21-23 / 33-35 (33-39) | 124-136 / 154-168 (163-181) | level |
+| `Split(", ")` | 30-32 / 47-51 (33-40) | 134-136 / 141-147 (198-216) | level |
+
+A probe with 16 random texts in turn gained on every kind of text at every length up to 2000 characters, but for one: a long
+text without the separator, searched for one character, takes 7-13 ns more (256 characters 126 against 119).
+
+**Tried, not kept:**
+
+- Going on with the portable `FindSeparator` after the first 32, 64 or 128 characters: long text without a separator 9-19 ns slower.
+- Other lengths for the one-character scan. 32 and 64 lose 15-35% on pieces of about 60 characters (2000 characters 1520-1776
+  against 1321); 80-112 fall between. A shorter first scan (64) did not help text without a separator.
+- Reading eight characters at a time: no better than four.
+- The same inlining and by-reference views on .NET 8 and .NET 10: `EnumerateSplit` level, but `Split(' ', ',')` 10-20% slower at 32.
+- A small forwarding method in the shared `MoveNext`, even with `AggressiveInlining`: `EnumerateSplit(' ')` on .NET 8 went from 50 to
+  70 ns at 32 characters and from 225 to 365 at 256. The choice is made at the call sites instead.
+
+**Still open:** `EnumerateSplit` is about 1.9x string at 8 (2.1x by ", "); most of it is building the enumerator.

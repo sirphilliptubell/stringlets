@@ -29,10 +29,34 @@ public readonly partial struct Stringlet
             return SplitPinned(_value!, _start, _length, separator);
         }
 #endif
+#if NETCOREAPP3_0_OR_GREATER
+        ValidateSplit(int.MaxValue, options);
+        return SplitArray.TryBuild(this, SplitMode.Char, separator, null, default, int.MaxValue, options)
+            ?? EnumerateToArray(EnumerateSplit(separator, int.MaxValue, options));
+#else
+        return SplitLong(separator, options);
+#endif
+    }
+
+#if !NETCOREAPP3_0_OR_GREATER
+    // Out of line, so the overloads that split short text on the pinned string have no large locals: .NET Framework clears
+    // them on every call, whichever branch runs.
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private Stringlet[] SplitLong(char separator, StringSplitOptions options)
+    {
         ValidateSplit(int.MaxValue, options);
         return SplitArray.TryBuild(this, SplitMode.Char, separator, null, default, int.MaxValue, options)
             ?? EnumerateToArray(EnumerateSplit(separator, int.MaxValue, options));
     }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private Stringlet[] SplitLong(char[]? separator) => ToArray(EnumerateSplit(separator, int.MaxValue, StringSplitOptions.None));
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private Stringlet[] SplitLong(in Stringlet separator, StringSplitOptions options) =>
+        ToArray(EnumerateSplit(separator, int.MaxValue, options));
+#endif
 
     /// <summary>Splits at each <paramref name="separator"/> into at most <paramref name="count"/> pieces.</summary>
     public Stringlet[] Split(char separator, int count, StringSplitOptions options = StringSplitOptions.None) =>
@@ -71,7 +95,11 @@ public readonly partial struct Stringlet
             return SplitPinned(_value!, _start, _length, separator[0], separator[1], separator[separator.Length - 1]);
         }
 #endif
+#if NETCOREAPP3_0_OR_GREATER
         return ToArray(EnumerateSplit(separator, int.MaxValue, StringSplitOptions.None));
+#else
+        return SplitLong(separator);
+#endif
     }
 
     /// <summary>Splits at each of the <paramref name="separator"/> characters (white-space when empty).</summary>
@@ -101,7 +129,11 @@ public readonly partial struct Stringlet
             return SplitPinned(_value!, _start, _length, separator._value!, separator._start, separator._length);
         }
 #endif
+#if NETCOREAPP3_0_OR_GREATER
         return ToArray(EnumerateSplit(separator, int.MaxValue, options));
+#else
+        return SplitLong(separator, options);
+#endif
     }
 
 #if NET8_0_OR_GREATER

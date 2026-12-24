@@ -12,6 +12,13 @@ namespace Stringlets;
 
 public readonly partial struct Stringlet
 {
+    // Building the enumerable in the caller saves .NET Framework about 17 ns of copying it. .NET 8 and 10 gain nothing.
+#if NETCOREAPP3_0_OR_GREATER
+    private const MethodImplOptions InlineOnFramework = 0;
+#else
+    private const MethodImplOptions InlineOnFramework = MethodImplOptions.AggressiveInlining;
+#endif
+
     /// <summary>Lazily splits at each <paramref name="separator"/> without allocating. Produces the same pieces as <see cref="Split(char, StringSplitOptions)"/>.</summary>
     /// <example>
     /// <code>
@@ -19,10 +26,12 @@ public readonly partial struct Stringlet
     /// Console.WriteLine(string.Join("|", csv.EnumerateSplit(','))); // a|b||c
     /// </code>
     /// </example>
+    [MethodImpl(InlineOnFramework)]
     public SplitEnumerable EnumerateSplit(char separator, StringSplitOptions options = StringSplitOptions.None) =>
         EnumerateSplit(separator, int.MaxValue, options);
 
     /// <summary>Lazily splits at each <paramref name="separator"/> into at most <paramref name="count"/> pieces without allocating.</summary>
+    [MethodImpl(InlineOnFramework)]
     public SplitEnumerable EnumerateSplit(char separator, int count, StringSplitOptions options = StringSplitOptions.None)
     {
         ValidateSplit(count, options);
@@ -30,6 +39,7 @@ public readonly partial struct Stringlet
     }
 
     /// <summary>Lazily splits at each of the <paramref name="separator"/> characters (white-space when null or empty) without allocating.</summary>
+    [MethodImpl(InlineOnFramework)]
     public SplitEnumerable EnumerateSplit(char[]? separator, StringSplitOptions options = StringSplitOptions.None) =>
         EnumerateSplit(separator, int.MaxValue, options);
 
@@ -50,12 +60,14 @@ public readonly partial struct Stringlet
     /// <summary>Lazily splits at each occurrence of <paramref name="separator"/> without allocating. A null or empty separator yields the whole view.</summary>
     // A string argument converts to both Stringlet and ReadOnlySpan<char> (C# 14); bind it as System.String would.
     [OverloadResolutionPriority(1)]
+    [MethodImpl(InlineOnFramework)]
     public SplitEnumerable EnumerateSplit(Stringlet separator, StringSplitOptions options = StringSplitOptions.None) =>
         EnumerateSplit(separator, int.MaxValue, options);
 
     /// <summary>Lazily splits at each occurrence of <paramref name="separator"/> into at most <paramref name="count"/> pieces without allocating.</summary>
     // A string argument converts to both Stringlet and ReadOnlySpan<char> (C# 14); bind it as System.String would.
     [OverloadResolutionPriority(1)]
+    [MethodImpl(InlineOnFramework)]
     public SplitEnumerable EnumerateSplit(Stringlet separator, int count, StringSplitOptions options = StringSplitOptions.None)
     {
         ValidateSplit(count, options);
@@ -106,7 +118,7 @@ internal enum SplitMode : byte
 }
 
 /// <summary>A non-allocating sequence of the pieces of a <see cref="Stringlet"/> split by separators.</summary>
-public readonly struct SplitEnumerable : IEnumerable<Stringlet>
+public readonly partial struct SplitEnumerable : IEnumerable<Stringlet>
 {
     private readonly Stringlet _source;
     private readonly SplitMode _mode;
@@ -118,6 +130,7 @@ public readonly struct SplitEnumerable : IEnumerable<Stringlet>
     private readonly int _count;
     private readonly StringSplitOptions _options;
 
+#if !(STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER)
     internal SplitEnumerable(Stringlet source, SplitMode mode, char c, char[]? chars, Stringlet separator, Stringlet[]? separators, string?[]? stringSeparators, int count, StringSplitOptions options)
     {
         _source = source;
@@ -130,6 +143,7 @@ public readonly struct SplitEnumerable : IEnumerable<Stringlet>
         _count = count;
         _options = options;
     }
+#endif
 
     /// <summary>Returns the enumerator.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -145,7 +159,7 @@ public readonly struct SplitEnumerable : IEnumerable<Stringlet>
 }
 
 /// <summary>Enumerates the pieces of a <see cref="Stringlet"/> split by separators, producing the same pieces as <see cref="Stringlet.Split(char, StringSplitOptions)"/> and its overloads.</summary>
-public struct SplitEnumerator : IEnumerator<Stringlet>
+public partial struct SplitEnumerator : IEnumerator<Stringlet>
 {
     private readonly Stringlet _source;
     private readonly SplitMode _mode;
@@ -169,6 +183,7 @@ public struct SplitEnumerator : IEnumerator<Stringlet>
     private uint _mask;      // direct path: separators found but not yet returned, one bit per char from _maskBase
 #endif
 
+#if !(STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER)
     // Inlined, so foreach builds the enumerator in place instead of in a temporary it then copies (.NET 8).
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal SplitEnumerator(Stringlet source, SplitMode mode, char c, char[]? chars, Stringlet separator, Stringlet[]? separators, string?[]? stringSeparators, int count, StringSplitOptions options)
@@ -194,6 +209,7 @@ public struct SplitEnumerator : IEnumerator<Stringlet>
         _mask = 0;
 #endif
     }
+#endif
 
     /// <summary>Gets the current piece.</summary>
     public readonly Stringlet Current => _current;
@@ -216,7 +232,11 @@ public struct SplitEnumerator : IEnumerator<Stringlet>
 
             while (true)
             {
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+                int separator = DictionaryHashing.RuntimeHashes ? NextCharSeparator() : NextCharSeparatorFramework();
+#else
                 int separator = NextCharSeparator();
+#endif
                 if (separator < 0)
                 {
                     return EmitLast();
@@ -239,7 +259,11 @@ public struct SplitEnumerator : IEnumerator<Stringlet>
                 {
                     return SoleValue(_count);
                 }
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+                int first = FindOnFramework(0, out int firstLength);
+#else
                 int first = FindSeparator(0, out int firstLength);
+#endif
                 if (first < 0)
                 {
                     return SoleValue(1);
@@ -286,7 +310,11 @@ public struct SplitEnumerator : IEnumerator<Stringlet>
                 {
                     while (true)
                     {
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+                        int sep = FindOnFramework(_position, out int sepLength);
+#else
                         int sep = FindSeparator(_position, out int sepLength);
+#endif
                         if (sep < 0) break;
                         Stringlet entry = _source.SliceUnchecked(_position, sep - _position);
                         if (_trim) entry = entry.Trim();
@@ -307,7 +335,11 @@ public struct SplitEnumerator : IEnumerator<Stringlet>
             }
             else
             {
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+                index = FindOnFramework(_position, out length);
+#else
                 index = FindSeparator(_position, out length);
+#endif
             }
             if (index < 0)
             {

@@ -86,6 +86,40 @@ public class SplitTests
         }
     }
 
+    /// <summary>
+    /// EnumerateSplit, which .NET Framework runs on the pinned string for the first 64 or 128 characters of each search and
+    /// then with IndexOf: a separator at every distance around those limits, as the first one and as a later one, and
+    /// characters just outside the view that would complete a separator.
+    /// </summary>
+    [Test]
+    public void EnumerateSplitFindsSeparatorsAtEveryDistance()
+    {
+        int[] gaps = Enumerable.Range(0, 12).Concat(Enumerable.Range(60, 10)).Concat(Enumerable.Range(124, 10)).Concat([200]).ToArray();
+        foreach (string separator in new[] { ",", ", ", ",;", "<=>", "\u4E2D" })
+        {
+            foreach (int first in gaps)
+            {
+                foreach (int second in gaps)
+                {
+                    // The near misses share the separator's first character, so the search has to go on past them.
+                    string miss = separator.Length > 1 && second > 1 ? separator[0] + "x" : "";
+                    string sub = new string('a', first) + separator + miss + new string('b', second - miss.Length) + separator + "c" + separator[0];
+                    var view = new Stringlet(separator[0] + sub + separator, 1, sub.Length);
+                    string label = $"gaps {first} and {second}, separator \"{separator}\"";
+                    char[] any = [separator[0], ';'], anyOfThree = [';', 'c', separator[0]];
+                    foreach (StringSplitOptions o in new[] { StringSplitOptions.None, StringSplitOptions.RemoveEmptyEntries })
+                    {
+                        Diff.Same(() => sub.Split([separator[0]], o), () => Strings(view.EnumerateSplit(separator[0], o)), () => $"{label}: char, {o}");
+                        Diff.Same(() => sub.Split([separator[0]], 2, o), () => Strings(view.EnumerateSplit(separator[0], 2, o)), () => $"{label}: char, at most 2, {o}");
+                        Diff.Same(() => sub.Split(any, o), () => Strings(view.EnumerateSplit(any, o)), () => $"{label}: two characters, {o}");
+                        Diff.Same(() => sub.Split(anyOfThree, o), () => Strings(view.EnumerateSplit(anyOfThree, o)), () => $"{label}: three characters, {o}");
+                        Diff.Same(() => sub.Split(new[] { separator }, o), () => Strings(view.EnumerateSplit(separator, o)), () => $"{label}: string, {o}");
+                    }
+                }
+            }
+        }
+    }
+
     [Test]
     public async Task CharSeparators()
     {
