@@ -31,16 +31,16 @@ Work on one improvement at a time, and measure only the benchmarks that bear on 
 
 ## After a change to src/Stringlet
 
-1. Run `affected`. It compares the working tree with the oldest commit in the stored results and lists the public
-   members whose code changed, directly or through internal helpers, with the benchmarks and an estimated run time.
-   If it lists no member, say so and stop.
+1. Run `affected`. For each target, it compares the code that target compiles with the oldest commit in its stored
+   results, and lists the public members whose code changed, directly or through internal helpers, with the benchmarks
+   and an estimated run time. Moving code or editing comments lists nothing. If it lists no member, say so and stop.
 2. The change must be committed before a run: `run` refuses uncommitted `src/Stringlet` code, so results are never
    stamped with a commit that does not hold the code they measured. Do not commit on your own; if the user has not said
    to commit, report what needs re-running and stop there.
 3. Show the user the list and the estimate. If the estimate is over about 15 minutes, ask before starting, and say the
    machine should be left otherwise idle while it runs (timings from a busy machine are wrong).
-4. Run `run --affected` in the background. It measures each target in turn, merges the results, regenerates the page
-   and runs `check`.
+4. Run `run --affected` in the background. It measures each target in turn, only what changed there, merges the
+   results, regenerates the page and runs `check`.
 5. Report:
    - every member `check` flags: slower than its counterpart by more than 10% and 2 ns beyond the error, or allocating
      more;
@@ -81,7 +81,7 @@ new results leaves its cells as "—" (not yet measured), which is fine for CI.
 
 ## Commands
 
-- `affected [--base <ref>]`: list the members and benchmarks a change reaches.
+- `affected [--base <ref>]`: list the members and benchmarks a change reaches, per target.
 - `run (--affected | --all | --filter <glob>...) [--targets net48,net8.0,net10.0] [--allow-dirty] [--dry | --quick] [--accept-machine]`:
   - `--all` takes about 8 h 20 min (about 15 s per case; see the table in `docs/benchmarks.md`).
   - `--dry` uses BenchmarkDotNet's Dry job to check that the benchmarks run, and stores nothing.

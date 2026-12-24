@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
-using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 
 namespace Stringlets.BenchmarkTools;
 
@@ -16,66 +14,55 @@ internal sealed record Selection(IReadOnlyList<string> Members, IReadOnlyList<Be
     public int CaseCount(int targets) => Pairs.Sum(p => Math.Max(1, p.Lengths.Count) * 2) * targets;
 }
 
-/// <summary>From a diff to the benchmarks it affects (design D8, spec: "Re-run only what a change affects").</summary>
-internal static partial class Affected
+/// <summary>The library's call graphs, one per target, for the working tree and for past commits; each is built once.</summary>
+internal sealed class LibraryGraphs(RepoPaths paths)
 {
-    [GeneratedRegex(@"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@", RegexOptions.CultureInvariant)]
-    private static partial Regex HunkHeader();
+    private const string Folder = "src/Stringlet";
+    private readonly Git _git = new(paths.Root);
+    private readonly Dictionary<string, SourceText[]> _sources = new(StringComparer.Ordinal);
+    private readonly Dictionary<(string Commit, string Target), CallGraph> _graphs = [];
 
-    /// <summary>Changed lines per file (paths relative to the library folder, '/'), from <c>git diff --unified=0</c>.</summary>
-    public static Dictionary<string, SortedSet<int>> ParseDiff(string diff, string libraryPrefix)
+    public CallGraph Current(string target) => Get("", target);
+
+    public CallGraph At(string commit, string target) => Get(commit, target);
+
+    /// <summary>True when a project file changed: the graph cannot say what that reaches, so everything is affected.</summary>
+    public bool ProjectChangedSince(string commit) =>
+        _git.ChangedFiles(commit, Folder).Any(f => f.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase)
+            || f.EndsWith(".props", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".targets", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Builds the graphs that comparing the working tree with these commits needs, a few at a time.</summary>
+    public void Load(IEnumerable<(string Commit, string Target)> comparisons)
     {
-        var files = new Dictionary<string, SortedSet<int>>(StringComparer.OrdinalIgnoreCase);
-        SortedSet<int>? current = null;
-        foreach (string raw in diff.Split('\n'))
-        {
-            string line = raw.TrimEnd('\r');
-            if (line.StartsWith("+++ ", StringComparison.Ordinal))
-            {
-                string path = line.Substring(4).Trim();
-                if (path == "/dev/null") { current = null; continue; }
-                if (path.StartsWith("b/", StringComparison.Ordinal)) path = path.Substring(2);
-                path = path.StartsWith(libraryPrefix, StringComparison.OrdinalIgnoreCase) ? path.Substring(libraryPrefix.Length) : path;
-                if (!files.TryGetValue(path, out current)) files[path] = current = [];
-                continue;
-            }
-            if (line.StartsWith("--- ", StringComparison.Ordinal) && line.EndsWith("/dev/null", StringComparison.Ordinal)) continue;
-            Match m = HunkHeader().Match(line);
-            if (!m.Success || current is null) continue;
-            int start = int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture);
-            int count = m.Groups[2].Success ? int.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture) : 1;
-            if (count == 0)
-            {
-                // A pure deletion after line `start`: the lines on either side of the gap.
-                current.Add(Math.Max(1, start));
-                current.Add(start + 1);
-            }
-            else
-            {
-                for (int i = start; i < start + count; i++) current.Add(i);
-            }
-        }
-        // A file deleted entirely ("+++ /dev/null") changes its callers, which show in their own files.
-        return files;
+        var missing = comparisons.SelectMany(c => new[] { c, ("", c.Target) }).Distinct().Where(k => !_graphs.ContainsKey(k)).ToArray();
+        foreach (var (commit, _) in missing) Sources(commit);
+        var built = new CallGraph[missing.Length];
+        Parallel.For(0, missing.Length, new ParallelOptions { MaxDegreeOfParallelism = 4 }, i => built[i] = CallGraph.Build(_sources[missing[i].Item1], missing[i].Item2));
+        for (int i = 0; i < missing.Length; i++) _graphs[missing[i]] = built[i];
     }
 
-    /// <summary>The public members of <paramref name="type"/> (simple name, such as "Stringlet") that reach a changed line.</summary>
-    public static SortedSet<string> Members(CallGraph graph, IReadOnlyDictionary<string, SortedSet<int>> changes, string type, IEnumerable<string>? otherChangedFiles = null)
+    private CallGraph Get(string commit, string target)
     {
-        var changed = new HashSet<string>(StringComparer.Ordinal);
-        bool everything = false;
-        foreach (var (file, lines) in changes)
-        {
-            if (file.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)) changed.UnionWith(graph.MembersAt(file, lines));
-            else if (file.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase) || file.EndsWith(".props", StringComparison.OrdinalIgnoreCase) || file.EndsWith(".targets", StringComparison.OrdinalIgnoreCase)) everything = true;
-        }
-        foreach (string file in otherChangedFiles ?? [])
-        {
-            if (file.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)) changed.UnionWith(graph.Members.Values.Where(m => string.Equals(m.File, file, StringComparison.OrdinalIgnoreCase)).Select(m => m.Id));
-            else if (file.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase)) everything = true;
-        }
-        if (everything) changed.UnionWith(graph.AllMembers);
+        if (!_graphs.ContainsKey((commit, target))) Load([(commit, target)]);
+        return _graphs[(commit, target)];
+    }
 
+    private SourceText[] Sources(string commit) =>
+        _sources.TryGetValue(commit, out SourceText[]? sources) ? sources
+        : _sources[commit] = commit.Length == 0 ? SourceText.FromFolder(paths.LibrarySource) : _git.SourcesAt(commit, Folder);
+}
+
+/// <summary>From a change to the benchmarks it affects (design D8, spec: "Re-run only what a change affects").</summary>
+internal static class Affected
+{
+    /// <summary>
+    /// The public members of <paramref name="type"/> (simple name, such as "Stringlet") whose code, or code they reach,
+    /// differs between two graphs of the same target.
+    /// </summary>
+    public static SortedSet<string> Members(CallGraph before, CallGraph now, string type) => Members(now, now.ChangedSince(before), type);
+
+    private static SortedSet<string> Members(CallGraph graph, IEnumerable<string> changed, string type)
+    {
         string typeId = "T:Stringlets." + type;
         var members = new SortedSet<string>(StringComparer.Ordinal);
         foreach (string id in graph.Reaching(changed))
@@ -85,42 +72,39 @@ internal static partial class Affected
         return members;
     }
 
-    public static Selection Select(BenchmarkCatalog catalog, string type, IEnumerable<string> members)
+    /// <summary>The pairs of the given members that <paramref name="target"/> measures.</summary>
+    public static Selection Select(BenchmarkCatalog catalog, string type, IEnumerable<string> members, string target)
     {
         var set = new HashSet<string>(members, StringComparer.Ordinal);
-        BenchmarkPair[] pairs = catalog.Pairs.Where(p => p.Type == type && set.Contains(p.Member)).ToArray();
+        BenchmarkPair[] pairs = catalog.Pairs.Where(p => p.Type == type && p.Targets.Contains(target) && set.Contains(p.Member)).ToArray();
         return new Selection(set.Order(StringComparer.Ordinal).ToArray(), pairs);
     }
 
     /// <summary>
-    /// The members a change since <paramref name="baseRef"/> (to the working tree, untracked files included) reaches,
-    /// for every covered type.
+    /// The members a change since <paramref name="commit"/> (to the working tree, untracked files included) reaches on
+    /// <paramref name="target"/>, for every covered type.
     /// </summary>
-    public static Selection ForRepository(RepoPaths paths, BenchmarkCatalog catalog, CallGraph graph, string baseRef)
+    public static Selection Since(LibraryGraphs graphs, BenchmarkCatalog catalog, string commit, string target)
     {
-        var git = new Git(paths.Root);
-        const string Prefix = "src/Stringlet/";
-        Dictionary<string, SortedSet<int>> changes = ParseDiff(git.Diff(baseRef, Prefix), Prefix);
-        string[] untracked = git.Untracked(Prefix).Select(f => f.StartsWith(Prefix, StringComparison.OrdinalIgnoreCase) ? f.Substring(Prefix.Length) : f).ToArray();
+        CallGraph now = graphs.Current(target);
+        IEnumerable<string> changed = graphs.ProjectChangedSince(commit) ? now.AllMembers : now.ChangedSince(graphs.At(commit, target));
         var members = new List<string>();
         var pairs = new List<BenchmarkPair>();
         foreach (string type in catalog.Pairs.Select(p => p.Type).Distinct(StringComparer.Ordinal))
         {
-            SortedSet<string> found = Members(graph, changes, type, untracked);
-            Selection s = Select(catalog, type, found);
+            SortedSet<string> found = Members(now, changed, type);
             members.AddRange(found.Select(m => type + "." + m));
-            pairs.AddRange(s.Pairs);
+            pairs.AddRange(Select(catalog, type, found, target).Pairs);
         }
         return new Selection(members, pairs);
     }
 
-    /// <summary>The oldest commit among stored results, the default base for <c>affected</c>; null when nothing is stored.</summary>
-    public static string? OldestStoredCommit(RepoPaths paths, IReadOnlyDictionary<string, ResultFile> results)
+    /// <summary>The oldest commit among a target's stored results, the default base for <c>affected</c>; null when nothing is stored.</summary>
+    public static string? OldestStoredCommit(RepoPaths paths, ResultFile results)
     {
         var git = new Git(paths.Root);
-        string[] commits = results.Values.SelectMany(f => f.Cases.Values).Select(c => c.Commit).Distinct(StringComparer.Ordinal).ToArray();
         string? oldest = null;
-        foreach (string c in commits)
+        foreach (string c in results.Cases.Values.Select(c => c.Commit).Distinct(StringComparer.Ordinal))
         {
             if (oldest is null || git.IsAncestor(c, oldest)) oldest = c;
         }
@@ -128,27 +112,32 @@ internal static partial class Affected
     }
 
     /// <summary>
-    /// Members whose stored results were measured before a change to code they reach (spec: "Timings never gate CI",
-    /// staleness warning). Results marked dirty are always stale.
+    /// Members whose stored results were measured before a change to code they reach, each with the targets that
+    /// applies to (spec: "Timings never gate CI", staleness warning). Results marked dirty are always stale.
     /// </summary>
-    public static SortedSet<string> Stale(RepoPaths paths, BenchmarkCatalog catalog, CallGraph graph, IReadOnlyDictionary<string, ResultFile> results)
+    public static SortedDictionary<string, SortedSet<string>> Stale(LibraryGraphs graphs, BenchmarkCatalog catalog, IReadOnlyDictionary<string, ResultFile> results)
     {
-        var stale = new SortedSet<string>(StringComparer.Ordinal);
-        var byCommit = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+        var stale = new SortedDictionary<string, SortedSet<string>>(StringComparer.Ordinal);
+        void Add(string member, string target)
+        {
+            if (!stale.TryGetValue(member, out SortedSet<string>? targets)) stale[member] = targets = new SortedSet<string>(StringComparer.Ordinal);
+            targets.Add(target);
+        }
+        var measured = new Dictionary<(string Commit, string Target), HashSet<string>>();
         foreach (PairCase c in FlagRule.Cases(catalog, results))
         {
             foreach (CaseResult r in new[] { c.Baseline, c.Stringlet })
             {
                 string member = FlagRule.MemberKey(c.Pair);
-                if (r.Dirty) { stale.Add(member); continue; }
-                if (!byCommit.TryGetValue(r.Commit, out HashSet<string>? set)) byCommit[r.Commit] = set = new HashSet<string>(StringComparer.Ordinal);
+                if (r.Dirty) { Add(member, c.Target); continue; }
+                if (!measured.TryGetValue((r.Commit, c.Target), out HashSet<string>? set)) measured[(r.Commit, c.Target)] = set = new HashSet<string>(StringComparer.Ordinal);
                 set.Add(member);
             }
         }
-        foreach (var (commit, members) in byCommit)
+        graphs.Load(measured.Keys);
+        foreach (var ((commit, target), members) in measured)
         {
-            Selection affected = ForRepository(paths, catalog, graph, commit);
-            stale.UnionWith(members.Intersect(affected.Members, StringComparer.Ordinal));
+            foreach (string member in members.Intersect(Since(graphs, catalog, commit, target).Members, StringComparer.Ordinal)) Add(member, target);
         }
         return stale;
     }

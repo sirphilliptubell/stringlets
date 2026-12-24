@@ -9,6 +9,13 @@ internal static class Targets
 {
     public static readonly string[] All = ["net48", "net8.0", "net10.0"];
 
+    /// <summary>
+    /// The symbols the measured library build is compiled with for a target: net48 runs the netstandard2.0 build, and the
+    /// package always allows unsafe code (ADR 0004).
+    /// </summary>
+    public static IReadOnlyList<string> LibrarySymbols(string target) =>
+        [.. Symbols(target == "net48" ? "netstandard2.0" : target), "STRINGLET_UNSAFE"];
+
     /// <summary>The symbols the SDK defines for a target, as far as the benchmarks and library use them.</summary>
     public static IReadOnlyList<string> Symbols(string target) => target switch
     {

@@ -10,11 +10,13 @@ internal static class Program
     private const string Usage = """
         Stringlet benchmark reference tools (docs/benchmarks-reference.md).
 
-          affected [--base <ref>]          list the members and benchmarks a change since <ref> reaches
-                                           (default: the oldest commit among stored results)
+          affected [--base <ref>]          list, per target, the members whose code (or code they reach)
+                                           changed since <ref>, and their benchmarks; moved code and comments
+                                           don't count (default: the oldest commit among the target's results)
           run (--affected [--base <ref>] | --all | --filter <glob>...)
               [--targets net48,net8.0,net10.0] [--allow-dirty] [--dry | --quick] [--accept-machine]
                                            run them per target, one at a time, then merge, render and check;
+                                           --affected: only what changed on each target;
                                            --quick: short job, prints Stringlet/string ratios next to the stored
                                            ones and stores nothing, so it runs on uncommitted code too
           merge <results-folder> --target <tfm> [--accept-machine]
@@ -85,52 +87,59 @@ internal static class Commands
 
     public static int Affected(RepoPaths paths, string? baseRef, TextWriter output)
     {
-        BenchmarkCatalog catalog = BenchmarkCatalog.Load(paths);
-        Selection selection = Select(paths, catalog, baseRef, output);
-        output.WriteLine(selection.Members.Count == 0 ? "No public member reaches a changed line." : "Members: " + string.Join(", ", selection.Members));
-        if (selection.Pairs.Count > 0)
+        IReadOnlyList<KeyValuePair<string, Selection>> selections = Select(paths, BenchmarkCatalog.Load(paths), baseRef, Targets.All, output);
+        foreach ((string target, Selection selection) in selections)
         {
-            output.WriteLine("Benchmarks: " + Runner.Estimate(selection, Targets.All, RunTimes.Load(paths)));
+            output.WriteLine();
+            output.WriteLine($"{target}: " + (selection.Members.Count == 0 ? "no public member's code changed." : string.Join(", ", selection.Members)));
             foreach (BenchmarkPair p in selection.Pairs) output.WriteLine($"  {p.Class}.{p.BaselineMethod} / {p.StringletMethod}");
-            output.WriteLine("Filter: --filter " + string.Join(' ', selection.Filters.Select(f => $"\"{f}\"")));
+            if (selection.Pairs.Count > 0) output.WriteLine($"  Filter: --targets {target} --filter " + string.Join(' ', selection.Filters.Select(f => $"\"{f}\"")));
+        }
+        if (selections.Any(s => s.Value.Pairs.Count > 0))
+        {
+            output.WriteLine();
+            output.WriteLine("Benchmarks: " + Runner.Estimate(selections, RunTimes.Load(paths)));
         }
         return 0;
     }
 
-    private static Selection Select(RepoPaths paths, BenchmarkCatalog catalog, string? baseRef, TextWriter output)
+    /// <summary>What changed on each target since <paramref name="baseRef"/>, or since the oldest result stored for that target.</summary>
+    private static KeyValuePair<string, Selection>[] Select(RepoPaths paths, BenchmarkCatalog catalog, string? baseRef, IReadOnlyList<string> targets, TextWriter output)
     {
-        baseRef ??= BenchmarkTools.Affected.OldestStoredCommit(paths, LoadResults(paths));
-        if (baseRef is null)
+        var graphs = new LibraryGraphs(paths);
+        string? commit = baseRef is null ? null : new Git(paths.Root).Run("rev-parse", "--verify", baseRef + "^{commit}").Trim();
+        var since = targets.Select(t => (Target: t, Commit: commit ?? BenchmarkTools.Affected.OldestStoredCommit(paths, ResultFile.Load(paths, t)))).ToArray();
+        graphs.Load(since.Where(s => s.Commit is not null).Select(s => (s.Commit!, s.Target)));
+        return since.Select(s =>
         {
-            output.WriteLine("No results are stored yet, so every reference benchmark is affected.");
-            return Runner.FromGlobs(catalog, ["*"]);
+            if (s.Commit is null)
+            {
+                output.WriteLine($"{s.Target}: no results are stored yet, so every reference benchmark is affected.");
+                return KeyValuePair.Create(s.Target, Runner.FromGlobs(catalog, ["*"]));
+            }
+            output.WriteLine($"{s.Target}: comparing with {s.Commit}");
+            return KeyValuePair.Create(s.Target, BenchmarkTools.Affected.Since(graphs, catalog, s.Commit, s.Target));
+        }).ToArray();
+    }
+
+    /// <summary>What <c>run</c> measures: the affected benchmarks of each target, or the same benchmarks on all of them.</summary>
+    internal static KeyValuePair<string, TargetPlan>[] Plan(RepoPaths paths, string[] args, TextWriter output)
+    {
+        BenchmarkCatalog catalog = BenchmarkCatalog.Load(paths);
+        IReadOnlyList<string> targets = Targets.Parse(Program.Option(args, "--targets"));
+        if (args.Contains("--affected"))
+        {
+            return Select(paths, catalog, Program.Option(args, "--base"), targets, output)
+                .Select(s => KeyValuePair.Create(s.Key, new TargetPlan(s.Value, s.Value.Filters))).ToArray();
         }
-        output.WriteLine($"Changes since {baseRef}:");
-        return BenchmarkTools.Affected.ForRepository(paths, catalog, CallGraph.Build(paths.LibrarySource), baseRef);
+        List<string> globs = args.Contains("--all") ? ["*"] : Program.Values(args, "--filter");
+        if (globs.Count == 0) throw new ArgumentException("run needs --all, --affected or --filter <glob>...");
+        return targets.Select(t => KeyValuePair.Create(t, new TargetPlan(Runner.FromGlobs(catalog, globs), globs))).ToArray();
     }
 
     public static int Run(RepoPaths paths, string[] args, TextWriter output)
     {
-        BenchmarkCatalog catalog = BenchmarkCatalog.Load(paths);
-        Selection selection;
-        IReadOnlyList<string> filters;
-        if (args.Contains("--all"))
-        {
-            selection = Runner.FromGlobs(catalog, ["*"]);
-            filters = ["*"];
-        }
-        else if (args.Contains("--affected"))
-        {
-            selection = Select(paths, catalog, Program.Option(args, "--base"), output);
-            filters = selection.Filters;
-        }
-        else if (Program.Values(args, "--filter") is { Count: > 0 } globs)
-        {
-            selection = Runner.FromGlobs(catalog, globs);
-            filters = globs;
-        }
-        else throw new ArgumentException("run needs --all, --affected or --filter <glob>...");
-        var options = new RunOptions(selection, filters, Targets.Parse(Program.Option(args, "--targets")),
+        var options = new RunOptions(Plan(paths, args, output),
             args.Contains("--allow-dirty"), args.Contains("--dry"), args.Contains("--accept-machine"), args.Contains("--quick"));
         if (options.Dry && options.Quick) throw new ArgumentException("run takes --dry or --quick, not both.");
         return Runner.Run(paths, options, output);
@@ -197,7 +206,8 @@ internal static class Commands
     {
         BenchmarkCatalog catalog = BenchmarkCatalog.Load(paths);
         IReadOnlyDictionary<string, ResultFile> results = LoadResults(paths);
-        IReadOnlyCollection<string>? staleMembers = stale ? BenchmarkTools.Affected.Stale(paths, catalog, CallGraph.Build(paths.LibrarySource), results) : null;
+        IReadOnlyCollection<string>? staleMembers = stale
+            ? BenchmarkTools.Affected.Stale(new LibraryGraphs(paths), catalog, results).Select(kv => $"{kv.Key} ({string.Join(", ", kv.Value)})").ToArray() : null;
         CheckReport report = Checker.Check(catalog, CoverageList.Load(paths), results, staleMembers);
         foreach (string w in report.Warnings) output.WriteLine("warning: " + w);
         foreach (string f in report.Failures) output.WriteLine("error: " + f);

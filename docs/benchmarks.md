@@ -32,8 +32,8 @@ The [benchmarks reference](benchmarks-reference.md) is generated from `benchmark
 uncommitted `src/Stringlet` code unless given `--allow-dirty`):
 
 ```
-dotnet run --project benchmarks/Stringlet.BenchmarkTools -- affected          # what changed since the stored results
-dotnet run --project benchmarks/Stringlet.BenchmarkTools -- run --affected    # re-run just that, on every target
+dotnet run --project benchmarks/Stringlet.BenchmarkTools -- affected          # what changed on each target since the stored results
+dotnet run --project benchmarks/Stringlet.BenchmarkTools -- run --affected    # re-run just that, on the targets it changed
 dotnet run --project benchmarks/Stringlet.BenchmarkTools -- run --all         # everything: about 8 h 20 min
 ```
 

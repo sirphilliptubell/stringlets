@@ -7,8 +7,11 @@ using System.Text.RegularExpressions;
 
 namespace Stringlets.BenchmarkTools;
 
-/// <summary>Options for <c>run</c> (design D7).</summary>
-internal sealed record RunOptions(Selection Selection, IReadOnlyList<string> Filters, IReadOnlyList<string> Targets, bool AllowDirty, bool Dry, bool AcceptMachine, bool Quick = false);
+/// <summary>What <c>run</c> measures on one target: the pairs, and the BenchmarkDotNet globs that select them.</summary>
+internal sealed record TargetPlan(Selection Selection, IReadOnlyList<string> Filters);
+
+/// <summary>Options for <c>run</c> (design D7), with a plan per target, in the order they run.</summary>
+internal sealed record RunOptions(IReadOnlyList<KeyValuePair<string, TargetPlan>> Plans, bool AllowDirty, bool Dry, bool AcceptMachine, bool Quick = false);
 
 /// <summary>Runs the reference benchmarks one target after another, then merges, renders and checks (design D5, D7).</summary>
 internal static class Runner
@@ -35,11 +38,17 @@ internal static class Runner
     }
 
     /// <summary>The line printed before a run: pairs, cases and the time the recorded run times predict.</summary>
-    public static string Estimate(Selection selection, IReadOnlyList<string> targets, RunTimes times)
+    public static string Estimate(Selection selection, IReadOnlyList<string> targets, RunTimes times) =>
+        Estimate(targets.Select(t => KeyValuePair.Create(t, selection)).ToArray(), times);
+
+    /// <summary>The same for a selection of its own per target; a target with nothing selected costs nothing.</summary>
+    public static string Estimate(IEnumerable<KeyValuePair<string, Selection>> selections, RunTimes times)
     {
-        int cases = targets.Sum(t => selection.Pairs.Where(p => p.Targets.Contains(t)).Sum(p => Math.Max(1, p.Lengths.Count) * 2));
-        TimeSpan time = TimeSpan.FromSeconds(times.Estimate(selection, targets));
-        return $"{selection.Pairs.Count} pairs, {cases} cases over {targets.Count} target(s): about {(time.TotalHours >= 1 ? $"{(int)time.TotalHours} h {time.Minutes} min" : $"{Math.Max(1, (int)Math.Ceiling(time.TotalMinutes))} min")}.";
+        KeyValuePair<string, Selection>[] measured = selections.Where(s => s.Value.Pairs.Any(p => p.Targets.Contains(s.Key))).ToArray();
+        int pairs = measured.SelectMany(s => s.Value.Pairs).Select(p => (p.Class, p.StringletMethod)).Distinct().Count();
+        int cases = measured.Sum(s => s.Value.Pairs.Where(p => p.Targets.Contains(s.Key)).Sum(p => Math.Max(1, p.Lengths.Count) * 2));
+        TimeSpan time = TimeSpan.FromSeconds(measured.Sum(s => times.Estimate(s.Value, [s.Key])));
+        return $"{pairs} pairs, {cases} cases over {measured.Length} target(s): about {(time.TotalHours >= 1 ? $"{(int)time.TotalHours} h {time.Minutes} min" : $"{Math.Max(1, (int)Math.Ceiling(time.TotalMinutes))} min")}.";
     }
 
     /// <summary>
@@ -80,26 +89,31 @@ internal static class Runner
             output.WriteLine(error);
             return 1;
         }
-        if (options.Selection.Pairs.Count == 0)
+        if (options.Plans.All(p => p.Value.Selection.Pairs.Count == 0))
         {
             output.WriteLine("Nothing to run: no reference benchmark matches.");
             return 0;
         }
         string commit = git.Head();
         RunTimes times = RunTimes.Load(paths);
-        output.WriteLine($"Running {Estimate(options.Selection, options.Targets, times)}");
+        output.WriteLine($"Running {Estimate(options.Plans.Select(p => KeyValuePair.Create(p.Key, p.Value.Selection)), times)}");
         output.WriteLine($"Commit {commit}{(dirty.Count > 0 ? " (with uncommitted changes)" : "")}{(options.Dry ? "; Dry job, results not stored" : options.Quick ? "; Quick job, results printed, not stored" : "")}.");
 
         int failures = 0;
-        foreach (string target in options.Targets)
+        foreach ((string target, TargetPlan plan) in options.Plans)
         {
+            if (plan.Selection.Pairs.Count == 0)
+            {
+                output.WriteLine($"== {target}: nothing to measure ==");
+                continue;
+            }
             string artifacts = Path.Combine(paths.ArtifactsFolder, target);
             if (Directory.Exists(artifacts)) Directory.Delete(artifacts, recursive: true);
             output.WriteLine($"== {target}: {DateTime.Now:HH:mm} ==");
             var start = new ProcessStartInfo("dotnet") { WorkingDirectory = paths.Root, UseShellExecute = false };
             foreach (string a in (string[])["run", "-c", "Release", "-f", target, "--project", paths.BenchmarkProject, "--",
                 "--anyCategories", "Reference", "--artifacts", artifacts, "--filter"]) start.ArgumentList.Add(a);
-            foreach (string f in options.Filters) start.ArgumentList.Add(f);
+            foreach (string f in plan.Filters) start.ArgumentList.Add(f);
             if (options.Dry) start.Environment[DryVariable] = "1";
             else if (options.Quick) start.Environment[QuickVariable] = "1";
             using (Process p = Process.Start(start) ?? throw new InvalidOperationException("dotnet did not start"))
@@ -113,7 +127,7 @@ internal static class Runner
                 try
                 {
                     MeasuredRun quick = ResultMerger.Read(Path.Combine(artifacts, "results"), ResultMerger.QuickJobId);
-                    foreach (string line in QuickTable(options.Selection, target, quick, ResultFile.Load(paths, target))) output.WriteLine(line);
+                    foreach (string line in QuickTable(plan.Selection, target, quick, ResultFile.Load(paths, target))) output.WriteLine(line);
                     foreach (string s in quick.Skipped) output.WriteLine($"{target}: skipped {s}");
                     failures += quick.Skipped.Count;
                 }
