@@ -163,3 +163,15 @@ netstandard2.0 System.Memory. Members that need the speed copy from pinned strin
 5.9), but 32 34.5-35.6 against 25.2-26.2 and 256 67.0-67.8 against 52.4-60.9. On .NET 8, writing into an
 `AllocateForFill` result has now lost to `string.Create` in three members (here, the casing `CaseConverted`, and the
 split Replace above); on .NET 10 it wins.
+
+A probe of the allocation alone on .NET 8 (copy 8/32/256 characters into the new string): `string.Create` with state 9.6 / 10.8 / 39.9 ns, the `AllocateForFill` pattern 11.5 / 13.0 / 39.2. That is about 2 ns, not the 9 ns lost at 32, so the rest is elsewhere (code layout or inlining around the call).
+
+## Remove and Insert on .NET Framework (about 7x and 5.5x string)
+
+**Kept (`STRINGLET_UNSAFE`):** as Concat: the fields are copied to locals and checked against their own strings
+(including the index and count against the local length), and each `Buffer.MemoryCopy` is bounded by the room left in
+`new string('\0', n)`. Two rounds on net48 against the committed code:
+- Remove: 8 23.7-24.9 ns against 90.8-91.4; 32 24.4-26.3 against 93.0-94.6; 256 34.5-35.7 against 107.7-130.5
+  (string 8-12 / 12 / 24-25).
+- Insert: 8 44.0-46.0 against 125.5-126.5; 32 46.4-49.4 against 128.3-128.8; 256 69.3-70.1 against 154.5-163.6
+  (string 18-19 / 18-21 / 45-47).
