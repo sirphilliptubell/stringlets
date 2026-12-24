@@ -183,3 +183,9 @@ against 805-824. Test: `EqualityTests.IgnoreCaseEqualityOfMixedTextMatchesString
 **Tried, not kept:** skipping the ASCII check on .NET Framework and calling the range `string.Compare` directly:
 non-ASCII 8 68.4-68.9 against 109.6-109.8, but ASCII much slower (8 66.9-67.4 against 43.6-43.9; 256 594-605 against
 214-215). The range comparison has no ASCII fast path; `string.Equals` uses the string's cached ASCII flag.
+
+**Kept (netstandard2.0 build only):** `EqualsCore` and the .NET Framework ASCII check take the views `in` (by
+reference) instead of copying them. Two rounds on net48 against the committed code: ASCII 8 29.9 ns against
+40.9-41.3, 32 42.5 against 53.5-53.6, 256 162.5-163.4 against 172.3-174.4; non-ASCII 8 80.6-80.8 against 91.2-91.4.
+**Not kept on .NET 8 and .NET 10:** .NET 10 was slightly slower (ASCII at 8 8.0-9.1 against 7.9; non-ASCII at 8
+37.1-41.5 against 35.3-35.9), .NET 8 within about 1 ns either way.

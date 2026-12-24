@@ -85,7 +85,13 @@ public readonly partial struct Stringlet
     /// <summary>Determines whether two views have the same characters under <paramref name="comparisonType"/>.</summary>
     public static bool Equals(Stringlet a, Stringlet b, StringComparison comparisonType) => a.Equals(b, comparisonType);
 
+#if NET6_0_OR_GREATER
     private static bool EqualsCore(Stringlet a, Stringlet b, StringComparison comparisonType)
+#else
+    // By reference on .NET Framework: copying the two 16-byte views costs about 11 ns there (on .NET 10 by reference
+    // was slightly slower).
+    private static bool EqualsCore(in Stringlet a, in Stringlet b, StringComparison comparisonType)
+#endif
     {
         switch (comparisonType)
         {
@@ -123,7 +129,7 @@ public readonly partial struct Stringlet
     /// differ ignoring case decide the comparison, whatever follows. The fields are copied to locals and checked
     /// against their own strings first, so a torn view throws instead of reading past it.
     /// </summary>
-    private static unsafe bool TryEqualsAsciiIgnoreCaseFramework(Stringlet a, Stringlet b, out bool equal)
+    private static unsafe bool TryEqualsAsciiIgnoreCaseFramework(in Stringlet a, in Stringlet b, out bool equal)
     {
         string? textA = a._value, textB = b._value;
         int startA = a._start, startB = b._start, length = a._length;
