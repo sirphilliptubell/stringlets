@@ -17,11 +17,16 @@ For the member (say `Replace(string, string)` on .NET 10), collect:
   Include the times in ns, the allocations, and the benchmark method bodies from
   `benchmarks/Stringlet.Benchmarks/Reference/*.cs` (both the `_string` and the `_Stringlet` side), so the agent knows
   exactly what is measured.
-- **The code.** The member and everything it calls inside `src/Stringlet` (`graft callers <member> --direction out
-  --depth 2` lists them), each with its `#if` branches intact, and the internal helpers it uses (`StringFactory`,
-  buffers and so on). Give file paths and line numbers too.
-- **The past attempts.** Every section in `attempted-improvements/` (one file per topic, listed in its README) that names
-  the member or a helper it shares, verbatim: what was tried, the numbers, and why it was kept or dropped.
+- **The code.** If the member's family has a folder in `src/Stringlet/View/` (CLAUDE.md, "Source layout"), its main file
+  and the suffixed files the slow runtimes compile, and no others: for .NET 10, `Net10` and `Net8Plus`; for .NET 8,
+  `Net8` and `Net8Plus`; for .NET Framework, `Framework`. Otherwise the member from `src/Stringlet/Stringlet.<Area>.cs`.
+  Then everything it calls elsewhere in `src/Stringlet` (`graft callers <member> --direction out --depth 2` lists it),
+  with `#if` branches intact, and the internal helpers it uses (`StringFactory`, buffers and so on). Give file paths
+  and line numbers too.
+- **The past attempts.** The family's `ATTEMPTS.md`, plus its `ATTEMPTS.Framework.md` when .NET Framework is one of the
+  slow runtimes. `attempted-improvements/README.md` says where each family's log is. Also every section in
+  `attempted-improvements/` that names the member or a helper it shares. All verbatim: what was tried, the numbers, and
+  why it was kept or dropped.
 - **The constraints.** Copy the section below into the brief, as is.
 
 ## 2. Spawn the agent
@@ -81,5 +86,5 @@ counterpart does less work because of what the benchmark measures.
 ## 3. Afterwards
 
 Show the user the ideas, briefly. Then try them one at a time, best first, following the benchmarks skill and the
-loop's rules: quick runs against a baseline, keep what's faster, and log at the end of the topic's file in
-`attempted-improvements/` what was not kept, with its numbers.
+loop's rules: quick runs against a baseline, keep what's faster, and log what was not kept, with its numbers, at the end
+of the family's log for that runtime (or of its topic's file in `attempted-improvements/`, if it has no folder yet).

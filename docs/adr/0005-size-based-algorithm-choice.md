@@ -19,7 +19,7 @@ overall.
 
 - **The threshold is measured, not guessed.** Run the member's quick benchmark over a sweep of lengths around the
   crossover, such as 4, 8, 12, 16, 24 and 32, and set the threshold where the two algorithms meet. Record the sweep
-  in the topic's file in `attempted-improvements/` or the commit message.
+  in the family's attempt log (`attempted-improvements/README.md` lists them) or the commit message.
 - **Any length can be the threshold, not just multiples of 4.** Once the coarse sweep finds the crossover, sweep
   in single steps around it. Use the finer value when it is measurably better; when neighboring values measure the
   same, any of them will do.
