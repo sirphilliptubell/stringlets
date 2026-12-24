@@ -42,7 +42,9 @@ public readonly partial struct Stringlet
         {
 #if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
             case StringComparison.Ordinal:
-                return CompareSpans(strA, strB);
+                return DictionaryHashing.RuntimeHashes
+                    ? CompareSpans(strA, strB)
+                    : CompareOrdinalFramework(strA._value, strA._start, strA._length, strB._value, strB._start, strB._length);
             case StringComparison.OrdinalIgnoreCase:
                 if (DictionaryHashing.RuntimeHashes
                     ? TryCompareSpansIgnoreCase(strA, strB, out int order)
@@ -195,6 +197,11 @@ public readonly partial struct Stringlet
             if (strA._value is null) return strB._value is null ? 0 : -1;
             return 1;
         }
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        return DictionaryHashing.RuntimeHashes
+            ? CompareSpans(strA, strB)
+            : CompareOrdinalFramework(strA._value, strA._start, strA._length, strB._value, strB._start, strB._length);
+#else
 #if !NET6_0_OR_GREATER
         // .NET Framework: string's own comparison over the common length, then the lengths (change perf-parity-round-1).
         if (!DictionaryHashing.RuntimeHashes)
@@ -205,6 +212,7 @@ public readonly partial struct Stringlet
         }
 #endif
         return CompareOrdinalCore(strA.AsSpan(), strB.AsSpan());
+#endif
     }
 
     /// <summary>Compares substrings of two views by the numeric values of their characters.</summary>

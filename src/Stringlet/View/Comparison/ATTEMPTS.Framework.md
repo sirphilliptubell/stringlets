@@ -46,3 +46,26 @@ of `Compare` still uses the span version.
 as in Compare above. Two rounds on net48, ns: ASCII 8 23 against 30 (string 16), 32 35-36 against 43, 256 158-159 against
 164-168 (224-226); non-ASCII 8 72-73 against 81-82, 32 125 against 136-140, 256 level. A probe gained 6-7 ns on most texts
 up to 32 characters, wherever the first difference was. Ordinal level or slightly faster.
+
+## CompareOrdinal (2.1x string at 8 and 32, 1.4x at 256) and Compare with Ordinal
+
+**Kept (`STRINGLET_UNSAFE`):** `CompareOrdinalFramework` compares the pinned strings eight characters at a time up to 256
+characters in common, and from 257 with `SequenceCompareTo` over the pinned pointers, unless the first four already differ.
+`CompareOrdinal` used `string.CompareOrdinal` over the common range; `Compare` with Ordinal used portable spans.
+
+`CompareOrdinal`, two rounds on net48, ns: 8 17.5 against 18.3 (string 7.8); 32 20.9 against 21.6 (9.4); 256 36.9 against 57.9
+(39-40). A probe (`Compare` with Ordinal has no benchmark), equal text / last character differs, after against before:
+
+| Characters | `CompareOrdinal` | `Compare`, Ordinal |
+|---|---|---|
+| 0 | 14 / 12 | 15 / 30 |
+| 8 | 16 / 18, 17 / 18 | 16 / 31, 17 / 32 |
+| 32 | 17 / 21, 19 / 21 | 18 / 32, 20 / 35 |
+| 128 | 25 / 36, 27 / 33 | 26 / 37, 27 / 40 |
+| 320 | 45 / 65, 49 / 65 | 47 / 46, 50 / 48 |
+| 1000 | 86 / 152, 89 / 152 | 87 / 92, 91 / 93 |
+
+**Tried, not kept:** four characters at a time: 23 against 20 at 64 and 56-64 against 34-37 at 256. Vectors at every length: 30-33 at 8.
+
+**Still open:** 2.2x string at 8. A comparison that the first character decides also takes 15, against 3 for string, so what is
+left is passing two views, their checks and pinning.

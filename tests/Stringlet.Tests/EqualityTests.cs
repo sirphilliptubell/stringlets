@@ -158,6 +158,39 @@ public class EqualityTests
                       () => $"CompareOrdinal({Slice.Escape(text)}, {Slice.Escape(other)})");
         }, iter: 5000);
 
+    /// <summary>
+    /// Ordinal comparison, which .NET Framework runs on the pinned strings eight characters at a time up to 256 characters and
+    /// with vectors past that: one difference at every position, and views that differ only in length or outside their range.
+    /// </summary>
+    [Test]
+    public void OrdinalComparisonFindsADifferenceAtEveryPosition()
+    {
+        foreach (int length in Enumerable.Range(0, 34).Concat([255, 256, 257, 258, 300]))
+        {
+            string text = string.Concat(Enumerable.Range(0, length).Select(i => (char)('a' + i % 26)));
+            foreach (int extra in new[] { 0, 1, 9 })
+            {
+                for (int at = -1; at < length; at++)
+                {
+                    foreach (char c in at < 0 ? "a" : "A\uFFFF")
+                    {
+                        string other = (at < 0 ? text : text.Substring(0, at) + c + text.Substring(at + 1)) + new string('z', extra);
+                        var x = new Stringlet("<" + text + ">", 1, text.Length);
+                        var y = new Stringlet("[[" + other + "]", 2, other.Length);
+                        int expected = Math.Sign(string.CompareOrdinal(text, other));
+                        int[] actual =
+                        [
+                            Math.Sign(Stringlet.CompareOrdinal(x, y)), -Math.Sign(Stringlet.CompareOrdinal(y, x)),
+                            Math.Sign(Stringlet.Compare(x, y, StringComparison.Ordinal)), -Math.Sign(Stringlet.Compare(y, x, StringComparison.Ordinal)),
+                        ];
+                        if (actual.Any(sign => sign != expected))
+                            throw new DiffException($"length {length} + {extra}, difference at {at}: expected {expected}, got {string.Join(", ", actual)}");
+                    }
+                }
+            }
+        }
+    }
+
     [Test]
     public async Task CompareMatchesString()
     {

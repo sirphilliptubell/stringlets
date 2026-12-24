@@ -1,4 +1,5 @@
 #if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+using System;
 using System.Runtime.CompilerServices;
 
 namespace Stringlets;
@@ -12,6 +13,41 @@ public readonly partial struct Stringlet
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static bool TryCompareSpansIgnoreCase(in Stringlet a, in Stringlet b, out int result) =>
         AsciiIgnoreCase.TryCompare(a.AsSpan(), b.AsSpan(), out result);
+
+    /// <summary>From this many characters in common, ordinal comparison uses vectors.</summary>
+    private const int PinnedCompare = 257;
+
+    /// <summary>
+    /// The ordinal comparison on .NET Framework, from the pinned strings four characters at a time. Each range is checked
+    /// against the string held in the parameter, so a torn view throws instead of reading past it.
+    /// </summary>
+    private static unsafe int CompareOrdinalFramework(string textA, int startA, int lengthA, string textB, int startB, int lengthB)
+    {
+        if ((uint)startA > (uint)textA.Length || (uint)lengthA > (uint)(textA.Length - startA)
+            || (uint)startB > (uint)textB.Length || (uint)lengthB > (uint)(textB.Length - startB))
+        {
+            ThrowHelper.ThrowArgumentOutOfRange(nameof(startA));
+        }
+        int length = lengthA < lengthB ? lengthA : lengthB, i = 0;
+        if (length == 0) return lengthA - lengthB;
+        fixed (char* charsA = textA)
+        fixed (char* charsB = textB)
+        {
+            char* x = charsA + startA, y = charsB + startB;
+            if (length >= PinnedCompare && *(ulong*)x == *(ulong*)y) return ComparePinnedSpans(x, lengthA, y, lengthB);
+            while (length - i >= 8 && *(ulong*)(x + i) == *(ulong*)(y + i) && *(ulong*)(x + i + 4) == *(ulong*)(y + i + 4)) i += 8;
+            if (length - i >= 4 && *(ulong*)(x + i) == *(ulong*)(y + i)) i += 4;
+            for (; i < length; i++)
+            {
+                if (x[i] != y[i]) return x[i] - y[i];
+            }
+        }
+        return lengthA - lengthB;
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static unsafe int ComparePinnedSpans(char* x, int lengthA, char* y, int lengthB) =>
+        new ReadOnlySpan<char>(x, lengthA).SequenceCompareTo(new ReadOnlySpan<char>(y, lengthB));
 
     /// <summary>
     /// <see cref="AsciiIgnoreCase.TryCompare"/> on .NET Framework, from the pinned strings four characters at a time: decides
