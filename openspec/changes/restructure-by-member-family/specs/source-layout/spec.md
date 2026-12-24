@@ -52,7 +52,7 @@ Each family's attempts SHALL be recorded in its folder: those about .NET Framewo
 - **THEN** the index points to the topic log that still holds them
 
 ### Requirement: A move does not change compiled code
-A change that only moves or regroups library code SHALL leave every method's compiled code unchanged on every target, with unsafe code on and off. A tool SHALL compare two builds and name each member that differs.
+A change that only moves or regroups library code SHALL leave every method's compiled code unchanged on every target, with unsafe code on and off, except for the order in which independent static initializers run. A tool SHALL compare two builds and name each member that differs.
 
 #### Scenario: Pure move
 - **WHEN** a family is moved to its folder and the builds before and after are compared
@@ -61,3 +61,7 @@ A change that only moves or regroups library code SHALL leave every method's com
 #### Scenario: Accidental edit
 - **WHEN** a statement changes during a move
 - **THEN** the tool fails and names the member and the target
+
+#### Scenario: Static initializers in another order
+- **WHEN** a move makes a type's static initializers run in another order, and nothing else changes
+- **THEN** the tool reports the static constructor as reordered, without failing, so that the person moving the code checks that no initializer reads another field

@@ -1,8 +1,9 @@
 // Compares the compiled code of two builds member by member, to prove that moving code changed nothing.
 // Build the source before and after (Release), keep both sets of assemblies, then run from the repo root:
-//   dotnet run tools/compare-builds.cs -- <before> <after> [--namespace <name>]
+//   dotnet run tools/compare-builds.cs -- <before> <after> [--namespace <name>] [--show]
 // <before> and <after> are two assemblies, or two folders whose files of the same name are compared. --namespace
-// compares only the types of exactly that namespace (for a test assembly with the source embedded in it).
+// compares only the types of exactly that namespace (for a test assembly with the source embedded in it). --show prints
+// both versions of each member that differs.
 //
 // Compared: each method's IL, locals, InitLocals (cleared by [SkipLocalsInit]), implementation flags (inlining),
 // exception regions, signature and attributes; each type's flags, attributes, layout and fields, instance fields in
@@ -23,15 +24,16 @@ using System.Text;
 using System.Text.RegularExpressions;
 
 string? ns = null;
+bool show = args.Contains("--show");
 var paths = new List<string>();
 for (int i = 0; i < args.Length; i++)
 {
     if (args[i] == "--namespace" && i + 1 < args.Length) ns = args[++i];
-    else paths.Add(args[i]);
+    else if (args[i] != "--show") paths.Add(args[i]);
 }
 if (paths.Count != 2)
 {
-    Console.Error.WriteLine("usage: dotnet run tools/compare-builds.cs -- <before> <after> [--namespace <name>]");
+    Console.Error.WriteLine("usage: dotnet run tools/compare-builds.cs -- <before> <after> [--namespace <name>] [--show]");
     return 2;
 }
 
@@ -64,6 +66,7 @@ foreach ((string name, string beforePath, string afterPath) in pairs)
         if (verdict is null) continue;
         if (verdict == "reordered") reordered++; else differences++;
         Console.WriteLine($"{name}: {verdict}: {key}");
+        if (show) Console.WriteLine($"--- before\n{string.Join("\n", before.GetValueOrDefault(key) ?? [])}--- after\n{string.Join("\n", after.GetValueOrDefault(key) ?? [])}");
     }
     Console.WriteLine($"{name}: {before.Values.Sum(v => v.Count)} members and types compared, {differences} different, {reordered} reordered.");
     if (before.Count == 0) differences++; // nothing compared proves nothing
@@ -127,7 +130,8 @@ internal sealed class Build
     /// <summary>True when two static constructors store the same values in the same fields, in any order.</summary>
     public static bool SameInitializers(List<string> before, List<string> after)
     {
-        static string[] Statements(string body) => Regex.Split(body, @"(?<=\n\s*stsfld [^\n]*\n)").Order(StringComparer.Ordinal).ToArray();
+        // The part before the code (flags, locals) is an item of its own, so that it doesn't depend on which statement is first.
+        static string[] Statements(string body) => Regex.Split(body, @"(?<=\n  code\n|\n\s*stsfld [^\n]*\n)").Order(StringComparer.Ordinal).ToArray();
         return before.Count == 1 && after.Count == 1 && Statements(before[0]).SequenceEqual(Statements(after[0]));
     }
 
