@@ -162,3 +162,14 @@ rounds on net48 against the committed code: EnumerateBetween ignoring case at 25
 265.4-270.6 against 235.2-235.7), EnumerateBetween at 8 by about 20 ns and at 32 by 85-110 ns, IndexOf and Contains
 ignoring case by 6-10 ns. Splitting the search out of `TryIndexOf` cost more on the .NET Framework JIT than the
 rescans did. The test it added (non-ASCII text before and after a match) is kept.
+
+## Equals with OrdinalIgnoreCase, non-ASCII text, on .NET Framework (2.9x string at 8, +96 B)
+
+**Kept:** text that the ASCII check can't decide compares the two ranges in place with
+`string.Compare(strA, indexA, strB, indexB, length, OrdinalIgnoreCase) == 0` (equal lengths) instead of copying both
+views to strings for `string.Equals`. No unsafe code; it applies to every netstandard2.0 run. Two rounds on net48
+against the committed code: 8 108.9-109.2 ns against 142.8-143.4 (string 48-49); 32 164.9-166.2 against 238.1-240.3
+(string 89-90); 256 805.3-808.9 against 1120.0-1150.0 (string 572-582). The two copies (96 B at 8) are gone.
+
+**Still open:** the ASCII check itself (`AsciiIgnoreCase.TryEquals` over portable spans) costs most of the rest: ASCII
+text at 8 is 43 ns against string's 15.

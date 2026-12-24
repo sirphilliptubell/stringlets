@@ -100,7 +100,8 @@ public readonly partial struct Stringlet
                 // Case folding never changes length, on any runtime; ASCII text is decided in place (AsciiIgnoreCase).
                 if (a._length != b._length) return false;
                 if (AsciiIgnoreCase.TryEquals(a.AsSpan(), b.AsSpan(), out bool equal)) return equal;
-                return string.Equals(a.ToString(), b.ToString(), comparisonType);
+                // Compare the two ranges in place, without copying either to a string. (Equal lengths: equal means 0.)
+                return a._length == 0 || string.Compare(a._value, a._start, b._value, b._start, a._length, StringComparison.OrdinalIgnoreCase) == 0;
             default:
                 return string.Equals(a.ToString(), b.ToString(), comparisonType);
 #endif
