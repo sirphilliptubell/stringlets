@@ -10,6 +10,32 @@ public class TransformTests
     private static Gen<(Slice s, string n, int a, int b)> Cases =>
         Inputs.Slice.SelectMany(s => Gen.Select(Inputs.NeedleFor(s), Inputs.Index, Inputs.Index).Select(t => (s, t.Item1, t.Item2, t.Item3)));
 
+    /// <summary>
+    /// Join over an array, which .NET Framework copies from the pinned strings, parts of up to 16 characters in a loop: every
+    /// part length around that, separators of 0 to 3 characters, and null and empty parts.
+    /// </summary>
+    [Test]
+    public void JoinOfPartsOfEveryLengthMatchesString()
+    {
+        const string Source = "<The quick brown fox jumps over the lazy dog>";
+        for (int length = 0; length <= 20; length++)
+        {
+            foreach (int?[] sizes in new int?[][] { [], [length], [null], [length, 3], [0, length, null, 1, length], [length, 17, length, 16, 0], [null, null] })
+            {
+                string?[] strings = sizes.Select((n, i) => n is int size ? Source.Substring(i + 1, size) : null).ToArray();
+                Stringlet[] views = sizes.Select((n, i) => n is int size ? new Stringlet(Source, i + 1, size) : default).ToArray();
+                foreach (string separator in new[] { "", ",", ", ", " | ", " a longer separator " })
+                {
+                    var view = new Stringlet("(" + separator + ")", 1, separator.Length);
+                    string label = $"Join(\"{separator}\", [{string.Join("|", strings)}])";
+                    Diff.Same(() => string.Join(separator, strings), () => Stringlet.Join(view, views).ToString(), () => label);
+                    if (separator.Length == 1)
+                        Diff.Same(() => string.Join(separator, strings), () => Stringlet.Join(separator[0], views).ToString(), () => label + " by a character");
+                }
+            }
+        }
+    }
+
     [Test]
     public async Task SubstringAndRemoveMatchString()
     {

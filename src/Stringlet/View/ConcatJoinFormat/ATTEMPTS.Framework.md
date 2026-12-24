@@ -46,3 +46,17 @@ against 45 (string 14-15); 32 35-42 against 47-49 (16-19); 256 too noisy to tell
 pair of lengths from 0, 1, 4, 16, 128 and 1000 gained 6-19 ns each, also when one view is empty (14 against 23).
 
 **Still open:** about 2.3x string at 8. `Concat` of three and four views still goes through spans.
+
+## Join over an array (1.8x string at 8 and 32, 1.6x at 256)
+
+**Kept (`STRINGLET_UNSAFE`):** the overloads for an array of views go to `JoinArray`, which has no span over the separator, the
+array or the parts, writes separators of one or two characters directly, and copies parts of up to 16 characters four at a
+time in a loop instead of with `Buffer.MemoryCopy`. Two rounds on net48, ns: 8 52-55 against 102-105 (string 47-51); 32 56-60
+against 101-103 (50-55); 256 96-106 against 129-147 (73-81). A probe of 0 to 50 parts of 0 to 1000 characters gained in every
+combination but 50 parts of 1000 (level), and is faster than string from ten parts on: ten parts of about 6 characters 88
+against 144 (string 106).
+
+**Tried, not kept:** `Buffer.MemoryCopy` for every part: ten parts of 3 characters 99 against 87. The loop for every part: ten
+parts of 100 characters 310 against 197.
+
+**Still open:** the overloads that take a span or a list still use `JoinFramework`.

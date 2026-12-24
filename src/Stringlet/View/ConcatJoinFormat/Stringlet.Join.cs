@@ -9,8 +9,12 @@ public readonly partial struct Stringlet
     public static Stringlet Join(char separator, params Stringlet[] value)
     {
         if (value is null) ThrowHelper.ThrowArgumentNull(nameof(value));
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        return JoinArray(separator, value);
+#else
         ReadOnlySpan<char> sep = stackalloc char[1] { separator };
         return JoinCore(sep, value);
+#endif
     }
 
     /// <summary>Concatenates the views in <paramref name="value"/>, separated by <paramref name="separator"/>.</summary>
@@ -24,7 +28,11 @@ public readonly partial struct Stringlet
     public static Stringlet Join(Stringlet separator, params Stringlet[] value)
     {
         if (value is null) ThrowHelper.ThrowArgumentNull(nameof(value));
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        return JoinArray(separator, value);
+#else
         return JoinCore(separator.AsSpan(), value);
+#endif
     }
 
     /// <summary>Concatenates the views in <paramref name="value"/>, separated by <paramref name="separator"/>.</summary>

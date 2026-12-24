@@ -131,7 +131,7 @@ whole test suite against both builds.
 
 | Member | .NET Framework 4.8 | .NET 8 | .NET 10 |
 |---|---|---|---|
-| `Join` of four views | about twice as fast (84-85 against 160-164 ns at 8 and 32 characters) | no change | no change |
+| `Join` of four views | about three times as fast (52-60 against 160-164 ns at 8 and 32 characters) | no change | no change |
 | `Concat` of two views | about 2.5-3 times as fast (33-42 against 101-107 ns at 8 and 32 characters) | no change | no change |
 | `IsNormalized`, `Normalize` of ASCII text | about 7 and 5.5 times as fast at 256 characters (20.6 against 150-151 ns; 27-28 against 150-151) | no change | no change |
 | `ToString(Casing)`, invariant or ASCII casing of ASCII text | 3-10 times as fast (42-43 against 139-141 ns at 8, 162-171 against 1769-1881 at 256) | no change | no change |
