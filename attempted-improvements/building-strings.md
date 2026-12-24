@@ -129,3 +129,20 @@ Builds without the symbol (Stringlets.Embedded without the opt-in) keep the span
 `Buffer.MemoryCopy` on .NET Framework (a plain `CopyTo` elsewhere, inlined), and `BuildReplacement` uses it for the
 text between matches and for longer new values. Two rounds on net48: 32 265.8-267.6 ns against 312.7-314.2; 256
 1096-1115 against 1522-1527 (string 1086-1107: now level); 8 level.
+
+## Concat of two views on .NET Framework (about 7x string)
+
+**Kept (`STRINGLET_UNSAFE`):** `ConcatFramework` checks both views' ranges against their own strings (copied to locals)
+and copies them with `Buffer.MemoryCopy` into `new string('\0', n)`. Without the opt-in, the netstandard2.0 build uses
+`AllocateForFill` and `StringFactory.Copy` instead of `StringFactory.Create` with a state tuple. Two rounds on net48:
+8 43.9-44.6 ns against 101.2-103.7; 32 47.0-47.5 against 103.9-107.1; 256 69.3-80.4 against 139.5-143.7 (string 13-15
+/ 15-19 / 40-50). Join level.
+
+**Tried on the way, not kept:**
+- `AllocateForFill` plus `StringFactory.Copy` alone, with the opt-in: 71-75 ns at 8. `AllocateForFill` gets its span
+  through `Memory<char>.Span`, which is slow on .NET Framework, and each `AsSpan()` builds a portable span.
+- A helper `CopyFramework(Stringlet, char*, int)` shared by Concat and Join: Join 8-20 ns slower at 8 and 32 even with
+  `AggressiveInlining`, and still about 10 ns slower with Join's own loop restored while the helper existed (not
+  understood; removing the helper made Join level again).
+
+**Still open:** .NET Framework Concat about 3.3x string; the remaining cost is probably the pinning and the checks.

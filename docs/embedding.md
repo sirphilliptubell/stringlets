@@ -116,12 +116,14 @@ whole test suite against both builds.
 
 - `[SkipLocalsInit]` on the embedded types that use stack buffers, on .NET 5 and later. It skips zeroing those
   buffers, which are filled before they are read.
-- On .NET Framework (netstandard2.0 builds running there), `Join` copies each part with `Buffer.MemoryCopy` from the
-  part's string instead of a portable span copy, which is a managed loop on .NET Framework.
+- On .NET Framework (netstandard2.0 builds running there), `Join`, `Concat` of two views and `Replace(string, string)`
+  copy with `Buffer.MemoryCopy` instead of a portable span copy, which is a managed loop on .NET Framework.
 
 | Member | .NET Framework 4.8 | .NET 8 | .NET 10 |
 |---|---|---|---|
 | `Join` of four views | about twice as fast (84-85 against 160-164 ns at 8 and 32 characters) | no change | no change |
+| `Concat` of two views | about twice as fast (44-48 against 101-107 ns at 8 and 32 characters) | no change | no change |
+| `Replace(string, string)`, 256 characters (.NET Framework) | about 27% faster (1096-1115 against 1522-1527 ns) | | |
 | `Replace(string, string)`, 256 characters | no change | about 5% faster (508-523 against 536-544 ns) | about 5% faster (500-513 against 530-536 ns) |
 | `Split` to an array, casing of non-ASCII text | no change | no measurable change | no measurable change |
 
