@@ -117,12 +117,14 @@ whole test suite against both builds.
 - `[SkipLocalsInit]` on the embedded types that use stack buffers, on .NET 5 and later. It skips zeroing those
   buffers, which are filled before they are read.
 - On .NET Framework (netstandard2.0 builds running there), `Join`, `Concat` of two views, `Remove`, `Insert` and
-  `Replace(string, string)` copy with `Buffer.MemoryCopy` instead of a portable span copy, which is a managed loop on .NET Framework.
+  `Replace(string, string)` copy with `Buffer.MemoryCopy` instead of a portable span copy, which is a managed loop on .NET Framework, and the
+  ASCII check of `IsNormalized` and `Normalize` reads eight characters at a time.
 
 | Member | .NET Framework 4.8 | .NET 8 | .NET 10 |
 |---|---|---|---|
 | `Join` of four views | about twice as fast (84-85 against 160-164 ns at 8 and 32 characters) | no change | no change |
 | `Concat` of two views | about twice as fast (44-48 against 101-107 ns at 8 and 32 characters) | no change | no change |
+| `IsNormalized`, `Normalize` of ASCII text | about 7 and 5.5 times as fast at 256 characters (20.6 against 150-151 ns; 27-28 against 150-151) | no change | no change |
 | `Remove`, `Insert` | `Remove` about 3.5 times as fast (24-26 against 91-95 ns at 8 and 32), `Insert` about 2.7 times (44-49 against 125-129) | no change | no change |
 | `Replace(string, string)`, 256 characters | about 27% faster (1096-1115 against 1522-1527 ns) | about 5% faster (508-523 against 536-544 ns) | about 5% faster (500-513 against 530-536 ns) |
 | `Split` to an array, casing of non-ASCII text | no change | no measurable change | no measurable change |
