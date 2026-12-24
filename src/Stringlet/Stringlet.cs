@@ -389,6 +389,9 @@ public readonly partial struct Stringlet : IEnumerable<char>, IEquatable<Stringl
 #if !NET6_0_OR_GREATER
         if (!DictionaryHashing.RuntimeHashes)
         {
+#if STRINGLET_UNSAFE
+            return IsWhiteSpaceFramework(value._value, value._start, value._length);
+#else
             // .NET Framework: read the view's string, not a portable span.
             string? text = value._value;
             for (int i = value._start, end = value._start + value._length; i < end; i++)
@@ -396,6 +399,7 @@ public readonly partial struct Stringlet : IEnumerable<char>, IEquatable<Stringl
                 if (!char.IsWhiteSpace(text![i])) return false;
             }
             return true;
+#endif
         }
 #endif
         ReadOnlySpan<char> span = value.AsSpan();
@@ -407,6 +411,29 @@ public readonly partial struct Stringlet : IEnumerable<char>, IEquatable<Stringl
 #endif
     }
 
+#if STRINGLET_UNSAFE && !NET6_0_OR_GREATER
+    /// <summary>
+    /// <see cref="IsNullOrWhiteSpace"/> on .NET Framework: reads the pinned string, checked once against the view's
+    /// range, and tests the ASCII white space and the characters below U+0085 without calling
+    /// <see cref="char.IsWhiteSpace(char)"/>, so its speed doesn't depend on how the JIT lays out a call per character.
+    /// </summary>
+    private static unsafe bool IsWhiteSpaceFramework(string? text, int start, int length)
+    {
+        if (text is null) return true;
+        if ((uint)start > (uint)text.Length || (uint)length > (uint)(text.Length - start)) ThrowHelper.ThrowArgumentOutOfRange(nameof(start));
+        fixed (char* p = text)
+        {
+            for (char* c = p + start, end = c + length; c < end; c++)
+            {
+                char ch = *c;
+                if (ch == ' ' || (uint)(ch - '\t') <= '\r' - '\t') continue;
+                if (ch < '\u0085' || !char.IsWhiteSpace(ch)) return false;
+            }
+        }
+        return true;
+    }
+
+#endif
 #if NET8_0_OR_GREATER
     /// <summary>The characters <see cref="char.IsWhiteSpace(char)"/> accepts (Unicode 15: Zs, Zl, Zp, U+0009–U+000D, U+0085).</summary>
     internal const string WhiteSpaceChars =
