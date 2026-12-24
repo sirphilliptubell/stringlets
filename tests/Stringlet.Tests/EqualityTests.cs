@@ -266,4 +266,33 @@ public class EqualityTests
         await Assert.That(culture.GetAlternateLookup<string>().ContainsKey("APPLE")).IsTrue();
     }
 #endif
+
+    /// <summary>
+    /// .NET Framework compares four characters at a time, ignoring case by bit arithmetic: every pair of characters at the
+    /// edges of the letter ranges and of ASCII, at every position of texts around that size, also when one is a prefix.
+    /// </summary>
+    [Test]
+    public void IgnoreCaseOrderOfEveryPairMatchesString()
+    {
+        const string edges = "\0/09:@AMZ[_`amz{~\u007F\u0080\u00C9\u00E9\uFFFF";
+        foreach (char x in edges)
+        {
+            foreach (char y in edges)
+            {
+                for (int before = 0; before <= 8; before++)
+                {
+                    foreach (string after in new[] { "", "b", "bcdef" })
+                    {
+                        string a = "aBcDeFgH".Substring(0, before) + x + after, b = "AbCdEfGh".Substring(0, before) + y + after.ToUpperInvariant();
+                        foreach (string other in new[] { b, b + "x", b.Substring(0, before) })
+                        {
+                            int expected = Math.Sign(string.Compare(a, other, StringComparison.OrdinalIgnoreCase));
+                            int actual = Math.Sign(Stringlet.Compare(new Stringlet("<" + a + ">", 1, a.Length), new Stringlet("{" + other + "}", 1, other.Length), StringComparison.OrdinalIgnoreCase));
+                            if (actual != expected) throw new InvalidOperationException($"{Slice.Escape(a)} and {Slice.Escape(other)}: {actual}, string {expected}");
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

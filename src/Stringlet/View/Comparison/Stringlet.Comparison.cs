@@ -40,6 +40,20 @@ public readonly partial struct Stringlet
 
         switch (comparisonType)
         {
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+            case StringComparison.Ordinal:
+                return CompareSpans(strA, strB);
+            case StringComparison.OrdinalIgnoreCase:
+                if (DictionaryHashing.RuntimeHashes
+                    ? TryCompareSpansIgnoreCase(strA, strB, out int order)
+                    : TryCompareAsciiIgnoreCaseFramework(strA._value, strA._start, strA._length, strB._value, strB._start, strB._length, out order))
+                {
+                    return order;
+                }
+                return string.Compare(strA.ToString(), strB.ToString(), comparisonType);
+            default:
+                return string.Compare(strA.ToString(), strB.ToString(), comparisonType);
+#else
             case StringComparison.Ordinal:
                 return CompareOrdinalCore(strA.AsSpan(), strB.AsSpan());
 #if NET6_0_OR_GREATER
@@ -51,6 +65,7 @@ public readonly partial struct Stringlet
                 return string.Compare(strA.ToString(), strB.ToString(), comparisonType);
             default:
                 return string.Compare(strA.ToString(), strB.ToString(), comparisonType);
+#endif
 #endif
         }
     }

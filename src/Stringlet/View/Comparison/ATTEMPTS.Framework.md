@@ -23,3 +23,19 @@ against 805-824. Test: `EqualityTests.IgnoreCaseEqualityOfMixedTextMatchesString
 **Tried, not kept:** skipping the ASCII check on .NET Framework and calling the range `string.Compare` directly:
 non-ASCII 8 68.4-68.9 against 109.6-109.8, but ASCII much slower (8 66.9-67.4 against 43.6-43.9; 256 594-605 against
 214-215). The range comparison has no ASCII fast path; `string.Equals` uses the string's cached ASCII flag.
+
+## Compare with OrdinalIgnoreCase (2.6x string at 8, 1.4x at 32)
+
+**Kept (`STRINGLET_UNSAFE`), in two steps:**
+
+1. The ASCII comparison reads the pinned strings four characters at a time (`TryCompareAsciiIgnoreCaseFramework`), as Equals
+   does: 28 ns against 42 at 8.
+2. The branches that need spans moved out of line (`CompareSpans`, `TryCompareSpansIgnoreCase`). With them inline, `Compare`
+   had span locals, which .NET Framework clears on every call: 6-7 ns more at every length, 23 against 16 for empty views.
+
+Two rounds on net48, ns: 8 22 against 42 (string 16); 32 35 against 57 (42-59); 256 164-165 against 211-214 (372-388).
+A probe with the first difference at the start, middle or end, equal text, and accented text gained at every length from 0 to
+256. `Compare` with Ordinal and with a culture: level.
+
+**To try:** step 2 in other members whose fast path returns without a span (`Equals` with OrdinalIgnoreCase is still 41 ns at
+8). The range overload of `Compare` still uses the span version.
