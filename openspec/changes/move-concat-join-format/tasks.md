@@ -1,0 +1,22 @@
+# Tasks
+
+## 1. Move the code
+
+- [ ] 1.1 Move the members to `src/Stringlet/View/ConcatJoinFormat/` in the files D1 names; verify the solution builds
+  without warnings, the layout test passes, none of them is left elsewhere in the view's files, and `compare-builds`
+  reports no difference on all eight assemblies
+
+## 2. Move the logs
+
+- [ ] 2.1 Move the family's sections to its two logs (D2) and update the index; verify that every paragraph is in exactly
+  one place, word for word
+
+## 3. Integration
+
+- [ ] 3.1 Run the full suite and `openspec validate move-concat-join-format --strict`; verify nothing fails that passed
+  before the move
+- [ ] 3.2 Run `affected --base` with the commit before the move; verify it lists no member on any target
+
+## Workflow follow-up
+
+- Archive only when the user says so, after `restructure-by-member-family`.
