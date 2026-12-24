@@ -146,3 +146,12 @@ and copies them with `Buffer.MemoryCopy` into `new string('\0', n)`. Without the
   understood; removing the helper made Join level again).
 
 **Still open:** .NET Framework Concat about 3.3x string; the remaining cost is probably the pinning and the checks.
+
+## AllocateForFill's span on .NET Framework
+
+**Tried, not built:** reusing the new string's `ReadOnlySpan<char>` as a `Span<char>` (same layout) instead of
+`MemoryMarshal.AsMemory(...).Span`, which is slow on .NET Framework (about 25 ns per call, judging by the Concat
+steps above). `Unsafe.As<ReadOnlySpan<char>, Span<char>>` doesn't compile on netstandard2.0 (CS9244: the Unsafe
+package's type parameters don't allow ref structs), and a pointer cast of a span local takes the address of a managed
+type, which older C# compilers (Stringlets.Embedded consumers) reject. `MemoryMarshal.CreateSpan` isn't in the
+netstandard2.0 System.Memory. Members that need the speed copy from pinned strings instead (Join, Concat).
