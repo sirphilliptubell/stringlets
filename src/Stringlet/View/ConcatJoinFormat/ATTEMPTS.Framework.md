@@ -60,3 +60,16 @@ against 144 (string 106).
 parts of 100 characters 310 against 197.
 
 **Still open:** the overloads that take a span or a list still use `JoinFramework`.
+
+## Concat of three and four views
+
+No reference benchmark covers these; the numbers are from a probe on net48, ns, two parts of half the length around parts of 5.
+
+**Kept (`STRINGLET_UNSAFE`):** `ConcatFramework` for four views, with an empty fourth for three, copies as the one for two views,
+with a loop instead of `Buffer.MemoryCopy` for parts of up to 15 characters (`PinnedCopy`). Three views, after against before
+(string): 8 41 against 128 (18), 256 66 against 153 (45). Four: 8 42 against 172 (30), 256 67 against 190 (51). Before, three went
+through spans in a state tuple, and four through an array of views.
+
+**Tried, not kept:** `PinnedCopy` for `Concat` of two views, `Insert` and `Remove` as well. Quick runs: 1-2 ns less at 8 (`Concat` 31
+against 33-35, `Insert` 34-35 against 36, `Remove` 23 against 24-25), level at 32, and `Insert` and `Remove` 0-6 ns more at 256. In
+`PadLeft` it was level to 3 ns slower. A limit of 32 characters for the loop: 1-5 ns slower with parts of 24 to 32.

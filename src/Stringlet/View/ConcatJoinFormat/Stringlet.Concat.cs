@@ -116,15 +116,23 @@ public readonly partial struct Stringlet
 #if NETCOREAPP3_0_OR_GREATER
         return new Stringlet(string.Concat(str0.AsSpan(), str1.AsSpan(), str2.AsSpan()));
 #else
-        string result = StringFactory.Create((int)total, (str0, str1, str2), static (dest, s) =>
+#if STRINGLET_UNSAFE
+        if (!DictionaryHashing.RuntimeHashes) return new Stringlet(ConcatFramework(str0, str1, str2, default));
+#endif
+        return new Stringlet(ConcatSpans((int)total, str0, str1, str2));
+#endif
+    }
+
+#if !NETCOREAPP3_0_OR_GREATER
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static string ConcatSpans(int total, in Stringlet str0, in Stringlet str1, in Stringlet str2) =>
+        StringFactory.Create(total, (str0, str1, str2), static (dest, s) =>
         {
             s.str0.AsSpan().CopyTo(dest);
             s.str1.AsSpan().CopyTo(dest.Slice(s.str0._length));
             s.str2.AsSpan().CopyTo(dest.Slice(s.str0._length + s.str1._length));
         });
-        return new Stringlet(result);
 #endif
-    }
 
     /// <summary>Concatenates four views.</summary>
     // A string argument converts to both Stringlet and ReadOnlySpan<char> (C# 14); bind it as System.String would.
@@ -135,6 +143,9 @@ public readonly partial struct Stringlet
         if (str1._length == 0) return Concat(str0, str2, str3);
         if (str2._length == 0) return Concat(str0, str1, str3);
         if (str3._length == 0) return Concat(str0, str1, str2);
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        if (!DictionaryHashing.RuntimeHashes) return new Stringlet(ConcatFramework(str0, str1, str2, str3));
+#endif
         return ConcatViews(new[] { str0, str1, str2, str3 });
     }
 

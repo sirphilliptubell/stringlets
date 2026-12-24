@@ -28,5 +28,32 @@ public readonly partial struct Stringlet
         }
         return result;
     }
+
+    /// <summary>Three or four views; <paramref name="str3"/> is empty for three. As above.</summary>
+    private static unsafe string ConcatFramework(in Stringlet str0, in Stringlet str1, in Stringlet str2, in Stringlet str3)
+    {
+        string text0 = str0._value ?? string.Empty, text1 = str1._value ?? string.Empty, text2 = str2._value ?? string.Empty, text3 = str3._value ?? string.Empty;
+        int start0 = str0._start, start1 = str1._start, start2 = str2._start, start3 = str3._start;
+        int length0 = str0._length, length1 = str1._length, length2 = str2._length, length3 = str3._length;
+        CheckRange(text0, start0, length0);
+        CheckRange(text1, start1, length1);
+        CheckRange(text2, start2, length2);
+        CheckRange(text3, start3, length3);
+        long total = (long)length0 + length1 + length2 + length3;
+        if (total > int.MaxValue) ThrowHelper.ThrowOutOfMemory();
+        string result = new('\0', (int)total);
+        fixed (char* destination = result)
+        {
+            char* d = destination;
+            fixed (char* source = text0) PinnedCopy.Copy(source + start0, d, length0);
+            d += length0;
+            fixed (char* source = text1) PinnedCopy.Copy(source + start1, d, length1);
+            d += length1;
+            fixed (char* source = text2) PinnedCopy.Copy(source + start2, d, length2);
+            d += length2;
+            fixed (char* source = text3) PinnedCopy.Copy(source + start3, d, length3);
+        }
+        return result;
+    }
 }
 #endif

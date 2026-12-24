@@ -139,6 +139,7 @@ whole test suite against both builds.
 | `ToString(Casing)`, invariant or ASCII casing of ASCII text | 3-10 times as fast (42-43 against 139-141 ns at 8, 162-171 against 1769-1881 at 256) | no change | no change |
 | `ToUpperInvariant`, `ToLowerInvariant` | about 2.5-4 times as fast (36-38 against 96-100 ns at 8, 148-196 against 456-677 at 256) | no change | no change |
 | `ToUpperOrdinal`, `ToLowerOrdinal` | about 2.5-5 times as fast (40-42 against 98-110 ns at 8, 191-200 against 971-1097 at 256) | no change | no change |
+| `Concat` of three and four views | three to four times as fast (41-51 against 126-173 ns up to 80 characters), and four views no longer allocate an array | no change | no change |
 | `Remove`, `Insert` | `Remove` about 3.5 times as fast (24-26 against 91-95 ns at 8 and 32), `Insert` about 3 times (37-45 against 125-129) | no change | no change |
 | `Replace(string, string)` | twice as fast at 32 characters (136 against 262 ns), and about half the time at 256 (787 against 1522-1527) | about 5% faster (508-523 against 536-544 ns) | about 5% faster (500-513 against 530-536 ns) |
 | `StartsWith` and `EndsWith`, ordinal | about 5-10% faster up to 32 characters, 1.5 times as fast at 256 (21 against 32 ns) | no change | no change |

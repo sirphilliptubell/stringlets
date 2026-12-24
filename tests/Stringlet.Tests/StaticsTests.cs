@@ -7,6 +7,31 @@ public class StaticsTests
 {
     private static readonly Gen<string[]> Parts = Inputs.ShortText.Array[0, 5];
 
+    /// <summary>Concat of three and four views, which .NET Framework copies from the pinned strings: parts of every length around its copying limit of 15 characters, and empty ones.</summary>
+    [Test]
+    public void ConcatOfPartsOfEveryLengthMatchesString()
+    {
+        int[] lengths = [0, 1, 3, 4, 5, 14, 15, 16, 17, 40];
+        string[] texts = [.. lengths.Select((n, i) => string.Concat(Enumerable.Range(0, n).Select(j => (char)('a' + (i * 7 + j) % 26))))];
+        Stringlet[] views = [.. texts.Select(t => new Stringlet("<" + t + ">", 1, t.Length))];
+        for (int a = 0; a < texts.Length; a++)
+        {
+            for (int b = 0; b < texts.Length; b++)
+            {
+                for (int c = 0; c < texts.Length; c++)
+                {
+                    if (Stringlet.Concat(views[a], views[b], views[c]).ToString() != texts[a] + texts[b] + texts[c])
+                        throw new DiffException($"Concat of {lengths[a]}, {lengths[b]} and {lengths[c]} characters");
+                    for (int d = 0; d < texts.Length; d++)
+                    {
+                        if (Stringlet.Concat(views[a], views[b], views[c], views[d]).ToString() != texts[a] + texts[b] + texts[c] + texts[d])
+                            throw new DiffException($"Concat of {lengths[a]}, {lengths[b]}, {lengths[c]} and {lengths[d]} characters");
+                    }
+                }
+            }
+        }
+    }
+
     [Test]
     public async Task ConcatMatchesString()
     {
