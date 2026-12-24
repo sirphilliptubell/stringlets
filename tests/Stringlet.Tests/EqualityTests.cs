@@ -6,6 +6,35 @@ namespace Stringlets.Tests;
 public class EqualityTests
 {
     [Test]
+    public async Task IgnoreCaseEqualityOfMixedTextMatchesString()
+    {
+        // Text of letters and of non-letters that differ from each other only in bit 0x20 ('@' and '`', '[' and '{'),
+        // with one character changed (case, letter, or non-ASCII) at each position, against string's own answer.
+        const string ascii = "aZq@`[{09 ";
+        string[] swaps = { "", "\u00E9", "\u017F", "\u212A", "k", "K", "s", "@", "`" };
+        var random = new Random(5);
+        for (int length = 1; length <= 40; length++)
+        {
+            var chars = new char[length];
+            for (int k = 0; k < length; k++) chars[k] = ascii[random.Next(ascii.Length)];
+            string text = new string(chars);
+            for (int at = 0; at < length; at++)
+            {
+                foreach (string swap in swaps)
+                {
+                    string other = swap.Length == 0
+                        ? text.Substring(0, at) + (char)(text[at] ^ 0x20) + text.Substring(at + 1)
+                        : text.Substring(0, at) + swap + text.Substring(at + 1);
+                    var a = new Stringlet("<" + text + ">", 1, text.Length);
+                    var b = new Stringlet("[" + other + "]", 1, other.Length);
+                    await Assert.That(a.Equals(b, StringComparison.OrdinalIgnoreCase))
+                        .IsEqualTo(string.Equals(text, other, StringComparison.OrdinalIgnoreCase)).Because(text + " / " + other);
+                }
+            }
+        }
+    }
+
+    [Test]
     public async Task SameTextFromDifferentSources()
     {
         var a = new Stringlet("xxhello", 2, 5);
