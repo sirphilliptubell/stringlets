@@ -37,5 +37,12 @@ Two rounds on net48, ns: 8 22 against 42 (string 16); 32 35 against 57 (42-59); 
 A probe with the first difference at the start, middle or end, equal text, and accented text gained at every length from 0 to
 256. `Compare` with Ordinal and with a culture: level.
 
-**To try:** step 2 in other members whose fast path returns without a span (`Equals` with OrdinalIgnoreCase is still 41 ns at
-8). The range overload of `Compare` still uses the span version.
+**To try:** step 2 in other members whose fast path returns without a span (`Equals`: see the next entry). The range overload
+of `Compare` still uses the span version.
+
+## Equals with OrdinalIgnoreCase (1.9x string at 8)
+
+**Kept:** the branches of `EqualsCore` that need spans moved out of line (`SequenceEqualSpans`, `TryEqualsSpansIgnoreCase`),
+as in Compare above. Two rounds on net48, ns: ASCII 8 23 against 30 (string 16), 32 35-36 against 43, 256 158-159 against
+164-168 (224-226); non-ASCII 8 72-73 against 81-82, 32 125 against 136-140, 256 level. A probe gained 6-7 ns on most texts
+up to 32 characters, wherever the first difference was. Ordinal level or slightly faster.

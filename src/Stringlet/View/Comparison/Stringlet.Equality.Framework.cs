@@ -14,6 +14,14 @@ public readonly partial struct Stringlet
     [MethodImpl(MethodImplOptions.NoInlining)]
     private bool SequenceEqualSpan(string value) => AsSpan().SequenceEqual(value.AsSpan());
 
+    // Out of line, so EqualsCore has no span locals: .NET Framework clears them on every call, whichever branch runs.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static bool SequenceEqualSpans(in Stringlet a, in Stringlet b) => a.AsSpan().SequenceEqual(b.AsSpan());
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static bool TryEqualsSpansIgnoreCase(in Stringlet a, in Stringlet b, out bool equal) =>
+        AsciiIgnoreCase.TryEquals(a.AsSpan(), b.AsSpan(), out equal);
+
     // By reference on .NET Framework: copying the two 16-byte views costs about 11 ns there (on .NET 10 by reference
     // was slightly slower).
     private static bool EqualsCore(in Stringlet a, in Stringlet b, StringComparison comparisonType)
@@ -22,7 +30,7 @@ public readonly partial struct Stringlet
         {
             case StringComparison.Ordinal:
                 CheckStringComparison(comparisonType);
-                return a._length == b._length && a.AsSpan().SequenceEqual(b.AsSpan());
+                return a._length == b._length && SequenceEqualSpans(a, b);
             case StringComparison.OrdinalIgnoreCase:
                 // Case folding never changes length, on any runtime; ASCII text is decided in place (AsciiIgnoreCase).
                 if (a._length != b._length) return false;
@@ -34,7 +42,7 @@ public readonly partial struct Stringlet
                 }
                 else
 #endif
-                if (AsciiIgnoreCase.TryEquals(a.AsSpan(), b.AsSpan(), out bool equal)) return equal;
+                if (TryEqualsSpansIgnoreCase(a, b, out bool equal)) return equal;
                 // Compare the two ranges in place, without copying either to a string. (Equal lengths: equal means 0.)
                 return a._length == 0 || string.Compare(a._value, a._start, b._value, b._start, a._length, StringComparison.OrdinalIgnoreCase) == 0;
             default:
