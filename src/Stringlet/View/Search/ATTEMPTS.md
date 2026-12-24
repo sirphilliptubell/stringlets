@@ -3,6 +3,9 @@
 What was tried on .NET 8, .NET 10 or every runtime, oldest first. New entries go at the end.
 [How to read the entries](../../../../attempted-improvements/README.md).
 
+On .NET Framework, ignoring case, an attempt on `AsciiIgnoreCase.TryIndexOf` is in the log of
+[Between](../Between/ATTEMPTS.Framework.md) (idea 7).
+
 ## LastIndexOf(string, Ordinal) (item 35)
 
 **Kept:** `LastIndexOf(value, StringComparison.Ordinal)` over a non-empty view for a non-empty value is

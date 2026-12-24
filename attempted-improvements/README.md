@@ -13,6 +13,7 @@ A family with a folder of its own in `src/Stringlet/View/` keeps its attempts th
 
 | Family | Members |
 |---|---|
+| [Between](../src/Stringlet/View/Between/ATTEMPTS.md) ([.NET Framework](../src/Stringlet/View/Between/ATTEMPTS.Framework.md)) | Between, TryBetween, EnumerateBetween |
 | [Casing](../src/Stringlet/View/Casing/ATTEMPTS.md) ([.NET Framework](../src/Stringlet/View/Casing/ATTEMPTS.Framework.md)) | ToUpper, ToLower and their invariant and ordinal forms, ToString(Casing) |
 | [Comparison](../src/Stringlet/View/Comparison/ATTEMPTS.md) ([.NET Framework](../src/Stringlet/View/Comparison/ATTEMPTS.Framework.md)) | Equals, GetHashCode, Compare, CompareTo, CompareOrdinal |
 | [ConcatJoinFormat](../src/Stringlet/View/ConcatJoinFormat/ATTEMPTS.md) ([.NET Framework](../src/Stringlet/View/ConcatJoinFormat/ATTEMPTS.Framework.md)) | Concat, Join, Format |
@@ -30,7 +31,6 @@ Families that have not moved yet, and changes that concern the whole library:
 | File | Members |
 |---|---|
 | [splitting-and-lines.md](splitting-and-lines.md) | Split(Regex), EnumerateLines, ReadLines, GetLineIndex/GetLinePosition |
-| [search-and-compare.md](search-and-compare.md) | Between, EnumerateBetween |
 | [encoding-and-enumeration.md](encoding-and-enumeration.md) | ToUtf8Bytes, EncodeToUtf8, EnumerateRunes, the char enumerator |
 | [general.md](general.md) | Changes across the library, such as `[SkipLocalsInit]` |
 
