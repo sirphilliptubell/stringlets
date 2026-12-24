@@ -1,5 +1,25 @@
 # Stringlet
 
+## Source layout
+
+`src/Stringlet/View/<Family>/` holds everything about one member family, so a task needs one folder, not the library.
+Families not moved yet are still in `src/Stringlet/Stringlet.<Area>.cs`.
+
+- `Stringlet.<Family>.cs`: public members, docs, length thresholds, shared code. Start here.
+- `Stringlet.<Family>.<Suffix>.cs`: members only some runtimes compile, under one whole-file `#if`. `Framework` =
+  netstandard2.0, `Net8` = .NET 8 only, `Net8Plus` = 8 and later, `Net10` = 10 and later.
+- `ATTEMPTS.md`: what was tried. `ATTEMPTS.Framework.md`: .NET Framework only. Read the one for your runtime before
+  tuning; log what you tried there.
+
+Tuned runtimes: .NET Framework (the netstandard2.0 build), .NET 8, .NET 10. net6.0 and net11.0 only need to be correct.
+
+- An `#if` holds whole members or whole statements; it never ends one method and starts another.
+- Use `#if`, not csproj conditions: Stringlets.Embedded ships every `.cs` file to its consumers.
+- Don't add a call or a wrapper just to tidy the layout. It costs time in small members.
+- Moving code: compare the builds with `tools/compare-builds.cs`. No difference, no benchmarks needed.
+
+`SourceLayoutTests` checks the file rules.
+
 ## Performance rules
 
 - **No static constructors on types that hot methods use.** An explicit static constructor (`static T() { ... }`)

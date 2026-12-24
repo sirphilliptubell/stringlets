@@ -82,11 +82,13 @@ src/Stringlet/View/<Family>/
 
 | Suffix | Whole-file condition | Compiled by |
 |---|---|---|
-| `Framework` | `!NET6_0_OR_GREATER` | netstandard2.0 |
+| `Framework` | `!NET6_0_OR_GREATER` or `!NETCOREAPP3_0_OR_GREATER` | netstandard2.0 |
 | `Net8` | `NET8_0_OR_GREATER && !NET10_0_OR_GREATER` | net8.0 |
 | `Net8Plus` | `NET8_0_OR_GREATER` | net8.0, net10.0, net11.0 |
 | `Net10` | `NET10_0_OR_GREATER` | net10.0, net11.0 |
 
+- `Framework` allows two conditions because they differ for a project that embeds the source and targets .NET Core 3.1
+  or .NET 5. A move keeps the one the code had.
 - A suffixed file may add `&& STRINGLET_UNSAFE` to its condition when all of it needs unsafe code.
 - A whole member that only one group compiles goes in the suffixed file. A few statements that differ stay inline.
 - Public members never go in a suffixed file. Each has one signature and one doc comment, in the main file.

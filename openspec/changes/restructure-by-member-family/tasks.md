@@ -33,10 +33,10 @@ Commits happen only when the user says so. Tasks marked "after commit" wait for 
 
 ## 3. Layout rules
 
-- [ ] 3.1 Add the layout test to `Stringlet.Analyzers.Tests` (D4: known suffixes, matching whole-file condition, no
+- [x] 3.1 Add the layout test to `Stringlet.Analyzers.Tests` (D4: known suffixes, matching whole-file condition, no
   public members in suffixed files, no condition that splits a member); verify with small sources that each rule fails
   when broken, naming the file
-- [ ] 3.2 Add the "Source layout" section (D8) to `CLAUDE.md`, and fix its reference to the casing tables if their file
+- [x] 3.2 Add the "Source layout" section (D8) to `CLAUDE.md`, and fix its reference to the casing tables if their file
   moves; verify each path and suffix it names matches the layout test
 
 ## 4. Pilot: Replace
