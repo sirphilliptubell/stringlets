@@ -2,8 +2,8 @@
 
 ## Why
 
-`Stringlet.Equality.cs` has the most runtime branches of the main files not moved yet (25). It mixes .NET Framework
-paths, with and without unsafe code, a .NET 10 path for short text, and the shared code. The family's past attempts
+`Stringlet.Equality.cs` has 25 runtime branches, more than any other file not moved yet except `Stringlet.Parsing.cs`
+(35). It mixes .NET Framework paths, with and without unsafe code, a .NET 10 path for short text, and the shared code. The family's past attempts
 share a log with the delimiter members.
 
 ## What Changes
