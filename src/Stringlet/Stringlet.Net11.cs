@@ -456,12 +456,6 @@ public readonly partial struct Stringlet
         return AsSpan().EndsWith(buffer.Slice(0, value.EncodeToUtf16(buffer)), comparisonType);
     }
 
-    /// <summary>Returns a view in which every occurrence of <paramref name="oldRune"/> is replaced by <paramref name="newRune"/> (ordinal).</summary>
-    public Stringlet Replace(Rune oldRune, Rune newRune) =>
-        oldRune.IsBmp && newRune.IsBmp
-            ? Replace((char)oldRune.Value, (char)newRune.Value)
-            : Replace(new Stringlet(oldRune.ToString()), new Stringlet(newRune.ToString()));
-
     /// <summary>Splits this view at each occurrence of <paramref name="separator"/>; the pieces share this view's source.</summary>
     public Stringlet[] Split(Rune separator, StringSplitOptions options = StringSplitOptions.None) => Split(separator, int.MaxValue, options);
 

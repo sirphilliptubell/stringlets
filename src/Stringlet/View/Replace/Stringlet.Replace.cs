@@ -1,5 +1,8 @@
 using System;
 using System.Globalization;
+#if NETCOREAPP3_0_OR_GREATER
+using System.Text;
+#endif
 
 namespace Stringlets;
 
@@ -35,6 +38,14 @@ public readonly partial struct Stringlet
         return new Stringlet(result);
 #endif
     }
+
+#if NETCOREAPP3_0_OR_GREATER
+    /// <summary>Returns a view in which every occurrence of <paramref name="oldRune"/> is replaced by <paramref name="newRune"/> (ordinal).</summary>
+    public Stringlet Replace(Rune oldRune, Rune newRune) =>
+        oldRune.IsBmp && newRune.IsBmp
+            ? Replace((char)oldRune.Value, (char)newRune.Value)
+            : Replace(new Stringlet(oldRune.ToString()), new Stringlet(newRune.ToString()));
+#endif
 
     /// <summary>Replaces every occurrence of <paramref name="oldValue"/> (ordinal) with <paramref name="newValue"/>. Returns this view when nothing matches.</summary>
     /// <exception cref="ArgumentNullException"><paramref name="oldValue"/> is null.</exception>

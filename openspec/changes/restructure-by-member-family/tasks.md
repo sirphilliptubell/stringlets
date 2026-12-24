@@ -55,16 +55,18 @@ Commits happen only when the user says so. Tasks marked "after commit" wait for 
 
 ## 6. Skills and integration
 
-- [ ] 6.1 Update `perf-ideas` to build its brief from the family folder and the log or logs for the runtime being tuned,
+- [x] 6.1 Update `perf-ideas` to build its brief from the family folder and the log or logs for the runtime being tuned,
   with the topic logs for families not moved yet, and update ADR 0005's pointers to the logs; verify by gathering, not
   sending, the brief for `Replace` on .NET 10 and for `Remove` on .NET Framework
-- [ ] 6.2 Run the full suite (`dotnet test --solution Stringlet.slnx -c Release`) and
+- [x] 6.2 Run the full suite (`dotnet test --solution Stringlet.slnx -c Release`) and
   `openspec validate restructure-by-member-family --strict`; verify everything passes, including the Embedded
   integration tests
-- [ ] 6.3 Run `affected --base` with the commit before the moves; verify it lists no member on any target. If it lists
+  - Result: all pass except `CheckedInResultsAreExplained`, which failed before this change too: 46 slower members have no
+    explanation in `coverage.json` yet (task 7.3 of `add-benchmarks-reference`).
+- [x] 6.3 Run `affected --base` with the commit before the moves; verify it lists no member on any target. If it lists
   one, find out why before going on. After commit, run `affected` without a base and report what earlier changes still
   need re-measuring; re-run and render only if the user agrees to the estimate
-- [ ] 6.4 Report the pilot's result to the user: the size of what an agent loads for each family before and after, and
+- [x] 6.4 Report the pilot's result to the user: the size of what an agent loads for each family before and after, and
   anything in the layout rules that did not work, so they can decide on moving the other families
 
 ## Workflow follow-up

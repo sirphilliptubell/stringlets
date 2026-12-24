@@ -91,7 +91,8 @@ src/Stringlet/View/<Family>/
   or .NET 5. A move keeps the one the code had.
 - A suffixed file may add `&& STRINGLET_UNSAFE` to its condition when all of it needs unsafe code.
 - A whole member that only one group compiles goes in the suffixed file. A few statements that differ stay inline.
-- Public members never go in a suffixed file. Each has one signature and one doc comment, in the main file.
+- Public members never go in a suffixed file. Each has one doc comment, in the main file; a one-line member that differs
+  by runtime may be written out in each branch of an `#if`.
 - A family can have several main files (`Stringlet.Replace.cs`, `Stringlet.ReplaceLineEndings.cs`).
 - `Stringlet.Net11.cs` predates this and isn't a suffixed file: it holds APIs .NET 11 introduced. Its members move to
   their families later.
@@ -116,6 +117,8 @@ measured with quick benchmarks.
 |---|---|---|
 | `Replace` | `Stringlet.Replace.cs`, `Stringlet.Replace.Net10.cs`, `Stringlet.ReplaceLineEndings.cs`, `Stringlet.ReplaceLineEndings.Net8Plus.cs` | split methods, two members, the vectorized .NET 8+ pass |
 | `InsertRemove` | `Stringlet.InsertRemove.cs`, `Stringlet.InsertRemove.Framework.cs` | the .NET Framework unsafe paths, both logs |
+
+`Replace(Rune, Rune)` joins its family from `Stringlet.Net11.cs`.
 
 The line-ending constants and search tables stay with `IndexOfNewlineChar`, their user, in
 `Stringlet.ReplaceLineEndings.cs`; `Stringlet.Split.cs` uses `NewLineChars` from the same partial type.

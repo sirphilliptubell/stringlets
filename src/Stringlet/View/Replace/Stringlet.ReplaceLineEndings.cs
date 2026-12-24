@@ -16,14 +16,11 @@ public readonly partial struct Stringlet
 #endif
 
     /// <summary>Replaces all newline sequences (CR, LF, CRLF, NEL, LS, FF, PS) with <see cref="Environment.NewLine"/>. Returns this view when nothing changes.</summary>
-    public Stringlet ReplaceLineEndings()
-    {
 #if NET10_0_OR_GREATER
-        return ReplaceLineEndings(Environment.NewLine);
+    public Stringlet ReplaceLineEndings() => ReplaceLineEndings(Environment.NewLine);
 #else
-        return ReplaceLineEndings(Environment.NewLine.AsSpan());
+    public Stringlet ReplaceLineEndings() => ReplaceLineEndings(Environment.NewLine.AsSpan());
 #endif
-    }
 
     /// <summary>Replaces all newline sequences (CR, LF, CRLF, NEL, LS, FF, PS) with <paramref name="replacementText"/>. Returns this view when nothing changes.</summary>
     public Stringlet ReplaceLineEndings(Stringlet replacementText)
