@@ -1,6 +1,9 @@
 using System;
 using System.Globalization;
 using System.Runtime.CompilerServices;
+#if NETCOREAPP3_0_OR_GREATER
+using System.Text;
+#endif
 
 namespace Stringlets;
 
@@ -9,10 +12,10 @@ namespace Stringlets;
 // On netstandard2.0, culture-sensitive work on a partial view materializes a string so results match the running
 // runtime's string implementation exactly. OrdinalIgnoreCase work is done in place when the text it needs is ASCII, on
 // which every runtime agrees (Internal/AsciiIgnoreCase), and materializes otherwise. Ordinal work never allocates.
+// The overloads for a char with a comparison and for a Rune were added to System.String in .NET 11 and follow its
+// source. They are on every target where their parameter types exist (Rune: net6.0 and later).
 public readonly partial struct Stringlet
 {
-    #region StartsWith / EndsWith
-
     /// <summary>Determines whether this view starts with <paramref name="value"/> using culture-sensitive rules, like <see cref="string.StartsWith(string)"/>.</summary>
     public bool StartsWith(Stringlet value) => StartsWith(value, StringComparison.CurrentCulture);
 
@@ -139,5 +142,52 @@ public readonly partial struct Stringlet
     private bool SameView(Stringlet other) =>
         ReferenceEquals(_value, other._value) && _start == other._start && _length == other._length;
 
-    #endregion
+    /// <summary>Determines whether this view starts with <paramref name="value"/> using <paramref name="comparisonType"/>.</summary>
+    public bool StartsWith(char value, StringComparison comparisonType)
+    {
+        ReadOnlySpan<char> valueChars = stackalloc char[1] { value };
+        return AsSpan().StartsWith(valueChars, comparisonType);
+    }
+
+    /// <summary>Determines whether this view ends with <paramref name="value"/> using <paramref name="comparisonType"/>.</summary>
+    public bool EndsWith(char value, StringComparison comparisonType)
+    {
+        ReadOnlySpan<char> valueChars = stackalloc char[1] { value };
+        return AsSpan().EndsWith(valueChars, comparisonType);
+    }
+
+#if NETCOREAPP3_0_OR_GREATER
+    /// <summary>Determines whether this view starts with <paramref name="value"/> (ordinal).</summary>
+    public bool StartsWith(Rune value)
+    {
+        if (value.IsBmp) return StartsWith((char)value.Value);
+        Span<char> pair = stackalloc char[2];
+        value.EncodeToUtf16(pair);
+        return _length > 1 && _value![_start] == pair[0] && _value[_start + 1] == pair[1];
+    }
+
+    /// <summary>Determines whether this view starts with <paramref name="value"/> using <paramref name="comparisonType"/>.</summary>
+    public bool StartsWith(Rune value, StringComparison comparisonType)
+    {
+        Span<char> buffer = stackalloc char[2];
+        return AsSpan().StartsWith(buffer.Slice(0, value.EncodeToUtf16(buffer)), comparisonType);
+    }
+
+    /// <summary>Determines whether this view ends with <paramref name="value"/> (ordinal).</summary>
+    public bool EndsWith(Rune value)
+    {
+        if (value.IsBmp) return EndsWith((char)value.Value);
+        Span<char> pair = stackalloc char[2];
+        value.EncodeToUtf16(pair);
+        int end = _start + _length;
+        return _length > 1 && _value![end - 2] == pair[0] && _value[end - 1] == pair[1];
+    }
+
+    /// <summary>Determines whether this view ends with <paramref name="value"/> using <paramref name="comparisonType"/>.</summary>
+    public bool EndsWith(Rune value, StringComparison comparisonType)
+    {
+        Span<char> buffer = stackalloc char[2];
+        return AsSpan().EndsWith(buffer.Slice(0, value.EncodeToUtf16(buffer)), comparisonType);
+    }
+#endif
 }
