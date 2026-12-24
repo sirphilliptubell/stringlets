@@ -122,7 +122,8 @@ whole test suite against both builds.
   ordinal casing convert ASCII text four characters at a time instead of one at a time (invariant casing maps
   Latin-1 by table), and `GetLinePosition` and `GetLineIndex` count lines from the string, up to eight
   characters at a time, instead of through a portable span, and `IsNullOrWhiteSpace` tests ASCII white space without a
-  call per character.
+  call per character. `EncodeToUtf8` and `TryEncodeToUtf8` of a view encode from the string, ASCII four characters at a
+  time.
 
 | Member | .NET Framework 4.8 | .NET 8 | .NET 10 |
 |---|---|---|---|
@@ -136,6 +137,7 @@ whole test suite against both builds.
 | `Replace(string, string)`, 256 characters | about 27% faster (1096-1115 against 1522-1527 ns) | about 5% faster (508-523 against 536-544 ns) | about 5% faster (500-513 against 530-536 ns) |
 | `GetLinePosition`, `GetLineIndex` | `GetLinePosition` about 2.3 times as fast at 32 characters (28 against 63.5 ns), 25% faster at 256 (235 against 309-319); `GetLineIndex` about twice as fast (18 against 38-39 ns at 32, 134-138 against 288 at 256) | no change | no change |
 | `IsNullOrWhiteSpace` | twice as fast at 8 characters (11 against 23 ns), about 4 times at 256 (150 against 605-615) | no change | no change |
+| `EncodeToUtf8`, `TryEncodeToUtf8` of a view | about twice as fast at 8 characters (29 against 54 ns), 3 times at 32 (36 against 109), almost 5 times at 256 (118 against 569) | no change | no change |
 | `Split` to an array, casing of non-ASCII text | no change | no measurable change | no measurable change |
 
 These come from quick benchmark runs on one machine (x64 with AVX2, Windows), two rounds each. Later releases may add

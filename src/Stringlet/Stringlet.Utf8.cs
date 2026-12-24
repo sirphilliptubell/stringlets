@@ -35,7 +35,13 @@ public readonly partial struct Stringlet
     /// Console.WriteLine(written); // 6
     /// </code>
     /// </example>
-    public bool TryEncodeToUtf8(Span<byte> destination, out int bytesWritten) => Utf8Core.TryEncode(AsSpan(), destination, out bytesWritten);
+    public bool TryEncodeToUtf8(Span<byte> destination, out int bytesWritten)
+    {
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        if (_value is string text) return Utf8Core.TryEncode(text, _start, _length, destination, out bytesWritten);
+#endif
+        return Utf8Core.TryEncode(AsSpan(), destination, out bytesWritten);
+    }
 
     /// <summary>Encodes this view as UTF-8 into <paramref name="destination"/> and returns the number of bytes written.</summary>
     /// <exception cref="ArgumentException"><paramref name="destination"/> is too short; it is left unchanged.</exception>
@@ -47,7 +53,7 @@ public readonly partial struct Stringlet
     /// </example>
     public int EncodeToUtf8(Span<byte> destination)
     {
-        if (!Utf8Core.TryEncode(AsSpan(), destination, out int written)) ThrowHelper.ThrowArgument("Destination is too short.", nameof(destination));
+        if (!TryEncodeToUtf8(destination, out int written)) ThrowHelper.ThrowArgument("Destination is too short.", nameof(destination));
         return written;
     }
 

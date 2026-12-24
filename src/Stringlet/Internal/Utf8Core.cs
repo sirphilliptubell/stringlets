@@ -9,7 +9,7 @@ namespace Stringlets;
 /// UTF-16 to UTF-8 transcoding with <see cref="System.Text.Encoding.UTF8"/>'s results: an unpaired surrogate becomes
 /// U+FFFD. Uses the runtime's vectorized transcoder where it exists, and a scalar loop on netstandard2.0.
 /// </summary>
-internal static class Utf8Core
+internal static partial class Utf8Core
 {
     /// <summary>The most UTF-8 bytes one UTF-16 char can produce (a surrogate pair is 2 chars, 4 bytes).</summary>
     public const int MaxBytesPerChar = 3;

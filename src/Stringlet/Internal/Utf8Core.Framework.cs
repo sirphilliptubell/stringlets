@@ -1,0 +1,122 @@
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+using System;
+
+namespace Stringlets;
+
+// UTF-8 over a pinned string, for .NET Framework, where a portable span costs a call per character. The runtime's own
+// pointer encoder is slower than this on short and on accented text. Spans (the builders) keep the portable loop: pinning
+// one costs about 20 ns, more than it saves on short text.
+internal static partial class Utf8Core
+{
+    // Set in a ulong of four characters when any of them is not ASCII.
+    private const ulong NonAsciiBits = 0xFF80_FF80_FF80_FF80UL;
+
+    /// <summary>
+    /// <see cref="TryEncode(ReadOnlySpan{char}, Span{byte}, out int)"/> over a window of a string. The window is checked
+    /// against that string, so a torn view can't read past it.
+    /// </summary>
+    public static unsafe bool TryEncode(string value, int start, int length, Span<byte> destination, out int bytesWritten)
+    {
+        if ((uint)start > (uint)value.Length || (uint)length > (uint)(value.Length - start)) ThrowHelper.ThrowArgumentOutOfRange(nameof(start));
+        fixed (char* text = value)
+        {
+            if (!AlwaysFits(length, destination.Length) && CountPinned(text + start, length) > destination.Length)
+            {
+                bytesWritten = 0;
+                return false;
+            }
+            fixed (byte* d = destination) bytesWritten = EncodePinned(text + start, length, d, destination.Length);
+            return true;
+        }
+    }
+
+    /// <summary>The number of UTF-8 bytes of <paramref name="length"/> characters; an unpaired surrogate counts as U+FFFD.</summary>
+    private static unsafe long CountPinned(char* source, int length)
+    {
+        long count = length;
+        int i = 0;
+        while (i < length)
+        {
+            if (length - i >= 4 && (*(ulong*)(source + i) & NonAsciiBits) == 0)
+            {
+                i += 4;
+                continue;
+            }
+            char c = source[i++];
+            if (c < 0x80) continue;
+            if (c < 0x800) count++;
+            else
+            {
+                count += 2; // 3 bytes, or a pair's 4 for 2 characters
+                if (char.IsHighSurrogate(c) && i < length && char.IsLowSurrogate(source[i])) i++;
+            }
+        }
+        return count;
+    }
+
+    /// <summary>
+    /// Encodes <paramref name="length"/> characters and returns the bytes written. Each character is read once and each
+    /// write is checked against <paramref name="capacity"/>.
+    /// </summary>
+    private static unsafe int EncodePinned(char* source, int length, byte* destination, int capacity)
+    {
+        int i = 0, w = 0;
+        while (i < length)
+        {
+            if (length - i >= 4)
+            {
+                ulong x = *(ulong*)(source + i);
+                if ((x & NonAsciiBits) == 0)
+                {
+                    if (capacity - w < 4) ThrowTooShort();
+                    x |= x >> 8;
+                    *(uint*)(destination + w) = (ushort)x | ((uint)(x >> 32) << 16);
+                    i += 4;
+                    w += 4;
+                    continue;
+                }
+            }
+            uint c = source[i++];
+            if (c < 0x80)
+            {
+                if (w >= capacity) ThrowTooShort();
+                destination[w++] = (byte)c;
+                continue;
+            }
+            if (c < 0x800)
+            {
+                if (capacity - w < 2) ThrowTooShort();
+                destination[w] = (byte)(0xC0 | (c >> 6));
+                destination[w + 1] = (byte)(0x80 | (c & 0x3F));
+                w += 2;
+                continue;
+            }
+            if (c - 0xD800 < 0x800)
+            {
+                uint low;
+                if (c < 0xDC00 && i < length && (low = (uint)source[i] - 0xDC00) < 0x400)
+                {
+                    if (capacity - w < 4) ThrowTooShort();
+                    i++;
+                    c = 0x10000 + ((c - 0xD800) << 10) + low;
+                    destination[w] = (byte)(0xF0 | (c >> 18));
+                    destination[w + 1] = (byte)(0x80 | ((c >> 12) & 0x3F));
+                    destination[w + 2] = (byte)(0x80 | ((c >> 6) & 0x3F));
+                    destination[w + 3] = (byte)(0x80 | (c & 0x3F));
+                    w += 4;
+                    continue;
+                }
+                c = 0xFFFD; // an unpaired surrogate
+            }
+            if (capacity - w < 3) ThrowTooShort();
+            destination[w] = (byte)(0xE0 | (c >> 12));
+            destination[w + 1] = (byte)(0x80 | ((c >> 6) & 0x3F));
+            destination[w + 2] = (byte)(0x80 | (c & 0x3F));
+            w += 3;
+        }
+        return w;
+    }
+
+    private static void ThrowTooShort() => ThrowHelper.ThrowArgument("Destination is too short.", "destination");
+}
+#endif

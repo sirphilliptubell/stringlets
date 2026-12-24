@@ -64,3 +64,29 @@ through a local. Two rounds against the committed code:
 
 **Not tried:** an unchecked read in `Current`. The enumerator is a mutable public struct that can be kept in a shared
 field, so a torn copy could pair one string with another's end.
+
+## EncodeToUtf8 / TryEncodeToUtf8 (.NET Framework: 2.1x at 8, 2.9x at 32 and 256)
+
+**Kept:** `Utf8Core.Framework.cs` encodes a view from its pinned string, four ASCII characters at a time, and other
+characters one at a time. The committed code read and wrote portable spans. Two rounds, in ns:
+
+| | 8 | 32 | 256 |
+|---|---|---|---|
+| Committed code | 54 | 109 | 569 |
+| Now | 29 | 36 | 118 |
+| string | 25-26 | 37-41 | 195-212 |
+
+The "NonAscii" benchmark's numbers are nearly the same. A probe with other text, before against after: all accented words
+at 32 characters 122 against 72 ns; Chinese at 256 1752 against 621; emoji at 256 1216 against 462. A destination of
+exactly the right size is counted first, which costs 5-55 ns more up to 256 ASCII characters.
+
+**Tried, not kept:**
+
+- The runtime's pointer encoder (`Encoding.UTF8.GetBytes(char*, ...)`) over a pinned span: level at 8 (54 ns), 67-69 at
+  32, 227 at 256, and slower than the committed code on accented text (702 against 627 ns at 256).
+- Pinning the span in `Utf8Core.GetByteCount` and `Encode`, which the builders also use. Pinning a span costs about 20 ns,
+  so `StringletBuilder` got slower up to 8 characters (`GetUtf8ByteCount` 101-105 against 81-91 ns).
+
+**Not finished:** pinning in `Encode` only from 16 characters made `StringletBuilder.ToUtf8Bytes` faster from there on
+(197 against 240 ns at 32). It read 5-12 ns slower below 16, but so did a build whose builder code was unchanged (5-8 ns),
+so that may be the probe. Worth trying again as a change of its own.

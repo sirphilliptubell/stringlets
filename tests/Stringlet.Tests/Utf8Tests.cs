@@ -158,6 +158,44 @@ public class Utf8Tests
         await Assert.That(shortOk || shortWritten != 0).IsFalse();
     }
 
+    /// <summary>
+    /// .NET Framework encodes four ASCII characters at a time: put every kind of character, and every arrangement of
+    /// surrogates, at every position of texts around that size, with an exact, a too-short and a roomy destination.
+    /// </summary>
+    [Test]
+    public void EveryKindOfCharacterAtEveryPosition()
+    {
+        string[] kinds = { "", "\u007F", "\u0080", "\u07FF", "\u0800", "\uD7FF", "\uE000", "\uFFFF", "\uD83D\uDE00", "\uD800", "\uDFFF", "\uDE00\uD83D", "\uD83D\uD83D\uDE00" };
+        foreach (string kind in kinds)
+        {
+            for (int before = 0; before <= 9; before++)
+            {
+                for (int after = 0; after <= 9; after++)
+                {
+                    string text = "abcdefghi".Substring(0, before) + kind + "jklmnopqr".Substring(0, after);
+                    // A surrogate just outside the view must not pair with one inside it.
+                    Stringlet view = new("\uD83D" + text + "\uDE00", 1, text.Length);
+                    byte[] expected = Oracle(text);
+                    foreach (int length in new[] { expected.Length, expected.Length + 1, text.Length * 3 + 5 })
+                    {
+                        byte[] buffer = Enumerable.Repeat((byte)0xAA, length).ToArray();
+                        if (!view.TryEncodeToUtf8(buffer, out int written) || written != expected.Length
+                            || !buffer.AsSpan(0, written).SequenceEqual(expected) || buffer.Skip(written).Any(x => x != 0xAA))
+                        {
+                            throw new InvalidOperationException($"{Slice.Escape(text)}: length {length} wrote {Hex(buffer)}");
+                        }
+                    }
+                    if (expected.Length == 0) continue;
+                    byte[] small = Enumerable.Repeat((byte)0xAA, expected.Length - 1).ToArray();
+                    if (view.TryEncodeToUtf8(small, out int none) || none != 0 || small.Any(x => x != 0xAA))
+                    {
+                        throw new InvalidOperationException($"{Slice.Escape(text)}: a short destination was accepted or changed");
+                    }
+                }
+            }
+        }
+    }
+
     // ---- Properties against Encoding.UTF8 ----
 
     [Test]
