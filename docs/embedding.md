@@ -123,8 +123,7 @@ whole test suite against both builds.
 |---|---|---|---|
 | `Join` of four views | about twice as fast (84-85 against 160-164 ns at 8 and 32 characters) | no change | no change |
 | `Concat` of two views | about twice as fast (44-48 against 101-107 ns at 8 and 32 characters) | no change | no change |
-| `Replace(string, string)`, 256 characters (.NET Framework) | about 27% faster (1096-1115 against 1522-1527 ns) | | |
-| `Replace(string, string)`, 256 characters | no change | about 5% faster (508-523 against 536-544 ns) | about 5% faster (500-513 against 530-536 ns) |
+| `Replace(string, string)`, 256 characters | about 27% faster (1096-1115 against 1522-1527 ns) | about 5% faster (508-523 against 536-544 ns) | about 5% faster (500-513 against 530-536 ns) |
 | `Split` to an array, casing of non-ASCII text | no change | no measurable change | no measurable change |
 
 These come from quick benchmark runs on one machine (x64 with AVX2, Windows), two rounds each. Later releases may add
