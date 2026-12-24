@@ -20,9 +20,10 @@ For the member (say `Replace(string, string)` on .NET 10), collect:
 - **The code.** If the member's family has a folder in `src/Stringlet/View/` (CLAUDE.md, "Source layout"), its main file
   and the suffixed files the slow runtimes compile, and no others: for .NET 10, `Net10` and `Net8Plus`; for .NET 8,
   `Net8` and `Net8Plus`; for .NET Framework, `Framework`. Otherwise the member from `src/Stringlet/Stringlet.<Area>.cs`.
-  Then everything it calls elsewhere in `src/Stringlet` (`graft callers <member> --direction out --depth 2` lists it),
-  with `#if` branches intact, and the internal helpers it uses (`StringFactory`, buffers and so on). Give file paths
-  and line numbers too.
+  Then everything it calls elsewhere in `src/Stringlet`, with `#if` branches intact, and the internal helpers it uses
+  (`StringFactory`, buffers and so on). `graft callers <member> --direction out --depth 2` lists them; it matches every
+  member of that name (the builders have a `Replace` too), so read only the entries in the member's own files. Give
+  file paths and line numbers too.
 - **The past attempts.** The family's `ATTEMPTS.md`, plus its `ATTEMPTS.Framework.md` when .NET Framework is one of the
   slow runtimes. `attempted-improvements/README.md` says where each family's log is. Also every section in
   `attempted-improvements/` that names the member or a helper it shares. All verbatim: what was tried, the numbers, and
