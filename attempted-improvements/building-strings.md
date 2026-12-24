@@ -117,3 +117,10 @@ call per match, as Join and ReplaceLineEndings now do. Two rounds against the co
 - .NET 10: 256 325.1-332.9 against 472.7-473.3; 32 63.9 and 91.1 against 74.0-76.6 (one outlier); 8 level.
 - .NET Framework: 32 309.9-310.0 against 360.3-365.7; 256 1516-1541 against 2116-2121.
 - Ignore-case replacement ("E" to "3") at 256: .NET 8 191-200 against 210-215, .NET 10 about 180 against 224.
+
+**Kept (.NET Framework, `STRINGLET_UNSAFE`):** Join copies each part and the separator with `Buffer.MemoryCopy` from
+pinned strings instead of portable span copies, which are managed loops there. Each view is copied to a local and its
+range checked against that local's string; each copy is bounded by the room left in the result, so a torn view
+throws instead of writing past it. Two rounds against the committed code on net48: 8 84.2-84.7 ns against
+164.1-164.3; 32 83.7-85.5 against 160.0-163.9; 256 110.0-117.8 against 197.9-201.3 (string 45-52 / 49-52 / 69-97).
+Builds without the symbol (Stringlets.Embedded without the opt-in) keep the span copies.
