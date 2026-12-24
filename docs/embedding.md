@@ -140,7 +140,7 @@ whole test suite against both builds.
 | `ToUpperInvariant`, `ToLowerInvariant` | about 2.5-4 times as fast (36-38 against 96-100 ns at 8, 148-196 against 456-677 at 256) | no change | no change |
 | `ToUpperOrdinal`, `ToLowerOrdinal` | about 2.5-5 times as fast (40-42 against 98-110 ns at 8, 191-200 against 971-1097 at 256) | no change | no change |
 | `Remove`, `Insert` | `Remove` about 3.5 times as fast (24-26 against 91-95 ns at 8 and 32), `Insert` about 3 times (37-45 against 125-129) | no change | no change |
-| `Replace(string, string)`, 256 characters | about 27% faster (1096-1115 against 1522-1527 ns) | about 5% faster (508-523 against 536-544 ns) | about 5% faster (500-513 against 530-536 ns) |
+| `Replace(string, string)` | twice as fast at 32 characters (136 against 262 ns), and about half the time at 256 (787 against 1522-1527) | about 5% faster (508-523 against 536-544 ns) | about 5% faster (500-513 against 530-536 ns) |
 | `StartsWith` and `EndsWith`, ordinal | about 5-10% faster up to 32 characters, 1.5 times as fast at 256 (21 against 32 ns) | no change | no change |
 | `StartsWith` and `EndsWith` with `OrdinalIgnoreCase` | 1.3-1.6 times as fast (24 against 35-39 ns at 8 characters, 87 against 115 at 256), and no copies of non-ASCII text | no change | no change |
 | `Equals` and `==` (ordinal) | about 20% faster (8.6 against 11 ns at 8 characters, 25 against 31 at 256), twice as fast from 48 to 128 | no change | no change |

@@ -66,12 +66,17 @@ public readonly partial struct Stringlet
             return Replace(oldValue[0], newValue[0]);
         }
 
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        // The netstandard2.0 build uses this on every runtime.
+        return ReplaceStringFramework(oldValue, newValue);
+#else
         ReadOnlySpan<char> src = AsSpan();
         ReadOnlySpan<char> old = oldValue.AsSpan();
         if (old.Length == 1) return src.IndexOf(old[0]) < 0 ? this : ReplaceChar(src, old[0], old[0], newValue);
         int first = src.IndexOf(old);
         if (first < 0) return this;
         return ReplaceAt(src, first, old, newValue, StringComparison.Ordinal);
+#endif
     }
 
     /// <summary>

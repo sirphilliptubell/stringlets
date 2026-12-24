@@ -37,3 +37,22 @@ is still faster on text of short lines (256 characters of words 896 against 1306
 
 **Tried, not kept:** checking groups with a non-ASCII character one by one: 2000 characters of Chinese 7054 against 6381 before
 the change (now 4596).
+
+## Replace(string, string) (1.3x string at 8, 2.1x at 32)
+
+**Kept (`STRINGLET_UNSAFE`):** `ReplaceStringFramework` finds the matches with `FindPinned`, keeps the first 16 positions on the
+stack and any more in a pooled array, and writes the result from the pinned strings, copying pieces of up to 16 characters in a
+loop. Two rounds on net48, replacing " " by ", ", ns, after against before (string): 8 (no match) 26-27 against 36-37 (28); 32
+132-139 against 261-264 (127-136); 256 786-789 against 1086-1130 (1073-1200).
+
+A probe with random text gained at nearly every length: ", " by "; " in 256 characters of words 1125 against 1900 (string 1135),
+with a match every 200 characters or so 222 against 363 (611), without a match 79 against 104 (237).
+
+**Tried, not kept:**
+
+- Searching again for the matches after the 16th while writing: 2000 characters of words 10402 against 9354 for one character.
+- `FindPinned` for the first match of one character: 256 characters without a match 92 against 53, since it reads 128 before
+  `IndexOf` takes over. From 64 characters `IndexOf` runs at once.
+- The new path for one character at every length: with matches about 100 characters apart, 2000 characters 1554 against 1205. Above
+  512 characters it keeps the old path, which collects the positions with vectors.
+- The stack buffer in the same method as the first search: 33 against 15 for empty text.

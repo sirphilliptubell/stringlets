@@ -11,6 +11,34 @@ public class TransformTests
         Inputs.Slice.SelectMany(s => Gen.Select(Inputs.NeedleFor(s), Inputs.Index, Inputs.Index).Select(t => (s, t.Item1, t.Item2, t.Item3)));
 
     /// <summary>
+    /// Replace(string, string), which .NET Framework runs on the pinned strings: 0 to 20 matches, 272 and 800 (it keeps 16 on the
+    /// stack and starts with 256 more), gaps and new values around its copying limit of 16 characters, texts around 64 and 512
+    /// characters, and characters just outside the view that would complete a match.
+    /// </summary>
+    [Test]
+    public void ReplaceOfStringsWithAnyNumberOfMatchesMatchesString()
+    {
+        foreach (string old in new[] { ",", ", ", "<=>", "aab" })
+        {
+            foreach (int matches in Enumerable.Range(0, 21).Concat([271, 272, 273, 800]))
+            {
+                foreach (int gap in matches > 20 ? new[] { 0, 1, 2 } : [0, 1, 3, 4, 5, 15, 16, 17, 24, 25, 26, 40])
+                {
+                    string text = string.Concat(Enumerable.Repeat(new string('a', gap) + old, matches)) + old.Substring(0, old.Length - 1) + new string('a', gap + 1);
+                    var view = new Stringlet(old.Substring(1) + text + old, old.Length - 1, text.Length);
+                    var oldView = new Stringlet("a" + old + "a", 1, old.Length);
+                    foreach (string value in new[] { "", ";", "; ", "0123456789abcdef", "0123456789abcdefg", old })
+                    {
+                        var valueView = new Stringlet("(" + value + ")", 1, value.Length);
+                        string expected = text.Replace(old, value), actual = view.Replace(oldView, valueView).ToString();
+                        if (actual != expected) throw new DiffException($"{matches} of \"{old}\" with gaps of {gap}, replaced by \"{value}\"");
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>
     /// Join over an array, which .NET Framework copies from the pinned strings, parts of up to 16 characters in a loop: every
     /// part length around that, separators of 0 to 3 characters, and null and empty parts.
     /// </summary>
