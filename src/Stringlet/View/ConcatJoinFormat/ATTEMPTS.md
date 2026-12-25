@@ -49,3 +49,27 @@ committed code:
 | 256 | 62.3-64.3 against 70.5-75.4 (string 66-70) | 56.8-61.6 against 67.3-70.4 (string 54-55) | 197.9-213.1 against 256.3-265.0 |
 
 **Still open:** .NET 10 about 1.1-1.2x; .NET Framework 2.6-3.4x.
+
+## Concat and Join of a List of views
+
+No reference benchmark covers these; the numbers are from a probe, ns, after against before (string), views of 3 characters.
+
+**Kept:** `Concat(IEnumerable<Stringlet>)` reads a `List<Stringlet>` through `CollectionsMarshal.AsSpan` on .NET 8 and later, and
+copies it once instead of twice on the others; `Join` reads it the same way on .NET 8 and later.
+
+| | 0 views | 2 | 5 | 100 |
+|---|---|---|---|---|
+| Concat, .NET 10 | 7 / 18 (13) | 29 / 77 (74) | 45 / 99 (129) | 591 / 836 (1685) |
+| Concat, .NET 8 | 8 / 23 (16) | 26 / 78 (68) | 43 / 103 (125) | 577 / 831 (1763) |
+| Concat, .NET Framework | 19 / 39 (42) | 53 / 86 (90) | 79 / 110 (153) | 782 / 918 (2358) |
+| Join, .NET 10 | 15 / 17 (9) | 33 / 50 (25) | 50 / 75 (65) | 671 / 813 (981) |
+| Join, .NET 8 | 15 / 17 (9) | 32 / 49 (25) | 49 / 77 (58) | 663 / 808 (868) |
+
+Collections of other types are level. They still cost up to twice what `string` takes for a few short views, because they are
+collected in a list and copied to an array first.
+
+**Tried, not kept:**
+
+- A pooled array instead of that list and array: five views 210 against 255 on .NET 10, but none 60 against 44, and 100 views level
+  to 10% slower (.NET 8 2939 against 2670).
+- `values is List<Stringlet>` in `Concat`: 2-9 ns more for every other type of collection, which the exact type doesn't cost.

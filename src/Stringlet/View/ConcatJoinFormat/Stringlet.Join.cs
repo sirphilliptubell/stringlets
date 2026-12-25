@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+#if NET8_0_OR_GREATER
+using System.Runtime.InteropServices;
+#endif
 
 namespace Stringlets;
 
@@ -73,7 +76,11 @@ public readonly partial struct Stringlet
         return JoinArray(separator, new List<Stringlet>(values).ToArray());
 #else
         if (values is Stringlet[] array) return JoinCore(separator.AsSpan(), array);
+#if NET8_0_OR_GREATER
+        if (values is List<Stringlet> list) return JoinCore(separator.AsSpan(), CollectionsMarshal.AsSpan(list));
+#else
         if (values is List<Stringlet> list) return JoinCore(separator.AsSpan(), list.ToArray());
+#endif
         return JoinCore(separator.AsSpan(), new List<Stringlet>(values).ToArray());
 #endif
     }

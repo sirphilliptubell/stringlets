@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+#if NET8_0_OR_GREATER
+using System.Runtime.InteropServices;
+#endif
 
 namespace Stringlets;
 
@@ -60,8 +63,13 @@ public readonly partial struct Stringlet
     {
         if (values is null) ThrowHelper.ThrowArgumentNull(nameof(values));
         if (values is Stringlet[] array) return ConcatViews(array);
-        var parts = new List<Stringlet>(values);
-        return ConcatViews(parts.ToArray());
+        // The exact type: "is" would walk up the base types of every other collection.
+#if NET8_0_OR_GREATER
+        if (values.GetType() == typeof(List<Stringlet>)) return ConcatViews(CollectionsMarshal.AsSpan((List<Stringlet>)values));
+#else
+        if (values.GetType() == typeof(List<Stringlet>)) return ConcatViews(((List<Stringlet>)values).ToArray());
+#endif
+        return ConcatViews(new List<Stringlet>(values).ToArray());
     }
 
     /// <summary>Concatenates the members of a collection of strings.</summary>
