@@ -110,6 +110,28 @@ public class FastPathTests
     }
 #endif
 
+    /// <summary>One other character at each position of white space, up to lengths searched in vectors.</summary>
+    [Test]
+    public void IsNullOrWhiteSpaceOfEveryLengthMatchesString()
+    {
+        foreach (char space in " \t\r\u0085\u3000")
+        {
+            for (int length = 0; length <= 40; length++)
+            {
+                foreach (char other in " \n\u001Fx\u0084\u00A0\u200B\u2028\uFFFF")
+                {
+                    for (int at = 0; at < Math.Max(length, 1); at++)
+                    {
+                        char[] characters = new string(space, length).ToCharArray();
+                        if (length > 0) characters[at] = other;
+                        string text = new(characters);
+                        if (Stringlet.IsNullOrWhiteSpace(new Stringlet("x" + text + "x", 1, length)) != string.IsNullOrWhiteSpace(text)) throw new DiffException($"{Slice.Escape(text)}");
+                    }
+                }
+            }
+        }
+    }
+
     [Test]
     public async Task IsNullOrWhiteSpaceMatchesStringOnEveryCharacter()
     {

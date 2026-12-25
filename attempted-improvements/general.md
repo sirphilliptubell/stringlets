@@ -95,3 +95,23 @@ too. The 64-bit loops take two digits a step. Two rounds, ns, after against befo
 **Tried on the way:**
 - Without the inlined look at the first and last character: text that isn't plain digits 3-10 ns more, plain digits 1-2 ns less.
 - One digit a step for 64 bits: 19 digits on .NET 8 28 against 25 before the change.
+
+## IsNullOrWhiteSpace (.NET 10: 1.4x string at 8)
+
+**Kept (.NET 8 and later):** the first character is tested by itself, and up to 8 characters one at a time, before the search for all white
+space, which has a cost to start and on .NET 8 has no vectors below 8 characters. White space outside ASCII goes to the search at once.
+The benchmark holds spaces only: .NET 10 8 6.0-6.2 against 7.4-7.8 (5.4-5.8), .NET 8 8 level. A probe with fully optimized code, ns, after
+against before (string):
+
+| | .NET 8 | .NET 10 |
+|---|---|---|
+| a word, any length | 5.7 / 10-11 (3.0) | 4.4 / 6-10 (3.0) |
+| 1 space | 5.8 / 10 (3.0) | 4.4 / 6.0 (2.8) |
+| 4 spaces | 7.4 / 24 (5.3) | 6.1 / 8.2 (5.3) |
+| 6 spaces | 8.6 / 34 (7.0) | 7.7 / 9.9 (6.8) |
+
+**Costs:** more white space than that: 2-4 ns in the probe, 1 ns in the benchmark (32 6-9 against 5.5-8, string 18-33). Text that starts with
+white space outside ASCII 2-4 ns.
+
+**Tried on the way:** one character at a time up to 12: on .NET 8 11.5 against 9.6 at 12 characters. White space outside ASCII one character
+at a time too: 8 of them on .NET 10 29 against 13.
