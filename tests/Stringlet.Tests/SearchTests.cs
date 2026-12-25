@@ -17,7 +17,7 @@ public class SearchTests
     [Test]
     public void CharacterSearchesOfEveryLengthMatchString()
     {
-        foreach (int length in new[] { 0, 1, 2, 7, 8, 9, 15, 16, 17, 31, 32, 33, 39, 40, 41, 70 })
+        foreach (int length in new[] { 0, 1, 2, 7, 8, 9, 15, 16, 17, 31, 32, 33, 39, 40, 41, 63, 64, 65, 66, 67, 68, 70 })
         {
             foreach (int characters in new[] { 0, 1, 2, 3, 4, 5, 6, 12 })
             {
@@ -37,6 +37,29 @@ public class SearchTests
                     if (!same) throw new DiffException($"{characters} characters in {length}, found at {at}");
                 }
             }
+        }
+    }
+
+    /// <summary>
+    /// Searches for one to three characters among several matches and characters that differ from them in one bit, which the
+    /// .NET Framework build, reading four characters at once, must tell apart.
+    /// </summary>
+    [Test]
+    public void CharacterSearchesAmongLookalikesMatchString()
+    {
+        var random = new Random(17);
+        const string lookalikes = "-\u002E\u003B\u802C\u012C\uFFFF\0a", matches = ",;\u8001";
+        for (int round = 0; round < 20000; round++)
+        {
+            var chars = new char[random.Next(200)];
+            int rare = random.Next(3) switch { 0 => 4, 1 => 60, _ => 1000 };
+            for (int i = 0; i < chars.Length; i++) chars[i] = random.Next(rare) == 0 ? matches[random.Next(3)] : lookalikes[random.Next(lookalikes.Length)];
+            string text = new(chars);
+            char[] any = matches.Substring(random.Next(3)).ToCharArray();
+            var view = new Stringlet(matches + text + matches, 3, text.Length);
+            bool same = view.IndexOfAny(any) == text.IndexOfAny(any) && view.LastIndexOfAny(any) == text.LastIndexOfAny(any)
+                && view.IndexOf(any[0]) == text.IndexOf(any[0]) && view.LastIndexOf(any[0]) == text.LastIndexOf(any[0]);
+            if (!same) throw new DiffException($"{any.Length} characters from {Slice.Escape(any[0].ToString())} in {Slice.Escape(text)}");
         }
     }
 

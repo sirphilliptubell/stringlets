@@ -92,8 +92,11 @@ public readonly partial struct Stringlet
 #if !NET6_0_OR_GREATER
         if (!DictionaryHashing.RuntimeHashes)
         {
-            if (DictionaryHashing.SpanSearchesLastAnyFaster(_length, anyOf.Length)) return LastIndexOfAnySpan(anyOf);
             if (_length == 0) return -1;
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+            if ((uint)(anyOf.Length - 1) <= 2) return FindLastPinned(anyOf[0], anyOf[anyOf.Length >> 1], anyOf[anyOf.Length - 1]);
+#endif
+            if (DictionaryHashing.SpanSearchesLastAnyFaster(_length, anyOf.Length)) return LastIndexOfAnySpan(anyOf);
             int found = _value!.LastIndexOfAny(anyOf, _start + _length - 1, _length);
             return found < 0 ? -1 : found - _start;
         }

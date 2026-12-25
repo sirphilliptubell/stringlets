@@ -100,3 +100,20 @@ character sought: 168 against 560 (750). **Cost:** at 500 characters, false hits
   the skipping loop slower at every length from 32 on (57 against 33 at 64).
 
 What remains with an accent is about 25 ns: the ASCII search starts in vain (10 ns), and the rest is passing and checking the views.
+
+## IndexOfAny and LastIndexOfAny for one to three characters (LastIndexOfAny 1.3x string at 8)
+
+**Kept (`STRINGLET_UNSAFE`):** four characters at a time from the pinned string for the first 64 positions, then the span search:
+`FindPinned` of `EnumerateSplit`, and `FindLastPinned`, the same backward. Two rounds on net48, ns, after against before (string):
+
+| | 8 | 32 | 256 |
+|---|---|---|---|
+| `IndexOfAny`, two characters | 10.7 / 17.5 (13.3) | 21 / 38 (40) | 120 / 123 (276) |
+| `LastIndexOfAny`, two characters | 12.3 / 29.8 (22.3) | 23 / 40 (75) | 121 / 126 (476) |
+
+In a probe, a match within four characters of the start takes 8-10 at any length, against 13 below 16 characters and 25-27 above.
+
+**Tried, not kept:** the same for one character (`IndexOf(char)`, `LastIndexOf(char)`). string's own search is faster below 20
+characters (8 7 against 10, 1 4 against 6.6) and the span search above 90 (256 32 against 56). Using it only from 20, or 40, to 90
+gained 2-8 ns there, but the second choice of method cost 1-1.5 ns in longer text, and close matches between 20 and 40 took 9.6
+against 4.7. What remains there against string, about 3 ns, is checking the view and working out the index in it.

@@ -157,8 +157,12 @@ public readonly partial struct Stringlet
 #if !NET6_0_OR_GREATER
         if (!DictionaryHashing.RuntimeHashes)
         {
-            if (DictionaryHashing.SpanSearchesAnyFaster(_length, anyOf.Length)) return IndexOfAnySpan(anyOf);
             if (_length == 0) return -1;
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+            if ((uint)(anyOf.Length - 1) <= 2) return FindPinned(anyOf[0], anyOf[anyOf.Length >> 1], anyOf[anyOf.Length - 1], 0);
+#else
+            if (DictionaryHashing.SpanSearchesAnyFaster(_length, anyOf.Length)) return IndexOfAnySpan(anyOf);
+#endif
             int found = _value!.IndexOfAny(anyOf, _start, _length);
             return found < 0 ? -1 : found - _start;
         }

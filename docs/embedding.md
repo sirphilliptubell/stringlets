@@ -127,7 +127,7 @@ whole test suite against both builds.
   itself below 72 characters, `EnumerateSplit` does at any length, and `Replace(char, char)` replaces four characters at a time.
   `PadLeft` and `PadRight` copy and fill the new string directly, and
   `Compare` with `OrdinalIgnoreCase` compares ASCII text four characters at a time.
-  `IndexOf` and `Contains` for text search the string itself, four characters at a time.
+  `IndexOf` and `Contains` for text, and `IndexOfAny` and `LastIndexOfAny` for up to three characters, search the string itself, four characters at a time.
   `CompareOrdinal`, `Compare` with `Ordinal`, `Equals` and `==` compare up to about 256 characters eight at a time.
 
 | Member | .NET Framework 4.8 | .NET 8 | .NET 10 |
@@ -156,6 +156,7 @@ whole test suite against both builds.
 | `Equals` and `==` (ordinal) | about 20% faster (8.6 against 11 ns at 8 characters, 25 against 31 at 256), twice as fast from 48 to 128 | no change | no change |
 | `Compare` with `Ordinal` | about twice as fast up to 32 characters (16-20 against 31-35 ns), 20% faster at 256 | no change | no change |
 | `Compare` and `CompareTo` by culture, part of a string | about 20 ns less (102 against 125 ns at 8 characters, 310 against 399 at 256), and no copies; this doesn't need the symbol | no change | no change |
+| `IndexOfAny`, `LastIndexOfAny` for one to three characters | about 1.6 and 2.4 times as fast at 8 characters (11 against 17.5 ns, 12 against 30), 1.8 times at 32 (21-23 against 38-40) | no change | no change |
 | `IndexOf` and `Contains` for text, ordinal | about 1.4 times as fast up to 256 characters (22-23 against 31-34 ns at 8, 73 against 100 at 256), and three times at 2000 | no change | no change |
 | `IndexOf` and `Contains` with `OrdinalIgnoreCase`, ASCII text | 3.3 times as fast at 8 characters (28 against 93 ns), about 3 times at 32 (37 against 108), twice at 256 (74 against 160) | no change | no change |
 | `GetHashCode` | level up to 8 characters, about 1.3-1.4 times as fast from 32 (20 against 26 ns at 32, 128 against 178 at 256) | no change | no change |
