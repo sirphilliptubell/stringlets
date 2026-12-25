@@ -92,3 +92,23 @@ No combination of 0 to 100 views of 0 to 200 characters got slower.
 
 **Still open:** an iterator is collected in a list and then copied to an array, which costs more than the copy of the text. The
 overloads that take a span use `JoinFramework` or spans.
+
+## Join over part of an array (2.7x string for two views)
+
+**Kept (`STRINGLET_UNSAFE`):** `Join(separator, value, startIndex, count)` copies from the pinned strings, as the overloads for a
+whole array do, without a span over the array or the parts (`RangeJoin`). No reference benchmark covers it. A probe, ns, after
+against before (string), views of 3 characters:
+
+| | 0 views | 2 | 5 | 20 | 100 |
+|---|---|---|---|---|---|
+| `", "` | 25 / 33 (10) | 38 / 72 (27) | 55 / 109 (58) | 145 / 244 (187) | 657 / 950 (881) |
+| `','` | 15 / 33 (10) | 28 / 73 (26) | 43 / 121 (66) | 132 / 262 (204) | 603 / 979 (975) |
+| 10 characters | 24 / 32 (10) | 41 / 70 (27) | 63 / 99 (60) | 189 / 259 (202) | 864 / 1016 (1037) |
+
+**Tried, not kept:**
+
+- One method for whole arrays and parts of them: whole arrays 2-18 ns slower. With the separator written after each part instead of
+  before it they were level or faster in the probe, but 88-106 against 84-88 at 256 in the `Join` benchmark.
+- The new methods on the struct itself. The `Concat` benchmark of two views, whose code was the same, read 40 against 35 ns at 8 in
+  each of three runs, and `Join` of a whole array, also the same code, 97-101 against 85-87 at 256. In a nested class `Concat` is
+  level (35 / 34 at 8, 59 / 59 at 256) and `Join` 86-90 against 82-84 at 256.

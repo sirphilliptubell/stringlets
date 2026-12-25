@@ -86,6 +86,108 @@ public readonly partial struct Stringlet
         return new Stringlet(result);
     }
 
+    /// <summary>
+    /// Join over part of an array. In a class of its own, because adding methods to the struct moved the code of others, and
+    /// Concat and Join of whole arrays read 5-14 ns slower in the benchmarks with the same code.
+    /// </summary>
+    private static class RangeJoin
+    {
+        internal static unsafe Stringlet JoinRange(char separator, Stringlet[] values, int startIndex, int count)
+        {
+            CheckJoinRange(values, startIndex, count);
+            if (DictionaryHashing.RuntimeHashes) return JoinRangeSpans(new Stringlet(separator.ToString()), values, startIndex, count);
+            return JoinRange(&separator, 1, values, startIndex, count);
+        }
+
+        internal static unsafe Stringlet JoinRange(in Stringlet separator, Stringlet[] values, int startIndex, int count)
+        {
+            CheckJoinRange(values, startIndex, count);
+            if (DictionaryHashing.RuntimeHashes) return JoinRangeSpans(separator, values, startIndex, count);
+            string? text = separator._value;
+            int start = separator._start, length = separator._length;
+            if (length == 0) return JoinRange(null, 0, values, startIndex, count);
+            if (text is null || (uint)start > (uint)text.Length || (uint)length > (uint)(text.Length - start)) ThrowHelper.ThrowArgumentOutOfRange(nameof(separator));
+            fixed (char* chars = text) return JoinRange(chars + start, length, values, startIndex, count);
+        }
+
+        // Out of line, so JoinRange has no span locals for .NET Framework to clear.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static Stringlet JoinRangeSpans(in Stringlet separator, Stringlet[] values, int startIndex, int count) =>
+            JoinCore(separator.AsSpan(), new ReadOnlySpan<Stringlet>(values, startIndex, count));
+
+        /// <summary>
+        /// As <see cref="JoinArray(char*, int, Stringlet[])"/>, for part of an array: a method of its own, because a start and an
+        /// end made whole arrays slower.
+        /// </summary>
+        private static unsafe Stringlet JoinRange(char* separator, int separatorLength, Stringlet[] values, int first, int count)
+        {
+            if (count <= 1) return count == 0 || values[first]._value is null ? Empty : values[first];
+            int end = first + count;
+            long sum = (long)(count - 1) * separatorLength;
+            for (int k = first; k < end; k++) sum += values[k]._length;
+            if (sum > int.MaxValue) ThrowHelper.ThrowOutOfMemory();
+            if (sum == 0) return Empty;
+
+            int total = (int)sum;
+            string result = new('\0', total);
+            fixed (char* destination = result)
+            {
+                int pos = 0;
+                int i = first;
+                while (true)
+                {
+                    string? text = values[i]._value;
+                    int start = values[i]._start, length = values[i]._length;
+                    if (length != 0)
+                    {
+                        if (text is null || (uint)start > (uint)text.Length || (uint)length > (uint)(text.Length - start) || length > total - pos)
+                        {
+                            ThrowHelper.ThrowArgumentOutOfRange(nameof(values));
+                        }
+                        fixed (char* chars = text)
+                        {
+                            char* from = chars + start, to = destination + pos;
+                            if (length <= ShortJoinCopy)
+                            {
+                                int k = 0;
+                                for (; length - k >= 4; k += 4) *(ulong*)(to + k) = *(ulong*)(from + k);
+                                for (; k < length; k++) to[k] = from[k];
+                            }
+                            else
+                            {
+                                Buffer.MemoryCopy(from, to, (long)length * sizeof(char), (long)length * sizeof(char));
+                            }
+                        }
+                        pos += length;
+                    }
+                    if (++i == end) break;
+
+                    if (separatorLength > total - pos) ThrowHelper.ThrowArgumentOutOfRange(nameof(values));
+                    // The usual separators are one or two characters.
+                    if (separatorLength <= 2)
+                    {
+                        if (separatorLength != 0) destination[pos] = separator[0];
+                        if (separatorLength == 2) destination[pos + 1] = separator[1];
+                    }
+                    else
+                    {
+                        Buffer.MemoryCopy(separator, destination + pos, (long)separatorLength * sizeof(char), (long)separatorLength * sizeof(char));
+                    }
+                    pos += separatorLength;
+                }
+            }
+            return new Stringlet(result);
+        }
+
+        private static void CheckJoinRange(Stringlet[] value, int startIndex, int count)
+        {
+            if (value is null) ThrowHelper.ThrowArgumentNull(nameof(value));
+            if (startIndex < 0) ThrowHelper.ThrowArgumentOutOfRange(nameof(startIndex));
+            if (count < 0) ThrowHelper.ThrowArgumentOutOfRange(nameof(count));
+            if (startIndex > value.Length - count) ThrowHelper.ThrowArgumentOutOfRange(nameof(startIndex));
+        }
+    }
+
     /// <summary>Up to this many characters, a loop copies a part faster than <c>Buffer.MemoryCopy</c>.</summary>
     private const int ShortJoinCopy = 16;
 

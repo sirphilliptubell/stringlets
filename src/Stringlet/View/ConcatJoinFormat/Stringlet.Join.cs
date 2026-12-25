@@ -44,13 +44,23 @@ public readonly partial struct Stringlet
     /// <summary>Concatenates <paramref name="count"/> views from <paramref name="value"/> starting at <paramref name="startIndex"/>, separated by <paramref name="separator"/>.</summary>
     public static Stringlet Join(char separator, Stringlet[] value, int startIndex, int count)
     {
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        return RangeJoin.JoinRange(separator, value, startIndex, count);
+#else
         ReadOnlySpan<char> sep = stackalloc char[1] { separator };
         return JoinCore(sep, value, startIndex, count);
+#endif
     }
 
     /// <summary>Concatenates <paramref name="count"/> views from <paramref name="value"/> starting at <paramref name="startIndex"/>, separated by <paramref name="separator"/>.</summary>
-    public static Stringlet Join(Stringlet separator, Stringlet[] value, int startIndex, int count) =>
-        JoinCore(separator.AsSpan(), value, startIndex, count);
+    public static Stringlet Join(Stringlet separator, Stringlet[] value, int startIndex, int count)
+    {
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        return RangeJoin.JoinRange(separator, value, startIndex, count);
+#else
+        return JoinCore(separator.AsSpan(), value, startIndex, count);
+#endif
+    }
 
     /// <summary>Concatenates the strings in <paramref name="value"/>, separated by <paramref name="separator"/>.</summary>
     public static Stringlet Join(Stringlet separator, params string?[] value)

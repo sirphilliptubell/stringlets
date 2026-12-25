@@ -98,8 +98,9 @@ internal sealed class CallGraph
                 // The members the code resolves to are part of it: the same text can bind to another overload.
                 _code[id] = _code.GetValueOrDefault(id) + Tokens(decl) + "\n" + string.Join('\n', callees) + "\n";
                 // A public member that returns a library type (an enumerable, an enumerator) reaches all of that type:
-                // callers use it through interfaces the graph cannot follow.
-                if (symbol is IMethodSymbol { ReturnType: INamedTypeSymbol rt } && InSource(rt) && !SymbolEqualityComparer.Default.Equals(rt.OriginalDefinition, symbol.ContainingType.OriginalDefinition))
+                // callers use it through interfaces the graph cannot follow. The type's own members, and those of a type nested
+                // in it, are parts of it and don't.
+                if (symbol is IMethodSymbol { ReturnType: INamedTypeSymbol rt } && InSource(rt) && !IsWithin(symbol.ContainingType, rt))
                 {
                     foreach (ISymbol m in rt.OriginalDefinition.GetMembers().Where(InSource)) AddEdge(id, Id(m));
                 }
@@ -207,6 +208,14 @@ internal sealed class CallGraph
     public IEnumerable<string> AllMembers => _members.Keys;
 
     private static bool InSource(ISymbol s) => s.Locations.Any(l => l.IsInSource);
+
+    /// <summary>Whether <paramref name="type"/> is <paramref name="outer"/> or nested in it.</summary>
+    private static bool IsWithin(INamedTypeSymbol type, INamedTypeSymbol outer)
+    {
+        for (INamedTypeSymbol? t = type; t is not null; t = t.ContainingType)
+            if (SymbolEqualityComparer.Default.Equals(t.OriginalDefinition, outer.OriginalDefinition)) return true;
+        return false;
+    }
 
     private static bool IsPublicType(INamedTypeSymbol type)
     {

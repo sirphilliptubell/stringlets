@@ -60,3 +60,8 @@ against 43-45 (34-43).
 **Tried, not kept:** the same in `Equals`, `IndexOf(char)`, `LastIndexOf(char)`, `IndexOfAny`, `LastIndexOfAny`, `PadLeft` and
 `PadRight`: level in a probe at 1, 8, 32 and 256 characters. In `Remove(int, int)` 27 against 23 at 32 and 49 against 41 at 256. So a
 fallback doesn't always cost something: measure each member.
+
+**Adding methods to the struct can slow others on .NET Framework:** with two or three new private methods on `Stringlet`, members
+whose code hadn't changed and which don't call them read 5-14 ns slower in the benchmarks (`Concat` of two views, `Join` of an array),
+in every run, though not in a probe. In a nested class the difference was gone or small. The likely cause is where the runtime places
+methods and their entry points; that isn't confirmed. When an unrelated member gets slower, try the new methods in a nested class.
