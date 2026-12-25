@@ -26,3 +26,15 @@ against 14 ignoring case. A whole 256-character prefix read 41 against 35 there 
 Framework. A copy of only as many characters as the prefix has isn't enough, since what follows can decide the answer (in Czech,
 "ch" doesn't start with "c"), and `CompareInfo.IndexOf`, which takes a range, searches on past the start and treats ignorable
 characters there in its own way.
+
+## RemovePrefix and RemoveSuffix, ordinal (RemoveSuffix 1.25x string at 8 and 32)
+
+**Kept (`STRINGLET_UNSAFE`):** the overloads without a comparison compare the affix themselves. They went through the overload with
+a comparison, `TryRemovePrefix` or `TryRemoveSuffix`, and `StartsWith` or `EndsWith`, each of which was passed the view again. Two
+rounds on net48, ns, after against before (string): `RemoveSuffix` 8 22.7-23.0 against 23.8-25.2 (19), 32 24.4-24.8 against
+25.4-26.7 (21), 256 33 against 38-39 (49); `RemovePrefix` 8 23.3-23.6 against 23.9-24.8 (21), 256 33 against 37 (59).
+
+**Tried, not kept:** working out the length to remove first and building the result in one place: `RemoveSuffix` 27.6 against 25.5
+at 32.
+
+The comparison itself is about 10 ns; the rest is passing the affix and returning a new view.

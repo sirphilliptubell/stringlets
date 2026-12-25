@@ -409,7 +409,17 @@ public readonly partial struct Stringlet
     /// occurrence is removed.
     /// </summary>
     /// <exception cref="ArgumentNullException"><paramref name="prefix"/> is the null state.</exception>
-    public Stringlet RemovePrefix(Stringlet prefix) => RemovePrefix(prefix, StringComparison.Ordinal);
+    public Stringlet RemovePrefix(Stringlet prefix)
+    {
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        // .NET Framework: compared here, because passing the views on costs more there than comparing them.
+        if (!DictionaryHashing.RuntimeHashes && prefix._value is not null)
+        {
+            return prefix._length <= _length && RangeEquals(0, prefix) ? SliceUnchecked(prefix._length) : this;
+        }
+#endif
+        return RemovePrefix(prefix, StringComparison.Ordinal);
+    }
 
     /// <summary>
     /// Returns this view without <paramref name="prefix"/> when it starts with it, compared with
@@ -437,7 +447,17 @@ public readonly partial struct Stringlet
     /// occurrence is removed.
     /// </summary>
     /// <exception cref="ArgumentNullException"><paramref name="suffix"/> is the null state.</exception>
-    public Stringlet RemoveSuffix(Stringlet suffix) => RemoveSuffix(suffix, StringComparison.Ordinal);
+    public Stringlet RemoveSuffix(Stringlet suffix)
+    {
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        // .NET Framework: compared here, because passing the views on costs more there than comparing them.
+        if (!DictionaryHashing.RuntimeHashes && suffix._value is not null)
+        {
+            return suffix._length <= _length && RangeEquals(_length - suffix._length, suffix) ? SliceUnchecked(0, _length - suffix._length) : this;
+        }
+#endif
+        return RemoveSuffix(suffix, StringComparison.Ordinal);
+    }
 
     /// <summary>
     /// Returns this view without <paramref name="suffix"/> when it ends with it, compared with
