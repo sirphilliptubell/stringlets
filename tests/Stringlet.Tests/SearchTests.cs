@@ -303,6 +303,49 @@ public class SearchTests
         await Assert.That(() => ((Stringlet)"a").IndexOf("a", (StringComparison)42)).Throws<ArgumentException>();
     }
 
+    /// <summary>
+    /// The backward search ignoring case, over few letters, so that a value's first character stands almost everywhere, now and
+    /// then, or nowhere; with characters that some other casing rule equates with ASCII letters.
+    /// </summary>
+    [Test]
+    public void LastIndexOfIgnoringCaseAmongLookalikesMatchesString()
+    {
+        const StringComparison ignoreCase = StringComparison.OrdinalIgnoreCase;
+        var random = new Random(17);
+        foreach (string letters in new[] { "aA", "aAbB", "kKsSiI\u212A\u017F\u0130\u0131", "axyzwXYZW%.,0123", "\u00E9\u00C9\u03B1\u0391a", "a\uD801\uDC28\uDC00" })
+        {
+            for (int round = 0; round < 4000; round++)
+            {
+                string Next(int length) => new(Enumerable.Range(0, length).Select(_ => letters[random.Next(letters.Length)]).ToArray());
+                string text = Next(random.Next(90)), value = Next(random.Next(5));
+                if (round % 3 == 0 && text.Length > 6) value = text.Substring(random.Next(text.Length - 5), 1 + random.Next(4)).ToUpperInvariant();
+                var view = new Stringlet("a" + text + "a", 1, text.Length);
+                Diff.Same(() => text.LastIndexOf(value, ignoreCase), () => view.LastIndexOf(value, ignoreCase), () => $"{Slice.Escape(text)}.LastIndexOf({Slice.Escape(value)})");
+                if (text.Length == 0) continue;
+                int start = random.Next(text.Length), count = random.Next(start + 2);
+                Diff.Same(() => text.LastIndexOf(value, start, count, ignoreCase), () => view.LastIndexOf(value, start, count, ignoreCase), () => $"{Slice.Escape(text)}.LastIndexOf({Slice.Escape(value)}, {start}, {count})");
+            }
+        }
+    }
+
+#if NET
+    /// <summary>The searches ignoring case rest on this: an ASCII character equals only itself and, for a letter, its other case.</summary>
+    [Test]
+    public void AsciiEqualsOnlyItsTwoCasesIgnoringCase()
+    {
+        for (int ascii = 0; ascii < 0x80; ascii++)
+        {
+            char a = (char)ascii, other = char.IsAsciiLetter(a) ? (char)(a ^ 0x20) : a;
+            for (int c = 0; c <= 0xFFFF; c++)
+            {
+                char b = (char)c;
+                bool equal = new ReadOnlySpan<char>(in a).Equals(new ReadOnlySpan<char>(in b), StringComparison.OrdinalIgnoreCase);
+                if (equal != (b == a || b == other)) throw new DiffException($"U+{ascii:X4} and U+{c:X4}");
+            }
+        }
+    }
+#endif
+
     [Test]
     public async Task LastIndexOfString()
     {

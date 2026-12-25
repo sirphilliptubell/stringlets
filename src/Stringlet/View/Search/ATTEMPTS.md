@@ -47,3 +47,21 @@ before (string): .NET 10 8 8.8 against 20.1 (7.8), 32 9.5 against 21.4 (9.0), 25
 22.0 (9.6), 256 19.6 against 30.6 (18.3). `Contains(char, OrdinalIgnoreCase)` gains the same.
 
 **Not changed:** a character outside ASCII still goes through the search for a string, as `string` does.
+
+## LastIndexOf ignoring case (.NET 8: 1.2x string at 8)
+
+**Kept (.NET 6 and later):** `LastIndexOfIgnoreCase` looks for the value's first character in both cases with `LastIndexOfAny`, and
+compares only where it stands. The runtime compares at every position, about 2.4 ns each. When comparisons that fail come close
+together (`MissCost`, `MissCredit`), the rest goes to the runtime, as does a value that starts outside ASCII. Two rounds, ns, after
+against before (string):
+
+| | 8 | 32 | 256 |
+|---|---|---|---|
+| .NET 8 | 17 / 33-34 (27-28) | 18 / 92-95 (89-90) | 32 / 558-566 (604-615) |
+| .NET 10 | 11 / 31-32 (29-30) | 12 / 104-105 (102-103) | 26 / 665-672 (663-666) |
+
+**Cost:** text in which the value's first letter stands at every position, or every fourth, takes 5-25 ns more, whatever its length: 16
+times the same letter 83-106 ns against 80-90. A first allowance of 24 instead of 12 cost 20-30 there.
+
+**Tried on the way:** the span's own `LastIndexOf(value, OrdinalIgnoreCase)` over the whole view, without `CompareInfo`: .NET 8 8 26-27,
+256 603-608.
