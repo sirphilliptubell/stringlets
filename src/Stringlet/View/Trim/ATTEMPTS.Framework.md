@@ -1,6 +1,7 @@
 # Trim: attempted improvements on .NET Framework
 
-What was tried for .NET Framework only, oldest first. New entries go at the end.
+What was tried for .NET Framework only, oldest first. [ATTEMPTS.md](ATTEMPTS.md) covers the other runtimes. New
+entries go at the end.
 
 ## Trim, TrimStart and TrimEnd of several characters (3x string at 8; no reference benchmark)
 

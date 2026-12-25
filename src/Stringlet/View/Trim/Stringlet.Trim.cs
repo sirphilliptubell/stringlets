@@ -149,6 +149,18 @@ public readonly partial struct Stringlet
         }
         return false;
     }
+#elif NET8_0_OR_GREATER
+    /// <summary>With more characters than this to trim, searching them as a span is faster than <see cref="IsOneOf"/>.</summary>
+    private const int TrimLoopCharacters = 6;
+
+    private static bool IsOneOf(ReadOnlySpan<char> chars, char c)
+    {
+        for (int i = 0; i < chars.Length; i++)
+        {
+            if (chars[i] == c) return true;
+        }
+        return false;
+    }
 #endif
 
     private Stringlet TrimAny(ReadOnlySpan<char> trimChars, bool head, bool tail)
@@ -173,6 +185,20 @@ public readonly partial struct Stringlet
         ReadOnlySpan<char> span = AsSpan();
         int start = 0;
         int end = span.Length - 1;
+#if NET8_0_OR_GREATER
+        if (trimChars.Length <= TrimLoopCharacters)
+        {
+            if (head)
+            {
+                while (start < span.Length && IsOneOf(trimChars, span[start])) start++;
+            }
+            if (tail)
+            {
+                while (end >= start && IsOneOf(trimChars, span[end])) end--;
+            }
+            return SliceUnchecked(start, end - start + 1);
+        }
+#endif
         if (head)
         {
             while (start < span.Length && trimChars.IndexOf(span[start]) >= 0) start++;

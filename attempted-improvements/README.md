@@ -27,6 +27,7 @@ A family with a folder of its own in `src/Stringlet/View/` keeps its attempts th
 | [Search](../src/Stringlet/View/Search/ATTEMPTS.md) ([.NET Framework](../src/Stringlet/View/Search/ATTEMPTS.Framework.md)) | IndexOf, IndexOfAny, LastIndexOf, LastIndexOfAny, Contains |
 | StartsEndsWith ([.NET Framework](../src/Stringlet/View/StartsEndsWith/ATTEMPTS.Framework.md)) | StartsWith, EndsWith |
 | [Split](../src/Stringlet/View/Split/ATTEMPTS.md) ([.NET Framework](../src/Stringlet/View/Split/ATTEMPTS.Framework.md)) | Split, EnumerateSplit |
+| [Trim](../src/Stringlet/View/Trim/ATTEMPTS.md) ([.NET Framework](../src/Stringlet/View/Trim/ATTEMPTS.Framework.md)) | Trim, TrimStart, TrimEnd |
 
 ## By topic
 

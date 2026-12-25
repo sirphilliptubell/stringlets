@@ -71,13 +71,13 @@ public class TransformTests
     }
 
     /// <summary>
-    /// Trimming sets of characters on both sides of the size at which .NET Framework changes its method, from views whose
+    /// Trimming sets of characters on both sides of the size at which the method changes, from views whose
     /// neighbouring characters are in the set too.
     /// </summary>
     [Test]
     public void TrimmingSetsOfEverySizeMatchesString()
     {
-        foreach (int size in new[] { 1, 2, 3, 9, 10, 11, 40 })
+        foreach (int size in new[] { 1, 2, 3, 6, 7, 10, 11, 40 })
         {
             var set = new char[size];
             for (int i = 0; i < size; i++) set[i] = (char)(i % 2 == 0 ? '!' + i : 0x100 + i);
