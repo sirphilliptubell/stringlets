@@ -133,3 +133,18 @@ No match, longer text and longer new values are level.
 slower with many matches (129 against 110 at 8).
 
 **Tried, not kept:** the counting loop in place of the search for text without a match: 17-23 against 14-16 up to 16 characters.
+
+## Replace ignoring case, one ASCII character
+
+**Kept (.NET 8 and later):** the check that the whole text is ASCII is gone. Ignoring case, an ASCII character equals exactly its two ASCII
+forms, whatever stands around it (`SearchTests.AsciiEqualsOnlyItsTwoCasesIgnoringCase`), so text with accents no longer takes the general
+search. No reference benchmark replaces a single character. A probe, ns, after against before (string):
+
+| | .NET 8 | .NET 10 |
+|---|---|---|
+| Accented, 32 | 131 / 274 (251) | 118 / 242 (233) |
+| Accented, 256 | 510 / 1620 (1562) | 486 / 1448 (1409) |
+| ASCII, 32 | 127 / 134 (255) | 117 / 119 (235) |
+| Nothing to replace, ASCII, 256 | 37 / 49 (42) | 36 / 45 (40) |
+
+A comma on .NET 10 read up to 4 slower at 16 and 32 and 10 slower at 256, with the same search as before.

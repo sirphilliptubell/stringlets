@@ -211,9 +211,8 @@ public readonly partial struct Stringlet
         if (options == CompareOptions.OrdinalIgnoreCase)
         {
 #if NET8_0_OR_GREATER
-            // An ASCII character in ASCII text matches exactly its two ASCII cases (in other text, characters such as
-            // U+017F may match an ASCII letter too, so that takes the general search).
-            if (old.Length == 1 && old[0] < 0x80 && System.Text.Ascii.IsValid(searchSpace))
+            // Ignoring case, an ASCII character equals exactly its two ASCII forms.
+            if (old.Length == 1 && old[0] < 0x80)
             {
                 char c = old[0];
                 char other = (uint)((c | 0x20) - 'a') <= 'z' - 'a' ? (char)(c ^ 0x20) : c;

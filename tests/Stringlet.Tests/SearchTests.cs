@@ -330,6 +330,26 @@ public class SearchTests
         }
     }
 
+    /// <summary>Characters that other comparisons take for an ASCII letter stay as they are.</summary>
+    [Test]
+    public void ReplaceIgnoringCaseAmongLookalikesMatchesString()
+    {
+        const StringComparison ignoreCase = StringComparison.OrdinalIgnoreCase;
+        const string letters = "kKsSiI,\u212A\u017F\u0130\u0131\u00E9";
+        var random = new Random(23);
+        for (int round = 0; round < 3000; round++)
+        {
+            string text = new(Enumerable.Range(0, random.Next(40)).Select(_ => letters[random.Next(letters.Length)]).ToArray());
+            string old = letters[random.Next(letters.Length)].ToString(), with = random.Next(3) switch { 0 => "", 1 => "x", _ => "--" };
+#if NET
+            string expected = text.Replace(old, with, ignoreCase);
+#else
+            string expected = string.Concat(text.Select(c => string.Equals(c.ToString(), old, ignoreCase) ? with : c.ToString()));
+#endif
+            if (new Stringlet("k" + text + "k", 1, text.Length).Replace(old, with, ignoreCase) != expected) throw new DiffException($"{Slice.Escape(text)}, {Slice.Escape(old)} to {with}");
+        }
+    }
+
     /// <summary>Every character next to an ASCII one, sought as its other cases and as the characters that follow it.</summary>
     [Test]
     public void SearchIgnoringCaseForEachCharacterMatchesString()
