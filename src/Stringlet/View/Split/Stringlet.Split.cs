@@ -197,6 +197,8 @@ public readonly partial struct Stringlet
         {
             return SplitPinned(_value!, _start, _length, separator);
         }
+#elif NET8_0_OR_GREATER
+        if (options == StringSplitOptions.None && separator is { Length: > 0 } && _length != 0) return SplitStrings(separator);
 #endif
         return ToArray(EnumerateSplit(separator, int.MaxValue, options));
     }

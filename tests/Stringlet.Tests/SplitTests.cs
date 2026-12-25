@@ -73,7 +73,7 @@ public class SplitTests
         const string alphabet = "aaabbb,,!\u00E1\u0121\r\n";
         for (int round = 0; round < 3000; round++)
         {
-            var chars = new char[random.Next(0, round % 10 == 0 ? 120 : 12)];
+            var chars = new char[random.Next(0, round % 100 == 0 ? 1000 : round % 10 == 0 ? 120 : 12)];
             for (int i = 0; i < chars.Length; i++) chars[i] = alphabet[random.Next(alphabet.Length)];
             string text = new(chars);
             foreach (string?[] separator in separators)

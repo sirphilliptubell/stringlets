@@ -105,3 +105,20 @@ the full recording.
 **Tried, not kept:** the check in a `NoInlining` helper, so the long path's code stays as before: .NET 10 at 256 level
 (216-224 against 220-223), but 8 lost part of the gain (.NET 8 14.5-15.6 ns, .NET 10 12.2-14.5) and .NET 8 at 32 read
 54.6-55.7 against 46.0-46.8 in both rounds.
+
+## Split at several strings (.NET 10: 2.9x string at 8, 2x at 256; .NET 8: 2.5x and 1.8x; no reference benchmark)
+
+**Kept (.NET 8 and later):** `SplitStrings` for `Split(string[], None)`: one pass that tests bit `c % 64` of the separators' first
+characters, compares only where it is set, and notes where each separator starts and ends. Before, the enumerator searched the rest
+of the text for each separator again at every piece. A probe with fully optimized code, ns, after against before (string), "ab, cd; "
+repeated:
+
+| | 8 | 32 | 256 | 2000 |
+|---|---|---|---|---|
+| .NET 10, two separators | 40 / 178 (61) | 121 / 410 (205) | 765 / 2772 (1402) | 5744 / 19554 (10986) |
+| .NET 10, six | 49 / 239 (93) | 150 / 609 (322) | 1055 / 4237 (2392) | 7655 / 31184 (19614) |
+| .NET 8, two separators | 43 / 200 (79) | 124 / 441 (239) | 790 / 2844 (1552) | 5910 / 19938 (11959) |
+| .NET 10, two, nothing found | 21 / 92 (32) | 55 / 186 (105) | 336 / 1049 (698) | 2451 / 7717 (5401) |
+
+**Still open:** an array of one string isn't sent to `Split(string)`, whose search is vectorized. `Split(Stringlet[])`, a count and
+`RemoveEmptyEntries` still go through the enumerator.
