@@ -65,3 +65,10 @@ fallback doesn't always cost something: measure each member.
 whose code hadn't changed and which don't call them read 5-14 ns slower in the benchmarks (`Concat` of two views, `Join` of an array),
 in every run, though not in a probe. In a nested class the difference was gone or small. The likely cause is where the runtime places
 methods and their entry points; that isn't confirmed. When an unrelated member gets slower, try the new methods in a nested class.
+
+## Create from memory (1.5-1.7x string on .NET Framework at 8 and 32)
+
+**Kept:** `Create(ReadOnlyMemory<char>)` calls `MemoryMarshal.TryGetString` itself, and copies in a method of its own. It called `TryCreate`,
+which copied the 16-byte memory and passed the view back through memory, and its span local was cleared on every call. Two rounds, ns, after
+against before (string): .NET Framework 13.5-13.9 against 30.2-30.6 at every length (18, 20, 43-45); .NET 8 6.0-6.7 against 6.0-6.4;
+.NET 10 2.0 against 5.8-6.4.

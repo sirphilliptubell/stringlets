@@ -125,4 +125,15 @@ public class MemoryInteropTests
         if (Stringlet.TryCreate(chars.AsMemory(c.Start, c.Length), out _) != (c.Length == 0))
             throw new InvalidOperationException($"TryCreate {Slice.Escape(c.Text)} [{c.Start}, {c.Length}]");
     });
+
+    [Test]
+    public async Task CreateFromEmptyMemoryIsEmptyAndNotNull()
+    {
+        foreach (ReadOnlyMemory<char> memory in new[] { default, new char[3].AsMemory(1, 0), "abc".AsMemory(1, 0) })
+        {
+            Stringlet s = Stringlet.Create(memory);
+            await Assert.That(s.Length).IsEqualTo(0);
+            await Assert.That(s.OriginalString).IsNotNull();
+        }
+    }
 }

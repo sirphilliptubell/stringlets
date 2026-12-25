@@ -151,7 +151,12 @@ public readonly partial struct Stringlet : IEnumerable<char>, IEquatable<Stringl
     /// <see cref="ReadOnlyMemory{T}"/> has no null state, so a null Stringlet passed through <see cref="AsMemory"/> comes
     /// back as empty.
     /// </remarks>
-    public static Stringlet Create(ReadOnlyMemory<char> value) => TryCreate(value, out Stringlet result) ? result : new Stringlet(value.Span);
+    public static Stringlet Create(ReadOnlyMemory<char> value) =>
+        MemoryMarshal.TryGetString(value, out string? text, out int start, out int length) ? CreateUnchecked(text, start, length) : CreateCopy(value);
+
+    // Out of line: on .NET Framework a method with a span local clears it on every call.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static Stringlet CreateCopy(ReadOnlyMemory<char> value) => value.IsEmpty ? Empty : new Stringlet(value.Span);
 
     #endregion
 
