@@ -19,3 +19,10 @@ against before (string):
 In a probe, a prefix whose first character differs takes 9 against 26 from 48 characters on, and accented text ignoring case 70
 against 82 at 8, without allocating. An empty prefix, and one longer than the view, take 6 against 5 for ordinal and 7
 against 14 ignoring case. A whole 256-character prefix read 41 against 35 there for `StartsWith` but 34 against 38 for `EndsWith`.
+
+## StartsWith and EndsWith by culture (1.3x string at 8, 2.9x at 256 with a short prefix; no reference benchmark)
+
+**Not tried:** the extra time is the copy of the view to a string. `CompareInfo.IsPrefix` and `IsSuffix` take whole strings on .NET
+Framework. A copy of only as many characters as the prefix has isn't enough, since what follows can decide the answer (in Czech,
+"ch" doesn't start with "c"), and `CompareInfo.IndexOf`, which takes a range, searches on past the start and treats ignorable
+characters there in its own way.

@@ -28,13 +28,14 @@ public readonly partial struct Stringlet
         {
             return SplitPinned(_value!, _start, _length, separator);
         }
+        if (options == StringSplitOptions.RemoveEmptyEntries) return SplitPinned(separator, int.MaxValue, options) ?? SplitLong(separator, int.MaxValue, options);
 #endif
 #if NETCOREAPP3_0_OR_GREATER
         ValidateSplit(int.MaxValue, options);
         return SplitArray.TryBuild(this, SplitMode.Char, separator, null, default, int.MaxValue, options)
             ?? EnumerateToArray(EnumerateSplit(separator, int.MaxValue, options));
 #else
-        return SplitLong(separator, options);
+        return SplitLong(separator, int.MaxValue, options);
 #endif
     }
 
@@ -43,15 +44,15 @@ public readonly partial struct Stringlet
     // them on every call, whichever branch runs.
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private Stringlet[] SplitLong(char separator, StringSplitOptions options)
+    private Stringlet[] SplitLong(char separator, int count, StringSplitOptions options)
     {
-        ValidateSplit(int.MaxValue, options);
-        return SplitArray.TryBuild(this, SplitMode.Char, separator, null, default, int.MaxValue, options)
-            ?? EnumerateToArray(EnumerateSplit(separator, int.MaxValue, options));
+        ValidateSplit(count, options);
+        return SplitArray.TryBuild(this, SplitMode.Char, separator, null, default, count, options)
+            ?? EnumerateToArray(EnumerateSplit(separator, count, options));
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private Stringlet[] SplitLong(char[]? separator) => ToArray(EnumerateSplit(separator, int.MaxValue, StringSplitOptions.None));
+    private Stringlet[] SplitLong(char[]? separator, int count, StringSplitOptions options) => ToArray(EnumerateSplit(separator, count, options));
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     private Stringlet[] SplitLong(in Stringlet separator, StringSplitOptions options) =>
@@ -59,8 +60,14 @@ public readonly partial struct Stringlet
 #endif
 
     /// <summary>Splits at each <paramref name="separator"/> into at most <paramref name="count"/> pieces.</summary>
-    public Stringlet[] Split(char separator, int count, StringSplitOptions options = StringSplitOptions.None) =>
-        ToArray(EnumerateSplit(separator, count, options));
+    public Stringlet[] Split(char separator, int count, StringSplitOptions options = StringSplitOptions.None)
+    {
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        return SplitPinned(separator, count, options) ?? SplitLong(separator, count, options);
+#else
+        return ToArray(EnumerateSplit(separator, count, options));
+#endif
+    }
 
     /// <summary>Splits at each of the <paramref name="separator"/> characters (white-space when null or empty).</summary>
     public Stringlet[] Split(params char[]? separator) => SplitAnyChar(separator);
@@ -94,26 +101,54 @@ public readonly partial struct Stringlet
         {
             return SplitPinned(_value!, _start, _length, separator[0], separator[1], separator[separator.Length - 1]);
         }
+        if (separator is null || separator.Length == 0) return SplitPinned(separator, int.MaxValue, StringSplitOptions.None) ?? SplitLong(separator, int.MaxValue, StringSplitOptions.None);
 #endif
 #if NETCOREAPP3_0_OR_GREATER
         return ToArray(EnumerateSplit(separator, int.MaxValue, StringSplitOptions.None));
 #else
-        return SplitLong(separator);
+        return SplitLong(separator, int.MaxValue, StringSplitOptions.None);
 #endif
     }
 
     /// <summary>Splits at each of the <paramref name="separator"/> characters (white-space when empty).</summary>
-    public Stringlet[] Split(params ReadOnlySpan<char> separator) =>
-        ToArray(EnumerateSplit(separator.Length == 0 ? null : separator.ToArray(), int.MaxValue, StringSplitOptions.None));
+    public Stringlet[] Split(params ReadOnlySpan<char> separator)
+    {
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        return SplitAnyChar(separator.Length == 0 ? null : separator.ToArray());
+#else
+        return ToArray(EnumerateSplit(separator.Length == 0 ? null : separator.ToArray(), int.MaxValue, StringSplitOptions.None));
+#endif
+    }
 
     /// <summary>Splits at each of the <paramref name="separator"/> characters into at most <paramref name="count"/> pieces.</summary>
-    public Stringlet[] Split(char[]? separator, int count) => ToArray(EnumerateSplit(separator, count, StringSplitOptions.None));
+    public Stringlet[] Split(char[]? separator, int count)
+    {
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        return SplitPinned(separator, count, StringSplitOptions.None) ?? SplitLong(separator, count, StringSplitOptions.None);
+#else
+        return ToArray(EnumerateSplit(separator, count, StringSplitOptions.None));
+#endif
+    }
 
     /// <summary>Splits at each of the <paramref name="separator"/> characters.</summary>
-    public Stringlet[] Split(char[]? separator, StringSplitOptions options) => ToArray(EnumerateSplit(separator, int.MaxValue, options));
+    public Stringlet[] Split(char[]? separator, StringSplitOptions options)
+    {
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        return SplitPinned(separator, int.MaxValue, options) ?? SplitLong(separator, int.MaxValue, options);
+#else
+        return ToArray(EnumerateSplit(separator, int.MaxValue, options));
+#endif
+    }
 
     /// <summary>Splits at each of the <paramref name="separator"/> characters into at most <paramref name="count"/> pieces.</summary>
-    public Stringlet[] Split(char[]? separator, int count, StringSplitOptions options) => ToArray(EnumerateSplit(separator, count, options));
+    public Stringlet[] Split(char[]? separator, int count, StringSplitOptions options)
+    {
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        return SplitPinned(separator, count, options) ?? SplitLong(separator, count, options);
+#else
+        return ToArray(EnumerateSplit(separator, count, options));
+#endif
+    }
 
     /// <summary>Splits at each occurrence of <paramref name="separator"/> (ordinal). A null or empty separator yields the whole view.</summary>
     // A string argument converts to both Stringlet and ReadOnlySpan<char> (C# 14); bind it as System.String would.

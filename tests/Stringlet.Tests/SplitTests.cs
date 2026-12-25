@@ -24,6 +24,44 @@ public class SplitTests
     private static string[] Strings(IEnumerable<Stringlet> parts) => parts.Select(p => p.ToString()).ToArray();
 
     /// <summary>
+    /// Splitting at characters and at white-space, with and without empty pieces and a count, at the lengths and counts around
+    /// which .NET Framework changes its method, with separators close together and more than 32 characters apart.
+    /// </summary>
+    [Test]
+    public void SplittingAtCharactersMatchesStringAtEveryCutoff()
+    {
+        var random = new Random(9);
+        char[]?[] separators = [[','], [',', ';'], [',', ';', ' '], [',', ';', ' ', 'b'], null, []];
+        const string whiteSpace = " \t\n\r\v\f\u0085\u00A0\u1680\u2000\u2028\u3000";
+        foreach (int length in new[] { 0, 1, 2, 5, 31, 32, 33, 34, 71, 72, 73, 127, 128, 129, 255, 256, 257, 600 })
+        {
+            for (int round = 0; round < 12; round++)
+            {
+                int gap = round % 4 == 0 ? 1 : round % 4 == 1 ? 3 : round % 4 == 2 ? 40 : 1000;
+                var chars = new char[length];
+                for (int i = 0; i < length; i++)
+                {
+                    chars[i] = random.Next(gap) != 0 ? (char)('a' + random.Next(26)) : random.Next(2) == 0 ? ",;~!\u200B"[random.Next(5)] : whiteSpace[random.Next(whiteSpace.Length)];
+                }
+                string text = new(chars);
+                var view = new Stringlet(", " + text + " ,", 2, length);
+                foreach (char[]? separator in separators)
+                {
+                    foreach (int count in new[] { 0, 1, 2, 3, 15, 16, 17, int.MaxValue })
+                    {
+                        foreach (StringSplitOptions o in new[] { StringSplitOptions.None, StringSplitOptions.RemoveEmptyEntries })
+                        {
+                            Diff.Same(() => text.Split(separator, count, o), () => Strings(view.Split(separator, count, o)), () => $"{Slice.Escape(text)}: {separator?.Length} characters, {count}, {o}");
+                            if (separator is { Length: 1 }) Diff.Same(() => text.Split(separator, count, o), () => Strings(view.Split(separator[0], count, o)), () => $"{Slice.Escape(text)}: a character, {count}, {o}");
+                        }
+                    }
+                }
+                Diff.Same(() => text.Split(), () => Strings(view.Split()), () => $"{Slice.Escape(text)}: Split()");
+            }
+        }
+    }
+
+    /// <summary>
     /// Splitting at several strings, of which some overlap, begin alike, are empty or null, or have first characters 64 apart
     /// (which one test of the .NET Framework build doesn't tell apart). The view ends in the middle of a separator.
     /// </summary>

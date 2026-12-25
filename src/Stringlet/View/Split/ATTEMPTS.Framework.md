@@ -94,3 +94,28 @@ each separator in order. Before, the enumerator searched for each separator with
 | six, nothing found | 68 / 293 (98) | 97 / 665 (374) | 488 / 3922 (2841) | 3442 / 29283 (21926) |
 
 **Not done:** `Split(Stringlet[])`, a count, and `RemoveEmptyEntries` still go through the enumerator.
+
+## Split with a count, without empty pieces, and at white-space (2-3x string at 8; no reference benchmark)
+
+**Kept (`STRINGLET_UNSAFE`):** `FillPieces` reads the pinned string once to count the pieces and once to write them, for one to three
+characters or white-space, with `None` or `RemoveEmptyEntries` and any count of 2 or more. After 32 characters without a separator
+it goes on with the vectorized `IndexOf`. `Split()` binds to the overload for a span and now gets there too. A probe on net48, ns, after
+against before (string), "Words of text; " repeated:
+
+| | 8 | 32 | 64 | 256 |
+|---|---|---|---|---|
+| `Split(' ', RemoveEmptyEntries)` | 56 / 132 (64) | 153 / 218 (162) | 302 / 329 (288) | old path |
+| three characters, `RemoveEmptyEntries` | 60 / 186 (69) | 230 / 373 (232) | 429 / 553 (393) | old path |
+| `Split()` | 61 / 163 (70) | 192 / 296 (211) | 343 / 444 (370) | old path |
+| `Split(' ', 2)` | 33 / 143 (59) | 34 / 214 (94) | 36 / 276 (152) | 33 / 689 (422) |
+
+**Limits** (`PinnedSplit`, `PinnedSplitAny`, `PinnedSplitWhiteSpace`): from 72, 128 and 256 characters the array builder was level or
+faster, most of all with few separators (512 characters without one: 326 against 652). A count of up to 16 has no limit.
+
+**Tried, not kept:** the scan inside `FillPieces`, whose arguments don't fit in registers: 1186 against 378 for 256 characters
+without a separator, 1698 against 1111 for words.
+
+**Placement:** the reference benchmarks read 1-2 ns more at 8 and 5-12 ns more at 32 for `Split(char)`, `Split(char[])` and
+`Split(string)`, twice, though the methods that split are the same IL in both builds and all of `Split(string)` is. In a probe, one
+and the same build gave 102 to 120 ns for two separators at 32, depending on which other member was compiled first, and either build
+could be the faster. Differences of that size in these three say nothing by themselves.
