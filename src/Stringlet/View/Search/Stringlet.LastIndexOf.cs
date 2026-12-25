@@ -51,38 +51,6 @@ public readonly partial struct Stringlet
     /// <summary>Returns the index of the last occurrence of <paramref name="value"/> using <paramref name="comparisonType"/>.</summary>
     public int LastIndexOf(char value, StringComparison comparisonType) => LastIndexOf(value, _length - 1, comparisonType);
 
-#if NET6_0_OR_GREATER
-    /// <summary>
-    /// The last occurrence of a value that isn't empty, ignoring case. The runtime compares at every position; this compares only
-    /// where the value's first character stands, in either case, and leaves the rest to the runtime when it stands almost everywhere.
-    /// </summary>
-    private static int LastIndexOfIgnoreCase(ReadOnlySpan<char> text, ReadOnlySpan<char> value)
-    {
-        char first = value[0];
-        // Ignoring case, an ASCII letter equals only its two forms.
-        if (first < 0x80 && value.Length <= text.Length)
-        {
-            char other = IsAsciiLetter(first) ? (char)(first ^ 0x20) : first;
-            int starts = text.Length - value.Length + 1, credit = MissCredit;
-            while (true)
-            {
-                int at = text.Slice(0, starts).LastIndexOfAny(first, other);
-                if (at < 0) return -1;
-                if (text.Slice(at, value.Length).Equals(value, StringComparison.OrdinalIgnoreCase)) return at;
-                credit += starts - at - MissCost;
-                starts = at;
-                if (starts == 0) return -1;
-                if (credit < 0) break;
-            }
-            text = text.Slice(0, starts - 1 + value.Length);
-        }
-        return text.LastIndexOf(value, StringComparison.OrdinalIgnoreCase);
-    }
-
-    // A comparison that fails costs about as much as the runtime takes for this many positions, and some are always allowed.
-    private const int MissCost = 6, MissCredit = 12;
-#endif
-
     /// <summary>Returns the index of the last occurrence of <paramref name="value"/> at or before <paramref name="startIndex"/> using <paramref name="comparisonType"/>.</summary>
     public int LastIndexOf(char value, int startIndex, StringComparison comparisonType) => LastIndexOf(value, startIndex, startIndex + 1, comparisonType);
 
@@ -201,7 +169,7 @@ public readonly partial struct Stringlet
         comparisonType == StringComparison.Ordinal && value._length != 0 && _length != 0
             ? AsSpan().LastIndexOf(value.AsSpan())
             : comparisonType == StringComparison.OrdinalIgnoreCase && value._length != 0 && _length != 0
-                ? LastIndexOfIgnoreCase(AsSpan(), value.AsSpan())
+                ? TextSearch.LastIndexOfIgnoreCase(AsSpan(), value.AsSpan())
                 : LastIndexOf(value, _length - 1, _length, comparisonType);
 #else
     public int LastIndexOf(Stringlet value, StringComparison comparisonType) =>
@@ -264,7 +232,7 @@ public readonly partial struct Stringlet
         ReadOnlySpan<char> source = AsSpan().Slice(startIndex, count);
         if (comparisonType == StringComparison.OrdinalIgnoreCase && count != 0 && value._length != 0)
         {
-            int found = LastIndexOfIgnoreCase(source, value.AsSpan());
+            int found = TextSearch.LastIndexOfIgnoreCase(source, value.AsSpan());
             return found >= 0 ? found + startIndex : found;
         }
         CompareOptions options = comparisonType switch

@@ -115,7 +115,7 @@ public readonly partial struct Stringlet
         if (comparisonType == StringComparison.Ordinal)
             return last ? source.LastIndexOf(value.AsSpan()) : source.IndexOf(value.AsSpan());
 #if NET6_0_OR_GREATER
-        return last ? source.LastIndexOf(value.AsSpan(), comparisonType) : source.IndexOf(value.AsSpan(), comparisonType);
+        return last ? TextSearch.LastIndexOfIgnoreCase(source, value.AsSpan()) : source.IndexOf(value.AsSpan(), comparisonType);
 #else
         return last ? LastIndexOf(value, comparisonType) : IndexOf(value, comparisonType);
 #endif

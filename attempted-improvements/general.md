@@ -115,3 +115,9 @@ white space outside ASCII 2-4 ns.
 
 **Tried on the way:** one character at a time up to 12: on .NET 8 11.5 against 9.6 at 12 characters. White space outside ASCII one character
 at a time too: 8 of them on .NET 10 29 against 13.
+
+## ToString (.NET Framework: 1.2-1.4x Substring at 8)
+
+**Tried, not kept:** `AggressiveInlining`. .NET Framework 8 9.7-9.9 against 11.7-16.2 (8.2-8.7) but 32 13.7-14.4 against 13.5-13.8; .NET 8 8
+10.2-10.5 against 9.4-9.8, 32 11.8-11.9 against 13.1-13.7; .NET 10 level. Not worth the larger callers. The method is two checks and
+`Substring`, so what is left is the call.

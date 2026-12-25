@@ -63,5 +63,9 @@ against before (string):
 **Cost:** text in which the value's first letter stands at every position, or every fourth, takes 5-25 ns more, whatever its length: 16
 times the same letter 83-106 ns against 80-90. A first allowance of 24 instead of 12 cost 20-30 there.
 
+`BeforeLast` and `AfterLast` ignoring case, and the builders' `LastIndexOf`, use the same search. `BeforeLast`: .NET 8 8 19 against 26-27
+(27-29), 32 27 against 118-119 (112-115), 256 171 against 760 (755-760); .NET 10 8 10 against 25 (27-29), 32 18 against 115-123 (133-139),
+256 130 against 800-805 (922-932).
+
 **Tried on the way:** the span's own `LastIndexOf(value, OrdinalIgnoreCase)` over the whole view, without `CompareInfo`: .NET 8 8 26-27,
 256 603-608.
