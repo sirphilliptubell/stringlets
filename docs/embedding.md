@@ -139,6 +139,7 @@ whole test suite against both builds.
 | `ToString(Casing)`, invariant or ASCII casing of ASCII text | 4-12 times as fast (32 against 139-141 ns at 8, 144-148 against 1769-1881 at 256) | no change | no change |
 | `CopyTo`, `TryCopyTo` and the builders' `Append` with a `Casing` | 2-4 times as fast at 32 characters (89 against 300 ns), 3 times or more at 256 (110-151 against 427-1937), 3-12 ns slower for a single character | no change | no change |
 | `ToString(Casing)`, other casing | about 2 times as fast at 8 characters, 8 or more from 256 (80 against 180 ns at 8, 170 against 1925 at 256) | no change | no change |
+| `IsNormalized`, `Normalize` in form C, Latin text with accents | 5-20 times as fast (10 against 64 ns at 8, 35 against 283 at 256) | no change | no change |
 | `ToUpperInvariant`, `ToLowerInvariant` | about 2.5-5 times as fast (36-48 against 96-101 ns at 8, 128-143 against 457-677 at 256) | no change | no change |
 | `ToUpper`, `ToLower` | about 2-3.5 times as fast (54-66 against 126-132 ns at 8, 146-163 against 541-616 at 256); 3-8% slower to upper-case more than about 300 characters of an alphabet past Latin-1 | no change | no change |
 | `ToUpperOrdinal`, `ToLowerOrdinal` | about 2.5-5 times as fast (40-42 against 98-110 ns at 8, 191-200 against 971-1097 at 256) | no change | no change |

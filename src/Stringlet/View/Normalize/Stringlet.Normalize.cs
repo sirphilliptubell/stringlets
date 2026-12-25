@@ -12,7 +12,7 @@ public readonly partial struct Stringlet
     public bool IsNormalized(NormalizationForm normalizationForm)
     {
         CheckNormalizationForm(normalizationForm);
-        if (IsAsciiView()) return true;
+        if (normalizationForm == NormalizationForm.FormC ? IsBelowCombiningMarks() : IsAsciiView()) return true;
 #if NET10_0_OR_GREATER
         return AsSpan().IsNormalized(normalizationForm); // no copy of the view
 #else
@@ -27,10 +27,33 @@ public readonly partial struct Stringlet
     public Stringlet Normalize(NormalizationForm normalizationForm)
     {
         CheckNormalizationForm(normalizationForm);
-        if (IsAsciiView()) return this;
+        if (normalizationForm == NormalizationForm.FormC ? IsBelowCombiningMarks() : IsAsciiView()) return this;
         string source = ToString();
         string normalized = source.Normalize(normalizationForm);
         return ReferenceEquals(normalized, source) || string.Equals(normalized, source, StringComparison.Ordinal) ? this : new Stringlet(normalized);
+    }
+
+    /// <summary>
+    /// The first character that text in form C may not hold as it is, or that joins the one before it. Unicode keeps all text
+    /// below it in form C, in every version.
+    /// </summary>
+    private const char FirstCombiningMark = '\u0300';
+
+    /// <summary>
+    /// Whether the view holds only characters below U+0300: ASCII, and Latin text with composed accents. Where that isn't
+    /// tuned, whether it holds only ASCII.
+    /// </summary>
+    private bool IsBelowCombiningMarks()
+    {
+#if NET8_0_OR_GREATER
+        // ASCII has a faster check of its own. Then the ends, so text in another alphabet skips the search.
+        ReadOnlySpan<char> span = AsSpan();
+        return System.Text.Ascii.IsValid(span) || (span[0] < FirstCombiningMark && span[^1] < FirstCombiningMark && !span.ContainsAnyInRange(FirstCombiningMark, char.MaxValue));
+#elif STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        return DictionaryHashing.RuntimeHashes ? IsAsciiView() : IsBelowCombiningMarksFramework();
+#else
+        return IsAsciiView();
+#endif
     }
 
     private static void CheckNormalizationForm(NormalizationForm form)

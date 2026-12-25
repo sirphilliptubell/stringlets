@@ -386,6 +386,42 @@ public class TransformTests
         await Assert.That(ReferenceEquals(v.PadLeft(2).OriginalString, v.OriginalString)).IsTrue();
     }
 
+    /// <summary>
+    /// Form C of text below U+0300, which skips the runtime's check: every pair of such characters is already in form C, and a
+    /// later character at any position of a longer text is still found.
+    /// </summary>
+    [Test]
+    public async Task NormalizationBelowCombiningMarksMatchesString()
+    {
+        var text = new System.Text.StringBuilder();
+        for (int first = 1; first < 0x300; first++)
+        {
+            text.Clear();
+            for (int second = 1; second < 0x300; second++) text.Append((char)first).Append((char)second);
+            string pairs = text.ToString();
+            if (!pairs.IsNormalized() || !new Stringlet("e" + pairs + "\u0301", 1, pairs.Length).IsNormalized()) throw new DiffException($"pairs of U+{first:X4}");
+        }
+        foreach (int length in new[] { 0, 1, 2, 3, 7, 8, 9, 15, 16, 17, 40 })
+        {
+            foreach (char filler in "e\u00E9\u02FF")
+            {
+                string plain = new(filler, length);
+                var view = new Stringlet("e" + plain + "\u0301", 1, length);
+                await Assert.That(view.IsNormalized()).IsTrue();
+                await Assert.That(ReferenceEquals(view.Normalize().OriginalString, view.OriginalString)).IsTrue();
+                for (int at = 0; at < length; at++)
+                {
+                    foreach (char late in "\u0300\u0301\u0344\u2126\u8300\uFB1D\uFFFD")
+                    {
+                        string changed = plain.Substring(0, at) + late + plain.Substring(at + 1);
+                        var mixed = new Stringlet("e" + changed + "\u0301", 1, length);
+                        if (mixed.IsNormalized() != changed.IsNormalized() || mixed.Normalize().ToString() != changed.Normalize()) throw new DiffException($"form C of {Slice.Escape(changed)}");
+                    }
+                }
+            }
+        }
+    }
+
     [Test]
     public async Task NormalizationMatchesString()
     {

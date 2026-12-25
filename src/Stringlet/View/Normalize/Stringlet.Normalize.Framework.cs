@@ -28,5 +28,35 @@ public readonly partial struct Stringlet
         }
         return true;
     }
+
+    /// <summary><see cref="IsBelowCombiningMarks"/> on .NET Framework, read as <see cref="IsAsciiFramework"/> reads.</summary>
+    private unsafe bool IsBelowCombiningMarksFramework()
+    {
+        const ulong ToBit15 = (0x8000 - FirstCombiningMark) * EachChar;
+        int start = _start, length = _length;
+        if (length == 0) return true;
+        string text = _value!;
+        CheckRange(text, start, length);
+        fixed (char* chars = text)
+        {
+            char* c = chars + start;
+            if (c[0] >= FirstCombiningMark || c[length - 1] >= FirstCombiningMark) return false;
+            int i = 0;
+            // ASCII text by its own shorter test, up to the first other character.
+            while (i <= length - 8 && ((*(ulong*)(c + i) | *(ulong*)(c + i + 4)) & 0xFF80_FF80_FF80_FF80UL) == 0) i += 8;
+            for (; i <= length - 8; i += 8)
+            {
+                // A sum sets bit 15 of a character from U+0300 on. It overflows into the next only from U+8300 on, where the
+                // character's own bit 15 is set.
+                ulong x = *(ulong*)(c + i), y = *(ulong*)(c + i + 4);
+                if (((x | (x + ToBit15) | y | (y + ToBit15)) & 0x8000 * EachChar) != 0) return false;
+            }
+            for (; i < length; i++)
+            {
+                if (c[i] >= FirstCombiningMark) return false;
+            }
+        }
+        return true;
+    }
 }
 #endif
