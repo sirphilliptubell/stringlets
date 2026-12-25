@@ -11,6 +11,36 @@ public class TransformTests
         Inputs.Slice.SelectMany(s => Gen.Select(Inputs.NeedleFor(s), Inputs.Index, Inputs.Index).Select(t => (s, t.Item1, t.Item2, t.Item3)));
 
     /// <summary>
+    /// Trimming sets of characters on both sides of the size at which .NET Framework changes its method, from views whose
+    /// neighbouring characters are in the set too.
+    /// </summary>
+    [Test]
+    public void TrimmingSetsOfEverySizeMatchesString()
+    {
+        foreach (int size in new[] { 1, 2, 3, 9, 10, 11, 40 })
+        {
+            var set = new char[size];
+            for (int i = 0; i < size; i++) set[i] = (char)(i % 2 == 0 ? '!' + i : 0x100 + i);
+            foreach (string middle in new[] { "", "w", "w" + set[0] + "x" })
+            {
+                for (int before = 0; before <= size + 1; before++)
+                {
+                    foreach (int after in new[] { 0, 1, size })
+                    {
+                        string text = "";
+                        for (int i = 0; i < before; i++) text += set[i % size];
+                        text += middle;
+                        for (int i = 0; i < after; i++) text += set[size - 1 - i];
+                        var view = new Stringlet(set[0] + text + set[0], 1, text.Length);
+                        bool same = view.Trim(set) == text.Trim(set) && view.TrimStart(set) == text.TrimStart(set) && view.TrimEnd(set) == text.TrimEnd(set);
+                        if (!same) throw new DiffException($"{size} characters to trim from {Slice.Escape(text)}");
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>
     /// Replace(string, string), which .NET Framework runs on the pinned strings: 0 to 20 matches, 272 and 800 (it keeps 16 on the
     /// stack and starts with 256 more), gaps and new values around its copying limit of 16 characters, texts around 64 and 512
     /// characters, and characters just outside the view that would complete a match.

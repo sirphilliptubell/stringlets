@@ -117,6 +117,40 @@ public readonly partial struct Stringlet
         return SliceUnchecked(start, end - start + 1);
     }
 
+#if !NET6_0_OR_GREATER
+    /// <summary>With more characters than this to trim, searching them as a span is faster than <see cref="IsOneOf"/>.</summary>
+    private const int TrimLoopCharacters = 10;
+
+    /// <summary>
+    /// The overload that arrays bind to. On .NET Framework a loop over a short array costs less than a search of a portable
+    /// span for each character of the text.
+    /// </summary>
+    private Stringlet TrimAny(char[] trimChars, bool head, bool tail)
+    {
+        if (DictionaryHashing.RuntimeHashes || _value is null || trimChars.Length > TrimLoopCharacters) return TrimAny(trimChars.AsSpan(), head, tail);
+        string value = _value;
+        int first = _start, last = _start + _length - 1;
+        if (head)
+        {
+            while (first <= last && IsOneOf(trimChars, value[first])) first++;
+        }
+        if (tail)
+        {
+            while (last >= first && IsOneOf(trimChars, value[last])) last--;
+        }
+        return SliceUnchecked(first - _start, last - first + 1);
+    }
+
+    private static bool IsOneOf(char[] chars, char c)
+    {
+        for (int i = 0; i < chars.Length; i++)
+        {
+            if (chars[i] == c) return true;
+        }
+        return false;
+    }
+#endif
+
     private Stringlet TrimAny(ReadOnlySpan<char> trimChars, bool head, bool tail)
     {
 #if !NET6_0_OR_GREATER
