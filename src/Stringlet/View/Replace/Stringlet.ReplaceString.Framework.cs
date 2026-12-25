@@ -134,8 +134,8 @@ public readonly partial struct Stringlet
     private int FindMatch(in Stringlet old, int from) => old._length == 1 ? FindPinned(old._value![old._start], from) : FindPinned(old, from);
 
     /// <summary>
-    /// Replace ignoring case when this text is ASCII; otherwise returns false, because runtimes fold other characters in
-    /// different ways. <paramref name="oldValue"/> isn't empty.
+    /// Replace ignoring case when <paramref name="oldValue"/>, which isn't empty, is ASCII; otherwise returns false, because
+    /// runtimes fold other characters in different ways.
     /// </summary>
     private unsafe bool TryReplaceIgnoreCaseFramework(in Stringlet oldValue, in Stringlet newValue, out Stringlet result)
     {
@@ -143,19 +143,19 @@ public readonly partial struct Stringlet
         Stringlet view = this, old = oldValue;
         result = view;
         if (view._length < old._length) return true;
-        // The search says no without reading what follows a match.
-        if (!view.TryIndexOfAsciiIgnoreCaseFramework(old, 0, view._length, out int first)) return false;
-        if (first < 0) return true;
-        fixed (char* p = view._value)
+        CheckRange(old._value!, old._start, old._length);
+        fixed (char* q = old._value)
         {
-            if (!IsAsciiPinned(p + view._start + first, view._length - first)) return false;
+            if (!IsAsciiPinned(q + old._start, old._length)) return false;
         }
+        view.TryIndexOfIgnoreCaseFramework(old, 0, view._length, out int first);
+        if (first < 0) return true;
         result = ReplaceIgnoreCaseFrom(first, view, old, newValue);
         return true;
     }
 
     /// <summary>
-    /// The matches from <paramref name="first"/> on replaced, in ASCII text. The search has checked the view's range against its
+    /// The matches from <paramref name="first"/> on replaced. The search has checked the view's range against its
     /// string; the new value's is checked here.
     /// </summary>
     private static unsafe Stringlet ReplaceIgnoreCaseFrom(int first, in Stringlet view, in Stringlet old, in Stringlet newValue)
@@ -179,7 +179,7 @@ public readonly partial struct Stringlet
             }
             count++;
             int next = at + oldLength;
-            view.TryIndexOfAsciiIgnoreCaseFramework(old, next, length - next, out at);
+            view.TryIndexOfIgnoreCaseFramework(old, next, length - next, out at);
         }
         long total = length + (long)(newLength - oldLength) * count;
         if (total > int.MaxValue) ThrowHelper.ThrowOutOfMemory();

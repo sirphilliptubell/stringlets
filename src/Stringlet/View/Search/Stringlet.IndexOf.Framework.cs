@@ -44,7 +44,7 @@ public readonly partial struct Stringlet
     private bool TryIndexOfAsciiIgnoreCase(in Stringlet value, int startIndex, int count, out int index)
     {
 #if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
-        if (!DictionaryHashing.RuntimeHashes) return TryIndexOfAsciiIgnoreCaseFramework(value, startIndex, count, out index);
+        if (!DictionaryHashing.RuntimeHashes) return TryIndexOfIgnoreCaseFramework(value, startIndex, count, out index);
 #endif
         return TryIndexOfSpans(value, startIndex, count, out index);
     }

@@ -8,18 +8,21 @@ public readonly partial struct Stringlet
     /// <summary>Up to this many positions, the search tries them all from the pinned string.</summary>
     private const int PinnedIgnoreCaseLimit = 128;
 
-    /// <summary>With more, it tries this many before it goes on with <c>IndexOfAny</c>, which is vectorized.</summary>
+    /// <summary>
+    /// With more, it tries this many before it goes on with <c>IndexOfAny</c>, which is vectorized, and
+    /// <see cref="PinnedIgnoreCaseLimit"/> more from where that finds something.
+    /// </summary>
     private const int PinnedIgnoreCaseScan = 16;
 
     /// <summary>The characters that aren't ASCII, in four at once.</summary>
     private const ulong AboveAscii = 0xFF80 * EachChar;
 
     /// <summary>
-    /// The first match of <paramref name="value"/>, which isn't empty, in a range of this view, ignoring case, or -1. Returns
-    /// false when it reads a character outside ASCII in either text, because runtimes fold those in different ways. What
-    /// follows a match can't change the answer, so it isn't read. The ranges are checked against the strings held in locals.
+    /// The first match of <paramref name="value"/>, which isn't empty, in a range of this view, ignoring case, or -1. It looks for
+    /// the value's first ASCII character, which equals only its two forms, and compares where that stands. Returns false for a value
+    /// without one, whatever the text. The ranges are checked against the strings held in locals.
     /// </summary>
-    private unsafe bool TryIndexOfAsciiIgnoreCaseFramework(in Stringlet value, int startIndex, int count, out int index)
+    private unsafe bool TryIndexOfIgnoreCaseFramework(in Stringlet value, int startIndex, int count, out int index)
     {
         string text = _value!, sought = value._value!;
         int start = _start, length = _length, soughtStart = value._start, soughtLength = value._length;
@@ -30,59 +33,53 @@ public readonly partial struct Stringlet
         fixed (char* p = text)
         fixed (char* q = sought)
         {
-            char* s = p + start + startIndex, t = q + soughtStart;
-            if (!IsAsciiPinned(t, soughtLength)) return false;
+            char* t = q + soughtStart;
+            int offset = 0;
+            while (offset < soughtLength && t[offset] > 0x7F) offset++;
+            if (offset == soughtLength) return false;
+            char* s = p + start + startIndex, anchor = s + offset;
             int starts = Math.Max(count - soughtLength + 1, 0); // positions a match can start at
-            char a = *t, b = IsAsciiLetter(a) ? (char)(a ^ 0x20) : a;
+            char a = t[offset], b = IsAsciiLetter(a) ? (char)(a ^ 0x20) : a;
             ulong allA = a * EachChar, allB = b * EachChar;
+            char* tail = s + soughtLength - 1;
+            int lastOfValue = t[soughtLength - 1] | 0x20;
             int i = 0, end = starts > PinnedIgnoreCaseLimit ? PinnedIgnoreCaseScan : starts;
-            while (i < end)
+            while (true)
             {
-                for (; end - i >= 4; i += 4)
+                while (i < end)
                 {
-                    // (x - EachChar) & ~x has a character's top bit set only when some character of x is 0.
-                    ulong u = *(ulong*)(s + i), x = u ^ allA, y = u ^ allB;
-                    if ((u & AboveAscii) != 0) return false;
-                    if (((((x - EachChar) & ~x) | ((y - EachChar) & ~y)) & ~LowBits) != 0) break;
+                    for (; end - i >= 4; i += 4)
+                    {
+                        // (x - EachChar) & ~x has a character's top bit set only when some character of x is 0.
+                        ulong u = *(ulong*)(anchor + i), x = u ^ allA, y = u ^ allB;
+                        if (((((x - EachChar) & ~x) | ((y - EachChar) & ~y)) & ~LowBits) != 0) break;
+                    }
+                    int stop = end - i < 4 ? end : i + 4;
+                    for (; i < stop; i++)
+                    {
+                        char c = anchor[i];
+                        if (c != a && c != b) continue;
+                        // Without a call, when the last characters are ASCII and too different.
+                        int z = tail[i] | 0x20;
+                        if ((z != lastOfValue && (z | lastOfValue) <= 0x7F) || !MatchesIgnoreCase(s + i, t, soughtLength)) continue;
+                        index = startIndex + i;
+                        return true;
+                    }
                 }
-                int stop = end - i < 4 ? end : i + 4;
-                for (; i < stop; i++)
-                {
-                    char c = s[i];
-                    if (c > 0x7F) return false;
-                    if (c != a && c != b) continue;
-                    int match = MatchIgnoreCase(s + i, t, soughtLength);
-                    if (match < 0) return false;
-                    if (match == 0) continue;
-                    index = startIndex + i;
-                    return true;
-                }
+                if (i >= starts) return true;
+                i = a == b ? IndexOfPinned(anchor, i, starts, a) : IndexOfAnyPinned(anchor, i, starts, a, b, b);
+                if (i < 0) return true;
+                // Where the character stands once it often stands again soon, and each of these searches costs a call.
+                end = Math.Min(starts, i + PinnedIgnoreCaseLimit);
             }
-            while (i < starts)
-            {
-                int found = a == b ? IndexOfPinned(s, i, starts, a) : IndexOfAnyPinned(s, i, starts, a, b, b);
-                if (found < 0) break;
-                if (!IsAsciiPinned(s + i, found - i)) return false;
-                i = found;
-                int match = MatchIgnoreCase(s + i, t, soughtLength);
-                if (match < 0) return false;
-                if (match > 0)
-                {
-                    index = startIndex + i;
-                    return true;
-                }
-                i++;
-            }
-            // No match, if the rest is ASCII too.
-            return IsAsciiPinned(s + i, count - i);
         }
     }
 
     /// <summary>
-    /// As <see cref="TryIndexOfAsciiIgnoreCaseFramework"/>, for the last match, going back from the end of the range. What
-    /// comes before that match doesn't matter in short text. It has no vectorized part: going back, .NET Framework has none that is faster.
+    /// As <see cref="TryIndexOfIgnoreCaseFramework"/>, for the last match, going back from the end of the range. It has no
+    /// vectorized part: going back, .NET Framework has none that is faster.
     /// </summary>
-    private unsafe bool TryLastIndexOfAsciiIgnoreCaseFramework(in Stringlet value, int startIndex, int count, out int index)
+    private unsafe bool TryLastIndexOfIgnoreCaseFramework(in Stringlet value, int startIndex, int count, out int index)
     {
         string text = _value!, sought = value._value!;
         int start = _start, length = _length, soughtStart = value._start, soughtLength = value._length;
@@ -93,30 +90,30 @@ public readonly partial struct Stringlet
         fixed (char* p = text)
         fixed (char* q = sought)
         {
-            char* s = p + start + startIndex, t = q + soughtStart;
-            if (!IsAsciiPinned(t, soughtLength)) return false;
+            char* t = q + soughtStart;
+            int offset = 0;
+            while (offset < soughtLength && t[offset] > 0x7F) offset++;
+            if (offset == soughtLength) return false;
+            char* s = p + start + startIndex, anchor = s + offset;
             int i = Math.Max(count - soughtLength + 1, 0); // positions a match can start at, not yet tried
-            // Long text is checked whole first, which is faster than finding out at the end of the loop.
-            int from = i > PinnedIgnoreCaseLimit ? 0 : i;
-            if (!IsAsciiPinned(s + from, count - from)) return false;
-            char a = *t, b = IsAsciiLetter(a) ? (char)(a ^ 0x20) : a;
+            char a = t[offset], b = IsAsciiLetter(a) ? (char)(a ^ 0x20) : a;
             ulong allA = a * EachChar, allB = b * EachChar;
+            char* tail = s + soughtLength - 1;
+            int lastOfValue = t[soughtLength - 1] | 0x20;
             while (i > 0)
             {
                 for (; i >= 4; i -= 4)
                 {
-                    ulong u = *(ulong*)(s + i - 4), x = u ^ allA, y = u ^ allB;
-                    if ((u & AboveAscii) != 0) return false;
+                    ulong u = *(ulong*)(anchor + i - 4), x = u ^ allA, y = u ^ allB;
                     if (((((x - EachChar) & ~x) | ((y - EachChar) & ~y)) & ~LowBits) != 0) break;
                 }
                 int stop = Math.Max(i - 4, 0);
                 while (i > stop)
                 {
-                    char c = s[--i];
-                    if (c > 0x7F) return false;
+                    char c = anchor[--i];
                     if (c != a && c != b) continue;
-                    // Everything from here to the end is ASCII, so this can't be -1.
-                    if (MatchIgnoreCase(s + i, t, soughtLength) <= 0) continue;
+                    int z = tail[i] | 0x20;
+                    if ((z != lastOfValue && (z | lastOfValue) <= 0x7F) || !MatchesIgnoreCase(s + i, t, soughtLength)) continue;
                     index = startIndex + i;
                     return true;
                 }
@@ -139,17 +136,18 @@ public readonly partial struct Stringlet
         return (any & AboveAscii) == 0;
     }
 
-    /// <summary>1 when the text at <paramref name="s"/> matches the ASCII text at <paramref name="t"/> ignoring case, 0 when it doesn't, -1 when it reaches a character outside ASCII first.</summary>
-    private static unsafe int MatchIgnoreCase(char* s, char* t, int length)
+    private static unsafe bool MatchesIgnoreCase(char* s, char* t, int length)
     {
         for (int i = 0; i < length; i++)
         {
             char c = s[i], d = t[i];
-            if (c == d) continue;
-            if (c > 0x7F) return -1;
-            if ((c | 0x20) != (d | 0x20) || !IsAsciiLetter(c)) return 0;
+            if (c == d || ((c ^ d) == 0x20 && IsAsciiLetter(c))) continue;
+            if (c <= 0x7F || d <= 0x7F) return false;
+            // Halves of a pair mean nothing alone: the runtime compares the whole.
+            if (char.IsSurrogate(c) || char.IsSurrogate(d)) return string.Equals(new string(s, 0, length), new string(t, 0, length), StringComparison.OrdinalIgnoreCase);
+            if (!IgnoreCasePairs.AreEqual(c, d)) return false;
         }
-        return 1;
+        return true;
     }
 }
 #endif

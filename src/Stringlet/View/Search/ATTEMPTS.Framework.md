@@ -117,3 +117,28 @@ In a probe, a match within four characters of the start takes 8-10 at any length
 characters (8 7 against 10, 1 4 against 6.6) and the span search above 90 (256 32 against 56). Using it only from 20, or 40, to 90
 gained 2-8 ns there, but the second choice of method cost 1-1.5 ns in longer text, and close matches between 20 and 40 took 9.6
 against 4.7. What remains there against string, about 3 ns, is checking the view and working out the index in it.
+
+## IndexOf, LastIndexOf and Contains ignoring case outside ASCII (1.2-1.6x string)
+
+**Kept (`STRINGLET_UNSAFE`):** the searches went to string's own at the first character outside ASCII, of the text or the value.
+Ignoring case, an ASCII character equals only its two forms, on every runtime (`AsciiEqualsOnlyItsTwoCasesIgnoringCase` tests it), so now
+they look for the value's first ASCII character, wherever it stands in the value, and compare there. Other characters that differ are
+asked of the runtime a pair at a time, and `IgnoreCasePairs` keeps the last answers: asking takes 43 ns. Only a value without an ASCII
+character goes to string's search. Before the compare call, the last characters are checked in place. After a hit of the vectorized
+search in long text, 128 positions are scanned again. Two rounds, ns, after against before (string):
+
+| | 8 | 32 | 256 |
+|---|---|---|---|
+| `IndexOf`, accented | 30 / 84-85 (53-56) | 40 / 120-122 (94) | 66-67 / 542-551 (524-532) |
+| `IndexOf` | 26-27 / 28 (117) | 36-37 / 37 (229-232) | 63 / 75-76 (1089-1098) |
+| `LastIndexOf` | 29-30 / 30 (130) | 37 / 40 (257-259) | 145-146 / 159-160 (1356-1387) |
+
+`Replace` ignoring case takes this way too when the text to replace is ASCII, whatever the view holds; the benchmark is level.
+
+In a probe, `LastIndexOf` with an accent at the end 24 against 75 at every length, and text of one letter with 2000 characters 7095 against
+33946 (7983), since each hit cost a vectorized search before.
+
+**Cost:** accented text where both characters fit at every fourth position and the value doesn't: `IndexOf` at 256 965 against 643 (584).
+
+**Tried on the way:** without the check of the last characters: French text of 256 characters 558 against 342 with it (606 before); it costs
+1-2 ns where the value is found at once.

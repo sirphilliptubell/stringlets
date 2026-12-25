@@ -29,7 +29,7 @@ public readonly partial struct Stringlet
 #if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
         if (comparisonType == StringComparison.OrdinalIgnoreCase)
         {
-            if (TryLastIndexOfAsciiIgnoreCaseFramework(value, startIndex - count + 1, count, out result)) return true;
+            if (TryLastIndexOfIgnoreCaseFramework(value, startIndex - count + 1, count, out result)) return true;
             result = LastIndexOfInRange(value.ToString(), startIndex, count, comparisonType);
             return true;
         }
