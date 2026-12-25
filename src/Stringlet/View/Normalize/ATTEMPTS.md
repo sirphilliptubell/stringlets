@@ -42,3 +42,25 @@ before (string), `Normalize` of ASCII: .NET 8 8 8.0 against 11.3 (5.8), 256 13.5
 12.1 against 13.8 (10.6). `IsNormalized` level there: the JIT already saw through it. Accented text gains the same 2-3 ns; Greek and text
 with a late combining mark level or a little faster. .NET Framework gains most, see [ATTEMPTS.Framework.md](ATTEMPTS.Framework.md).
 In the benchmarks: `Normalize` 1.65/1.57/1.29 on .NET 8, 1.28/1.17/0.99 on .NET 10.
+
+## Form C of text with combining marks (1.1-1.3x string, extra bytes for the copy of the view)
+
+**Kept on .NET 8 and later (`FormC`):** a character below U+0300 followed by one mark up to U+036F is a part that form C treats by
+itself. What each such pair becomes is asked of the runtime once and kept in a table for each mark. `IsNormalized` stops at the first pair
+that becomes one character, unless a surrogate or anything above follows, which may have to throw. Two rounds, ns, after against before
+(string); `Normalize` makes no copy of the view any more:
+
+| | 8 | 32 | 256 |
+|---|---|---|---|
+| .NET 8 IsNormalized | 20 / 119-121 (103) | 22 / 163-166 (145) | 43 / 433-438 (325-351) |
+| .NET 8 Normalize | 47-48 / 157-158 (143) | 56-59 / 202-207 (185) | 120-125 / 525-532 (474-492) |
+| .NET 10 IsNormalized | 16 / 106 (98) | 18-19 / 139 (133) | 38-40 / 277-279 (266-282) |
+| .NET 10 Normalize | 53 / 148-152 (132-141) | 57-61 / 182-184 (165) | 128 / 456-466 (397-409) |
+
+ASCII gains about 1 ns at 8 and 32: the check for it is now small enough to inline.
+
+**Costs, in a probe:** Latin text with composed accents 3-7 ns more at 8 to 256 (.NET 8 `Normalize` 8 21 against 14, string 89). Greek, text with
+two marks on a letter, and a Greek word at the end 0-12 ns at 8, up to 8 percent at 256.
+
+**Tried on the way:** counting all pairs in `IsNormalized` too: French decomposed text of 256 characters 577 against 290, since the runtime
+stops at the first. The search for a character from U+0300 on in a step before `FormC`, which then searched again: 5-10 ns more on Greek.

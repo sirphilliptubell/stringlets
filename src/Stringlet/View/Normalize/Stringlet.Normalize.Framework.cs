@@ -36,6 +36,12 @@ public readonly partial struct Stringlet
         return true;
     }
 
+    /// <summary>
+    /// The first character that text in form C may not hold as it is, or that joins the one before it. Unicode keeps all text
+    /// below it in form C, in every version.
+    /// </summary>
+    private const char FirstCombiningMark = '\u0300';
+
     /// <summary><see cref="IsBelowCombiningMarks"/> on .NET Framework, read as <see cref="IsAsciiFramework"/> reads.</summary>
     private unsafe bool IsBelowCombiningMarksFramework()
     {

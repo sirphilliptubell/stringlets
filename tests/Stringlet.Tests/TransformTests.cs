@@ -596,6 +596,46 @@ public class TransformTests
         }
     }
 
+    /// <summary>Every character below U+0300 before every mark up to U+036F: alone, at the end, and between other characters.</summary>
+    [Test]
+    public void FormCOfEachLetterAndMarkMatchesString()
+    {
+        for (char mark = '\u0300'; mark < '\u0370'; mark++)
+        {
+            for (char letter = '\0'; letter < '\u0300'; letter++)
+            {
+                foreach (string text in new[] { $"{letter}{mark}", $"ab{letter}{mark}cd" })
+                {
+                    CheckFormC(text);
+                }
+            }
+        }
+    }
+
+    /// <summary>Letters, single and double marks, other alphabets and lone surrogates, mixed at random.</summary>
+    [Test]
+    public void FormCOfMixedMarksMatchesString()
+    {
+        var random = new Random(23);
+        string[][] kinds =
+        {
+            new[] { "a", "e", "o", " ", "\u00E9", "e\u0301", "o\u0308", "q\u0301", "a\u030A" },
+            new[] { "a", "e\u0301", "e\u0323\u0302", "\u0301", "\u00EA\u0301", "\u0344", "e\u0340", "\u1100\u1161", "\u03B1\u0301" },
+            new[] { "a", "e\u0301", "bc", "\uD83D\uDE00", "\uD800", "\uDC00", "\u20D0", "\uFFFE", "\uFB01" },
+        };
+        foreach (string[] kind in kinds)
+        {
+            for (int round = 0; round < 3000; round++) CheckFormC(string.Concat(Enumerable.Range(0, random.Next(1, 24)).Select(_ => kind[random.Next(kind.Length)])));
+        }
+    }
+
+    private static void CheckFormC(string text)
+    {
+        var view = new Stringlet("e" + text + "\u0301", 1, text.Length);
+        Diff.Same(() => text.Normalize(), () => view.Normalize(), () => $"{Slice.Escape(text)}.Normalize()");
+        Diff.Same(() => text.IsNormalized(), () => view.IsNormalized(), () => $"{Slice.Escape(text)}.IsNormalized()");
+    }
+
     [Test]
     public async Task NormalizationMatchesString()
     {
