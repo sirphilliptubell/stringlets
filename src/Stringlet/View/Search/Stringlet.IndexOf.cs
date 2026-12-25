@@ -34,6 +34,9 @@ public readonly partial struct Stringlet
     }
 
     /// <summary>Returns whether <paramref name="value"/> occurs within this view using <paramref name="comparisonType"/>.</summary>
+#if NET10_0_OR_GREATER
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] // as IndexOf: a call copies both views
+#endif
     public bool Contains(Stringlet value, StringComparison comparisonType) => IndexOf(value, comparisonType) >= 0;
 
     /// <summary>Returns whether <paramref name="value"/> occurs within this view (ordinal).</summary>
@@ -219,7 +222,11 @@ public readonly partial struct Stringlet
         if (value._value is not null)
         {
             if (comparisonType == StringComparison.Ordinal) return AsSpan().IndexOf(value.AsSpan());
+#if NET8_0_OR_GREATER
+            if (comparisonType == StringComparison.OrdinalIgnoreCase) return TextSearch.IndexOfIgnoreCase(AsSpan(), value.AsSpan());
+#else
             if (comparisonType == StringComparison.OrdinalIgnoreCase) return AsSpan().IndexOf(value.AsSpan(), StringComparison.OrdinalIgnoreCase);
+#endif
         }
         return IndexOf(value, 0, _length, comparisonType);
     }

@@ -69,3 +69,28 @@ times the same letter 83-106 ns against 80-90. A first allowance of 24 instead o
 
 **Tried on the way:** the span's own `LastIndexOf(value, OrdinalIgnoreCase)` over the whole view, without `CompareInfo`: .NET 8 8 26-27,
 256 603-608.
+
+## IndexOf and Contains ignoring case in short text (level with string at 8)
+
+**Kept (.NET 8 and later):** with fewer than 8 positions a match could start at, `TextSearch.ShortIndexOfIgnoreCase`, a plain loop, looks for the
+value. The runtime searches in vectors only from 8 positions on. Two rounds, ns, after against before (string):
+
+| | .NET 8 | .NET 10 |
+|---|---|---|
+| IndexOf 8 | 13-14 / 18 (17-18) | 6 / 10 (9-10) |
+| Contains 8 | 12 / 18 (18) | 6 / 9 (10) |
+| IndexOf 8, accented | 29 / 31 (31-33) | 16-17 / 21 (20-21) |
+| IndexOf 32 | 18 / 16-17 (16) | 11-12 / 10-12 (11-13) |
+| IndexOf 256 | 35 / 35-36 (34-42) | 29 / 27 (29-30) |
+
+In a probe, text of one letter that the value starts with: 8 characters 21 against 64 on .NET 8 and 21 against 49 on .NET 10. A value that
+starts outside ASCII pays about 4 for the call, with fewer than 8 positions.
+
+**Tried on the way:**
+- The views by reference to a method that isn't inlined, to keep the inlined code small: every length 7 to 15 slower on .NET 10. The views are
+  copied to the stack for it.
+- `Contains` on .NET 10 without `AggressiveInlining`: 32 25 against 10-11, since it is then a call that copies both views. On .NET 8 the
+  attribute cost the gain at 8 (17-18 against 12-13), so it is for .NET 10 only.
+- At a character outside ASCII in the value, the runtime's search over the whole text: 8 accented 42 against 29 on .NET 8. The loop now
+  compares the rest at its own position.
+- `Replace` ignoring case with it: level.

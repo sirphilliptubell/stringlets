@@ -135,13 +135,20 @@ internal static class TextSearch
     }
 
 #if NET8_0_OR_GREATER
+    /// <summary>The first occurrence of a value, ignoring case; an empty value matches at 0.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    internal static int IndexOfIgnoreCase(ReadOnlySpan<char> text, ReadOnlySpan<char> value) =>
+        // From this many positions on, the runtime searches in vectors.
+        text.Length - value.Length < 8 ? ShortIndexOfIgnoreCase(text, value) : text.IndexOf(value, StringComparison.OrdinalIgnoreCase);
+
     /// <summary>
-    /// The first occurrence of a value that isn't empty, ignoring case, by a plain loop: for short text, where the runtime's search costs
+    /// The first occurrence of a value, ignoring case, by a plain loop: for short text, where the runtime's search costs
     /// more to start. An ASCII character equals only its own two forms, so the runtime is needed only when the value has another
     /// character before the first difference.
     /// </summary>
     internal static int ShortIndexOfIgnoreCase(ReadOnlySpan<char> text, ReadOnlySpan<char> value)
     {
+        if (value.IsEmpty) return 0;
         char first = value[0];
         if (first > 0x7F) return text.IndexOf(value, StringComparison.OrdinalIgnoreCase);
         char other = char.IsAsciiLetter(first) ? (char)(first ^ 0x20) : first;
@@ -153,7 +160,11 @@ internal static class TextSearch
             for (; k < value.Length; k++)
             {
                 char v = value[k], t = text[i + k];
-                if (v > 0x7F) return text.IndexOf(value, StringComparison.OrdinalIgnoreCase);
+                if (v > 0x7F)
+                {
+                    if (text.Slice(i + k, value.Length - k).Equals(value.Slice(k), StringComparison.OrdinalIgnoreCase)) return i;
+                    break;
+                }
                 if (v != t && ((v ^ t) != 0x20 || !char.IsAsciiLetter(v))) break;
             }
             if (k == value.Length) return i;
