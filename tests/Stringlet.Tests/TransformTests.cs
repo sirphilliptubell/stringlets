@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 
@@ -9,6 +10,37 @@ public class TransformTests
 
     private static Gen<(Slice s, string n, int a, int b)> Cases =>
         Inputs.Slice.SelectMany(s => Gen.Select(Inputs.NeedleFor(s), Inputs.Index, Inputs.Index).Select(t => (s, t.Item1, t.Item2, t.Item3)));
+
+    /// <summary>
+    /// Concat and Join of arrays, lists and other collections of views, with empty and null ones among them. When one view alone
+    /// has text, Concat returns that view, not a copy.
+    /// </summary>
+    [Test]
+    public void ConcatAndJoinOfCollectionsMatchString()
+    {
+        var random = new Random(3);
+        for (int round = 0; round < 2000; round++)
+        {
+            var strings = new string?[random.Next(0, 12)];
+            var views = new Stringlet[strings.Length];
+            for (int i = 0; i < strings.Length; i++)
+            {
+                int length = random.Next(3) == 0 ? 0 : random.Next(0, 40);
+                string text = new((char)('a' + i), length);
+                strings[i] = random.Next(8) == 0 ? null : text;
+                views[i] = strings[i] is null ? default : new Stringlet("<" + text + ">", 1, length);
+            }
+            string all = string.Concat(strings), joined = string.Join(", ", strings);
+            var list = new List<Stringlet>(views);
+            bool same = Stringlet.Concat(views) == all && Stringlet.Concat(list) == all && Stringlet.Concat(new Queue<Stringlet>(views)) == all
+                && Stringlet.Join(", ", (IEnumerable<Stringlet>)views) == joined && Stringlet.Join(", ", list) == joined && Stringlet.Join(", ", new Queue<Stringlet>(views)) == joined;
+            if (!same) throw new DiffException($"{Slice.Escape(joined)}");
+        }
+
+        var only = new Stringlet("<text>", 1, 4);
+        Stringlet result = Stringlet.Concat(new[] { default, Stringlet.Empty, only, Stringlet.Empty, default });
+        if (!ReferenceEquals(result.OriginalString, only.OriginalString)) throw new DiffException("the only view with text was copied");
+    }
 
     /// <summary>
     /// Trimming sets of characters on both sides of the size at which .NET Framework changes its method, from views whose

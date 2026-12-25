@@ -141,6 +141,7 @@ whole test suite against both builds.
 | `ToString(Casing)`, other casing | about 2 times as fast at 8 characters, 8 or more from 256 (80 against 180 ns at 8, 170 against 1925 at 256) | no change | no change |
 | `IsNormalized`, `Normalize` in form C, Latin text with accents | 5-20 times as fast (10 against 64 ns at 8, 35 against 283 at 256) | no change | no change |
 | `Split(string[], StringSplitOptions.None)` | 3-8 times as fast (82 against 497 ns for "ab, cd; ", 1174 against 6352 at 256) | no change | no change |
+| `Concat` of an array of views, `Join` of a list | 1.5-4 times as fast up to 20 characters a view (`Concat` of five of 3 characters 49 against 149 ns) | no change | no change |
 | `ToUpperInvariant`, `ToLowerInvariant` | about 2.5-5 times as fast (36-48 against 96-101 ns at 8, 128-143 against 457-677 at 256) | no change | no change |
 | `ToUpper`, `ToLower` | about 2-3.5 times as fast (54-66 against 126-132 ns at 8, 146-163 against 541-616 at 256); 3-8% slower to upper-case more than about 300 characters of an alphabet past Latin-1 | no change | no change |
 | `ToUpperOrdinal`, `ToLowerOrdinal` | about 2.5-5 times as fast (40-42 against 98-110 ns at 8, 191-200 against 971-1097 at 256) | no change | no change |

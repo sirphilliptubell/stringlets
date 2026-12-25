@@ -29,6 +29,20 @@ public readonly partial struct Stringlet
         return result;
     }
 
+    /// <summary>The overload that arrays bind to: a join without a separator, except that a single view with text is returned as it is.</summary>
+    private static unsafe Stringlet ConcatViews(Stringlet[] values)
+    {
+        if (DictionaryHashing.RuntimeHashes) return ConcatViews(values.AsSpan());
+        int nonEmpty = 0, last = 0;
+        for (int i = 0; i < values.Length; i++)
+        {
+            if (values[i]._length == 0) continue;
+            nonEmpty++;
+            last = i;
+        }
+        return nonEmpty == 1 ? values[last] : nonEmpty == 0 ? Empty : JoinArray(null, 0, values);
+    }
+
     /// <summary>Three or four views; <paramref name="str3"/> is empty for three. As above.</summary>
     private static unsafe string ConcatFramework(in Stringlet str0, in Stringlet str1, in Stringlet str2, in Stringlet str3)
     {

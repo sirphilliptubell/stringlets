@@ -67,9 +67,15 @@ public readonly partial struct Stringlet
     public static Stringlet Join(Stringlet separator, IEnumerable<Stringlet> values)
     {
         if (values is null) ThrowHelper.ThrowArgumentNull(nameof(values));
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        if (values is Stringlet[] array) return JoinArray(separator, array);
+        if (values is List<Stringlet> list) return JoinArray(separator, list.ToArray());
+        return JoinArray(separator, new List<Stringlet>(values).ToArray());
+#else
         if (values is Stringlet[] array) return JoinCore(separator.AsSpan(), array);
         if (values is List<Stringlet> list) return JoinCore(separator.AsSpan(), list.ToArray());
         return JoinCore(separator.AsSpan(), new List<Stringlet>(values).ToArray());
+#endif
     }
 
     /// <summary>Concatenates the strings in <paramref name="values"/>, separated by <paramref name="separator"/>.</summary>

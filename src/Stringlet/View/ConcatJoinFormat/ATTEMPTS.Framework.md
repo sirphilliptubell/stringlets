@@ -73,3 +73,22 @@ through spans in a state tuple, and four through an array of views.
 **Tried, not kept:** `PinnedCopy` for `Concat` of two views, `Insert` and `Remove` as well. Quick runs: 1-2 ns less at 8 (`Concat` 31
 against 33-35, `Insert` 34-35 against 36, `Remove` 23 against 24-25), level at 32, and `Insert` and `Remove` 0-6 ns more at 256. In
 `PadLeft` it was level to 3 ns slower. A limit of 32 characters for the loop: 1-5 ns slower with parts of 24 to 32.
+
+## Concat of an array of views (3x string at five short views), and Join of a list
+
+No reference benchmark covers these; the numbers are from a probe on net48, ns.
+
+**Kept (`STRINGLET_UNSAFE`):** `ConcatViews(Stringlet[])` counts the views with text and then runs `JoinArray` without a separator;
+`Join(Stringlet, IEnumerable<Stringlet>)` goes to `JoinArray` as well. After against before (string):
+
+| views x characters | Concat of an array | Concat of an iterator | Join of a list | Join of an iterator |
+|---|---|---|---|---|
+| 0 | 7 / 23 (10) | 78 / 96 (58) | 36 / 46 (26) | 107 / 112 (39) |
+| 5 x 3 | 49 / 149 (48) | 338 / 416 (184) | 77 / 142 (170) | 341 / 392 (201) |
+| 5 x 200 | 157 / 257 (149) | 454 / 535 (565) | 198 / 222 (547) | 460 / 473 (580) |
+| 100 x 20 | 866 / 2266 (837) | 4036 / 5359 (3016) | 1011 / 1233 (3156) | 3977 / 4298 (3400) |
+
+No combination of 0 to 100 views of 0 to 200 characters got slower.
+
+**Still open:** an iterator is collected in a list and then copied to an array, which costs more than the copy of the text. The
+overloads that take a span use `JoinFramework` or spans.
