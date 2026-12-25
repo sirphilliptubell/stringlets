@@ -134,6 +134,34 @@ internal static class TextSearch
         return text.LastIndexOf(value, StringComparison.OrdinalIgnoreCase);
     }
 
+#if NET8_0_OR_GREATER
+    /// <summary>
+    /// The first occurrence of a value that isn't empty, ignoring case, by a plain loop: for short text, where the runtime's search costs
+    /// more to start. An ASCII character equals only its own two forms, so the runtime is needed only when the value has another
+    /// character before the first difference.
+    /// </summary>
+    internal static int ShortIndexOfIgnoreCase(ReadOnlySpan<char> text, ReadOnlySpan<char> value)
+    {
+        char first = value[0];
+        if (first > 0x7F) return text.IndexOf(value, StringComparison.OrdinalIgnoreCase);
+        char other = char.IsAsciiLetter(first) ? (char)(first ^ 0x20) : first;
+        for (int i = 0; i <= text.Length - value.Length; i++)
+        {
+            char c = text[i];
+            if (c != first && c != other) continue;
+            int k = 1;
+            for (; k < value.Length; k++)
+            {
+                char v = value[k], t = text[i + k];
+                if (v > 0x7F) return text.IndexOf(value, StringComparison.OrdinalIgnoreCase);
+                if (v != t && ((v ^ t) != 0x20 || !char.IsAsciiLetter(v))) break;
+            }
+            if (k == value.Length) return i;
+        }
+        return -1;
+    }
+#endif
+
     // A comparison that fails costs about as much as the runtime takes for this many positions, and some are always allowed.
     private const int MissCost = 6, MissCredit = 12;
 #endif

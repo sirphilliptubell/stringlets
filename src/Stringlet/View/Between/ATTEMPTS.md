@@ -94,3 +94,20 @@ or delimiter holds a non-ASCII character (needed for exact OrdinalIgnoreCase res
 `IndexOf(..., OrdinalIgnoreCase)` with `</B>` in lower-case text, not present: .NET 10 slower at every length (13.1
 against 10.6 ns at 8); .NET 8 at most 1.5 ns faster below 12 characters (15.0 against 15.3 at 8), within noise. The
 two ASCII checks alone cost about as much as the search they would replace.
+
+## Between and EnumerateBetween ignoring case at 8 (.NET 8 1.7x, .NET 10 1.4x)
+
+**Kept (.NET 8 and later):** idea 3's ignore-case form after all. The version above checked the text and the delimiter for ASCII first. That
+isn't needed: ignoring case, an ASCII character equals only its own two forms, so `TextSearch.ShortIndexOfIgnoreCase` asks the runtime
+only when the delimiter has another character before the first difference. Used for fewer than 20 characters on .NET 8 and 12 on .NET 10.
+Two rounds, ns, after against before (string):
+
+| | 8 | 32 | 256 |
+|---|---|---|---|
+| Between, .NET 8 | 24 / 44-45 (46-48) | 34 / 44-46 (44-45) | 54-60 / 62 (62-68) |
+| Between, .NET 10 | 12-15 / 28 (32-35) | 26 / 29-30 (38-42) | 44-46 / 52-55 (55-72) |
+| EnumerateBetween, .NET 8 | 33 / 52-58 (31-32) | 97-98 / 109-110 (109-113) | 571-584 / 588-621 (768-799) |
+| EnumerateBetween, .NET 10 | 20-21 / 29 (20-22) | 66-79 / 71-72 (76-78) | 478 / 487-490 (579-632) |
+
+The limits come from a probe with a right delimiter that is there, or not, or starts with a letter that the text is full of. On .NET 8 the
+loop still gained at 20 characters (35 against 41 with no match) and lost at 24 (45 against 41); on .NET 10 it was level at 12.

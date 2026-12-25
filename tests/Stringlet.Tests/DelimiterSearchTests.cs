@@ -339,4 +339,36 @@ public class DelimiterSearchTests
             }
         }
     }
+
+    /// <summary>
+    /// Short text is searched by a loop of its own. The delimiters start with a letter, a character next to the letters or one outside
+    /// ASCII, and the text is full of their beginnings, in either case, and of characters that only look like them.
+    /// </summary>
+    [Test]
+    public void DelimitersIgnoringCaseInTextOfEveryLengthMatchString()
+    {
+        string[] delimiters = { "<B>", "k", "Ks", "[k", "@A", "\u00E9", "k\u00E9", "<\uD801\uDC28", "ss" };
+        string[] pieces = { "<b>", "<B", "K", "\u212A", "kS", "k\u017F", "{K", "[K", "`a", "@a", "\u00C9", "K\u00C9", "K\u00E8", "<\uD801\uDC00", "<\uD801\uDC01", "\u00DF", "SS", "x" };
+        var random = new Random(11);
+        for (int length = 0; length <= 40; length++)
+        {
+            for (int round = 0; round < 60; round++)
+            {
+                string text = "";
+                while (text.Length < length) text += pieces[random.Next(pieces.Length)];
+                foreach (string left in delimiters)
+                {
+                    string right = delimiters[random.Next(delimiters.Length)];
+                    int l = text.IndexOf(left, StringComparison.OrdinalIgnoreCase), from = l + left.Length;
+                    int r = l < 0 ? -1 : text.IndexOf(right, from, StringComparison.OrdinalIgnoreCase);
+                    string? expected = r < 0 ? null : text.Substring(from, r - from);
+                    bool found = new Stringlet("<" + text + ">", 1, text.Length).TryBetween(left, right, StringComparison.OrdinalIgnoreCase, out Stringlet result);
+                    if (found != expected is not null || (found && result != expected))
+                    {
+                        throw new DiffException($"between {Slice.Escape(left)} and {Slice.Escape(right)} in {Slice.Escape(text)}: expected {(expected is null ? "nothing" : Slice.Escape(expected))}");
+                    }
+                }
+            }
+        }
+    }
 }
