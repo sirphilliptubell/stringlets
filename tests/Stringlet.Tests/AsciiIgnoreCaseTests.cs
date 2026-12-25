@@ -68,6 +68,45 @@ public class AsciiIgnoreCaseTests
         await Assert.That(Stringlet.Compare("_", "a", StringComparison.OrdinalIgnoreCase)).IsGreaterThan(0);
     }
 
+    /// <summary>
+    /// Two texts that differ in one character, at each position of each length read in vectors, or only in case or length. The
+    /// characters are next to the letters, differ from them by the bit that is their case, or are halves of a pair.
+    /// </summary>
+    [Test]
+    public void CompareMatchesStringWhereverTheDifferenceIs()
+    {
+        const string pattern = "Some Words[to`look{through@Z\u00E9\uD801\uDC28z";
+        (char, char)[] differences =
+        {
+            ('a', 'A'), ('z', 'Z'), ('a', 'b'), ('Z', 'a'), ('@', '`'), ('[', '{'), ('_', 'a'), ('_', 'A'), ('0', '\u0010'), ('k', '\u212A'),
+            ('\u00E9', '\u00C9'), ('\u00E9', 'e'), ('\u00F7', '\u00D7'), ('\uDC28', '\uDC00'), ('\uD801', '\uD800'), ('\u03C3', '\u03C2'),
+        };
+        for (int length = 0; length <= 50; length++)
+        {
+            string text = string.Concat(Enumerable.Repeat(pattern, 2)).Substring(0, length), upper = text.ToUpperInvariant();
+            Check(text, upper);
+            Check(text, upper + "x");
+            Check(text + "\uDC28", upper + "\uDC00");
+            for (int at = 0; at < length; at++)
+            {
+                foreach ((char first, char second) in differences)
+                {
+                    Check(text.Substring(0, at) + first + text.Substring(at + 1), upper.Substring(0, at) + second + upper.Substring(at + 1));
+                }
+            }
+        }
+
+        static void Check(string a, string b)
+        {
+            Stringlet x = new("<" + a + "a", 1, a.Length), y = new("--" + b + "b", 2, b.Length);
+            int expected = Math.Sign(string.Compare(a, b, StringComparison.OrdinalIgnoreCase));
+            if (Math.Sign(Stringlet.Compare(x, y, StringComparison.OrdinalIgnoreCase)) != expected || Math.Sign(Stringlet.Compare(y, x, StringComparison.OrdinalIgnoreCase)) != -expected)
+            {
+                throw new DiffException($"{Slice.Escape(a)} and {Slice.Escape(b)}, expected {expected}");
+            }
+        }
+    }
+
     [Test]
     public async Task CompareWithIndicesMatchesString()
     {

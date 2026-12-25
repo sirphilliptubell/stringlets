@@ -66,6 +66,10 @@ public readonly partial struct Stringlet
 #else
             case StringComparison.Ordinal:
                 return CompareOrdinalCore(strA.AsSpan(), strB.AsSpan());
+#if NET8_0_OR_GREATER
+            case StringComparison.OrdinalIgnoreCase:
+                return CompareIgnoreCase(strA.AsSpan(), strB.AsSpan());
+#endif
 #if NET6_0_OR_GREATER
             default:
                 return strA.AsSpan().CompareTo(strB.AsSpan(), comparisonType);
@@ -79,6 +83,33 @@ public readonly partial struct Stringlet
 #endif
         }
     }
+
+#if NET8_0_OR_GREATER
+    /// <summary>
+    /// ASCII text one character at a time, as the runtime does, after skipping what longer text has in common in vectors. From the first
+    /// other character on, the runtime compares.
+    /// </summary>
+    private static int CompareIgnoreCase(ReadOnlySpan<char> a, ReadOnlySpan<char> b)
+    {
+        int length = Math.Min(a.Length, b.Length), i = 0;
+        // Texts that differ in their first character, as most do when sorting, don't need the vectors.
+        if (length >= CommonIgnoringCase.MinLength && (a[0] | 0x20) == (b[0] | 0x20))
+        {
+            i = CommonIgnoringCase.Length(a, b);
+        }
+        for (; i < length; i++)
+        {
+            uint c = a[i], d = b[i];
+            if ((c | d) > 0x7F) return a.Slice(i).CompareTo(b.Slice(i), StringComparison.OrdinalIgnoreCase);
+            if (c == d) continue;
+            // Upper, not lower: the characters between the two alphabets sort after the letters.
+            if (c - 'a' <= 'z' - 'a') c -= 0x20;
+            if (d - 'a' <= 'z' - 'a') d -= 0x20;
+            if (c != d) return (int)c - (int)d;
+        }
+        return a.Length - b.Length;
+    }
+#endif
 
     /// <summary>Compares two views using culture-specific rules and options.</summary>
     public static int Compare(Stringlet strA, Stringlet strB, CultureInfo? culture, CompareOptions options)

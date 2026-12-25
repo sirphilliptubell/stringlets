@@ -36,3 +36,27 @@ reference) instead of copying them. Two rounds on net48 against the committed co
 40.9-41.3, 32 42.5 against 53.5-53.6, 256 162.5-163.4 against 172.3-174.4; non-ASCII 8 80.6-80.8 against 91.2-91.4.
 **Not kept on .NET 8 and .NET 10:** .NET 10 was slightly slower (ASCII at 8 8.0-9.1 against 7.9; non-ASCII at 8
 37.1-41.5 against 35.3-35.9), .NET 8 within about 1 ns either way.
+
+## Compare with OrdinalIgnoreCase (1.2-1.4x string at 8)
+
+**Kept (.NET 8 and later):** the runtime compares one character at a time. `CommonIgnoringCase` skips what the texts have in common in
+vectors, from 8 characters on, where characters are equal or the same ASCII letter in different cases. A loop then compares ASCII
+characters, as the runtime does, and leaves the rest to the runtime at the first other character. Two rounds, ns, after against before
+(string):
+
+| | 8 | 32 | 256 |
+|---|---|---|---|
+| .NET 8 | 11 / 17 (12-13) | 12-13 / 39 (34-35) | 38 / 284-305 (309-325) |
+| .NET 10 | 7 / 15 (12) | 8 / 64 (57-59) | 30-31 / 533-540 (512-523) |
+
+In a probe of a version that differs only in when it makes the mask, equal accented text of 32 characters took 16-19 against 59-68. A
+difference in the first character is level (.NET 8 11, .NET 10 10), and in the last of 8 up to 1.5 ns slower on .NET 8.
+
+**Costs, in that probe:** text of 4 to 7 characters with an accent, and Greek, 2-7 ns more, on .NET 8 up to 13 at 16 characters.
+
+**Tried on the way:**
+- The runtime for everything after the common part: a difference in the first character 16-19 against 10-11, which is what sorting mostly
+  meets. Hence the look at the first character and the loop.
+- The start of the vector that differs instead of the exact character: .NET 8 22 against 16 for a difference in the last of 8.
+- The mask that gives the exact character made for each vector, not only for the one that differs: 256 46-47 against 38 on .NET 8, 38 against
+  30 on .NET 10.
