@@ -7,42 +7,96 @@ namespace Stringlets;
 public readonly partial struct Stringlet
 {
     /// <summary>Formats like <see cref="string.Format(string, object)"/>.</summary>
-    public static Stringlet Format(Stringlet format, object? arg0) => new(string.Format(FormatString(format), Arg(arg0)));
+    public static Stringlet Format(Stringlet format, object? arg0)
+    {
+#if NET8_0_OR_GREATER
+        if (format._length >= LongFormat) return new(FormatLong(null, format, 1, arg0, null, null));
+#endif
+        return new(string.Format(FormatString(format), Arg(arg0)));
+    }
 
     /// <summary>Formats like <see cref="string.Format(string, object, object)"/>.</summary>
-    public static Stringlet Format(Stringlet format, object? arg0, object? arg1) => new(string.Format(FormatString(format), Arg(arg0), Arg(arg1)));
+    public static Stringlet Format(Stringlet format, object? arg0, object? arg1)
+    {
+#if NET8_0_OR_GREATER
+        if (format._length >= LongFormat) return new(FormatLong(null, format, 2, arg0, arg1, null));
+#endif
+        return new(string.Format(FormatString(format), Arg(arg0), Arg(arg1)));
+    }
 
     /// <summary>Formats like <see cref="string.Format(string, object, object, object)"/>.</summary>
-    public static Stringlet Format(Stringlet format, object? arg0, object? arg1, object? arg2) => new(string.Format(FormatString(format), Arg(arg0), Arg(arg1), Arg(arg2)));
+    public static Stringlet Format(Stringlet format, object? arg0, object? arg1, object? arg2)
+    {
+#if NET8_0_OR_GREATER
+        if (format._length >= LongFormat) return new(FormatLong(null, format, 3, arg0, arg1, arg2));
+#endif
+        return new(string.Format(FormatString(format), Arg(arg0), Arg(arg1), Arg(arg2)));
+    }
 
     /// <summary>Formats like <see cref="string.Format(string, object[])"/>.</summary>
     public static Stringlet Format(Stringlet format, params object?[] args)
     {
         if (args is null) throw new ArgumentNullException(format.IsNull ? nameof(format) : nameof(args));
+#if NET8_0_OR_GREATER
+        if (format._length >= LongFormat) return new(FormatLong(null, format, args));
+#endif
         return new(string.Format(FormatString(format), Args(args)));
     }
 
     /// <summary>Formats like <c>string.Format(string, ReadOnlySpan&lt;object?&gt;)</c>.</summary>
-    public static Stringlet Format(Stringlet format, params ReadOnlySpan<object?> args) => new(string.Format(FormatString(format), Args(args)));
+    public static Stringlet Format(Stringlet format, params ReadOnlySpan<object?> args)
+    {
+#if NET8_0_OR_GREATER
+        if (format._length >= LongFormat) return new(FormatLong(null, format, args));
+#endif
+        return new(string.Format(FormatString(format), Args(args)));
+    }
 
     /// <summary>Formats like <see cref="string.Format(IFormatProvider, string, object)"/>.</summary>
-    public static Stringlet Format(IFormatProvider? provider, Stringlet format, object? arg0) => new(string.Format(provider, FormatString(format), Arg(arg0)));
+    public static Stringlet Format(IFormatProvider? provider, Stringlet format, object? arg0)
+    {
+#if NET8_0_OR_GREATER
+        if (format._length >= LongFormat) return new(FormatLong(provider, format, 1, arg0, null, null));
+#endif
+        return new(string.Format(provider, FormatString(format), Arg(arg0)));
+    }
 
     /// <summary>Formats like <see cref="string.Format(IFormatProvider, string, object, object)"/>.</summary>
-    public static Stringlet Format(IFormatProvider? provider, Stringlet format, object? arg0, object? arg1) => new(string.Format(provider, FormatString(format), Arg(arg0), Arg(arg1)));
+    public static Stringlet Format(IFormatProvider? provider, Stringlet format, object? arg0, object? arg1)
+    {
+#if NET8_0_OR_GREATER
+        if (format._length >= LongFormat) return new(FormatLong(provider, format, 2, arg0, arg1, null));
+#endif
+        return new(string.Format(provider, FormatString(format), Arg(arg0), Arg(arg1)));
+    }
 
     /// <summary>Formats like <see cref="string.Format(IFormatProvider, string, object, object, object)"/>.</summary>
-    public static Stringlet Format(IFormatProvider? provider, Stringlet format, object? arg0, object? arg1, object? arg2) => new(string.Format(provider, FormatString(format), Arg(arg0), Arg(arg1), Arg(arg2)));
+    public static Stringlet Format(IFormatProvider? provider, Stringlet format, object? arg0, object? arg1, object? arg2)
+    {
+#if NET8_0_OR_GREATER
+        if (format._length >= LongFormat) return new(FormatLong(provider, format, 3, arg0, arg1, arg2));
+#endif
+        return new(string.Format(provider, FormatString(format), Arg(arg0), Arg(arg1), Arg(arg2)));
+    }
 
     /// <summary>Formats like <see cref="string.Format(IFormatProvider, string, object[])"/>.</summary>
     public static Stringlet Format(IFormatProvider? provider, Stringlet format, params object?[] args)
     {
         if (args is null) throw new ArgumentNullException(format.IsNull ? nameof(format) : nameof(args));
+#if NET8_0_OR_GREATER
+        if (format._length >= LongFormat) return new(FormatLong(provider, format, args));
+#endif
         return new(string.Format(provider, FormatString(format), Args(args)));
     }
 
     /// <summary>Formats like <c>string.Format(IFormatProvider, string, ReadOnlySpan&lt;object?&gt;)</c>.</summary>
-    public static Stringlet Format(IFormatProvider? provider, Stringlet format, params ReadOnlySpan<object?> args) => new(string.Format(provider, FormatString(format), Args(args)));
+    public static Stringlet Format(IFormatProvider? provider, Stringlet format, params ReadOnlySpan<object?> args)
+    {
+#if NET8_0_OR_GREATER
+        if (format._length >= LongFormat) return new(FormatLong(provider, format, args));
+#endif
+        return new(string.Format(provider, FormatString(format), Args(args)));
+    }
 
 #if NET8_0_OR_GREATER
     /// <summary>Formats like <see cref="string.Format{TArg0}(IFormatProvider, CompositeFormat, TArg0)"/>.</summary>

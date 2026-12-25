@@ -73,3 +73,22 @@ collected in a list and copied to an array first.
 - A pooled array instead of that list and array: five views 210 against 255 on .NET 10, but none 60 against 44, and 100 views level
   to 10% slower (.NET 8 2939 against 2670).
 - `values is List<Stringlet>` in `Concat`: 2-9 ns more for every other type of collection, which the exact type doesn't cost.
+
+## Format of long formats (.NET 8 1.3x string at 256, .NET 10 1.3x; twice the allocation)
+
+**Kept (.NET 8 and later):** `FormatPlain` formats without copying the format, from 64 characters on. It looks at the whole format first and
+leaves anything unusual to `string.Format`, so it needs no copy of the rules for errors, and no argument is asked twice. It asks arguments
+for their text in `string.Format`'s order, not through `DefaultInterpolatedStringHandler`, which never ends when an argument's
+`TryFormat` always returns false. Two rounds, ns: 256 .NET 8 118-119 against 178-182 (string 122-155), .NET 10 116-119 against 150-164
+(112-115), with one allocation instead of two. A probe with a format of 90 characters and three arguments: 133-151 against 152-160.
+
+**Tried, not kept:** the same for short formats. An argument that is a string gained (.NET 10 48 against 78 in a probe), but one number in 8
+characters took 48-50 against 44-45 on .NET 10 and 63 against 54-58 on .NET 8 in the benchmark. Finding the braces with a plain loop
+didn't change that. `string.Format` gains much from profile-guided optimization, so a probe without it is misleading here.
+On .NET Framework every format up to about 40 characters was 6-60% slower.
+
+**Tried on the way:**
+- More than a comparison and a call in the overloads: short formats 5-8 slower, since the JIT no longer inlines them.
+- Reading an item's width through `ref` and `out` locals: 5 to 15 more for formats without a width.
+
+**Costs:** a long format with something that is left to `string.Format` is looked at twice, 35 to 55 in the probe.

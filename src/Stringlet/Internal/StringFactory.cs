@@ -130,6 +130,31 @@ internal ref struct CharBuffer
         _pos += value.Length;
     }
 
+#if NET8_0_OR_GREATER
+    /// <summary>Lets <paramref name="value"/> write its text into the room that is left; false if it doesn't.</summary>
+    public bool TryAppend(ISpanFormattable value, ReadOnlySpan<char> format, IFormatProvider? provider)
+    {
+        Span<char> room = _chars.Slice(_pos);
+        if (!value.TryFormat(room, out int written, format, provider) || (uint)written > (uint)room.Length) return false;
+        _pos += written;
+        return true;
+    }
+#endif
+
+#if NET8_0_OR_GREATER
+    /// <summary>Pads what follows <paramref name="start"/> with spaces to <paramref name="width"/>: before it, or after it when negative.</summary>
+    public void Pad(int start, int width)
+    {
+        int length = _pos - start, spaces = Math.Abs(width) - length;
+        if (spaces <= 0) return;
+        if (_pos > _chars.Length - spaces) Grow(spaces);
+        Span<char> room = _chars.Slice(start, length + spaces);
+        if (width > 0) room.Slice(0, length).CopyTo(room.Slice(spaces));
+        room.Slice(width > 0 ? 0 : length, spaces).Fill(' ');
+        _pos += spaces;
+    }
+#endif
+
     private void Grow(int additional)
     {
         int newCapacity = Math.Max(_pos + additional, Math.Max(_chars.Length * 2, 16));

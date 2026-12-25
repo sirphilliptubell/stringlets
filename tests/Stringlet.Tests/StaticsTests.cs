@@ -132,4 +132,86 @@ public class StaticsTests
         await Assert.That(Stringlet.Equals(default, "")).IsFalse();
         await Assert.That(Stringlet.Equals("ab", "AB", StringComparison.OrdinalIgnoreCase)).IsTrue();
     }
+
+    private sealed class OddArgument : IFormattable
+#if NET6_0_OR_GREATER
+        , ISpanFormattable
+#endif
+    {
+        public int Asked;
+
+        public string ToString(string? format, IFormatProvider? provider)
+        {
+            Asked++;
+            return $"<{format ?? "null"}>";
+        }
+
+#if NET6_0_OR_GREATER
+        // Never has the room it wants. (An interpolated string would ask forever, so none here holds one.)
+        public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
+        {
+            charsWritten = 0;
+            return false;
+        }
+#endif
+    }
+
+    private sealed class NoText
+    {
+        public override string? ToString() => null;
+    }
+
+    private sealed class Shouting : IFormatProvider, ICustomFormatter
+    {
+        public object? GetFormat(Type? type) => type == typeof(ICustomFormatter) ? this : null;
+
+        public string Format(string? format, object? arg, IFormatProvider? provider) => arg?.ToString() + "!" + format;
+    }
+
+    /// <summary>Long formats that need nothing special are formatted without <c>string.Format</c>; short, special and wrong ones are not.</summary>
+    [Test]
+    public void FormatOfMixedItemsMatchesString()
+    {
+        string[] pieces = { "{0}", "{0}", "{0:D}", "{0:N2}", "{0:X4}", "{0:}", "{0:'a b'}", "{0,8}", "{0,-8:G}", "{0 }", "{{", "}}", "{{{0}}}", "words ", ", ", new string('x', 40), new string('y', 300) };
+        string[] wrong = { "{", "}", "{0", "{x}", "{0:{", "{0:{1}}", "{9}", "{10}", "{1}", "{2}", "{3}", "{-1}", "{0:N2", "{}" };
+        object?[] values = { 42, 7L, -1.5, "text", null, new DateTime(2020, 1, 2, 3, 4, 5), 'c', DayOfWeek.Friday, 12345678901234567890m, new NoText(), new OddArgument(), new string('z', 400), true };
+        IFormatProvider?[] providers = { null, CultureInfo.InvariantCulture, CultureInfo.GetCultureInfo("de-DE"), CultureInfo.GetCultureInfo("de-DE").NumberFormat, new Shouting() };
+        var random = new Random(31);
+        for (int round = 0; round < 1500; round++)
+        {
+            var text = new System.Text.StringBuilder();
+            for (int k = random.Next(24); k > 0; k--) text.Append(random.Next(40) == 0 ? wrong[random.Next(wrong.Length)] : pieces[random.Next(pieces.Length)]);
+            // Exceptions are slow: items beyond the first are only for the overloads that have them.
+            string format = text.ToString(), more = format.Replace("{0:N2}", "{1:N2}").Replace("{0:D}", "{2}");
+            var moreView = new Stringlet("{" + more + "}", 1, more.Length);
+            var view = new Stringlet("{" + format + "}", 1, format.Length);
+            object? a = values[random.Next(values.Length)], b = values[random.Next(values.Length)], c = values[random.Next(values.Length)], d = values[random.Next(values.Length)];
+            IFormatProvider? provider = providers[random.Next(providers.Length)];
+            string Show() => $"Format({provider}, {Slice.Escape(format)} or {Slice.Escape(more)}, {a?.GetType()}, {b?.GetType()}, {c?.GetType()}, {d?.GetType()})";
+            Diff.Same(() => string.Format(provider, format, a), () => Stringlet.Format(provider, view, a), Show);
+            Diff.Same(() => string.Format(provider, format, a, b), () => Stringlet.Format(provider, view, a, b), Show);
+            Diff.Same(() => string.Format(more, a, b, c), () => Stringlet.Format(moreView, a, b, c), Show);
+            Diff.Same(() => string.Format(provider, more, a, b, c), () => Stringlet.Format(provider, moreView, a, b, c), Show);
+            Diff.Same(() => string.Format(more, a, b, c, d), () => Stringlet.Format(moreView, a, b, c, d), Show);
+            Diff.Same(() => string.Format(provider, more, new[] { a, b, c, d }), () => Stringlet.Format(provider, moreView, new[] { a, b, c, d }), Show);
+        }
+    }
+
+    [Test]
+    public async Task FormatAsksEachArgumentOnce()
+    {
+        foreach (string end in new[] { "", "{0,5}", "{1}" })
+        {
+            var argument = new OddArgument();
+            string format = "{0}" + new string('x', 100) + end;
+            try
+            {
+                Stringlet.Format(format, argument);
+            }
+            catch (FormatException)
+            {
+            }
+            await Assert.That(argument.Asked).IsEqualTo(end switch { "" => 1, "{0,5}" => 2, _ => argument.Asked });
+        }
+    }
 }
