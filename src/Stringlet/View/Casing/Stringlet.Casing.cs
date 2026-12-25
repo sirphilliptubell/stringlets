@@ -12,12 +12,20 @@ public readonly partial struct Stringlet
     public Stringlet ToLower() => ToLower(null);
 
     /// <summary>Returns the view converted to lowercase using <paramref name="culture"/> (current culture when null). Returns this view when nothing changes.</summary>
+#if NET8_0_OR_GREATER && !NET10_0_OR_GREATER
+    public Stringlet ToLower(CultureInfo? culture)
+    {
+        culture ??= CultureInfo.CurrentCulture;
+        return _length <= ShortCasing && CultureCasing.For(culture) is { } tables ? ChangeCaseShort(tables, toUpper: false) : ChangeCase(culture, toUpper: false);
+    }
+#else
     public Stringlet ToLower(CultureInfo? culture) => ChangeCase(culture ?? CultureInfo.CurrentCulture, toUpper: false);
+#endif
 
     /// <summary>Returns the view converted to lowercase using the invariant culture. Returns this view when nothing changes.</summary>
 #if NET8_0_OR_GREATER && !NET10_0_OR_GREATER
     public Stringlet ToLowerInvariant() =>
-        _length <= ShortInvariantCasing ? ChangeCaseInvariantShort(toUpper: false) : ChangeCase(CultureInfo.InvariantCulture, toUpper: false);
+        _length <= ShortCasing ? ChangeCaseShort(CultureCasing.Invariant, toUpper: false) : ChangeCase(CultureInfo.InvariantCulture, toUpper: false);
 #else
     public Stringlet ToLowerInvariant() => ChangeCase(CultureInfo.InvariantCulture, toUpper: false);
 #endif
@@ -26,20 +34,22 @@ public readonly partial struct Stringlet
     public Stringlet ToUpper() => ToUpper(null);
 
     /// <summary>Returns the view converted to uppercase using <paramref name="culture"/> (current culture when null). Returns this view when nothing changes.</summary>
+#if NET8_0_OR_GREATER && !NET10_0_OR_GREATER
+    public Stringlet ToUpper(CultureInfo? culture)
+    {
+        culture ??= CultureInfo.CurrentCulture;
+        return _length <= ShortCasing && CultureCasing.For(culture) is { } tables ? ChangeCaseShort(tables, toUpper: true) : ChangeCase(culture, toUpper: true);
+    }
+#else
     public Stringlet ToUpper(CultureInfo? culture) => ChangeCase(culture ?? CultureInfo.CurrentCulture, toUpper: true);
+#endif
 
     /// <summary>Returns the view converted to uppercase using the invariant culture. Returns this view when nothing changes.</summary>
 #if NET8_0_OR_GREATER && !NET10_0_OR_GREATER
     public Stringlet ToUpperInvariant() =>
-        _length <= ShortInvariantCasing ? ChangeCaseInvariantShort(toUpper: true) : ChangeCase(CultureInfo.InvariantCulture, toUpper: true);
+        _length <= ShortCasing ? ChangeCaseShort(CultureCasing.Invariant, toUpper: true) : ChangeCase(CultureInfo.InvariantCulture, toUpper: true);
 #else
     public Stringlet ToUpperInvariant() => ChangeCase(CultureInfo.InvariantCulture, toUpper: true);
-#endif
-
-#if NET8_0_OR_GREATER && !NET10_0_OR_GREATER
-    // Up to this length, invariant casing on .NET 8 checks and converts ASCII text four characters at a time in one
-    // inline loop, instead of a search call, string.Create's state and the Ascii conversion's entry.
-    private const int ShortInvariantCasing = 32;
 #endif
 
     private Stringlet ChangeCase(CultureInfo culture, bool toUpper)
@@ -62,6 +72,18 @@ public readonly partial struct Stringlet
             return CaseConverted(culture, toUpper);
         }
         if (System.Text.Ascii.IsValid(src)) return this;
+        if (CultureCasing.For(culture) is { } tables)
+        {
+            int change = tables.IndexOfChange(src, toUpper);
+            if (change == CultureCasing.NoChange) return this;
+            if (change != CultureCasing.Unknown)
+            {
+                string changed = StringFactory.AllocateForFill(_length, out Span<char> destination);
+                src.Slice(0, change).CopyTo(destination);
+                tables.Convert(src.Slice(change), destination.Slice(change), toUpper);
+                return new Stringlet(changed);
+            }
+        }
 #endif
         char[]? rented = null;
         Span<char> buffer = _length <= StringFactory.StackLimit
@@ -161,28 +183,4 @@ public readonly partial struct Stringlet
         CasingCore.Convert(AsSpan(), destination, casing, CasingCore.CultureOf(casing));
         return true;
     }
-
-#if NET8_0_OR_GREATER && !NET10_0_OR_GREATER
-    /// <summary>
-    /// The invariant culture's upper and lower case of U+0080 to U+00FF, taken from the runtime's own conversion once, so
-    /// they follow its globalization mode (ICU, NLS or invariant). Invariant casing maps each of these characters alone,
-    /// whatever surrounds it.
-    /// </summary>
-    private static class LatinInvariantCasing
-    {
-        public static readonly char[] Upper = Create(toUpper: true);
-        public static readonly char[] Lower = Create(toUpper: false);
-
-        private static char[] Create(bool toUpper)
-        {
-            var source = new char[0x80];
-            for (int k = 0; k < source.Length; k++) source[k] = (char)(0x80 + k);
-            var cased = new char[0x80];
-            ReadOnlySpan<char> range = source;
-            if (toUpper) range.ToUpperInvariant(cased);
-            else range.ToLowerInvariant(cased);
-            return cased;
-        }
-    }
-#endif
 }

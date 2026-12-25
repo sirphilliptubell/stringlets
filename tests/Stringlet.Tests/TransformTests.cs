@@ -476,6 +476,55 @@ public class TransformTests
     }
 #endif
 
+#if NET8_0_OR_GREATER
+    /// <summary>The casing tables rest on this: every culture cases each character outside a surrogate pair whatever stands around it.</summary>
+    [Test]
+    public void CulturesCaseEachCharacterAlone()
+    {
+        static string Range(int from, int to) => new(Enumerable.Range(from, to - from).Select(c => (char)c).Where(c => !char.IsSurrogate(c)).ToArray());
+        string alphabets = Range(0, 0x600) + Range(0x10A0, 0x1100) + Range(0x1E00, 0x2200) + Range(0x2C00, 0x2E00), everything = Range(0, 0x10000);
+        foreach (CultureInfo culture in CultureInfo.GetCultures(CultureTypes.AllCultures))
+        {
+            TextInfo textInfo = culture.TextInfo;
+            string text = culture.Name is "" or "en-US" or "lt-LT" or "el-GR" or "ka-GE" or "de-DE" or "nl-NL" ? everything : alphabets;
+            if (string.Concat(text.Select(textInfo.ToUpper)) != text.ToUpper(culture) || string.Concat(text.Select(textInfo.ToLower)) != text.ToLower(culture))
+                throw new DiffException($"casing of single characters by '{culture.Name}'");
+        }
+    }
+#endif
+
+    /// <summary>Lengths on both sides of every block size, with nothing, one or two other runs at any position, and text that doesn't change.</summary>
+    [Test]
+    public void CasingOfEveryLengthMatchesString()
+    {
+        string[] others = ["", "\u00E9", "\u00C9", "\u03B1\u03A9", "\u4E2D", "\uD801\uDC28", "\uD83D"];
+        var culture = CultureInfo.GetCultureInfo("en-US");
+        var random = new Random(5);
+        foreach (string letters in new[] { "abcxyzABCXYZ09 @[`{~", "ABCXYZ09 @[`{~", "abcxyz09 @[`{~" })
+        {
+            for (int length = 0; length <= 150; length++)
+            {
+                foreach (string other in others)
+                {
+                    string text = new(Enumerable.Range(0, length).Select(_ => letters[random.Next(letters.Length)]).ToArray());
+                    text = text.Insert(random.Next(length + 1), other);
+                    if (length % 2 == 1) text = text.Insert(random.Next(length + 1), other);
+                    string all = "<" + text + ">";
+                    var view = new Stringlet(all, 1, text.Length);
+                    foreach ((string expected, Stringlet actual) in new[]
+                    {
+                        (text.ToUpper(culture), view.ToUpper(culture)), (text.ToLower(culture), view.ToLower(culture)),
+                        (text.ToUpperInvariant(), view.ToUpperInvariant()), (text.ToLowerInvariant(), view.ToLowerInvariant()),
+                    })
+                    {
+                        if (actual.ToString() != expected) throw new DiffException($"casing of {Slice.Escape(text)}");
+                        if (expected == text && !ReferenceEquals(actual.OriginalString, all)) throw new DiffException($"a new string for unchanged {Slice.Escape(text)}");
+                    }
+                }
+            }
+        }
+    }
+
     [Test]
     public async Task PaddingMatchesString()
     {

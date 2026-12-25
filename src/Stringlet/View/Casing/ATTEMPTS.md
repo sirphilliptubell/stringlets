@@ -210,3 +210,33 @@ each direction.
 - ASCII runs after another character handled one at a time for 16 characters, then by `System.Text.Ascii`: 15-25 ns slower than before
   for text that starts with an accent, at 20 to 256 characters. Blocks of eight with `Ascii` after 64: still 5-25 ns slower on .NET 10
   at 64 and 256. With `Ascii` after 16 when at least 48 remain (kept), no length or kind was slower.
+
+## Casing by a culture, of text that isn't all ASCII, on .NET 8 and .NET 10 (1.2-1.3x string on .NET 8)
+
+**Kept:** `CultureCasing` keeps, for up to eight cultures, the upper and lower case of the characters that occur, in pages of 256 filled
+from the culture's own `TextInfo`. The first other character of a text and all after it are converted from the pages, and text without
+an ASCII letter to change is looked through with them instead of being converted into a buffer and compared. The Turkish and Azeri
+cultures, a ninth culture, a derived `CultureInfo`, and text from its first surrogate on still go to the runtime. On .NET 8 the short
+path (up to 32 characters), which was for invariant casing only, serves every culture with tables. Two rounds, ns, after against before
+(string):
+
+| | .NET 8 | .NET 10 |
+|---|---|---|
+| ToUpper at 8 | 20-21 / 25 (25) | 19 / 20 (21-22) |
+| ToUpper non-ASCII at 8 | 22-23 / 39-46 (38-47) | 26 / 35 (43-46) |
+| ToUpper non-ASCII at 32 | 31-32 / 52-57 (48-57) | 33-41 / 42-48 (54-56) |
+| ToUpper non-ASCII at 256 | 82-88 / 88-97 (86-94) | 68 / 79-83 (96-103) |
+| ToLowerInvariant non-ASCII at 8 | level | 26-30 / 41 (31-32) |
+
+The benchmark's text has one accent, at its end. In a probe, `ToUpper` of French text of 256 characters takes 430-470 ns against
+1780, of Greek 550-730 against 1160-1280, and of text that starts with an accent 130 against 1100-1240; string takes as long as before.
+
+**Costs:** invariant casing of ASCII up to 32 characters on .NET 8 takes 1-1.5 ns more (17-18 at 8, string 19-22). ASCII text at 256 varied
+by 5 ns in both directions between runs. Each page used costs 536 bytes for good, for each culture and direction.
+
+**Tried on the way, not kept:** the vector path of ordinal casing for every culture, with one method for all. ASCII text on .NET 10 is level
+with string already and gained nothing, and ordinal casing lost 4-6 ns at 8 and 32:
+- With the rare branches inside, the JIT stops inlining the calls in the method.
+- Without them it inlines the whole method into the caller, by its profile, and there runs out of its inlining budget, so that `CaseBits`
+  is a real call and the vectors around it are saved to memory. That depends on the caller: ordinal 12 ns, invariant 19 in the same method.
+- Marked `NoInlining`: 16-17 and 18. The committed ordinal path takes 11-12.

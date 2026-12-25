@@ -63,7 +63,7 @@ internal static partial class OrdinalCasing
     /// Converts <paramref name="source"/> eight characters at a time while all eight are ASCII, and returns how many it converted.
     /// The runtime's own conversion, which takes longer to start, does the rest of a long run.
     /// </summary>
-    private static int ChangeAsciiBlocks(ReadOnlySpan<char> source, Span<char> destination, bool toUpper)
+    internal static int ChangeAsciiBlocks(ReadOnlySpan<char> source, Span<char> destination, bool toUpper)
     {
         const int RuntimeAfter = 16, RuntimeRest = 48;
         int i = 0;

@@ -13,24 +13,16 @@ public readonly partial struct Stringlet
         new(string.Create(_length, (view: this, culture, toUpper), static (destination, state) =>
         {
             ReadOnlySpan<char> source = state.view.AsSpan();
-#if !NET10_0_OR_GREATER
-            if (ReferenceEquals(state.culture, CultureInfo.InvariantCulture))
+            if (CultureCasing.For(state.culture) is { } tables)
             {
-                // Invariant casing maps ASCII to ASCII: convert the ASCII run in one vectorized pass, and the rest, from
-                // the first other character, by the culture. (.NET 10's own conversion is as fast.)
+                // ASCII letters as usual: convert the ASCII run in one vectorized pass, and the rest, from the first other
+                // character, by the culture's tables.
                 OperationStatus status = state.toUpper
                     ? System.Text.Ascii.ToUpper(source, destination, out int done)
                     : System.Text.Ascii.ToLower(source, destination, out done);
-                if (status == OperationStatus.Done) return;
-                source = source.Slice(done);
-                destination = destination.Slice(done);
-                // Latin-1 and ASCII from here by table and bit, up to the first later character.
-                int k = CaseLatin1Invariant(source, destination, state.toUpper);
-                if (k == source.Length) return;
-                source = source.Slice(k);
-                destination = destination.Slice(k);
+                if (status != OperationStatus.Done) tables.Convert(source.Slice(done), destination.Slice(done), state.toUpper);
+                return;
             }
-#endif
             if (state.toUpper) source.ToUpper(destination, state.culture);
             else source.ToLower(destination, state.culture);
         }));

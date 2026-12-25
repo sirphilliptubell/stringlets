@@ -1,6 +1,5 @@
 #if NET8_0_OR_GREATER && !NET10_0_OR_GREATER
 using System;
-using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -8,26 +7,11 @@ namespace Stringlets;
 
 public readonly partial struct Stringlet
 {
-    /// <summary>
-    /// Converts <paramref name="source"/> into <paramref name="destination"/> while its characters are at most U+00FF,
-    /// and returns how many it converted.
-    /// </summary>
-    private static int CaseLatin1Invariant(ReadOnlySpan<char> source, Span<char> destination, bool toUpper)
-    {
-        char[] latin = toUpper ? LatinInvariantCasing.Upper : LatinInvariantCasing.Lower;
-        char firstLetter = toUpper ? 'a' : 'A';
-        int k = 0;
-        for (; k < source.Length; k++)
-        {
-            char c = source[k];
-            if (c < 0x80) destination[k] = (uint)(c - firstLetter) < 26 ? (char)(c ^ 0x20) : c;
-            else if (c <= 0xFF) destination[k] = latin[c - 0x80];
-            else break;
-        }
-        return k;
-    }
+    // Up to this length, casing on .NET 8 checks and converts ASCII text four characters at a time in one inline loop,
+    // instead of a search call, string.Create's state and the Ascii conversion's entry.
+    private const int ShortCasing = 32;
 
-    private Stringlet ChangeCaseInvariantShort(bool toUpper)
+    private Stringlet ChangeCaseShort(CultureCasing tables, bool toUpper)
     {
         ReadOnlySpan<char> src = AsSpan();
         int n = src.Length;
@@ -36,8 +20,7 @@ public readonly partial struct Stringlet
         ulong first = firstLetter * 0x0001_0001_0001_0001UL;
         ulong end = (firstLetter + 26UL) * 0x0001_0001_0001_0001UL;
 
-        // Find whether anything changes. Latin-1 characters are looked up; any later character goes to the general path.
-        char[] latin = toUpper ? LatinInvariantCasing.Upper : LatinInvariantCasing.Lower;
+        // Find whether anything changes. Latin-1 characters are looked up; for any later one, the tables do.
         int i = 0;
         for (; i <= n - 4; i += 4)
         {
@@ -45,20 +28,14 @@ public readonly partial struct Stringlet
             if ((chars & AsciiLanes) != 0) break;
             if (CaseBits(chars, first, end) != 0) goto Convert;
         }
-        for (; i < n; i++)
+        if (i < n)
         {
-            char c = Unsafe.Add(ref s, i);
-            if (c < 0x80)
+            char[] latin = tables.Latin(toUpper);
+            for (; i < n; i++)
             {
-                if ((uint)(c - firstLetter) < 26) goto Convert;
-            }
-            else if (c <= 0xFF)
-            {
-                if (latin[c - 0x80] != c) goto Convert;
-            }
-            else
-            {
-                return ChangeCase(CultureInfo.InvariantCulture, toUpper);
+                char c = Unsafe.Add(ref s, i);
+                if (c >= latin.Length) return ChangeCase(tables.Culture, toUpper);
+                if (latin[c] != c) goto Convert;
             }
         }
         return this;
@@ -73,22 +50,19 @@ public readonly partial struct Stringlet
             if ((chars & AsciiLanes) != 0) break;
             Unsafe.WriteUnaligned(ref Unsafe.As<char, byte>(ref Unsafe.Add(ref d, j)), chars ^ CaseBits(chars, first, end));
         }
-        for (; j < n; j++)
+        if (j < n)
         {
-            char c = Unsafe.Add(ref s, j);
-            if (c >= 0x80 && c <= 0xFF)
+            char[] latin = tables.Latin(toUpper);
+            for (; j < n; j++)
             {
-                Unsafe.Add(ref d, j) = latin[c - 0x80];
-                continue;
+                char c = Unsafe.Add(ref s, j);
+                if (c >= latin.Length)
+                {
+                    tables.Convert(src.Slice(j), destination.Slice(j), toUpper);
+                    break;
+                }
+                Unsafe.Add(ref d, j) = latin[c];
             }
-            if (c > 0xFF)
-            {
-                // The rest, from the first non-ASCII character, by the culture, as the general path does.
-                if (toUpper) src.Slice(j).ToUpper(destination.Slice(j), CultureInfo.InvariantCulture);
-                else src.Slice(j).ToLower(destination.Slice(j), CultureInfo.InvariantCulture);
-                break;
-            }
-            Unsafe.Add(ref d, j) = (uint)(c - firstLetter) < 26 ? (char)(c ^ 0x20) : c;
         }
         return new Stringlet(result);
     }
