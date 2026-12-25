@@ -153,7 +153,7 @@ internal sealed class StringReaderLines : IEnumerable<Stringlet>, IEnumerator<St
             _position = 0;
         }
 
-        _text = LineBlockBuffer.TakeLine(text, ref _position, out _current);
+        _text = LineBlockBuffer.TakeLine(text, ref _position, ref _current);
         return true;
     }
 
@@ -212,7 +212,7 @@ internal sealed class LineReader : IEnumerable<Stringlet>, IEnumerator<Stringlet
         ref LineBlockBuffer blocks = ref _blocks;
         while (true)
         {
-            if (blocks.TryNextLine(out _current)) return true;
+            if (blocks.TryNextLine(ref _current)) return true;
             if (blocks.Finished)
             {
                 _current = default;

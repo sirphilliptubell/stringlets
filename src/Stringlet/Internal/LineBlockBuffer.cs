@@ -78,7 +78,7 @@ internal struct LineBlockBuffer : IDisposable
     }
 
     /// <summary>Returns the next line of the current block, if any is left.</summary>
-    public bool TryNextLine(out Stringlet line)
+    public bool TryNextLine(ref Stringlet line)
     {
         string? block = _block;
         if (block is null)
@@ -87,16 +87,17 @@ internal struct LineBlockBuffer : IDisposable
             return false;
         }
 
-        _block = TakeLine(block, ref _position, out line);
+        _block = TakeLine(block, ref _position, ref line);
         return true;
     }
 
     /// <summary>
     /// Takes the line of <paramref name="block"/> at <paramref name="position"/> (which is before its end) and moves
-    /// <paramref name="position"/> past its terminator. Returns <paramref name="block"/>, or null when no line is left.
+    /// <paramref name="position"/> past its terminator. <paramref name="line"/> comes in as the line before. Returns <paramref name="block"/>, or null when no line is left.
     /// </summary>
-    internal static string? TakeLine(string block, ref int position, out Stringlet line)
+    internal static string? TakeLine(string block, ref int position, ref Stringlet line)
     {
+#if NETCOREAPP3_0_OR_GREATER
         int start = position;
         ReadOnlySpan<char> rest = block.AsSpan(start);
         int index = rest.IndexOfAny('\r', '\n');
@@ -114,7 +115,41 @@ internal struct LineBlockBuffer : IDisposable
         if (next >= block.Length) return null;
         position = next;
         return block;
+#else
+        // A span costs more here than reading the characters of a short line one by one.
+        int start = position, index = start, near = block.Length - start > ShortLine ? start + ShortLine : block.Length;
+        // Lines tend to be like the one before.
+        if (line.Length > ShortLine) near = start;
+        for (; index < near; index++)
+        {
+            char c = block[index];
+            if (c <= '\r' && (c == '\r' || c == '\n')) break;
+        }
+        if (index == near && index < block.Length) index = IndexOfTerminator(block, index);
+        line = Stringlet.CreateUnchecked(block, start, index - start);
+        // Only the final block can end without a terminator, and it holds at least one character here.
+        if (index == block.Length) return null;
+
+        int next = index + 1;
+        // A block never ends between CR and LF (see Publish), so the LF of a CRLF is always in this block.
+        if (block[index] == '\r' && next < block.Length && block[next] == '\n') next++;
+        if (next >= block.Length) return null;
+        position = next;
+        return block;
+#endif
     }
+
+#if !NETCOREAPP3_0_OR_GREATER
+    private const int ShortLine = 20;
+
+    /// <summary>The position of the first CR or LF from <paramref name="from"/> on, or the end.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static int IndexOfTerminator(string block, int from)
+    {
+        int index = block.AsSpan(from).IndexOfAny('\r', '\n');
+        return index < 0 ? block.Length : from + index;
+    }
+#endif
 
     /// <summary>
     /// Makes the complete lines read so far into the current block, once <see cref="NeedsData"/> is false and the previous

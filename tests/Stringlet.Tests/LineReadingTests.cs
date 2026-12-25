@@ -230,6 +230,24 @@ public class LineReadingTests
     private static readonly Gen<(string Text, int BlockSize)> Inputs =
         Gen.Select(Gen.String[Gen.Char[Alphabet], 0, 200], Gen.Int[0, 64]);
 
+    /// <summary>A line is searched one way or another by its length and that of the line before.</summary>
+    [Test]
+    public void LinesOfEveryLengthAfterEveryOtherMatchReadLine()
+    {
+        foreach (string terminator in new[] { "\n", "\r", "\r\n" })
+        {
+            for (int first = 0; first <= 45; first++)
+            {
+                for (int second = 0; second <= 45; second++)
+                {
+                    // Below CR, but no terminators.
+                    string text = new string('\t', first) + terminator + new string('\v', second) + terminator + new string('x', first);
+                    foreach (string whole in new[] { text, text + terminator }) AssertSame(ReadLineOracle(whole), Read(whole), $"{first}, {second}, {Slice.Escape(terminator)}");
+                }
+            }
+        }
+    }
+
     [Test]
     public void LinesMatchReadLine() =>
         Inputs.Sample(c => AssertSame(ReadLineOracle(c.Text), Read(c.Text, c.BlockSize), $"{Slice.Escape(c.Text)}, block {c.BlockSize}"));

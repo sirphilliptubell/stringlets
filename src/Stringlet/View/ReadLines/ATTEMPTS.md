@@ -24,3 +24,17 @@ Two rounds against the committed code:
 **Tried, not kept:** finding CR and LF in the pinned string (`FindPinned`, as `EnumerateSplit` does) instead of `IndexOfAny` over a
 portable span: level on short lines, 256 characters of indented lines 425 against 381 and lines of 120 characters 290 against 264.
 At 8 the cost is the sequence object and its interface calls, not the search.
+
+## Short lines on .NET Framework (1.8x string at 8, 1.5x at 32 and 256)
+
+**Kept:** `LineBlockBuffer.TakeLine` reads the first 20 characters of a line one by one from the string instead of making a span for
+`IndexOfAny`, unless the line before was longer than that. Two rounds on net48, ns, after against before (string): 8 85 against 92 (49),
+32 182 against 205 (133-138), 256 1010 against 1250 (795-834). A probe, per line: 0 to 1 characters 18-19 against 26, 4 to 12 characters
+25-31 against 32-38, from 32 on up to 2 more.
+
+**Costs, in that probe:** lines of 20 to 32 characters 4-5 ns each, and lines of 5 and 35 in turn 4-5.
+
+**Tried on the way:** the first 32 characters of every line, whatever the one before: lines of 32 to 120 characters 63-104 against 49-84. A
+limit of 16: lines around 16 characters 41 against 36.
+
+**Still open:** the rest is the interface calls and the view returned by one of them.

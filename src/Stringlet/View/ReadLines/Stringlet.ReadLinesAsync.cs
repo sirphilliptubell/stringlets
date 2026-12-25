@@ -135,7 +135,7 @@ internal sealed class AsyncLineReader : IAsyncEnumerable<Stringlet>, IAsyncEnume
             ref LineBlockBuffer blocks = ref _blocks;
             while (true)
             {
-                if (blocks.TryNextLine(out _current)) return new ValueTask<bool>(true);
+                if (blocks.TryNextLine(ref _current)) return new ValueTask<bool>(true);
                 if (blocks.Finished)
                 {
                     _current = default;
@@ -171,7 +171,7 @@ internal sealed class AsyncLineReader : IAsyncEnumerable<Stringlet>, IAsyncEnume
                 _blocks.Advance(await reader.ReadAsync(_blocks.Buffer.AsMemory(_blocks.Count, _blocks.Free), _cancellationToken).ConfigureAwait(false));
             }
             _blocks.Publish();
-            if (_blocks.TryNextLine(out _current)) return true;
+            if (_blocks.TryNextLine(ref _current)) return true;
             if (_blocks.Finished)
             {
                 _current = default;

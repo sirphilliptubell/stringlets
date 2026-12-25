@@ -112,3 +112,19 @@ against before (string), views of 3 characters:
 - The new methods on the struct itself. The `Concat` benchmark of two views, whose code was the same, read 40 against 35 ns at 8 in
   each of three runs, and `Join` of a whole array, also the same code, 97-101 against 85-87 at 256. In a nested class `Concat` is
   level (35 / 34 at 8, 59 / 59 at 256) and `Join` 86-90 against 82-84 at 256.
+
+## Concat of two views: where the rest goes (2.3x string at 8)
+
+**Measured, nothing to keep.** A probe on net48, ns, less the 2 of an empty call, two views of 4 characters:
+
+| Step | ns |
+|---|---|
+| `string.Concat` | 12 |
+| `new string('\0', 8)` | 5 |
+| The same, both strings pinned and copied with two `Buffer.MemoryCopy` | 16 |
+| The same with the ranges checked, views by reference | 18 |
+| `Concat` with views by value | 30-31 |
+| An empty method with two views by value / by reference | 9 / 1 |
+
+So passing two views by value costs 8 to 10 ns before any work, and `AggressiveInlining` doesn't avoid the copies (28). It is also most of
+what `CompareOrdinal` pays over string. Parameters by `in` would avoid it, but change the public API.
