@@ -62,13 +62,10 @@ public readonly partial struct Stringlet
     {
         if ((uint)_length > (uint)destination.Length) ThrowHelper.ThrowArgument("Destination is too short.", nameof(destination));
 #if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
-        if (!DictionaryHashing.RuntimeHashes)
-        {
-            CopyToFramework(destination);
-            return;
-        }
-#endif
+        CopyToFramework(destination);
+#else
         AsSpan().CopyTo(destination);
+#endif
     }
 
 #if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
@@ -92,7 +89,16 @@ public readonly partial struct Stringlet
 #endif
 
     /// <summary>Copies the characters of this view into <paramref name="destination"/> if it is long enough.</summary>
-    public bool TryCopyTo(Span<char> destination) => AsSpan().TryCopyTo(destination);
+    public bool TryCopyTo(Span<char> destination)
+    {
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        if ((uint)_length > (uint)destination.Length) return false;
+        CopyToFramework(destination);
+        return true;
+#else
+        return AsSpan().TryCopyTo(destination);
+#endif
+    }
 
     /// <summary>Copies the characters of this view into a new array.</summary>
     public char[] ToCharArray()

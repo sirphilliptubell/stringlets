@@ -1,6 +1,7 @@
 #if !NET6_0_OR_GREATER
 using System;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 
 namespace Stringlets;
 
@@ -42,6 +43,18 @@ public readonly partial struct Stringlet
         CompareOptions.OrdinalIgnoreCase => Compare(a, b, StringComparison.OrdinalIgnoreCase),
         _ => compareInfo.Compare(a._value, a._start, a._length, b._value, b._start, b._length, options),
     };
+
+    // Out of line, so the caller has no copies of views to make or clear.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static int CompareOrdinalRanges(in Stringlet strA, int indexA, in Stringlet strB, int indexB, int length)
+    {
+        if (HasTextToCompare(strA, indexA, strB, indexB, length))
+        {
+            return CompareOrdinal(strA.FromAtMost(indexA, length), strB.FromAtMost(indexB, length));
+        }
+        // .NET Framework's native implementation has quirks (e.g. non-zero results for length 0); defer to the running runtime.
+        return string.CompareOrdinal(strA.ToString(), indexA, strB.ToString(), indexB, length);
+    }
 
     /// <summary>Whether both indexes are inside their views and <paramref name="length"/> isn't 0 or negative.</summary>
     private static bool HasTextToCompare(in Stringlet a, int indexA, in Stringlet b, int indexB, int length) =>

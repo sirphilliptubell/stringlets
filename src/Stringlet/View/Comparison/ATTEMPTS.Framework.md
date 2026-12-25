@@ -127,3 +127,13 @@ ns, after against before (string): 8 9 against 10 (6); 32 20 against 26 (16); 25
 plain loop over two characters takes 123.
 
 The 32-bit port still uses the string indexer.
+
+## CompareOrdinal and Compare with Ordinal over ranges (3.4x and 2.7x string at 8; no reference benchmark)
+
+**Kept (`STRINGLET_UNSAFE`):** both go straight to `CompareOrdinalFramework` with the ranges' own numbers instead of making two views
+first, and the fallback of `CompareOrdinal` is a method of its own. A probe on net48, ns, after against before (string):
+`CompareOrdinal` 8 19-22 against 28 (8), different at the first character 16 against 25 (6), 256 36-41 against 44 (45); `Compare`
+8 28 against 34 (13), 256 44 against 56 (50). At 2000 level to 5 ns more.
+
+**Tried, not kept:** the same with the fallback left inside `CompareOrdinal`: level, since .NET Framework makes room for the
+fallback's views and clears it on every call.

@@ -39,3 +39,15 @@ one-time setup that needs one goes in a separate class only its users reference.
   (`AsSpan().CopyTo` on a string 21); 32 24-25 against 31 (22); 256 31 against 44 (35-36).
 
 `TryCopyTo` still copies through spans. `ToCharArray()` already used string's own copy.
+
+## Fallbacks inside a method on .NET Framework
+
+The members that read the string directly on .NET Framework often keep the span code for other runtimes in an `else`. Its locals
+cost time on every call even though that branch never runs there: `TryCopyTo(Span)` took 21-22 ns with the fallback and 13 without
+(24 before the change that copies from the pinned string), and `CompareOrdinal` over ranges 28 against 19-22. So either the direct
+code runs on every runtime that loads the netstandard2.0 build (it is correct there, only not tuned), or the fallback goes in a
+`NoInlining` method.
+
+**Kept:** `CopyTo(Span)` and `TryCopyTo(Span)` without the fallback (`STRINGLET_UNSAFE`). `CopyTo`, quick runs on net48, ns, after
+against before (string): 8 20.4-20.7 against 22.1-22.2 (20.2-20.6), 32 21.7-22.0 against 23.8-24.4 (21.9-22.3), 256 29 against 36
+(35). `TryCopyTo`, a probe: 8 13.6 against 24.1, 2000 85 against 151, a destination that is too short 8.3 against 13.6.

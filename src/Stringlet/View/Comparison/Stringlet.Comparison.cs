@@ -179,6 +179,12 @@ public readonly partial struct Stringlet
             return string.Compare(strA.ToString(), indexA, strB.ToString(), indexB, length, comparisonType);
         }
 #endif
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        if (HasTextToCompare(strA, indexA, strB, indexB, length) && !DictionaryHashing.RuntimeHashes)
+        {
+            return CompareOrdinalFramework(strA._value, strA._start + indexA, Math.Min(length, strA._length - indexA), strB._value, strB._start + indexB, Math.Min(length, strB._length - indexB));
+        }
+#endif
         if (length < 0) throw new ArgumentOutOfRangeException(nameof(length));
         if (indexA < 0 || indexB < 0) throw new ArgumentOutOfRangeException(indexA < 0 ? nameof(indexA) : nameof(indexB));
         if (strA._length - indexA < 0 || strB._length - indexB < 0)
@@ -230,13 +236,14 @@ public readonly partial struct Stringlet
             if (strA._value is null) return strB._value is null ? 0 : -1;
             return 1;
         }
-#if !NET6_0_OR_GREATER
-        // .NET Framework's native implementation has quirks (e.g. non-zero results for length 0); defer to the running runtime.
-        if (HasTextToCompare(strA, indexA, strB, indexB, length))
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        if (HasTextToCompare(strA, indexA, strB, indexB, length) && !DictionaryHashing.RuntimeHashes)
         {
-            return CompareOrdinal(strA.FromAtMost(indexA, length), strB.FromAtMost(indexB, length));
+            return CompareOrdinalFramework(strA._value, strA._start + indexA, Math.Min(length, strA._length - indexA), strB._value, strB._start + indexB, Math.Min(length, strB._length - indexB));
         }
-        return string.CompareOrdinal(strA.ToString(), indexA, strB.ToString(), indexB, length);
+#endif
+#if !NET6_0_OR_GREATER
+        return CompareOrdinalRanges(strA, indexA, strB, indexB, length);
 #else
         if (length < 0) throw new ArgumentOutOfRangeException(nameof(length));
         if (indexA < 0 || indexB < 0) throw new ArgumentOutOfRangeException(indexA < 0 ? nameof(indexA) : nameof(indexB));
