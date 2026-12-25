@@ -29,6 +29,12 @@ as level at 8, 32 and 256, so item 22 may not be a real gap. `Compare` reads 1.2
 - What remains on .NET 8 is a fixed ~4 ns: passing two 16-byte views and building two checked spans, against
   string's two references.
 
+**Kept later (.NET 8 and later):** `CompareOrdinal(a, b)` is inlined, so neither view is copied for a call. Two rounds, ns, after
+against before (string): .NET 8 8 7.0-7.2 against 9.0-9.6 (5.0), 32 8.0-8.6 against 10.0-10.8 (7.4-7.7); .NET 10 level at every length.
+In a probe with a difference in the first, second or last character, or none, .NET 8 took 3 less and .NET 10 2 less at every length.
+
+**Cost:** 256 on .NET 8 21.2-21.3 against 19.9-20.2 in the benchmark, though 3 less in the probe.
+
 ## Equals with OrdinalIgnoreCase, non-ASCII text, on .NET Framework (2.9x string at 8, +96 B)
 
 **Kept (netstandard2.0 build only):** `EqualsCore` and the .NET Framework ASCII check take the views `in` (by

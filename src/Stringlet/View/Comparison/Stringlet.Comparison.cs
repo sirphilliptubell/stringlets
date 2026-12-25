@@ -234,6 +234,9 @@ public readonly partial struct Stringlet
     }
 
     /// <summary>Compares two views by the numeric values of their characters.</summary>
+#if NET8_0_OR_GREATER
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] // a call copies both views
+#endif
     public static int CompareOrdinal(Stringlet strA, Stringlet strB)
     {
         if (strA._value is null || strB._value is null)
