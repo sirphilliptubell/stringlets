@@ -164,6 +164,7 @@ whole test suite against both builds.
 | `GetHashCode` | level up to 8 characters, about 1.3-1.4 times as fast from 32 (20 against 26 ns at 32, 128 against 178 at 256) | no change | no change |
 | `CopyTo` over a span | 20-30% faster (22 against 30 ns at 8 characters, 31 against 44 at 256) | no change | no change |
 | `CompareOrdinal` | about the same up to 32 characters, 1.6 times as fast at 256 (37 against 58) | no change | no change |
+| `Equals` with `OrdinalIgnoreCase`, accented text | 3 times as fast at 8 and 32 characters (27 against 72 ns, 38 against 126), 4.6 times at 256 (157 against 726) | no change | no change |
 | `Compare` with `OrdinalIgnoreCase`, ASCII text | almost twice as fast at 8 characters (22 against 42 ns), 40% faster at 32 (35 against 57), 23% at 256 (165 against 212) | no change | no change |
 | `PadLeft`, `PadRight` | about 3 times as fast at 8 and 32 characters (25-31 against 71-89 ns), twice at 256 (50-54 against 112-121) | no change | no change |
 | `Replace(char, char)` | twice as fast at 8 characters (9 against 19 ns), about 4 times at 32 and 256 (35-36 against 157-158, 170-194 against 712-719) | no change | no change |

@@ -13,10 +13,16 @@ internal static class IgnoreCasePairs
 
     private static readonly int[] Equal = new int[Size], Different = new int[Size];
 
+    // Chinese, Japanese and Korean text, whose pairs are too many to keep.
+    private static bool IsCaseless(char c) => c - 0x2E80u <= 0xA4CF - 0x2E80 || c - 0xAC00u <= 0xD7A3 - 0xAC00;
+
     /// <summary>For different characters, neither a surrogate.</summary>
     internal static bool AreEqual(char a, char b)
     {
-        int pair = a << 16 | b, at = (a ^ b * 31) & (Size - 1);
+        if (IsCaseless(a) && IsCaseless(b)) return false;
+        int pair = a << 16 | b;
+        // The top 8 bits of the product: neighbours in an alphabet have to get places of their own.
+        uint at = (uint)pair * 0x9E3779B1u >> 24;
         if (Equal[at] == pair) return true;
         if (Different[at] == pair) return false;
         bool equal = string.Equals(a.ToString(), b.ToString(), StringComparison.OrdinalIgnoreCase);

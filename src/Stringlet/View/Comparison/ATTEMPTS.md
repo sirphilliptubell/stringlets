@@ -60,3 +60,14 @@ difference in the first character is level (.NET 8 11, .NET 10 10), and in the l
 - The start of the vector that differs instead of the exact character: .NET 8 22 against 16 for a difference in the last of 8.
 - The mask that gives the exact character made for each vector, not only for the one that differs: 256 46-47 against 38 on .NET 8, 38 against
   30 on .NET 10.
+
+## Equals with OrdinalIgnoreCase in the same vectors (.NET 10: 1.4x string at 8)
+
+**Tried, not kept:** `CommonIgnoringCase` in `EqualsCore`, with the runtime for text under 8 characters and for what follows a difference
+outside ASCII.
+
+- .NET 10, benchmark, ns, after against before (string): 8 7-8 against 8-9 (9-12), 32 9 against 9 (8-9), 256 31 against 52 (51-52), accented
+  8 21 against 35, 256 43-47 against 74-76. In a probe: 4 to 7 characters 11-13 against 6-8, 16 to 32 ASCII characters 15-18 against 9-13,
+  Greek of 8 to 32 characters 21-25 more. Short keys are what this comparison mostly meets.
+- .NET 8: 8 10 against 6 (5), 32 12 against 10 (8-9), 256 37 against 43-45. The runtime's own comparison is already in vectors there.
+- Without a look at the first character: a difference there 21-22 against 10-12 on .NET 10.

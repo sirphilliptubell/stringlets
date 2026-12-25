@@ -68,12 +68,28 @@ public class AsciiIgnoreCaseTests
         await Assert.That(Stringlet.Compare("_", "a", StringComparison.OrdinalIgnoreCase)).IsGreaterThan(0);
     }
 
+    /// <summary>Each character against the next, its two cases, and one that equals nothing else: within East Asian text that means no case.</summary>
+    [Test]
+    public void EqualsOfEachCharacterMatchesString()
+    {
+        for (int c = 0x80; c < 0xFFFF; c++)
+        {
+            if (char.IsSurrogate((char)c)) continue;
+            foreach (char other in new[] { (char)(c + 1), char.ToUpperInvariant((char)c), char.ToLowerInvariant((char)c), '\u4E00' })
+            {
+                string a = "ab" + (char)c + "de", b = "AB" + other + "DE";
+                bool expected = string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+                if (a.AsStringlet().Equals(b.AsStringlet(), StringComparison.OrdinalIgnoreCase) != expected) throw new DiffException($"{Slice.Escape(a)} equals {Slice.Escape(b)}: expected {expected}");
+            }
+        }
+    }
+
     /// <summary>
     /// Two texts that differ in one character, at each position of each length read in vectors, or only in case or length. The
     /// characters are next to the letters, differ from them by the bit that is their case, or are halves of a pair.
     /// </summary>
     [Test]
-    public void CompareMatchesStringWhereverTheDifferenceIs()
+    public void CompareAndEqualsMatchStringWhereverTheDifferenceIs()
     {
         const string pattern = "Some Words[to`look{through@Z\u00E9\uD801\uDC28z";
         (char, char)[] differences =
@@ -104,6 +120,8 @@ public class AsciiIgnoreCaseTests
             {
                 throw new DiffException($"{Slice.Escape(a)} and {Slice.Escape(b)}, expected {expected}");
             }
+            bool equal = string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+            if (x.Equals(y, StringComparison.OrdinalIgnoreCase) != equal || y.Equals(x, StringComparison.OrdinalIgnoreCase) != equal) throw new DiffException($"{Slice.Escape(a)} equals {Slice.Escape(b)}: expected {equal}");
         }
     }
 

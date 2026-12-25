@@ -137,3 +137,31 @@ first, and the fallback of `CompareOrdinal` is a method of its own. A probe on n
 
 **Tried, not kept:** the same with the fallback left inside `CompareOrdinal`: level, since .NET Framework makes room for the
 fallback's views and clears it on every call.
+
+## Equals with OrdinalIgnoreCase: accented text in place (1.5x string at 8, 1.3x at 256)
+
+**Kept (`STRINGLET_UNSAFE`):** the ASCII check used to give up at the first character outside ASCII, and `string.Compare` started again from
+the beginning. `EqualsIgnoreCaseFramework` now goes on from there: `ComparePairsIgnoreCase` skips equal characters four at a time and looks
+up different ones in `IgnoreCasePairs`. The runtime takes over for halves of a pair that differ, and after 4 pairs outside ASCII that
+differ in case when more than 24 characters are left. Two rounds on net48, ns, after against before (string):
+
+| | 8 | 32 | 256 |
+|---|---|---|---|
+| ASCII | 13-14 / 22-23 (15) | 25 / 34 (32) | 139-140 / 155 (219-222) |
+| Accented | 27 / 72-73 (47-48) | 36-39 / 124-130 (87-88) | 156-157 / 724-728 (567) |
+
+In a probe, different Chinese texts 20 against 53, equal accented text 14-17 against 25-31 up to 32 characters.
+
+**Costs, in that probe:** text whose letters are mostly outside ASCII, and all differ in case: Greek 16 to 32 characters 123 and 166 against 107
+and 153, Cyrillic 150 and 202 against 125 and 186. At 4 to 8 characters it gains, at 256 it is level.
+
+**`IgnoreCasePairs`, also used by the searches:**
+- Its hash put the 64 pairs of the Russian alphabet in 15 of 256 places, so nearly every character asked the runtime again: 11.7 us
+  for 256 Cyrillic characters. A multiplicative hash gives them 64. `IndexOf` with accented text pays 1-3 ns for it.
+- Chinese, Japanese and Korean characters have no case, so different ones are answered without the tables, which they would fill.
+
+**Tried on the way:**
+- Always finishing in place: 256 Greek characters 1410 against 817, 256 with many accents 687 against 557.
+- The strings pinned inside `ComparePairsIgnoreCase` instead of pointers as parameters: 256 with emoji 627-637 against 291, equal text 122
+  against 50 in one version. The JIT keeps more of its locals on the stack then.
+- Taking over with 9 or more characters left: accented 32 129 against 106-120.
