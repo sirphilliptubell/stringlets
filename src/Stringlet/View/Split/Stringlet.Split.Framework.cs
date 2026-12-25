@@ -28,7 +28,7 @@ public readonly partial struct Stringlet
     /// <summary>After this many characters without a separator, the search goes on with <c>IndexOf</c>, which is vectorized.</summary>
     private const int PinnedSplitScan = 32;
 
-    private static void CheckRange(string text, int start, int length)
+    internal static void CheckRange(string text, int start, int length)
     {
         if ((uint)start > (uint)text.Length || (uint)length > (uint)(text.Length - start)) ThrowHelper.ThrowArgumentOutOfRange(nameof(start));
     }

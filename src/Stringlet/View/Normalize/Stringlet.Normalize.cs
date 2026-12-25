@@ -20,6 +20,8 @@ public readonly partial struct Stringlet
 #if NET8_0_OR_GREATER
         // Not empty: that is in every form already.
         if (normalizationForm == NormalizationForm.FormC && FormC.TryCountComposed(AsSpan(), any: true, out int composed)) return composed == 0;
+#elif STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        if (normalizationForm == NormalizationForm.FormC && !DictionaryHashing.RuntimeHashes && FormC.TryCountComposed(_value!, _start, _length, any: true, out int composed)) return composed == 0;
 #endif
 #if NET10_0_OR_GREATER
         return AsSpan().IsNormalized(normalizationForm); // no copy of the view
@@ -45,6 +47,13 @@ public readonly partial struct Stringlet
         if (normalizationForm == NormalizationForm.FormC && FormC.TryCountComposed(text, any: false, out int composed))
         {
             return composed == 0 ? this : new Stringlet(FormC.Compose(text, composed));
+        }
+#elif STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        string text = _value!;
+        int start = _start, length = _length;
+        if (normalizationForm == NormalizationForm.FormC && !DictionaryHashing.RuntimeHashes && FormC.TryCountComposed(text, start, length, any: false, out int composed))
+        {
+            return composed == 0 ? this : new Stringlet(FormC.Compose(text, start, length, composed));
         }
 #endif
         string source = ToString();

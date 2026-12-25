@@ -41,3 +41,22 @@ The step was swept from 16, 32, 48 and 64 characters: 32 is up to 1 ns better th
 - The part for text that isn't ASCII in a method of its own: 1-2 ns slower at 2-32, accented text 2-13 ns slower up to 256.
 - `Vector<ushort>` instead of 64-bit reads: 17-18 against 14-16 at 256, and slower at 32. Four vectors at a time from 128 characters on: 20 against
   26 at 512 and 57-68 against 100 at 2000, but level at 256 and 2 ns slower at 128. Only worth it for long text.
+
+## Form C of text with combining marks (1.3-1.9x string, extra bytes for the copy of the view)
+
+**Kept (`STRINGLET_UNSAFE`):** the tables of `FormC`, as on .NET 8 (see [ATTEMPTS.md](ATTEMPTS.md)), read from the pinned string. Two rounds,
+ns, after against before (string):
+
+| | 8 | 32 | 256 |
+|---|---|---|---|
+| IsNormalized | 19 / 83-84 (51-52) | 21-22 / 126-128 (72-75) | 30-31 / 564-584 (286-300) |
+| Normalize | 62 / 161-163 (126-129) | 78-79 / 249-251 (188-201) | 119-150 / 1063-1085 (806-844) |
+
+ASCII and composed accents level.
+
+**Costs, in a probe:** text that has to go to the runtime after all, because of two marks on a letter or another alphabet in the middle,
+10-27 ns more at 8 and 32. `IsNormalized` of 2000 characters with an accent everywhere 304 against 260, since the rest is checked for
+surrogates.
+
+**Tried on the way:** four characters at a time without a wider step for ASCII: a mark at the end of 256 characters 63 against 28, and the
+text for the runtime 100 ns more at 256.

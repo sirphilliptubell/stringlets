@@ -141,6 +141,7 @@ whole test suite against both builds.
 | `CopyTo`, `TryCopyTo` and the builders' `Append` with a `Casing` | 2-4 times as fast at 32 characters (89 against 300 ns), 3 times or more at 256 (110-151 against 427-1937), 3-12 ns slower for a single character | no change | no change |
 | `ToString(Casing)`, other casing | about 2 times as fast at 8 characters, 8 or more from 256 (80 against 180 ns at 8, 170 against 1925 at 256) | no change | no change |
 | `IsNormalized`, `Normalize` in form C, Latin text with accents | 5-20 times as fast (10 against 64 ns at 8, 35 against 283 at 256) | no change | no change |
+| `IsNormalized`, `Normalize` in form C, letters with combining marks | 3-19 and 2-8 times as fast (19 and 62 against 83 and 162 ns at 8, 31 and 119-150 against 564-584 and 1063-1085 at 256) | no change | no change |
 | `Split` at characters or white-space with a count, or without empty pieces | 2-4 times as fast up to 32 characters (56 against 132 ns at 8); a count of up to 16 also in longer text (33 against 689 at 256) | no change | no change |
 | `Split(string[], StringSplitOptions.None)` | 3-8 times as fast (82 against 497 ns for "ab, cd; ", 1174 against 6352 at 256) | no change | no change |
 | `Concat` of an array of views, `Join` of a list | 1.5-4 times as fast up to 20 characters a view (`Concat` of five of 3 characters 49 against 149 ns) | no change | no change |
