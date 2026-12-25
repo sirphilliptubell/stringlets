@@ -188,7 +188,7 @@ the number of cases (benchmarks added or removed) moves the scores by itself.
 - <a id="slow-stringlet-compareordinal"></a>`CompareOrdinal`: A fixed cost of about 4 ns on .NET 8 and 9 ns on .NET Framework: two views are passed and each one's range is checked, where string passes two references. At 256 characters it is level or faster. A separate path for short text on .NET 8 was faster there but slowed 256 characters.
 - <a id="slow-stringlet-compareto"></a>`CompareTo`: Compares with the current culture, like Compare: on .NET Framework, checking the ranges and passing two views costs about 20 ns more than comparing two whole strings. Nothing is copied.
 - <a id="slow-stringlet-concat"></a>`Concat`: Each view's range is checked before it is copied, which string does not need: about 2-5 ns on .NET 8 and 10. On .NET Framework the cost is about 17-20 ns, probably those checks plus pinning the strings.
-- <a id="slow-stringlet-contains"></a>`Contains`: **Not yet explained.**
+- <a id="slow-stringlet-contains"></a>`Contains`: Searching for text costs about 3 ns more on .NET 8 at 8 and 32 characters. The member is already a single search over the view's span: what is left is checking both views' ranges. Inlining it made no difference.
 - <a id="slow-stringlet-create"></a>`Create`: **Not yet explained.**
 - <a id="slow-stringlet-encodetoutf8"></a>`EncodeToUtf8`: **Not yet explained.**
 - <a id="slow-stringlet-enumeratebetween"></a>`EnumerateBetween`: Only the 8-character text is slower. It has a fixed cost of 10-45 ns that is not fully traced; several attempts to lower it did not help. Longer text is level or faster, and allocates less.
@@ -215,7 +215,7 @@ the number of cases (benchmarks added or removed) moves the scores by itself.
 - <a id="slow-stringlet-parseuint16"></a>`ParseUInt16`: **Not yet explained.**
 - <a id="slow-stringlet-parseuint32"></a>`ParseUInt32`: **Not yet explained.**
 - <a id="slow-stringlet-readlines"></a>`ReadLines`: The lines come from one sequence object, which is the 56 extra bytes at 8 characters, and are read through interface calls; string's counterpart is a plain loop over StringReader.ReadLine. Longer text allocates less than string on every target, and is level or faster on .NET 8 and 10; on .NET Framework the calls keep it slower.
-- <a id="slow-stringlet-readlinesasync"></a>`ReadLinesAsync`: **Not yet explained.**
+- <a id="slow-stringlet-readlinesasync"></a>`ReadLinesAsync`: Like ReadLines, the lines come from one sequence object, read through interface calls: 24 extra bytes and about 30 ns at 8 characters on .NET 8 and 10. Longer text is level or faster.
 - <a id="slow-stringlet-remove"></a>`Remove`: The view's range is checked and its string pinned before copying, probably the cause of the 11-14 ns on .NET Framework. Two more attempts to lower it were slower.
 - <a id="slow-stringlet-removeprefix"></a>`RemovePrefix`: **Not yet explained.**
 - <a id="slow-stringlet-removesuffix"></a>`RemoveSuffix`: **Not yet explained.**
