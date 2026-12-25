@@ -132,5 +132,79 @@ public readonly partial struct Stringlet
     }
 
     private int FindMatch(in Stringlet old, int from) => old._length == 1 ? FindPinned(old._value![old._start], from) : FindPinned(old, from);
+
+    /// <summary>
+    /// Replace ignoring case when this text is ASCII; otherwise returns false, because runtimes fold other characters in
+    /// different ways. <paramref name="oldValue"/> isn't empty.
+    /// </summary>
+    private unsafe bool TryReplaceIgnoreCaseFramework(in Stringlet oldValue, in Stringlet newValue, out Stringlet result)
+    {
+        // Copies, so the text that is searched is the one that was checked, even if a view is torn.
+        Stringlet view = this, old = oldValue;
+        result = view;
+        if (view._length < old._length) return true;
+        // The search says no without reading what follows a match.
+        if (!view.TryIndexOfAsciiIgnoreCaseFramework(old, 0, view._length, out int first)) return false;
+        if (first < 0) return true;
+        fixed (char* p = view._value)
+        {
+            if (!IsAsciiPinned(p + view._start + first, view._length - first)) return false;
+        }
+        result = ReplaceIgnoreCaseFrom(first, view, old, newValue);
+        return true;
+    }
+
+    /// <summary>
+    /// The matches from <paramref name="first"/> on replaced, in ASCII text. The search has checked the view's range against its
+    /// string; the new value's is checked here.
+    /// </summary>
+    private static unsafe Stringlet ReplaceIgnoreCaseFrom(int first, in Stringlet view, in Stringlet old, in Stringlet newValue)
+    {
+        string newText = newValue._value ?? string.Empty;
+        int length = view._length, oldLength = old._length, newStart = newValue._start, newLength = newValue._length;
+        CheckRange(newText, newStart, newLength);
+        int* found = stackalloc int[StackMatches];
+        int[]? more = null;
+        int count = 0;
+        for (int at = first; at >= 0;)
+        {
+            if (count < StackMatches)
+            {
+                found[count] = at;
+            }
+            else
+            {
+                if (more is null || count - StackMatches == more.Length) more = GrowMatches(more);
+                more[count - StackMatches] = at;
+            }
+            count++;
+            int next = at + oldLength;
+            view.TryIndexOfAsciiIgnoreCaseFramework(old, next, length - next, out at);
+        }
+        long total = length + (long)(newLength - oldLength) * count;
+        if (total > int.MaxValue) ThrowHelper.ThrowOutOfMemory();
+        if (total == 0) return new Stringlet(string.Empty);
+
+        string result = new('\0', (int)total);
+        fixed (char* p = view._value)
+        fixed (char* q = newText)
+        fixed (char* destination = result)
+        {
+            char* s = p + view._start, d = destination;
+            int from = 0;
+            for (int k = 0; k < count; k++)
+            {
+                int at = k < StackMatches ? found[k] : more![k - StackMatches];
+                PinnedCopy.Copy(s + from, d, at - from);
+                d += at - from;
+                PinnedCopy.Copy(q + newStart, d, newLength);
+                d += newLength;
+                from = at + oldLength;
+            }
+            PinnedCopy.Copy(s + from, d, length - from);
+        }
+        if (more is not null) ArrayPool<int>.Shared.Return(more);
+        return new Stringlet(result);
+    }
 }
 #endif

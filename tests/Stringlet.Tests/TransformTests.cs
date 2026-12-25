@@ -12,6 +12,34 @@ public class TransformTests
         Inputs.Slice.SelectMany(s => Gen.Select(Inputs.NeedleFor(s), Inputs.Index, Inputs.Index).Select(t => (s, t.Item1, t.Item2, t.Item3)));
 
     /// <summary>
+    /// Replacing ignoring case, against a search and append on a string: old values that overlap themselves, from no match to
+    /// more than the .NET Framework build keeps on the stack (16) or first rents room for (256), with and without text outside
+    /// ASCII, and with characters just outside the view that would complete a match.
+    /// </summary>
+    [Test]
+    public void ReplaceIgnoringCaseMatchesSearchAndAppend()
+    {
+        var random = new Random(11);
+        string[] olds = ["a", "AB", "aA", "aba", "[", "{", "B1", "\u00E9", "a\u00C9"], news = ["", "x", "ab", "a longer new value"];
+        for (int round = 0; round < 1500; round++)
+        {
+            string alphabet = round % 3 == 0 ? "aAbB1[{\u00E9\u00C9" : "aAaAbB1[{";
+            var chars = new char[round % 50 == 0 ? random.Next(500, 1500) : random.Next(0, 60)];
+            for (int i = 0; i < chars.Length; i++) chars[i] = alphabet[random.Next(alphabet.Length)];
+            string text = new(chars), newValue = news[round % news.Length];
+            foreach (string old in olds)
+            {
+                var expected = new StringBuilder();
+                int from = 0;
+                for (int at; (at = text.IndexOf(old, from, StringComparison.OrdinalIgnoreCase)) >= 0; from = at + old.Length) expected.Append(text, from, at - from).Append(newValue);
+                expected.Append(text, from, text.Length - from);
+                Stringlet actual = new Stringlet("a" + text + "ba", 1, text.Length).Replace(new Stringlet("a" + old + "b", 1, old.Length), new Stringlet("<" + newValue + ">", 1, newValue.Length), StringComparison.OrdinalIgnoreCase);
+                if (actual != expected.ToString()) throw new DiffException($"{Slice.Escape(text)}: {Slice.Escape(old)} to {newValue}");
+            }
+        }
+    }
+
+    /// <summary>
     /// Concat and Join of arrays, lists and other collections of views, with empty and null ones among them. When one view alone
     /// has text, Concat returns that view, not a copy.
     /// </summary>

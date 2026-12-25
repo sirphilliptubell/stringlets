@@ -56,3 +56,18 @@ with a match every 200 characters or so 222 against 363 (611), without a match 7
 - The new path for one character at every length: with matches about 100 characters apart, 2000 characters 1554 against 1205. Above
   512 characters it keeps the old path, which collects the positions with vectors.
 - The stack buffer in the same method as the first search: 33 against 15 for empty text.
+
+## Replace with OrdinalIgnoreCase, ASCII text
+
+**Kept (`STRINGLET_UNSAFE`):** the matches come from the pinned ignore-case search and the result is written once with
+`PinnedCopy`. Before, any match copied all three texts to strings for a loop over `CompareInfo.IndexOf`. Text outside ASCII still
+goes there. Two rounds on net48, ns, after against before (the counterpart): 8 142-149 against 451-465 (720-743), 32 190-194
+against 599-600 (1194-1228), 256 622-642 against 2923-3028 (5536-5693). In a probe, a match at every second character 215 against
+775 at 8 and 22951 against 118463 at 2000; no match 60 against 90 at 8; accented text level.
+
+**Tried, not kept:**
+
+- One method for both searches, told apart by a flag: `Replace("o", "xyz")`, ordinal, on 2000 characters 9673 against 8336.
+- The two searches with a writer of their own in common: the same case 105 against 90 at 8 and 9335 against 8615 at 2000. So the
+  ordinal method is as it was, and the one ignoring case has its own copy of the collecting loop.
+- Asking the span search again after the pinned one gave up on text outside ASCII: 316 against 270 at 8.
