@@ -73,6 +73,8 @@ internal static class CasingCore
     }
 
 #if NET8_0_OR_GREATER
+    private const int LongCasing = 16;
+
     /// <summary>ASCII characters no culture's uppercasing changes: everything but a–z.</summary>
     private static readonly SearchValues<char> StableUnderUpper = SearchValues.Create(AsciiExcept('a', 'z'));
 
@@ -120,6 +122,20 @@ internal static class CasingCore
             ConvertAscii(source, destination, upper);
             return;
         }
+#if NET8_0_OR_GREATER
+        if (CultureCasing.For(culture) is { } tables)
+        {
+            // Longer text: the ASCII run it starts with in one pass, which the tables' conversion would do in two.
+            int done = 0;
+            if (source.Length >= LongCasing
+                && (upper ? System.Text.Ascii.ToUpper(source, destination, out done) : System.Text.Ascii.ToLower(source, destination, out done)) == System.Buffers.OperationStatus.Done)
+            {
+                return;
+            }
+            tables.Convert(source.Slice(done), destination.Slice(done), upper);
+            return;
+        }
+#endif
 #if NET6_0_OR_GREATER
         if (ReferenceEquals(culture, CultureInfo.InvariantCulture))
         {

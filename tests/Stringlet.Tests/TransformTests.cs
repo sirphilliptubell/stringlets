@@ -520,6 +520,16 @@ public class TransformTests
                         if (actual.ToString() != expected) throw new DiffException($"casing of {Slice.Escape(text)}");
                         if (expected == text && !ReferenceEquals(actual.OriginalString, all)) throw new DiffException($"a new string for unchanged {Slice.Escape(text)}");
                     }
+                    foreach ((Casing casing, string expected) in new[]
+                    {
+                        (Casing.Upper, text.ToUpper()), (Casing.Lower, text.ToLower()),
+                        (Casing.UpperInvariant, text.ToUpperInvariant()), (Casing.LowerInvariant, text.ToLowerInvariant()),
+                    })
+                    {
+                        var copy = new char[text.Length + 1];
+                        view.CopyTo(copy, casing);
+                        if (view.ToString(casing) != expected || new string(copy) != expected + "\0") throw new DiffException($"{casing} of {Slice.Escape(text)}");
+                    }
                 }
             }
         }

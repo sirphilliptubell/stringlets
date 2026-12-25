@@ -240,3 +240,20 @@ with string already and gained nothing, and ordinal casing lost 4-6 ns at 8 and 
 - Without them it inlines the whole method into the caller, by its profile, and there runs out of its inlining budget, so that `CaseBits`
   is a real call and the vectors around it are saved to memory. That depends on the caller: ordinal 12 ns, invariant 19 in the same method.
 - Marked `NoInlining`: 16-17 and 18. The committed ordinal path takes 11-12.
+
+## ToString(Casing) (1.2-1.3x string at 8), and CopyTo and the builders with a Casing, on .NET 8 and .NET 10
+
+**Kept:** `ToString` by a culture's or the invariant casing returns the string of `ToUpper`, `ToLower` and their invariant forms, which
+allocate once and return the view when nothing changes. On .NET 8 invariant text past 32 characters stays on the older way, which starts
+at the first change. Two rounds, ns, after against before (string, which allocates twice): .NET 8 8 26-28 against 38-41 (30-38), 32 34-36
+against 44-46 (43-48); .NET 10 8 22 against 33-34 (30-31), 32 33-34 against 43-45 (43), 256 75-76 against 80-89 (156-169).
+
+**Kept (`CasingCore.Convert`, used by `CopyTo`, `TryCopyTo`, the builders and that older way):** the culture's tables, after one pass of
+`System.Text.Ascii` over the start of text of 16 characters or more. In a probe, French text of 256 characters takes 360-400 ns against
+1670-1960, and one accent at the end of 8 characters 24-29 against 34-52.
+
+**Costs:** `ToString` in invariant casing of ASCII at 256 on .NET 8 takes 94 ns against 83 (string 150-164). `CopyTo` of 9 to 15 ASCII
+characters takes 2-4 ns more.
+
+**Tried on the way:** `ToString` through `ToUpperInvariant` at every length on .NET 8: 98-103 at 256. The tables without the pass
+over ASCII first: `CopyTo` at 256 58-75 against 50-57. That pass from 32 characters on: 17 to 31 characters 5-6 ns slower.

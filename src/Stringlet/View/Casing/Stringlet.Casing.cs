@@ -127,6 +127,22 @@ public readonly partial struct Stringlet
 #if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
         if (!DictionaryHashing.RuntimeHashes) return ToStringCasedFramework(casing);
 #endif
+#if NET8_0_OR_GREATER
+        // The casing members return this view when nothing changes, and otherwise one over the whole of a new string.
+        switch (casing)
+        {
+            case Casing.Upper: return ToUpper(null).ToString();
+            case Casing.Lower: return ToLower(null).ToString();
+#if NET10_0_OR_GREATER
+            case Casing.UpperInvariant: return ToUpperInvariant().ToString();
+            case Casing.LowerInvariant: return ToLowerInvariant().ToString();
+#else
+            // Longer text converts faster below, from the first change on.
+            case Casing.UpperInvariant when _length <= ShortCasing: return ToUpperInvariant().ToString();
+            case Casing.LowerInvariant when _length <= ShortCasing: return ToLowerInvariant().ToString();
+#endif
+        }
+#endif
         CultureInfo? culture = CasingCore.CultureOf(casing);
 #if NET6_0_OR_GREATER
         int first = CasingCore.IndexOfFirstChange(AsSpan(), casing, culture);
