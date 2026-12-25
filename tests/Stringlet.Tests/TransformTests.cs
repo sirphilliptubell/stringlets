@@ -514,7 +514,7 @@ public class TransformTests
             string pairs = text.ToString();
             if (!pairs.IsNormalized() || !new Stringlet("e" + pairs + "\u0301", 1, pairs.Length).IsNormalized()) throw new DiffException($"pairs of U+{first:X4}");
         }
-        foreach (int length in new[] { 0, 1, 2, 3, 7, 8, 9, 15, 16, 17, 40 })
+        foreach (int length in new[] { 0, 1, 2, 3, 7, 8, 9, 15, 16, 17, 31, 32, 33, 40, 47, 48, 49 })
         {
             foreach (char filler in "e\u00E9\u02FF")
             {
@@ -529,6 +529,8 @@ public class TransformTests
                         string changed = plain.Substring(0, at) + late + plain.Substring(at + 1);
                         var mixed = new Stringlet("e" + changed + "\u0301", 1, length);
                         if (mixed.IsNormalized() != changed.IsNormalized() || mixed.Normalize().ToString() != changed.Normalize()) throw new DiffException($"form C of {Slice.Escape(changed)}");
+                        // The other forms only skip the runtime's check for ASCII text.
+                        if (mixed.IsNormalized(NormalizationForm.FormD) != changed.IsNormalized(NormalizationForm.FormD)) throw new DiffException($"form D of {Slice.Escape(changed)}");
                     }
                 }
             }

@@ -24,3 +24,20 @@ and decomposed text within 2 ns; decomposed at 2000 271 against 249.
 
 **Tried, not kept:** the wider test for ASCII too: 256 34 against 21. A second scan from the start after the ASCII one: 2-6 ns
 slower on Greek, 2196 against 1886 with a mark at the end of 2000 characters.
+
+## ASCII text again (2.8-11x string)
+
+**Kept (`STRINGLET_UNSAFE` for the first):** from 32 characters on, the ASCII scans read sixteen characters at a time; and the overloads without a
+form start the scan directly (see [ATTEMPTS.md](ATTEMPTS.md)). A probe, ns, after against before (string): `IsNormalized` 8 6.5 against 10.3 (4.2),
+32 7.1 against 11.7, 256 15.8 against 26.6, 2000 99 against 148; `Normalize` 8 5.1 against 10.2 (4.5), 256 16.9 against 26.5. About 4-5 ns is the
+direct start, the rest the wider step. Accented text 1-4 ns faster, Greek and late combining marks level or up to 11 ns faster. In the
+benchmarks 6.7/7.6/17.0 (string 3) and 7.8/8.6/18.3. What is left is the scan: `string` keeps a flag that says it is ASCII.
+
+The step was swept from 16, 32, 48 and 64 characters: 32 is up to 1 ns better than 48 and 64 at 32-56, and 16 gains nothing more.
+
+**Tried, not kept:**
+- A last read that overlaps the one before, so no character is left for the loop at the end: alone 4-8 ns faster at 15, 31 and 127 characters,
+  but in the member 1-2 ns slower at 2-32.
+- The part for text that isn't ASCII in a method of its own: 1-2 ns slower at 2-32, accented text 2-13 ns slower up to 256.
+- `Vector<ushort>` instead of 64-bit reads: 17-18 against 14-16 at 256, and slower at 32. Four vectors at a time from 128 characters on: 20 against
+  26 at 512 and 57-68 against 100 at 2000, but level at 256 and 2 ns slower at 128. Only worth it for long text.

@@ -118,7 +118,7 @@ whole test suite against both builds.
   `Split`), on .NET 5 and later. Those buffers are filled before they are read.
 - On .NET Framework (netstandard2.0 builds running there), `Join`, `Concat` of two views, `Remove`, `Insert` and
   `Replace(string, string)` copy with `Buffer.MemoryCopy` instead of a portable span copy, which is a managed loop on .NET Framework, the
-  ASCII check of `IsNormalized` and `Normalize` reads eight characters at a time, and `ToString(Casing)`, invariant and
+  ASCII check of `IsNormalized` and `Normalize` reads eight or sixteen characters at a time, and `ToString(Casing)`, invariant and
   ordinal casing convert ASCII text four characters at a time instead of one at a time (casing by a culture
   reads its other characters from tables of the culture's own casing), and `GetLinePosition` and `GetLineIndex` count lines from the string, up to eight
   characters at a time, instead of through a portable span, and `IsNullOrWhiteSpace` tests ASCII white space without a
@@ -135,7 +135,7 @@ whole test suite against both builds.
 | `ReplaceLineEndings` | about twice as fast at 8 characters (34 against 61 ns), 3.5 times at 32 (136 against 475), 3.2 times at 256 (1012 against 3238) | no change | no change |
 | `Join` of four views | about three times as fast (52-60 against 160-164 ns at 8 and 32 characters) | no change | no change |
 | `Concat` of two views | about 2.5-3 times as fast (33-42 against 101-107 ns at 8 and 32 characters) | no change | no change |
-| `IsNormalized`, `Normalize` of ASCII text | about 7 and 5.5 times as fast at 256 characters (20.6 against 150-151 ns; 27-28 against 150-151) | no change | no change |
+| `IsNormalized`, `Normalize` of ASCII text | about 8 times as fast at 256 characters (17 and 18 against 150-151 ns) | no change | no change |
 | `ToString(Casing)`, invariant or ASCII casing of ASCII text | 4-12 times as fast (32 against 139-141 ns at 8, 144-148 against 1769-1881 at 256) | no change | no change |
 | `CopyTo`, `TryCopyTo` and the builders' `Append` with a `Casing` | 2-4 times as fast at 32 characters (89 against 300 ns), 3 times or more at 256 (110-151 against 427-1937), 3-12 ns slower for a single character | no change | no change |
 | `ToString(Casing)`, other casing | about 2 times as fast at 8 characters, 8 or more from 256 (80 against 180 ns at 8, 170 against 1925 at 256) | no change | no change |

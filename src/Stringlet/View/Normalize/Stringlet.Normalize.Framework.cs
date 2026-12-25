@@ -3,6 +3,9 @@ namespace Stringlets;
 
 public readonly partial struct Stringlet
 {
+    /// <summary>The length from which the ASCII scans read sixteen characters at a time; shorter text gains nothing from it.</summary>
+    private const int WideAsciiFrom = 32;
+
     /// <summary>
     /// <see cref="IsAsciiView"/> on .NET Framework: eight characters at a time, as two 64-bit reads. The fields are
     /// copied to locals and checked against their own string first, so a torn view throws instead of reading past it.
@@ -17,6 +20,10 @@ public readonly partial struct Stringlet
         {
             char* c = chars + start;
             int i = 0;
+            if (length >= WideAsciiFrom)
+            {
+                while (i <= length - 16 && ((*(ulong*)(c + i) | *(ulong*)(c + i + 4) | *(ulong*)(c + i + 8) | *(ulong*)(c + i + 12)) & 0xFF80_FF80_FF80_FF80UL) == 0) i += 16;
+            }
             for (; i <= length - 8; i += 8)
             {
                 if (((*(ulong*)(c + i) | *(ulong*)(c + i + 4)) & 0xFF80_FF80_FF80_FF80UL) != 0) return false;
@@ -43,6 +50,10 @@ public readonly partial struct Stringlet
             if (c[0] >= FirstCombiningMark || c[length - 1] >= FirstCombiningMark) return false;
             int i = 0;
             // ASCII text by its own shorter test, up to the first other character.
+            if (length >= WideAsciiFrom)
+            {
+                while (i <= length - 16 && ((*(ulong*)(c + i) | *(ulong*)(c + i + 4) | *(ulong*)(c + i + 8) | *(ulong*)(c + i + 12)) & 0xFF80_FF80_FF80_FF80UL) == 0) i += 16;
+            }
             while (i <= length - 8 && ((*(ulong*)(c + i) | *(ulong*)(c + i + 4)) & 0xFF80_FF80_FF80_FF80UL) == 0) i += 8;
             for (; i <= length - 8; i += 8)
             {

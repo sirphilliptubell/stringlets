@@ -6,13 +6,17 @@ namespace Stringlets;
 public readonly partial struct Stringlet
 {
     /// <summary>Indicates whether the view is in Unicode normalization form C.</summary>
-    public bool IsNormalized() => IsNormalized(NormalizationForm.FormC);
+    public bool IsNormalized() => IsBelowCombiningMarks() || IsNormalizedByRuntime(NormalizationForm.FormC); // no form to check
 
     /// <summary>Indicates whether the view is in the given Unicode normalization form.</summary>
     public bool IsNormalized(NormalizationForm normalizationForm)
     {
         CheckNormalizationForm(normalizationForm);
-        if (normalizationForm == NormalizationForm.FormC ? IsBelowCombiningMarks() : IsAsciiView()) return true;
+        return (normalizationForm == NormalizationForm.FormC ? IsBelowCombiningMarks() : IsAsciiView()) || IsNormalizedByRuntime(normalizationForm);
+    }
+
+    private bool IsNormalizedByRuntime(NormalizationForm normalizationForm)
+    {
 #if NET10_0_OR_GREATER
         return AsSpan().IsNormalized(normalizationForm); // no copy of the view
 #else
@@ -21,13 +25,17 @@ public readonly partial struct Stringlet
     }
 
     /// <summary>Returns the view in Unicode normalization form C. Returns this view when already normalized.</summary>
-    public Stringlet Normalize() => Normalize(NormalizationForm.FormC);
+    public Stringlet Normalize() => IsBelowCombiningMarks() ? this : NormalizeByRuntime(NormalizationForm.FormC); // no form to check
 
     /// <summary>Returns the view in the given Unicode normalization form. Returns this view when already normalized.</summary>
     public Stringlet Normalize(NormalizationForm normalizationForm)
     {
         CheckNormalizationForm(normalizationForm);
-        if (normalizationForm == NormalizationForm.FormC ? IsBelowCombiningMarks() : IsAsciiView()) return this;
+        return (normalizationForm == NormalizationForm.FormC ? IsBelowCombiningMarks() : IsAsciiView()) ? this : NormalizeByRuntime(normalizationForm);
+    }
+
+    private Stringlet NormalizeByRuntime(NormalizationForm normalizationForm)
+    {
         string source = ToString();
         string normalized = source.Normalize(normalizationForm);
         return ReferenceEquals(normalized, source) || string.Equals(normalized, source, StringComparison.Ordinal) ? this : new Stringlet(normalized);

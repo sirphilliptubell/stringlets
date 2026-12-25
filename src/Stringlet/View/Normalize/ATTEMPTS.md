@@ -33,3 +33,12 @@ ASCII is level. Greek, decomposed text, and a mark at the end of accented text: 
 
 **Tried, not kept:** the search alone, without the ASCII check: ASCII at 8 10 against 7, at 2000 140 against 46. The search without
 the look at both ends: a mark at the end of 2000 characters 2849 against 2719.
+
+## No form to check in the overloads without one (Normalize 1.3-1.7x string)
+
+**Kept:** `IsNormalized()` and `Normalize()` called the overload that takes a form, which checks it and then picks the scan for it. They now
+start the form C scan themselves, and both overloads share the part that asks the runtime. A probe with fully optimized code, ns, after against
+before (string), `Normalize` of ASCII: .NET 8 8 8.0 against 11.3 (5.8), 256 13.5 against 17.1 (11.3); .NET 10 8 6.5 against 8.8 (4.5), 256
+12.1 against 13.8 (10.6). `IsNormalized` level there: the JIT already saw through it. Accented text gains the same 2-3 ns; Greek and text
+with a late combining mark level or a little faster. .NET Framework gains most, see [ATTEMPTS.Framework.md](ATTEMPTS.Framework.md).
+In the benchmarks: `Normalize` 1.65/1.57/1.29 on .NET 8, 1.28/1.17/0.99 on .NET 10.
