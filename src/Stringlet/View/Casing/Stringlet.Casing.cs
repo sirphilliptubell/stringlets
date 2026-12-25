@@ -80,14 +80,10 @@ public readonly partial struct Stringlet
         }
 #else
 #if STRINGLET_UNSAFE
-        // .NET Framework: invariant casing converts from the string itself, ASCII and Latin-1 without a TextInfo call (ADR 0004).
-        if (!DictionaryHashing.RuntimeHashes && ReferenceEquals(culture, CultureInfo.InvariantCulture))
+        // .NET Framework: converts from the string itself, without a copy or a TextInfo call (ADR 0004).
+        if (!DictionaryHashing.RuntimeHashes && TryChangeCase(culture, toUpper, out string? changed))
         {
-            Casing casing = toUpper ? Casing.UpperInvariant : Casing.LowerInvariant;
-            int first = CasingCore.IndexOfFirstChange(_value!, _start, _length, casing, culture);
-            if (first < 0) return this;
-            string? cased = CaseAsciiFramework(first, toUpper, requireAscii: true) ?? CaseLatinInvariantFramework(first, toUpper, culture);
-            if (cased is not null) return new Stringlet(cased);
+            return changed is null ? this : new Stringlet(changed);
         }
 #endif
         string source = ToString();
@@ -106,6 +102,9 @@ public readonly partial struct Stringlet
     {
         CasingCore.Validate(casing);
         if (casing == Casing.Unchanged || _length == 0) return ToString();
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        if (!DictionaryHashing.RuntimeHashes) return ToStringCasedFramework(casing);
+#endif
         CultureInfo? culture = CasingCore.CultureOf(casing);
 #if NET6_0_OR_GREATER
         int first = CasingCore.IndexOfFirstChange(AsSpan(), casing, culture);
@@ -116,15 +115,6 @@ public readonly partial struct Stringlet
             : CasingCore.IndexOfFirstChange(_value!, _start, _length, casing, culture);
 #endif
         if (first < 0) return ToString();
-#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
-        // .NET Framework: invariant casing of ASCII text, and ASCII casing, flip bits in place of a TextInfo call per
-        // character (ADR 0004).
-        if (!DictionaryHashing.RuntimeHashes && casing is not (Casing.Upper or Casing.Lower))
-        {
-            string? cased = CaseAsciiFramework(first, casing is Casing.UpperInvariant or Casing.UpperAscii, requireAscii: culture is not null);
-            if (cased is not null) return cased;
-        }
-#endif
 #if NET6_0_OR_GREATER
         return string.Create(_length, (view: this, first, casing, culture), static (destination, state) =>
             state.view.FillCased(destination, state.first, state.casing, state.culture));
@@ -172,7 +162,7 @@ public readonly partial struct Stringlet
         return true;
     }
 
-#if (NET8_0_OR_GREATER && !NET10_0_OR_GREATER) || (STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER)
+#if NET8_0_OR_GREATER && !NET10_0_OR_GREATER
     /// <summary>
     /// The invariant culture's upper and lower case of U+0080 to U+00FF, taken from the runtime's own conversion once, so
     /// they follow its globalization mode (ICU, NLS or invariant). Invariant casing maps each of these characters alone,

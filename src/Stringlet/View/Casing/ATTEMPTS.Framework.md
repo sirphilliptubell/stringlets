@@ -53,3 +53,39 @@ the view. Two rounds on net48 against the committed code:
   `ToString(Casing)` at 256 slower in four shapes: one loop (236 ns against 165-173), a lane loop with a per-group
   fallback (195-206), the same with a separate Latin-1 helper entered by `goto` (224-230), and an ASCII scan first
   with the committed loop inside (287). The .NET Framework JIT seems to handle the larger method worse.
+
+## Casing by culture (ToUpper and ToLower 1.2-1.35x string, extra bytes; ToString(Casing) by culture up to 30x)
+
+**Kept (`STRINGLET_UNSAFE`):** `CultureCasing` keeps, for up to eight cultures, the upper and lower case of the characters that
+occur, in pages of 256 filled from the culture's own `TextInfo`, and converts from the pinned string: ASCII four characters at a
+time (not in the Turkish and Azeri cultures, where it reads the tables), the rest from the pages. Before, the view was copied to a
+string for `TextInfo`. This rests on .NET Framework casing each character, and each surrogate pair, whatever stands around it:
+in all 915 cultures, 2.7 million random texts with combining marks, sigmas and dotted letters gave no exception, and there were
+three different mappings (Turkish and Azeri, invariant, the rest). A high surrogate with pairs that change case (Deseret) still
+sends the text to `TextInfo` as a copy, as does a ninth culture. The invariant culture uses the tables too, which replaced its
+own methods for Latin-1. Two rounds on net48, ns, after against before (string):
+
+| | 8 | 32 | 256 |
+|---|---|---|---|
+| ToUpper, ToLower | 54-56 / 126-132 (97-99) | 59-66 / 165-173 (131-138) | 146-157 / 544-561 (482-496) |
+| the same, with accents | 64-66 / 126-132 (96-100) | 69-79 / 166-174 (132-144) | 155-163 / 541-616 (478-544) |
+| ToUpperInvariant, ToLowerInvariant | 36-38 / 36-38 (68-71) | 41-44 / 45-49 (109-114) | 128-129 / 149-162 (367-535) |
+| the same, with accents | 44-48 / 59-61 (73-75) | 50-52 / 69-72 (106-116) | 133-143 / 166-177 (455-592) |
+| ToString(Casing.UpperInvariant) | 32 / 40-41 (87-89) | 46 / 49 (139-144) | 144-148 / 162-213 (431-457) |
+
+A probe of `ToString(Casing)` with other casings and text, before against after: `Casing.Upper` of words 177 against 77 at 8 and
+1925 against 170 at 256; of Greek 95673 against 3522 at 2000, where the search for the first change and the conversion both called
+the culture for each character.
+
+**Costs:** upper-casing long text in an alphabet past Latin-1: Greek at 300 characters level, at 2000 3496 against 3235, and 3459
+against 3051 for a whole string, which was not copied before. `ToString(Casing)` in ASCII or invariant casing of 2000 characters
+that don't change: 2030 against 1720-1730.
+
+**Tried on the way, not kept:**
+- ASCII text only, or ASCII and Latin-1 through the invariant methods, with a copy for the rest: that other text paid 10-18 ns
+  for the check, also after trimming the calls, and long accented text went from 555 to 703 ns at 256 in one form.
+- One loop with the page looked up for each character: accents at 2000 4384 against 3264. Pages without case not marked: Chinese
+  at 2000 8384 against 3430 (now 2832). The marks tested before the current page: unchanged text at 256 585 against 261.
+- Sending long text whose first change is past Latin-1 to the culture: slower than converting it (718 against 548 at 257), for a
+  reason not found.
+- `ToString(Casing)` with the culture's branch inlined: ASCII at 8 57 against 41. All of it through the tables: 45 against 41.

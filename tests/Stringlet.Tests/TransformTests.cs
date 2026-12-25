@@ -242,6 +242,83 @@ public class TransformTests
         }
     }
 
+    /// <summary>
+    /// Casing by many cultures, more than the .NET Framework build keeps tables for, of text whose parts take different paths:
+    /// ASCII, Latin-1, alphabets with case, scripts without, and surrogate pairs with a case (U+10428), without one, and alone.
+    /// </summary>
+    [Test]
+    public void CasingByManyCulturesMatchesString()
+    {
+        string[] parts = ["words of text ", "WORDS OF TEXT ", "\u00E0\u00DF\u00B5\u00FF\u00D7 ", "\u03BB\u03CC\u03B3\u03BF\u03C2 ", "\u039B\u03A3 ", "iI\u0130\u0131 ", "\u4E2D\u6587 12-34 ", "\uD83D\uDE00\uD83D ", "\uD801\uDC28\uD801\uDC00", "\uDC28\uD801 \0a"];
+        string[] cultures = ["", "en-US", "tr-TR", "az-Latn-AZ", "lt-LT", "el-GR", "de-DE", "nl-NL", "ru-RU", "ja-JP", "fr-FR", "tr", "hy-AM"];
+        foreach (string name in cultures)
+        {
+            var culture = new CultureInfo(name);
+            foreach (string first in parts)
+            {
+                foreach (string second in parts)
+                {
+                    string all = "x" + first + second + first + "i\u0131";
+                    for (int start = 1; start < 6; start++)
+                    {
+                        for (int length = 0; length <= all.Length - start; length += length < 10 ? 1 : 5)
+                        {
+                            string text = all.Substring(start, length);
+                            var view = new Stringlet(all, start, length);
+                            Stringlet upper = view.ToUpper(culture), lower = view.ToLower(culture);
+                            if (upper.ToString() != text.ToUpper(culture) || lower.ToString() != text.ToLower(culture)) throw new DiffException($"casing of {Slice.Escape(text)} by '{name}'");
+                            if (upper == view && !ReferenceEquals(upper.OriginalString, all) && length > 0) throw new DiffException($"a new string for unchanged {Slice.Escape(text)}");
+                            CultureInfo current = CultureInfo.CurrentCulture;
+                            CultureInfo.CurrentCulture = culture;
+                            try
+                            {
+                                if (view.ToString(Casing.Upper) != text.ToUpper(culture) || view.ToString(Casing.Lower) != text.ToLower(culture)
+                                    || view.ToString(Casing.UpperInvariant) != text.ToUpperInvariant() || view.ToString(Casing.LowerInvariant) != text.ToLowerInvariant())
+                                    throw new DiffException($"ToString(Casing) of {Slice.Escape(text)} by '{name}'");
+                            }
+                            finally
+                            {
+                                CultureInfo.CurrentCulture = current;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+#if NETFRAMEWORK
+    /// <summary>
+    /// The casing tables of the .NET Framework build equal every culture's own casing, for the characters of the alphabets in
+    /// each culture and for all of UTF-16 in some. Through reflection, as a build without STRINGLET_UNSAFE has no tables.
+    /// </summary>
+    [Test]
+    public void CultureCasingTablesMatchEveryCulture()
+    {
+        Type? type = typeof(Stringlet).Assembly.GetType("Stringlets.CultureCasing");
+        if (type is null) return;
+        var create = type.GetConstructors(System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Single();
+        var change = type.GetMethod("TryChange", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+        static string Range(int from, int to) => new(Enumerable.Range(from, to - from).Select(c => (char)c).Where(c => !char.IsSurrogate(c)).ToArray());
+        string alphabets = Range(0, 0x600) + Range(0x10A0, 0x1100) + Range(0x1E00, 0x2200) + Range(0x2C00, 0x2E00), everything = Range(0, 0x10000);
+        string pairs = string.Concat(Enumerable.Range(0x1F000, 0x1000).Select(char.ConvertFromUtf32));
+        foreach (CultureInfo culture in CultureInfo.GetCultures(CultureTypes.AllCultures))
+        {
+            bool full = culture.Name is "" or "en-US" or "tr-TR" or "az-Latn-AZ" or "lt-LT" or "el-GR" or "ka-GE";
+            object tables = create.Invoke([culture.TextInfo]);
+            foreach (string text in full ? new[] { everything, pairs } : [alphabets])
+            {
+                foreach (bool upper in new[] { true, false })
+                {
+                    object?[] arguments = ["<" + text + ">", 1, text.Length, upper, null];
+                    string expected = upper ? culture.TextInfo.ToUpper(text) : culture.TextInfo.ToLower(text);
+                    if (!(bool)change.Invoke(tables, arguments)! || ((string?)arguments[4] ?? text) != expected) throw new DiffException($"casing tables of '{culture.Name}'");
+                }
+            }
+        }
+    }
+#endif
+
     [Test]
     public async Task PaddingMatchesString()
     {

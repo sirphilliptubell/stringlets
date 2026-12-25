@@ -136,8 +136,10 @@ whole test suite against both builds.
 | `Join` of four views | about three times as fast (52-60 against 160-164 ns at 8 and 32 characters) | no change | no change |
 | `Concat` of two views | about 2.5-3 times as fast (33-42 against 101-107 ns at 8 and 32 characters) | no change | no change |
 | `IsNormalized`, `Normalize` of ASCII text | about 7 and 5.5 times as fast at 256 characters (20.6 against 150-151 ns; 27-28 against 150-151) | no change | no change |
-| `ToString(Casing)`, invariant or ASCII casing of ASCII text | 3-10 times as fast (42-43 against 139-141 ns at 8, 162-171 against 1769-1881 at 256) | no change | no change |
-| `ToUpperInvariant`, `ToLowerInvariant` | about 2.5-4 times as fast (36-38 against 96-100 ns at 8, 148-196 against 456-677 at 256) | no change | no change |
+| `ToString(Casing)`, invariant or ASCII casing of ASCII text | 4-12 times as fast (32 against 139-141 ns at 8, 144-148 against 1769-1881 at 256) | no change | no change |
+| `ToString(Casing)`, other casing | about 2 times as fast at 8 characters, 8 or more from 256 (80 against 180 ns at 8, 170 against 1925 at 256) | no change | no change |
+| `ToUpperInvariant`, `ToLowerInvariant` | about 2.5-5 times as fast (36-48 against 96-101 ns at 8, 128-143 against 457-677 at 256) | no change | no change |
+| `ToUpper`, `ToLower` | about 2-3.5 times as fast (54-66 against 126-132 ns at 8, 146-163 against 541-616 at 256); 3-8% slower to upper-case more than about 300 characters of an alphabet past Latin-1 | no change | no change |
 | `ToUpperOrdinal`, `ToLowerOrdinal` | about 2.5-5 times as fast (40-42 against 98-110 ns at 8, 191-200 against 971-1097 at 256) | no change | no change |
 | `Concat` of three and four views | three to four times as fast (41-51 against 126-173 ns up to 80 characters), and four views no longer allocate an array | no change | no change |
 | `Remove`, `Insert` | `Remove` about 3.5 times as fast (24-26 against 91-95 ns at 8 and 32), `Insert` about 3 times (37-45 against 125-129) | no change | no change |
