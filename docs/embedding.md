@@ -120,7 +120,7 @@ whole test suite against both builds.
   `Replace(string, string)` copy with `Buffer.MemoryCopy` instead of a portable span copy, which is a managed loop on .NET Framework, the
   ASCII check of `IsNormalized` and `Normalize` reads eight or sixteen characters at a time, and `ToString(Casing)`, invariant and
   ordinal casing convert ASCII text four characters at a time instead of one at a time (casing by a culture
-  reads its other characters from tables of the culture's own casing), and `GetLinePosition` and `GetLineIndex` count lines from the string, up to eight
+  reads its other characters from tables of the culture's own casing, and ordinal casing converts other characters from the string too), and `GetLinePosition` and `GetLineIndex` count lines from the string, up to eight
   characters at a time, instead of through a portable span, and `IsNullOrWhiteSpace` tests ASCII white space without a
   call per character. `EncodeToUtf8` and `TryEncodeToUtf8` of a view encode from the string, ASCII four characters at a
   time, and so does `ValueStringletBuilder` from 48 characters on. `Split` to an array without options finds the separators in the string

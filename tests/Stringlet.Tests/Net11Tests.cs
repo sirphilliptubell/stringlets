@@ -149,25 +149,34 @@ public class Net11Tests
     [Test]
     public async Task OrdinalCasingOfShortAndLongTextMatchesTheTable()
     {
-        // Both sides of the short ordinal path (16 characters on .NET 8, 32 on .NET 10), with a non-ASCII character (or
-        // none) at each position.
-        string[] others = { "", "\u00E9", "\u00C9", "\u0131", "\u00DF", "\u00FF", "\u0130", "\u01C5", "\uD801\uDC28" };
+        // Both sides of every block size and threshold, with none, one or two non-ASCII runs at random positions. The expected
+        // text is made one character at a time, so it doesn't go through the block conversions.
+        string[] others = { "", "\u00E9", "\u00C9", "\u0131", "\u00DF", "\u00FF", "\u0130", "\u01C5", "\uD801\uDC28", "\u03B1\u03A9\u0436\u0416", "\uD801", "\uDC28" };
         var random = new Random(11);
         const string ascii = "abcxyzABCXYZ09 @[`{~";
-        for (int length = 1; length <= 40; length++)
+        for (int length = 1; length <= 150; length += length < 40 ? 1 : 7)
         {
-            for (int round = 0; round < 6; round++)
+            for (int round = 0; round < 8; round++)
             {
                 var chars = new char[length];
                 for (int k = 0; k < length; k++) chars[k] = ascii[random.Next(ascii.Length)];
                 foreach (string other in others)
                 {
                     string text = new string(chars).Insert(random.Next(length + 1), other);
+                    if (round % 2 == 1) text = text.Insert(random.Next(length + 1), other);
                     var view = new Stringlet("<" + text + ">", 1, text.Length);
                     foreach (bool up in new[] { true, false })
                     {
                         var expected = new char[text.Length];
-                        OrdinalCasing.ChangeWithTable(text.AsSpan(), expected, up);
+                        for (int k = 0; k < text.Length; k++)
+                        {
+                            if (k + 1 < text.Length && char.IsSurrogatePair(text[k], text[k + 1]))
+                            {
+                                char.ConvertFromUtf32(OrdinalCasing.MapSupplementary(char.ConvertToUtf32(text[k], text[k + 1]), up)).CopyTo(0, expected, k, 2);
+                                k++;
+                            }
+                            else expected[k] = up ? OrdinalCasing.ToUpper(text[k]) : OrdinalCasing.ToLower(text[k]);
+                        }
                         string actual = (up ? view.ToUpperOrdinal() : view.ToLowerOrdinal()).ToString();
                         await Assert.That(actual).IsEqualTo(new string(expected)).Because($"{text} {(up ? "upper" : "lower")}");
                     }

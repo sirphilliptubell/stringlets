@@ -182,3 +182,31 @@ Not understood: the long path's code is unchanged, so it may be layout or the ca
 one more call. Four rounds against the committed code: 8 22.6-24.5 ns against 27.3-29.9, one round of 29.8 (string 19-24);
 non-ASCII at 8 35.6-40.7 against 36.2-44.1. 32 and 256 are within the noise: 32 32.9-35.7 against 32.7-34.7, 256 70.9-83.8
 against 71.6-85.6.
+
+## Ordinal casing eight characters at a time, and other alphabets from tables (.NET 8 and .NET 10: 1.2-1.4x string)
+
+**Kept:** from eight characters on, `ToUpperOrdinal` and `ToLowerOrdinal` check and convert ASCII with `Vector128`, the last block
+overlapping the one before, and convert with `Vector256` where there is room. This replaces the four-at-a-time path up to 16 or 32
+characters and the scan per character after it; under eight characters the four-at-a-time path stays. Two rounds, ns, after against
+before (string):
+
+| | .NET 8 | .NET 10 |
+|---|---|---|
+| ToLowerOrdinal at 8 | 15 / 22 (19-21) | 10-11 / 16 (18) |
+| ToLowerOrdinal at 32 | 19-20 / 32-35 (27) | 14-15 / 26 (21-23) |
+| ToLowerOrdinal at 256 | 53-55 / 74-76 (63-76) | 50-54 / 62-72 (58-61) |
+| ToUpperOrdinal at 32 | 19 / 32-33 (26-29) | 15-16 / 25-26 (20-22) |
+| ToLowerOrdinal non-ASCII at 32 | 43-51 / 52 (47-53) | 37 / 42-45 (39-45) |
+
+In a probe, text that doesn't change is 3 to 7 times faster at 64 characters and more (it was scanned one character at a time).
+
+**Kept (`OrdinalCasing`, every runtime):** characters outside ASCII are looked up in an array of the 256 that share their high byte,
+made from the generated keys when a text first has one, instead of a binary search for each. In the probe, Greek text of 32 characters
+takes 88-99 ns against 630-740 (string 150-200), and French text 82-112 against 215-260. Each page used costs 536 bytes for good, for
+each direction.
+
+**Tried on the way:**
+- `Vector128` only: 2000 characters 565-630 ns against 355-410.
+- ASCII runs after another character handled one at a time for 16 characters, then by `System.Text.Ascii`: 15-25 ns slower than before
+  for text that starts with an accent, at 20 to 256 characters. Blocks of eight with `Ascii` after 64: still 5-25 ns slower on .NET 10
+  at 64 and 256. With `Ascii` after 16 when at least 48 remain (kept), no length or kind was slower.

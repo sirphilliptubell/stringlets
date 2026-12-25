@@ -109,3 +109,12 @@ at a time, with a `TextInfo` call for each that isn't ASCII. A probe on net48, n
 **Tried on the way, not kept:** ASCII casing as runs of ASCII groups with a second loop between them. Leaving that loop after four
 characters made Greek 3007 against 2514 at 2000; after two, three or eight ASCII characters in a row made accents 2888-3810
 against 1531 now.
+
+## Ordinal casing of accented text (1.3x string at 8)
+
+**Kept:** from the first character outside ASCII on, the text is converted from the pinned string (`OrdinalCasing.ChangePinned`), with
+the page tables described in `ATTEMPTS.md`, instead of through spans. Two rounds, ns, after against before (string): `ToUpperOrdinal`
+non-ASCII 8 51-52 against 97-99 (74-77), 32 62-64 against 112-116 (111-120), 256 200-203 against 243-245 (441-464); `ToLowerOrdinal`
+the same. ASCII text is about 11 ns faster at 8 and 32, since the method has no span locals left to clear. In a probe, text with an
+accent every few characters is 2.5 to 5 times faster, and Greek with spaces 4 to 20 times. Still slower than string: 2000 characters
+that start with an accent (2190 against 2080), and French text at 256 (430-446 against 401-407) and at 2000 (3018-3061 against 2621-2680).

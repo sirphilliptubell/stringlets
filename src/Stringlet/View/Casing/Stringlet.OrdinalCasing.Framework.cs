@@ -8,7 +8,7 @@ public readonly partial struct Stringlet
     /// <summary>
     /// <see cref="ChangeCaseOrdinal"/> on .NET Framework: finds the first change and converts ASCII text four characters
     /// at a time from the pinned string; text from the first non-ASCII character on goes to
-    /// <see cref="OrdinalCasing.Change"/>. The fields are copied to locals and checked against their own string first,
+    /// <see cref="OrdinalCasing.ChangePinned"/>. The fields are copied to locals and checked against their own string first,
     /// so a torn view throws instead of reading past it.
     /// </summary>
     private unsafe Stringlet ChangeCaseOrdinalFramework(bool toUpper)
@@ -51,15 +51,14 @@ public readonly partial struct Stringlet
                 for (; i < length; i++)
                 {
                     char c = source[i];
-                    if (c >= 0x80) break;
+                    if (c >= 0x80)
+                    {
+                        OrdinalCasing.ChangePinned(source + i, destination + i, length - i, toUpper);
+                        break;
+                    }
                     destination[i] = (uint)(c - lo) <= 'z' - 'a' ? (char)(c ^ 0x20) : c;
                 }
             }
-        }
-        if (i < length)
-        {
-            Span<char> destination = System.Runtime.InteropServices.MemoryMarshal.AsMemory(result.AsMemory()).Span;
-            OrdinalCasing.Change(text.AsSpan(start + i, length - i), destination.Slice(i), toUpper);
         }
         return new Stringlet(result);
     }
