@@ -9,6 +9,12 @@ public readonly partial struct Stringlet
     /// <summary>How far these searches read four characters at a time before they go on with <c>IndexOf</c>, which is vectorized.</summary>
     private const int PinnedSeparatorScan = 128;
 
+    /// <summary>When a separator's first character turns up again within this many, vectorized searches for it don't pay.</summary>
+    private const int PinnedSeparatorDense = 64;
+
+    /// <summary>Nor is changing to another search worth it for this many characters or fewer.</summary>
+    private const int PinnedSeparatorRest = 256;
+
     /// <summary>The same for two or three separators, which cost more per character here than there.</summary>
     private const int PinnedAnyScan = 64;
 
@@ -86,7 +92,6 @@ public readonly partial struct Stringlet
         if ((uint)start > (uint)text.Length || (uint)length > (uint)(text.Length - start) || (uint)from > (uint)length) ThrowHelper.ThrowArgumentOutOfRange(nameof(from));
         CheckRange(sought, soughtStart, soughtLength);
         int starts = length - soughtLength + 1; // positions a separator can start at
-        int end = starts - from > PinnedSeparatorScan ? from + PinnedSeparatorScan : starts;
         fixed (char* p = text)
         fixed (char* q = sought)
         {
@@ -94,25 +99,29 @@ public readonly partial struct Stringlet
             char first = *t;
             int i = from;
             ulong all = first * EachChar;
-            while (i < end)
-            {
-                // (x - EachChar) & ~x has a character's top bit set only when some character of x is 0.
-                for (; end - i >= 4; i += 4)
-                {
-                    ulong x = *(ulong*)(s + i) ^ all;
-                    if (((x - EachChar) & ~x & ~LowBits) != 0) break;
-                }
-                int stop = end - i < 4 ? end : i + 4;
-                for (; i < stop; i++)
-                {
-                    if (s[i] == first && SameChars(s + i, t, soughtLength)) return i;
-                }
-            }
             while (i < starts)
             {
-                i = IndexOfPinned(s, i, starts, first);
-                if (i < 0 || SameChars(s + i, t, soughtLength)) return i;
-                i++;
+                int end = starts - i > PinnedSeparatorScan ? i + PinnedSeparatorScan : starts;
+                while (i < end)
+                {
+                    // (x - EachChar) & ~x has a character's top bit set only when some character of x is 0.
+                    for (; end - i >= 4; i += 4)
+                    {
+                        ulong x = *(ulong*)(s + i) ^ all;
+                        if (((x - EachChar) & ~x & ~LowBits) != 0) break;
+                    }
+                    int stop = end - i < 4 ? end : i + 4;
+                    for (; i < stop; i++)
+                    {
+                        if (s[i] == first && s[i + soughtLength - 1] == t[soughtLength - 1] && SameChars(s + i, t, soughtLength)) return i;
+                    }
+                }
+                if (i >= starts) break;
+                int next = IndexOfPinned(s, i, starts, first);
+                if (next < 0 || SameChars(s + next, t, soughtLength)) return next;
+                // The first character is common here: a search that compares every character is faster from now on.
+                if (next - i < PinnedSeparatorDense && starts - next > PinnedSeparatorRest) return IndexOfPinned(s, next + 1, length, t, soughtLength);
+                i = next + 1;
             }
             return -1;
         }
@@ -125,6 +134,13 @@ public readonly partial struct Stringlet
     private static unsafe int IndexOfPinned(char* s, int from, int end, char separator)
     {
         int found = new ReadOnlySpan<char>(s + from, end - from).IndexOf(separator);
+        return found < 0 ? -1 : from + found;
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static unsafe int IndexOfPinned(char* s, int from, int end, char* sought, int soughtLength)
+    {
+        int found = new ReadOnlySpan<char>(s + from, end - from).IndexOf(new ReadOnlySpan<char>(sought, soughtLength));
         return found < 0 ? -1 : from + found;
     }
 

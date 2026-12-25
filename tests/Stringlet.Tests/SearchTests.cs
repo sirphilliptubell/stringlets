@@ -109,6 +109,43 @@ public class SearchTests
     }
 
     /// <summary>
+    /// Ordinal searches for text, which .NET Framework runs on the pinned string: matches around its groups of four, its scan of
+    /// 128 positions and the 256 left at which it changes to another search, among false starts that are close together, far
+    /// apart or missing. The view is followed by the text it is searched for.
+    /// </summary>
+    [Test]
+    public void OrdinalIndexOfAtEveryPositionMatchesString()
+    {
+        const StringComparison C = StringComparison.Ordinal;
+        foreach (string value in new[] { "", "a", "ab", "a--b", "a-----b" })
+        {
+            foreach (int gap in new[] { 1, 2, 5, 33, 63, 64, 65, 1000 }) // between false starts
+            {
+                foreach (int length in Enumerable.Range(0, 14).Concat([127, 128, 129, 130, 131, 132, 133, 255, 256, 257, 384, 390, 400, 700]))
+                {
+                    foreach (int at in new[] { -1, 0, 1, 2, 3, 4, 5, 6, 7, 126, 127, 128, 129, 200, 382, 390, 600, length - value.Length }.Distinct())
+                    {
+                        if (at > length - value.Length || at < -1) continue;
+                        var chars = new char[length];
+                        for (int i = 0; i < length; i++) chars[i] = i % gap == gap - 1 ? 'a' : 'x';
+                        if (at >= 0) value.CopyTo(0, chars, at, value.Length);
+                        string text = new(chars);
+                        var view = new Stringlet(value + text + value, value.Length, length);
+                        var sought = new Stringlet("<" + value + ">", 1, value.Length);
+                        int from = Math.Min(3, length), count = Math.Max(0, length - from - 1);
+                        int expected = text.IndexOf(value, C), actual = view.IndexOf(sought, C);
+                        int expectedPart = text.IndexOf(value, from, count, C), actualPart = view.IndexOf(sought, from, count, C);
+                        if (actual != expected || actualPart != expectedPart || view.Contains(sought) != text.Contains(value))
+                        {
+                            throw new DiffException($"{Slice.Escape(text)}, {Slice.Escape(value)}: {actual}, not {expected}; from {from}: {actualPart}, not {expectedPart}");
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>
     /// StartsWith and EndsWith, which .NET Framework runs on the pinned strings: affixes of every length around the limits, with
     /// the first or the last character changed, in ASCII and other text, and an affix one longer than the view.
     /// </summary>

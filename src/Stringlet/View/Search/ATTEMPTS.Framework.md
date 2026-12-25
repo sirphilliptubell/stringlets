@@ -66,3 +66,37 @@ against 172 (1365-1379). A probe:
   200 at 256. The portable span search isn't vectorized backward, so the loop is faster at every length.
 - No check for ASCII first in long text: 895 against 1033 for no match in 2000 characters, but 7939 against 7436 before the change
   with an accent at the start.
+
+## IndexOf and Contains for text (ignoring case outside ASCII 1.65x string at 8)
+
+**Kept (the search itself with `STRINGLET_UNSAFE`):**
+
+- The overload with a range has no spans of its own any more, which .NET Framework cleared on every call, and
+  `IndexOf(value, OrdinalIgnoreCase)` skips it.
+- Ordinal searches, and `Contains(Stringlet)`, use the pinned search of `EnumerateSplit` (`FindPinned`) instead of the portable
+  span's, which isn't vectorized for text.
+- `FindPinned` goes back to its scan of 128 positions after a false hit, and leaves the rest of long text to the span search when
+  false hits are less than 64 apart. Before, each false hit past the first 128 positions cost a call.
+
+Two rounds on net48, ns, after against before (string):
+
+| | 8 | 32 | 256 |
+|---|---|---|---|
+| `IndexOf`, ordinal | 23 / 34 (61) | 28 / 41 (68) | 74 / 101 (162) |
+| `Contains` | 22 / 31 (58) | 27 / 38 (66) | 73 / 99 (164) |
+| `IndexOf`, ignoring case | 28 / 34 (116) | 37 / 43 (230) | 74 / 92 (1100) |
+| `IndexOf`, ignoring case, accented | 79 / 87 (53) | 121 / 127 (96) | 555 / 546-622 (510) |
+
+`EnumerateSplit` at a string: 32 207-209 against 218-223, 8 and 256 level. A probe of 2000 characters without the first
+character sought: 168 against 560 (750). **Cost:** at 500 characters, false hits every 33 characters 255-264 against 232-236.
+
+**Tried, not kept:**
+
+- Only moving the ordinal span search out of line: ordinal text 41-42 against 35 at 8, for the extra call.
+- Checking whether the sought text is ASCII before anything is pinned: ASCII searches 6-7 ns slower, accented ones not faster.
+- In `FindPinned`: a call for each false hit past 128 positions (464 against 270 at 256 with a common first character); 16
+  characters one at a time after a hit (304 against 239); the position of a hit from a multiplication instead of a loop of up
+  to four (level at 8, 10% slower at 256); a count of false hits, or the position of the last character, in a local, which made
+  the skipping loop slower at every length from 32 on (57 against 33 at 64).
+
+What remains with an accent is about 25 ns: the ASCII search starts in vain (10 ns), and the rest is passing and checking the views.

@@ -26,7 +26,11 @@ public readonly partial struct Stringlet
     public bool Contains(Stringlet value)
     {
         if (value._value is null) ThrowHelper.ThrowArgumentNull(nameof(value));
+#if NET6_0_OR_GREATER
         return AsSpan().IndexOf(value.AsSpan()) >= 0;
+#else
+        return IndexOfOrdinalInRange(value, 0, _length) >= 0;
+#endif
     }
 
     /// <summary>Returns whether <paramref name="value"/> occurs within this view using <paramref name="comparisonType"/>.</summary>
@@ -216,7 +220,10 @@ public readonly partial struct Stringlet
         return IndexOf(value, 0, _length, comparisonType);
     }
 #else
-    public int IndexOf(Stringlet value, StringComparison comparisonType) => IndexOf(value, 0, _length, comparisonType);
+    public int IndexOf(Stringlet value, StringComparison comparisonType) =>
+        comparisonType == StringComparison.OrdinalIgnoreCase && _length != 0 && value._length != 0
+            ? IndexOfIgnoreCaseInRange(value, 0, _length)
+            : IndexOf(value, 0, _length, comparisonType);
 #endif
 
     /// <summary>Returns the index of the first occurrence of <paramref name="value"/> at or after <paramref name="startIndex"/> using <paramref name="comparisonType"/>.</summary>
@@ -241,30 +248,19 @@ public readonly partial struct Stringlet
 #endif
         if ((uint)startIndex > (uint)_length) ThrowHelper.ThrowArgumentOutOfRange(nameof(startIndex));
         if ((uint)count > (uint)(_length - startIndex)) ThrowHelper.ThrowArgumentOutOfRange(nameof(count));
-#if !NET6_0_OR_GREATER
-        if (comparisonType != StringComparison.Ordinal && count != 0 && value._length != 0)
-        {
-            if (comparisonType == StringComparison.OrdinalIgnoreCase && TryIndexOfAsciiIgnoreCase(value, startIndex, count, out int found)) return found;
-            return IndexOfInRange(value.ToString(), startIndex, count, comparisonType);
-        }
-#endif
-
-        ReadOnlySpan<char> source = AsSpan().Slice(startIndex, count);
-        int result;
-        if (comparisonType == StringComparison.Ordinal)
-        {
-            result = source.IndexOf(value.AsSpan());
-        }
-        else
-        {
 #if NET6_0_OR_GREATER
-            result = source.IndexOf(value.AsSpan(), comparisonType);
-#else
-            // An empty range or an empty value: the answer is the runtime's (see the file header).
-            return ToString().IndexOf(value.ToString(), startIndex, count, comparisonType);
-#endif
-        }
+        ReadOnlySpan<char> source = AsSpan().Slice(startIndex, count);
+        int result = comparisonType == StringComparison.Ordinal
+            ? source.IndexOf(value.AsSpan())
+            : source.IndexOf(value.AsSpan(), comparisonType);
         return result >= 0 ? result + startIndex : result;
+#else
+        if (comparisonType == StringComparison.Ordinal) return IndexOfOrdinalInRange(value, startIndex, count);
+        // An empty range or an empty value: the answer is the runtime's (see the file header).
+        if (count == 0 || value._length == 0) return ToString().IndexOf(value.ToString(), startIndex, count, comparisonType);
+        if (comparisonType == StringComparison.OrdinalIgnoreCase) return IndexOfIgnoreCaseInRange(value, startIndex, count);
+        return IndexOfInRange(value.ToString(), startIndex, count, comparisonType);
+#endif
     }
 
     #endregion
