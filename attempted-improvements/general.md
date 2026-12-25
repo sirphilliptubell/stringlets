@@ -72,3 +72,26 @@ methods and their entry points; that isn't confirmed. When an unrelated member g
 which copied the 16-byte memory and passed the view back through memory, and its span local was cleared on every call. Two rounds, ns, after
 against before (string): .NET Framework 13.5-13.9 against 30.2-30.6 at every length (18, 20, 43-45); .NET 8 6.0-6.7 against 6.0-6.4;
 .NET 10 2.0 against 5.8-6.4.
+
+## Parsing integers (.NET 8: 1.2x string)
+
+**Kept (.NET 8 and later):** `ParseInt32()`, `TryParse(out int)` and the others without a style read plain digits, with a minus sign before
+them or not, in a loop of their own. Anything else, and a number that doesn't fit, goes to the runtime's parser, which gives the exception
+too. The 64-bit loops take two digits a step. Two rounds, ns, after against before (string):
+
+| | .NET 8 | .NET 10 |
+|---|---|---|
+| Byte, 3 digits | 6 / 11 (8-9) | 5 / 10 (9-10) |
+| SByte, 3 digits | 6 / 12 (10-12) | 5 / 11 (11-12) |
+| Int16, 5 digits | 6-7 / 14-19 (13-14) | 6 / 13-14 (12-13) |
+| UInt16, 5 digits | 7 / 12-13 (10-11) | 6 / 11-12 (12-13) |
+| Int32, 10 digits | 11-12 / 16-17 (14-16) | 9 / 14 (15) |
+| UInt32, 10 digits | 11-12 / 15 (13-14) | 9-10 / 14 (17) |
+| Int64, 19 digits | 15 / 23-24 (22-23) | 14-15 / 22 (21-24) |
+| UInt64, 20 digits | 15 / 23 (20-21) | 11 / 22 (25) |
+
+**Costs, in a probe:** text with white space or a plus sign, and text that isn't a number, about 1 ns more; eleven digits for an `int`, 12.
+
+**Tried on the way:**
+- Without the inlined look at the first and last character: text that isn't plain digits 3-10 ns more, plain digits 1-2 ns less.
+- One digit a step for 64 bits: 19 digits on .NET 8 28 against 25 before the change.

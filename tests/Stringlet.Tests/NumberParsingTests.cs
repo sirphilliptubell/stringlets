@@ -122,6 +122,8 @@ public class NumberParsingTests
         public Func<string, NumberStyles, object> Bcl = null!;
         public Func<Stringlet, NumberStyles, (bool Ok, long Value)> Try = null!;
         public Func<Stringlet, NumberStyles, object> Parse = null!;
+        public Func<Stringlet, (bool Ok, long Value)> TryPlain = null!;
+        public Func<Stringlet, object> ParsePlain = null!;
 
         public override string ToString() => Name;
 
@@ -141,14 +143,14 @@ public class NumberParsingTests
 
     private static readonly IntegerType[] Types =
     {
-        new() { Name = "Byte", Bits = 8, Signed = false, Bcl = (s, st) => Bcl(s, st, (x, y) => byte.Parse(x, y, Inv)), Try = (v, st) => (v.TryParse(st, out byte r), r), Parse = (v, st) => v.ParseByte(st) },
-        new() { Name = "SByte", Bits = 8, Signed = true, Bcl = (s, st) => Bcl(s, st, (x, y) => sbyte.Parse(x, y, Inv)), Try = (v, st) => (v.TryParse(st, out sbyte r), r), Parse = (v, st) => v.ParseSByte(st) },
-        new() { Name = "Int16", Bits = 16, Signed = true, Bcl = (s, st) => Bcl(s, st, (x, y) => short.Parse(x, y, Inv)), Try = (v, st) => (v.TryParse(st, out short r), r), Parse = (v, st) => v.ParseInt16(st) },
-        new() { Name = "UInt16", Bits = 16, Signed = false, Bcl = (s, st) => Bcl(s, st, (x, y) => ushort.Parse(x, y, Inv)), Try = (v, st) => (v.TryParse(st, out ushort r), r), Parse = (v, st) => v.ParseUInt16(st) },
-        new() { Name = "Int32", Bits = 32, Signed = true, Bcl = (s, st) => Bcl(s, st, (x, y) => int.Parse(x, y, Inv)), Try = (v, st) => (v.TryParse(st, out int r), r), Parse = (v, st) => v.ParseInt32(st) },
-        new() { Name = "UInt32", Bits = 32, Signed = false, Bcl = (s, st) => Bcl(s, st, (x, y) => uint.Parse(x, y, Inv)), Try = (v, st) => (v.TryParse(st, out uint r), r), Parse = (v, st) => v.ParseUInt32(st) },
-        new() { Name = "Int64", Bits = 64, Signed = true, Bcl = (s, st) => Bcl(s, st, (x, y) => long.Parse(x, y, Inv)), Try = (v, st) => (v.TryParse(st, out long r), r), Parse = (v, st) => v.ParseInt64(st) },
-        new() { Name = "UInt64", Bits = 64, Signed = false, Bcl = (s, st) => Bcl(s, st, (x, y) => ulong.Parse(x, y, Inv)), Try = (v, st) => (v.TryParse(st, out ulong r), unchecked((long)r)), Parse = (v, st) => v.ParseUInt64(st) },
+        new() { Name = "Byte", Bits = 8, Signed = false, Bcl = (s, st) => Bcl(s, st, (x, y) => byte.Parse(x, y, Inv)), Try = (v, st) => (v.TryParse(st, out byte r), r), Parse = (v, st) => v.ParseByte(st), TryPlain = v => (v.TryParse(out byte r), r), ParsePlain = v => v.ParseByte() },
+        new() { Name = "SByte", Bits = 8, Signed = true, Bcl = (s, st) => Bcl(s, st, (x, y) => sbyte.Parse(x, y, Inv)), Try = (v, st) => (v.TryParse(st, out sbyte r), r), Parse = (v, st) => v.ParseSByte(st), TryPlain = v => (v.TryParse(out sbyte r), r), ParsePlain = v => v.ParseSByte() },
+        new() { Name = "Int16", Bits = 16, Signed = true, Bcl = (s, st) => Bcl(s, st, (x, y) => short.Parse(x, y, Inv)), Try = (v, st) => (v.TryParse(st, out short r), r), Parse = (v, st) => v.ParseInt16(st), TryPlain = v => (v.TryParse(out short r), r), ParsePlain = v => v.ParseInt16() },
+        new() { Name = "UInt16", Bits = 16, Signed = false, Bcl = (s, st) => Bcl(s, st, (x, y) => ushort.Parse(x, y, Inv)), Try = (v, st) => (v.TryParse(st, out ushort r), r), Parse = (v, st) => v.ParseUInt16(st), TryPlain = v => (v.TryParse(out ushort r), r), ParsePlain = v => v.ParseUInt16() },
+        new() { Name = "Int32", Bits = 32, Signed = true, Bcl = (s, st) => Bcl(s, st, (x, y) => int.Parse(x, y, Inv)), Try = (v, st) => (v.TryParse(st, out int r), r), Parse = (v, st) => v.ParseInt32(st), TryPlain = v => (v.TryParse(out int r), r), ParsePlain = v => v.ParseInt32() },
+        new() { Name = "UInt32", Bits = 32, Signed = false, Bcl = (s, st) => Bcl(s, st, (x, y) => uint.Parse(x, y, Inv)), Try = (v, st) => (v.TryParse(st, out uint r), r), Parse = (v, st) => v.ParseUInt32(st), TryPlain = v => (v.TryParse(out uint r), r), ParsePlain = v => v.ParseUInt32() },
+        new() { Name = "Int64", Bits = 64, Signed = true, Bcl = (s, st) => Bcl(s, st, (x, y) => long.Parse(x, y, Inv)), Try = (v, st) => (v.TryParse(st, out long r), r), Parse = (v, st) => v.ParseInt64(st), TryPlain = v => (v.TryParse(out long r), r), ParsePlain = v => v.ParseInt64() },
+        new() { Name = "UInt64", Bits = 64, Signed = false, Bcl = (s, st) => Bcl(s, st, (x, y) => ulong.Parse(x, y, Inv)), Try = (v, st) => (v.TryParse(st, out ulong r), unchecked((long)r)), Parse = (v, st) => v.ParseUInt64(st), TryPlain = v => (v.TryParse(out ulong r), unchecked((long)r)), ParsePlain = v => v.ParseUInt64() },
     };
 
 #if NETFRAMEWORK
@@ -252,6 +254,40 @@ public class NumberParsingTests
             }
         }
     }, iter: 20_000);
+
+    /// <summary>The overloads without a style: up to 21 digits, zeros in front, each type's limits and the values next to them.</summary>
+    [Test]
+    public void IntegersWithoutAStyleMatchTheBcl()
+    {
+        static void Check(string text, string prefix, string suffix)
+        {
+            var view = new Stringlet(prefix + text + suffix, prefix.Length, text.Length);
+            foreach (IntegerType type in Types)
+            {
+                object expected = type.Bcl(text, NumberStyles.Integer), parsed = Outcome(() => type.ParsePlain(view));
+                (bool ok, long value) = type.TryPlain(view);
+                bool same = Equals(expected, parsed) && ok == expected is not Type && (ok ? Equals(type.Narrow(unchecked((ulong)value)), expected) : value == 0);
+                if (!same) throw new InvalidOperationException($"{type}({Slice.Escape(text)}): BCL {expected}, Parse {parsed}, TryParse {ok}/{value}");
+            }
+        }
+        IntegerInputs.Sample(c => Check(c.Source.Substring(c.Start, c.Length), c.Source.Substring(0, c.Start), c.Source.Substring(c.Start + c.Length)), iter: 20_000);
+        for (int digits = 0; digits <= 21; digits++)
+        {
+            foreach (string text in new[] { new string('9', digits), new string('1', digits), new string('0', digits), "1" + new string('0', digits), new string('0', digits) + "7" })
+            {
+                foreach (string sign in new[] { "", "-", "+", "--" }) Check(sign + text, "1", "2");
+            }
+        }
+        foreach (int bits in new[] { 7, 8, 15, 16, 31, 32, 63 })
+        {
+            for (int near = -2; near <= 2; near++)
+            {
+                decimal value = (decimal)(1UL << bits) + near;
+                Check(value.ToString(Inv), "", "0");
+                Check((-value).ToString(Inv), "9", "");
+            }
+        }
+    }
 
     // ---- Examples: GUIDs ----
 

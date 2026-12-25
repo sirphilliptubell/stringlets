@@ -160,6 +160,7 @@ whole test suite against both builds.
 | `IndexOfAny`, `LastIndexOfAny` for one to three characters | about 1.6 and 2.4 times as fast at 8 characters (11 against 17.5 ns, 12 against 30), 1.8 times at 32 (21-23 against 38-40) | no change | no change |
 | `IndexOf` and `Contains` for text, ordinal | about 1.4 times as fast up to 256 characters (22-23 against 31-34 ns at 8, 73 against 100 at 256), and three times at 2000 | no change | no change |
 | `IndexOf` and `Contains` with `OrdinalIgnoreCase`, ASCII text | 3.3 times as fast at 8 characters (28 against 93 ns), about 3 times at 32 (37 against 108), twice at 256 (74 against 160) | no change | no change |
+| `IndexOf`, `LastIndexOf` and `Contains` with `OrdinalIgnoreCase`, accented text | 3 times as fast at 8 and 32 characters (30 against 85 ns, 40 against 121), 8 times at 256 (66 against 545) | no change | no change |
 | `GetHashCode` | level up to 8 characters, about 1.3-1.4 times as fast from 32 (20 against 26 ns at 32, 128 against 178 at 256) | no change | no change |
 | `CopyTo` over a span | 20-30% faster (22 against 30 ns at 8 characters, 31 against 44 at 256) | no change | no change |
 | `CompareOrdinal` | about the same up to 32 characters, 1.6 times as fast at 256 (37 against 58) | no change | no change |

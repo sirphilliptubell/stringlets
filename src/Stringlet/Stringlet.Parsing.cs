@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 
 namespace Stringlets;
 
@@ -14,6 +15,89 @@ public readonly partial struct Stringlet
         if (style != NumberStyles.Integer) ThrowHelper.ThrowArgument("Only NumberStyles.Integer and NumberStyles.HexNumber are supported.", nameof(style));
         return false;
     }
+
+#if NET8_0_OR_GREATER
+    // Most text that holds a number is digits, with a minus sign before them or not. The members without a style read that here, and
+    // leave everything else, and numbers that don't fit, to the runtime's parser.
+
+    /// <summary>Whether the text is short enough and starts and ends like such a number. Inlined, so other text skips the call.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static bool LooksLikeDigits(ReadOnlySpan<char> text, int maxDigits) =>
+        (uint)(text.Length - 1) <= (uint)maxDigits && (uint)(text[^1] - '0') <= 9 && (uint)(text[0] - '-') <= '9' - '-';
+
+    /// <summary>For the types up to 32 bits: at most <paramref name="maxDigits"/>, up to 18.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static bool TryParseDigits(ReadOnlySpan<char> text, int maxDigits, out long value)
+    {
+        value = 0;
+        return LooksLikeDigits(text, maxDigits) && ReadDigits(text, out value);
+    }
+
+    private static bool ReadDigits(ReadOnlySpan<char> text, out long value)
+    {
+        value = 0;
+        int i = text[0] == '-' ? 1 : 0;
+        bool negative = i != 0;
+        long number = 0;
+        for (; i < text.Length; i++)
+        {
+            uint digit = (uint)text[i] - '0';
+            if (digit > 9) return false;
+            number = number * 10 + digit;
+        }
+        value = negative ? -number : number;
+        return true;
+    }
+
+    /// <summary>For <see cref="long"/>. Its 19 digits always fit in a <see cref="ulong"/>.</summary>
+    private static bool ReadDigits64(ReadOnlySpan<char> text, out long value)
+    {
+        value = 0;
+        int i = text[0] == '-' ? 1 : 0;
+        ulong sign = (ulong)i, number = 0;
+        if (text.Length - i > 19) return false;
+        // Two at a time: each step waits for the multiplication of the one before.
+        for (; i < text.Length - 1; i += 2)
+        {
+            uint tens = (uint)text[i] - '0', ones = (uint)text[i + 1] - '0';
+            if (tens > 9 || ones > 9) return false;
+            number = number * 100 + (tens * 10 + ones);
+        }
+        if (i < text.Length)
+        {
+            uint digit = (uint)text[i] - '0';
+            if (digit > 9) return false;
+            number = number * 10 + digit;
+        }
+        if (number > long.MaxValue + sign) return false;
+        value = sign == 0 ? (long)number : (long)(0 - number);
+        return true;
+    }
+
+    /// <summary>For <see cref="ulong"/>, up to its 20 digits, without a sign.</summary>
+    private static bool ReadDigits64(ReadOnlySpan<char> text, out ulong value)
+    {
+        value = 0;
+        ulong number = 0;
+        int i = 0;
+        for (; i < text.Length - 1; i += 2)
+        {
+            uint tens = (uint)text[i] - '0', ones = (uint)text[i + 1] - '0';
+            if (tens > 9 || ones > 9) return false;
+            number = number * 100 + (tens * 10 + ones);
+        }
+        if (i < text.Length)
+        {
+            uint digit = (uint)text[i] - '0';
+            if (digit > 9) return false;
+            number = number * 10 + digit;
+        }
+        // 20 digits that start with 1 are below 2 * 10^19. Those that don't fit have wrapped to less than 10^19.
+        if (text.Length >= 20 && (text.Length > 20 || text[0] != '1' || number < 10_000_000_000_000_000_000)) return false;
+        value = number;
+        return true;
+    }
+#endif
 
     #region Byte
 
@@ -34,7 +118,20 @@ public readonly partial struct Stringlet
     /// Console.WriteLine("4x".AsStringlet().TryParse(out int _)); // False
     /// </code>
     /// </example>
-    public bool TryParse(out byte result) => TryParse(NumberStyles.Integer, out result);
+    public bool TryParse(out byte result)
+    {
+#if NET8_0_OR_GREATER
+        ReadOnlySpan<char> text = AsSpan();
+        if (TryParseDigits(text, 3, out long value) && value == (byte)value)
+        {
+            result = (byte)value;
+            return true;
+        }
+        return byte.TryParse(text, NumberStyles.Integer, NumberFormatInfo.InvariantInfo, out result);
+#else
+        return TryParse(NumberStyles.Integer, out result);
+#endif
+    }
 
     /// <summary>Tries to parse this view as a <see cref="byte"/> with invariant culture, without allocating.</summary>
     /// <param name="style"><see cref="NumberStyles.Integer"/>, or <see cref="NumberStyles.HexNumber"/> for hex digits without sign or prefix (read as two's complement).</param>
@@ -61,7 +158,16 @@ public readonly partial struct Stringlet
     /// Console.WriteLine("255".AsStringlet().ParseByte()); // 255
     /// </code>
     /// </example>
-    public byte ParseByte() => ParseByte(NumberStyles.Integer);
+    public byte ParseByte()
+    {
+#if NET8_0_OR_GREATER
+        ReadOnlySpan<char> text = AsSpan();
+        if (TryParseDigits(text, 3, out long value) && value == (byte)value) return (byte)value;
+        return byte.Parse(text, NumberStyles.Integer, NumberFormatInfo.InvariantInfo);
+#else
+        return ParseByte(NumberStyles.Integer);
+#endif
+    }
 
     /// <summary>Parses this view as a <see cref="byte"/> with invariant culture.</summary>
     /// <param name="style"><see cref="NumberStyles.Integer"/>, or <see cref="NumberStyles.HexNumber"/> for hex digits without sign or prefix (read as two's complement).</param>
@@ -92,7 +198,20 @@ public readonly partial struct Stringlet
     /// The <see cref="TryParse(out int)"/> overloads differ only by the result type, so declare it (<c>out sbyte n</c>, not
     /// <c>out var n</c>). The null state parses like an empty view.
     /// </remarks>
-    public bool TryParse(out sbyte result) => TryParse(NumberStyles.Integer, out result);
+    public bool TryParse(out sbyte result)
+    {
+#if NET8_0_OR_GREATER
+        ReadOnlySpan<char> text = AsSpan();
+        if (TryParseDigits(text, 3, out long value) && value == (sbyte)value)
+        {
+            result = (sbyte)value;
+            return true;
+        }
+        return sbyte.TryParse(text, NumberStyles.Integer, NumberFormatInfo.InvariantInfo, out result);
+#else
+        return TryParse(NumberStyles.Integer, out result);
+#endif
+    }
 
     /// <summary>Tries to parse this view as a <see cref="sbyte"/> with invariant culture, without allocating.</summary>
     /// <param name="style"><see cref="NumberStyles.Integer"/>, or <see cref="NumberStyles.HexNumber"/> for hex digits without sign or prefix (read as two's complement).</param>
@@ -119,7 +238,16 @@ public readonly partial struct Stringlet
     /// Console.WriteLine("-8".AsStringlet().ParseSByte()); // -8
     /// </code>
     /// </example>
-    public sbyte ParseSByte() => ParseSByte(NumberStyles.Integer);
+    public sbyte ParseSByte()
+    {
+#if NET8_0_OR_GREATER
+        ReadOnlySpan<char> text = AsSpan();
+        if (TryParseDigits(text, 3, out long value) && value == (sbyte)value) return (sbyte)value;
+        return sbyte.Parse(text, NumberStyles.Integer, NumberFormatInfo.InvariantInfo);
+#else
+        return ParseSByte(NumberStyles.Integer);
+#endif
+    }
 
     /// <summary>Parses this view as a <see cref="sbyte"/> with invariant culture.</summary>
     /// <param name="style"><see cref="NumberStyles.Integer"/>, or <see cref="NumberStyles.HexNumber"/> for hex digits without sign or prefix (read as two's complement).</param>
@@ -150,7 +278,20 @@ public readonly partial struct Stringlet
     /// The <see cref="TryParse(out int)"/> overloads differ only by the result type, so declare it (<c>out short n</c>, not
     /// <c>out var n</c>). The null state parses like an empty view.
     /// </remarks>
-    public bool TryParse(out short result) => TryParse(NumberStyles.Integer, out result);
+    public bool TryParse(out short result)
+    {
+#if NET8_0_OR_GREATER
+        ReadOnlySpan<char> text = AsSpan();
+        if (TryParseDigits(text, 5, out long value) && value == (short)value)
+        {
+            result = (short)value;
+            return true;
+        }
+        return short.TryParse(text, NumberStyles.Integer, NumberFormatInfo.InvariantInfo, out result);
+#else
+        return TryParse(NumberStyles.Integer, out result);
+#endif
+    }
 
     /// <summary>Tries to parse this view as an <see cref="short"/> with invariant culture, without allocating.</summary>
     /// <param name="style"><see cref="NumberStyles.Integer"/>, or <see cref="NumberStyles.HexNumber"/> for hex digits without sign or prefix (read as two's complement).</param>
@@ -177,7 +318,16 @@ public readonly partial struct Stringlet
     /// Console.WriteLine("-1234".AsStringlet().ParseInt16()); // -1234
     /// </code>
     /// </example>
-    public short ParseInt16() => ParseInt16(NumberStyles.Integer);
+    public short ParseInt16()
+    {
+#if NET8_0_OR_GREATER
+        ReadOnlySpan<char> text = AsSpan();
+        if (TryParseDigits(text, 5, out long value) && value == (short)value) return (short)value;
+        return short.Parse(text, NumberStyles.Integer, NumberFormatInfo.InvariantInfo);
+#else
+        return ParseInt16(NumberStyles.Integer);
+#endif
+    }
 
     /// <summary>Parses this view as an <see cref="short"/> with invariant culture.</summary>
     /// <param name="style"><see cref="NumberStyles.Integer"/>, or <see cref="NumberStyles.HexNumber"/> for hex digits without sign or prefix (read as two's complement).</param>
@@ -208,7 +358,20 @@ public readonly partial struct Stringlet
     /// The <see cref="TryParse(out int)"/> overloads differ only by the result type, so declare it (<c>out ushort n</c>, not
     /// <c>out var n</c>). The null state parses like an empty view.
     /// </remarks>
-    public bool TryParse(out ushort result) => TryParse(NumberStyles.Integer, out result);
+    public bool TryParse(out ushort result)
+    {
+#if NET8_0_OR_GREATER
+        ReadOnlySpan<char> text = AsSpan();
+        if (TryParseDigits(text, 5, out long value) && value == (ushort)value)
+        {
+            result = (ushort)value;
+            return true;
+        }
+        return ushort.TryParse(text, NumberStyles.Integer, NumberFormatInfo.InvariantInfo, out result);
+#else
+        return TryParse(NumberStyles.Integer, out result);
+#endif
+    }
 
     /// <summary>Tries to parse this view as an <see cref="ushort"/> with invariant culture, without allocating.</summary>
     /// <param name="style"><see cref="NumberStyles.Integer"/>, or <see cref="NumberStyles.HexNumber"/> for hex digits without sign or prefix (read as two's complement).</param>
@@ -235,7 +398,16 @@ public readonly partial struct Stringlet
     /// Console.WriteLine("65535".AsStringlet().ParseUInt16()); // 65535
     /// </code>
     /// </example>
-    public ushort ParseUInt16() => ParseUInt16(NumberStyles.Integer);
+    public ushort ParseUInt16()
+    {
+#if NET8_0_OR_GREATER
+        ReadOnlySpan<char> text = AsSpan();
+        if (TryParseDigits(text, 5, out long value) && value == (ushort)value) return (ushort)value;
+        return ushort.Parse(text, NumberStyles.Integer, NumberFormatInfo.InvariantInfo);
+#else
+        return ParseUInt16(NumberStyles.Integer);
+#endif
+    }
 
     /// <summary>Parses this view as an <see cref="ushort"/> with invariant culture.</summary>
     /// <param name="style"><see cref="NumberStyles.Integer"/>, or <see cref="NumberStyles.HexNumber"/> for hex digits without sign or prefix (read as two's complement).</param>
@@ -266,7 +438,20 @@ public readonly partial struct Stringlet
     /// The <see cref="TryParse(out int)"/> overloads differ only by the result type, so declare it (<c>out int n</c>, not
     /// <c>out var n</c>). The null state parses like an empty view.
     /// </remarks>
-    public bool TryParse(out int result) => TryParse(NumberStyles.Integer, out result);
+    public bool TryParse(out int result)
+    {
+#if NET8_0_OR_GREATER
+        ReadOnlySpan<char> text = AsSpan();
+        if (TryParseDigits(text, 10, out long value) && value == (int)value)
+        {
+            result = (int)value;
+            return true;
+        }
+        return int.TryParse(text, NumberStyles.Integer, NumberFormatInfo.InvariantInfo, out result);
+#else
+        return TryParse(NumberStyles.Integer, out result);
+#endif
+    }
 
     /// <summary>Tries to parse this view as an <see cref="int"/> with invariant culture, without allocating.</summary>
     /// <param name="style"><see cref="NumberStyles.Integer"/>, or <see cref="NumberStyles.HexNumber"/> for hex digits without sign or prefix (read as two's complement).</param>
@@ -293,7 +478,16 @@ public readonly partial struct Stringlet
     /// Console.WriteLine("id=42".AsStringlet().After('=').ParseInt32()); // 42
     /// </code>
     /// </example>
-    public int ParseInt32() => ParseInt32(NumberStyles.Integer);
+    public int ParseInt32()
+    {
+#if NET8_0_OR_GREATER
+        ReadOnlySpan<char> text = AsSpan();
+        if (TryParseDigits(text, 10, out long value) && value == (int)value) return (int)value;
+        return int.Parse(text, NumberStyles.Integer, NumberFormatInfo.InvariantInfo);
+#else
+        return ParseInt32(NumberStyles.Integer);
+#endif
+    }
 
     /// <summary>Parses this view as an <see cref="int"/> with invariant culture.</summary>
     /// <param name="style"><see cref="NumberStyles.Integer"/>, or <see cref="NumberStyles.HexNumber"/> for hex digits without sign or prefix (read as two's complement).</param>
@@ -324,7 +518,20 @@ public readonly partial struct Stringlet
     /// The <see cref="TryParse(out int)"/> overloads differ only by the result type, so declare it (<c>out uint n</c>, not
     /// <c>out var n</c>). The null state parses like an empty view.
     /// </remarks>
-    public bool TryParse(out uint result) => TryParse(NumberStyles.Integer, out result);
+    public bool TryParse(out uint result)
+    {
+#if NET8_0_OR_GREATER
+        ReadOnlySpan<char> text = AsSpan();
+        if (TryParseDigits(text, 10, out long value) && value == (uint)value)
+        {
+            result = (uint)value;
+            return true;
+        }
+        return uint.TryParse(text, NumberStyles.Integer, NumberFormatInfo.InvariantInfo, out result);
+#else
+        return TryParse(NumberStyles.Integer, out result);
+#endif
+    }
 
     /// <summary>Tries to parse this view as an <see cref="uint"/> with invariant culture, without allocating.</summary>
     /// <param name="style"><see cref="NumberStyles.Integer"/>, or <see cref="NumberStyles.HexNumber"/> for hex digits without sign or prefix (read as two's complement).</param>
@@ -351,7 +558,16 @@ public readonly partial struct Stringlet
     /// Console.WriteLine("4000000000".AsStringlet().ParseUInt32()); // 4000000000
     /// </code>
     /// </example>
-    public uint ParseUInt32() => ParseUInt32(NumberStyles.Integer);
+    public uint ParseUInt32()
+    {
+#if NET8_0_OR_GREATER
+        ReadOnlySpan<char> text = AsSpan();
+        if (TryParseDigits(text, 10, out long value) && value == (uint)value) return (uint)value;
+        return uint.Parse(text, NumberStyles.Integer, NumberFormatInfo.InvariantInfo);
+#else
+        return ParseUInt32(NumberStyles.Integer);
+#endif
+    }
 
     /// <summary>Parses this view as an <see cref="uint"/> with invariant culture.</summary>
     /// <param name="style"><see cref="NumberStyles.Integer"/>, or <see cref="NumberStyles.HexNumber"/> for hex digits without sign or prefix (read as two's complement).</param>
@@ -382,7 +598,20 @@ public readonly partial struct Stringlet
     /// The <see cref="TryParse(out int)"/> overloads differ only by the result type, so declare it (<c>out long n</c>, not
     /// <c>out var n</c>). The null state parses like an empty view.
     /// </remarks>
-    public bool TryParse(out long result) => TryParse(NumberStyles.Integer, out result);
+    public bool TryParse(out long result)
+    {
+#if NET8_0_OR_GREATER
+        ReadOnlySpan<char> text = AsSpan();
+        if (LooksLikeDigits(text, 19) && ReadDigits64(text, out long value))
+        {
+            result = value;
+            return true;
+        }
+        return long.TryParse(text, NumberStyles.Integer, NumberFormatInfo.InvariantInfo, out result);
+#else
+        return TryParse(NumberStyles.Integer, out result);
+#endif
+    }
 
     /// <summary>Tries to parse this view as an <see cref="long"/> with invariant culture, without allocating.</summary>
     /// <param name="style"><see cref="NumberStyles.Integer"/>, or <see cref="NumberStyles.HexNumber"/> for hex digits without sign or prefix (read as two's complement).</param>
@@ -409,7 +638,16 @@ public readonly partial struct Stringlet
     /// Console.WriteLine("-9000000000".AsStringlet().ParseInt64()); // -9000000000
     /// </code>
     /// </example>
-    public long ParseInt64() => ParseInt64(NumberStyles.Integer);
+    public long ParseInt64()
+    {
+#if NET8_0_OR_GREATER
+        ReadOnlySpan<char> text = AsSpan();
+        if (LooksLikeDigits(text, 19) && ReadDigits64(text, out long value)) return value;
+        return long.Parse(text, NumberStyles.Integer, NumberFormatInfo.InvariantInfo);
+#else
+        return ParseInt64(NumberStyles.Integer);
+#endif
+    }
 
     /// <summary>Parses this view as an <see cref="long"/> with invariant culture.</summary>
     /// <param name="style"><see cref="NumberStyles.Integer"/>, or <see cref="NumberStyles.HexNumber"/> for hex digits without sign or prefix (read as two's complement).</param>
@@ -440,7 +678,20 @@ public readonly partial struct Stringlet
     /// The <see cref="TryParse(out int)"/> overloads differ only by the result type, so declare it (<c>out ulong n</c>, not
     /// <c>out var n</c>). The null state parses like an empty view.
     /// </remarks>
-    public bool TryParse(out ulong result) => TryParse(NumberStyles.Integer, out result);
+    public bool TryParse(out ulong result)
+    {
+#if NET8_0_OR_GREATER
+        ReadOnlySpan<char> text = AsSpan();
+        if (LooksLikeDigits(text, 19) && ReadDigits64(text, out ulong value))
+        {
+            result = value;
+            return true;
+        }
+        return ulong.TryParse(text, NumberStyles.Integer, NumberFormatInfo.InvariantInfo, out result);
+#else
+        return TryParse(NumberStyles.Integer, out result);
+#endif
+    }
 
     /// <summary>Tries to parse this view as an <see cref="ulong"/> with invariant culture, without allocating.</summary>
     /// <param name="style"><see cref="NumberStyles.Integer"/>, or <see cref="NumberStyles.HexNumber"/> for hex digits without sign or prefix (read as two's complement).</param>
@@ -467,7 +718,16 @@ public readonly partial struct Stringlet
     /// Console.WriteLine("18000000000000000000".AsStringlet().ParseUInt64()); // 18000000000000000000
     /// </code>
     /// </example>
-    public ulong ParseUInt64() => ParseUInt64(NumberStyles.Integer);
+    public ulong ParseUInt64()
+    {
+#if NET8_0_OR_GREATER
+        ReadOnlySpan<char> text = AsSpan();
+        if (LooksLikeDigits(text, 19) && ReadDigits64(text, out ulong value)) return value;
+        return ulong.Parse(text, NumberStyles.Integer, NumberFormatInfo.InvariantInfo);
+#else
+        return ParseUInt64(NumberStyles.Integer);
+#endif
+    }
 
     /// <summary>Parses this view as an <see cref="ulong"/> with invariant culture.</summary>
     /// <param name="style"><see cref="NumberStyles.Integer"/>, or <see cref="NumberStyles.HexNumber"/> for hex digits without sign or prefix (read as two's complement).</param>
