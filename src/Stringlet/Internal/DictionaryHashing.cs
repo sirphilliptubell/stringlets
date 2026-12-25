@@ -126,8 +126,17 @@ internal static class DictionaryHashing
     /// <summary>For <c>string.IndexOf(char, int, int)</c> and <c>LastIndexOf</c>: about 0.33 ns a char against 0.07.</summary>
     internal const int CharSearchCutoff = 40;
 
-    /// <summary>For <c>string.IndexOfAny(char[], int, int)</c> and <c>LastIndexOfAny</c>.</summary>
-    internal const int AnySearchCutoff = 16;
+    /// <summary>
+    /// Whether the span search beats <c>string.IndexOfAny(char[], int, int)</c>, which looks at a map of the characters first:
+    /// for one to three characters, which the span search has vectorized methods for, from this length on.
+    /// </summary>
+    internal static bool SpanSearchesAnyFaster(int length, int characters) => length >= 16 && characters <= 3;
+
+    /// <summary>
+    /// The same for <c>string.LastIndexOfAny</c>, which is slower a character. With four or five characters the span search
+    /// is faster only in longer text.
+    /// </summary>
+    internal static bool SpanSearchesLastAnyFaster(int length, int characters) => length > 8 && (characters <= 3 || (characters <= 5 && length >= 32));
 
     /// <summary>For <c>string.CompareOrdinal(a, ia, b, ib, n)</c>, used for ordinal equality and affixes.</summary>
     internal const int CompareCutoff = 48;

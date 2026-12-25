@@ -11,6 +11,36 @@ public class SearchTests
             .Select(t => (s, t.Item1, t.Item2, t.Item3, t.Item4)));
 
     /// <summary>
+    /// Searches for characters, over the whole view and over ranges, on both sides of the lengths and numbers of characters at
+    /// which .NET Framework changes its method, with a match at each position and just outside the range.
+    /// </summary>
+    [Test]
+    public void CharacterSearchesOfEveryLengthMatchString()
+    {
+        foreach (int length in new[] { 0, 1, 2, 7, 8, 9, 15, 16, 17, 31, 32, 33, 39, 40, 41, 70 })
+        {
+            foreach (int characters in new[] { 0, 1, 2, 3, 4, 5, 6, 12 })
+            {
+                char[] any = ",;:!?.+-*/=(".Substring(0, characters).ToCharArray();
+                char value = characters == 0 ? ',' : any[characters - 1];
+                for (int at = -1; at < length; at += length > 20 && at > 2 && at < length - 4 ? 5 : 1)
+                {
+                    char[] chars = new string('a', length).ToCharArray();
+                    if (at >= 0) chars[at] = value;
+                    string inside = new(chars), text = "ab" + inside + "cd";
+                    var whole = new Stringlet(value + inside + value, 1, length);
+                    var view = new Stringlet(value + text + value, 1, text.Length);
+                    bool same = whole.IndexOf(value) == inside.IndexOf(value) && whole.LastIndexOf(value) == inside.LastIndexOf(value)
+                        && whole.IndexOfAny(any) == inside.IndexOfAny(any) && whole.LastIndexOfAny(any) == inside.LastIndexOfAny(any)
+                        && view.IndexOf(value, 2, length) == text.IndexOf(value, 2, length) && view.LastIndexOf(value, length + 1, length) == text.LastIndexOf(value, length + 1, length)
+                        && view.IndexOfAny(any, 2, length) == text.IndexOfAny(any, 2, length) && view.LastIndexOfAny(any, length + 1, length) == text.LastIndexOfAny(any, length + 1, length);
+                    if (!same) throw new DiffException($"{characters} characters in {length}, found at {at}");
+                }
+            }
+        }
+    }
+
+    /// <summary>
     /// Searches by culture, and ignoring case outside ASCII, over ranges of a longer string: text just outside the view never
     /// takes part, even where a culture would join it to the first or last character.
     /// </summary>

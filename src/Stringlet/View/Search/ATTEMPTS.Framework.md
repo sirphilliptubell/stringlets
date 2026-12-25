@@ -27,3 +27,19 @@ before the change.
 
 What remains with an accent is that the ASCII search starts in vain and string checks its arguments again. 1000 characters with
 an accent every 16: 1462 against 1421 on a whole string, 1471 against 1546 on part of one.
+
+## IndexOf(char), IndexOfAny and their Last forms: ranges, and the number of characters
+
+**Kept (all builds for netstandard2.0):**
+
+- The overloads with a range search the range as a view, through the members without one, which use string's own search for short
+  text. They searched a portable span. A probe, ns, after against before (string): `IndexOf(char, int, int)` 0 4 against 16 (3),
+  8 10 against 18 (6), 32 17 against 22 (12), then level; `LastIndexOf` 5 against 23, 11 against 24, 19 against 29.
+- `IndexOfAny` for more than three characters always uses string's search: the span search has vectorized methods for up to three
+  only. Five characters: 8 25 against 47 with a range (22), 32 48-51 against 80 (45), 2000 1943 against 2747 (1940). Twenty, span
+  against string: 115/57 at 8, 10961/1981 at 2000.
+- `LastIndexOfAny` uses the span search from 9 characters on for one to three characters (16 before), and from 32 on for four or
+  five; string's for more.
+
+**Costs:** ranges of 16 and more in `IndexOfAny` and `LastIndexOfAny` for up to three characters 2-4 ns, `IndexOf(char, int, int)`
+at 36-39 characters 3-6 ns. `IndexOfAny` at 8 16.9 against 16.1-16.4 (string 13.2).

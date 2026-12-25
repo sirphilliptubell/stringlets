@@ -39,7 +39,12 @@ public readonly partial struct Stringlet
         if ((uint)startIndex >= (uint)_length) ThrowHelper.ThrowArgumentOutOfRange(nameof(startIndex));
         if ((uint)count > (uint)startIndex + 1) ThrowHelper.ThrowArgumentOutOfRange(nameof(count));
         int startSearchAt = startIndex + 1 - count;
+#if NET6_0_OR_GREATER
         int result = _value!.AsSpan(_start + startSearchAt, count).LastIndexOf(value);
+#else
+        // .NET Framework: the range as a view, whose search reads the string and not a portable span.
+        int result = SliceUnchecked(startSearchAt, count).LastIndexOf(value);
+#endif
         return result < 0 ? result : result + startSearchAt;
     }
 
@@ -87,7 +92,7 @@ public readonly partial struct Stringlet
 #if !NET6_0_OR_GREATER
         if (!DictionaryHashing.RuntimeHashes)
         {
-            if (_length >= DictionaryHashing.AnySearchCutoff) return LastIndexOfAnySpan(anyOf);
+            if (DictionaryHashing.SpanSearchesLastAnyFaster(_length, anyOf.Length)) return LastIndexOfAnySpan(anyOf);
             if (_length == 0) return -1;
             int found = _value!.LastIndexOfAny(anyOf, _start + _length - 1, _length);
             return found < 0 ? -1 : found - _start;
@@ -107,7 +112,12 @@ public readonly partial struct Stringlet
         if ((uint)startIndex >= (uint)_length) ThrowHelper.ThrowArgumentOutOfRange(nameof(startIndex));
         if (count < 0 || count - 1 > startIndex) ThrowHelper.ThrowArgumentOutOfRange(nameof(count));
         int startSearchAt = startIndex + 1 - count;
+#if NET6_0_OR_GREATER
         int result = SearchHelpers.LastIndexOfAny(_value!.AsSpan(_start + startSearchAt, count), anyOf);
+#else
+        // .NET Framework: the range as a view, whose search reads the string and not a portable span.
+        int result = SliceUnchecked(startSearchAt, count).LastIndexOfAny(anyOf);
+#endif
         return result < 0 ? result : result + startSearchAt;
     }
 
