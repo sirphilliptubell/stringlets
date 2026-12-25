@@ -6,7 +6,7 @@ namespace Stringlets;
 public readonly partial struct Stringlet
 {
     // .NET Framework paths for Remove and Insert: the fields are copied to locals and checked against their own string,
-    // and each copy is bounded by the room left in the result, so a torn view throws instead of reading past its string.
+    // and the result has exactly the room those checked lengths need, so a torn view throws instead of reading past its string.
 
     private unsafe string RemoveFramework(int startIndex, int count)
     {
@@ -44,9 +44,9 @@ public readonly partial struct Stringlet
         fixed (char* source = text)
         fixed (char* insertedChars = inserted)
         {
-            Buffer.MemoryCopy(source + start, destination, total * sizeof(char), (long)startIndex * sizeof(char));
-            Buffer.MemoryCopy(insertedChars + valueStart, destination + startIndex, (total - startIndex) * sizeof(char), (long)valueLength * sizeof(char));
-            Buffer.MemoryCopy(source + start + startIndex, destination + startIndex + valueLength, (total - startIndex - valueLength) * sizeof(char), (long)(length - startIndex) * sizeof(char));
+            PinnedCopy.Copy(source + start, destination, startIndex);
+            PinnedCopy.Copy(insertedChars + valueStart, destination + startIndex, valueLength);
+            PinnedCopy.Copy(source + start + startIndex, destination + startIndex + valueLength, length - startIndex);
         }
         return result;
     }

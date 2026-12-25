@@ -22,3 +22,13 @@ lengths from 0, 1, 4, 16, 128 and 1000 gained 5-10 ns each.
 
 **Tried, not kept:** the same for `Remove`: 8 and 32 level, 256 40-44 against 36-38. Its portable branch has fewer locals, and
 it takes no other view.
+
+## Insert: short pieces copied without a call (1.9x string at 8)
+
+**Kept:** `InsertFramework` copies its three pieces with `PinnedCopy.Copy`, a loop for up to 15 characters, instead of
+`Buffer.MemoryCopy`. Six rounds on net48, ns: 8 33.5-35.5 against 36.6-38.7 (string 18-19); 32 37.3-38.0 against 37.6-42.1 (20-21);
+256 level, on average 65.0 against 64.4 (45-51). In a probe with one character inserted near the start, 256 56 against 69 (42).
+**Cost:** 40 characters inserted in the middle of 32 to 256 up to 2 ns.
+
+**Tried, not kept:** the same for `Remove`: from near the start 16.6 against 20.7 at 8, but from the middle 22.5 against 20.0 at 8 and
+25.0 against 19.8 at 32.
