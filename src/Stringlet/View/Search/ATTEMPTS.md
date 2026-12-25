@@ -38,3 +38,12 @@ Two rounds against the committed code on .NET 8:
 **Kept (.NET 8 and later):** the span's own `Contains`, as `string.Contains(char)` uses, instead of `IndexOf(value) >= 0`: it doesn't
 work out the position. Two rounds against the committed code, ns: .NET 10 8 2.5 against 3.7-3.8 (string 1.9-2.1), 32 3.2 against
 4.8-4.9 (2.7); .NET 8 8 4.8 against 5.0-5.1 (4.2-4.3), 32 5.1-5.2 against 5.6-5.8 (4.7-4.8). 256 level.
+
+## IndexOf(char, OrdinalIgnoreCase) for an ASCII character (.NET 10: 2.6x string at 8; .NET 8: 2.3x; no reference benchmark)
+
+**Kept (.NET 6 and later):** `IndexOfCharOrdinalIgnoreCase`, which the overload with a range already used and which searches for both
+cases with `IndexOfAny`, instead of the search for a string of one character. A probe with fully optimized code, ns, after against
+before (string): .NET 10 8 8.8 against 20.1 (7.8), 32 9.5 against 21.4 (9.0), 256 16.8 against 28.8 (16.3); .NET 8 8 11.3 against
+22.0 (9.6), 256 19.6 against 30.6 (18.3). `Contains(char, OrdinalIgnoreCase)` gains the same.
+
+**Not changed:** a character outside ASCII still goes through the search for a string, as `string` does.

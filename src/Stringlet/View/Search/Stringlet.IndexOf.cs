@@ -75,6 +75,8 @@ public readonly partial struct Stringlet
             case StringComparison.Ordinal:
                 return IndexOf(value);
 #if NET6_0_OR_GREATER
+            case StringComparison.OrdinalIgnoreCase when value < 0x80:
+                return IndexOfCharOrdinalIgnoreCase(AsSpan(), value);
             case StringComparison.CurrentCulture:
             case StringComparison.CurrentCultureIgnoreCase:
             case StringComparison.InvariantCulture:
