@@ -174,3 +174,11 @@ lengths that never take the new path got slower:
 3. As 2 with `AggressiveInlining` on the public methods: 32 still 35.4-37.0 against 33.1-33.7; ToUpperOrdinal at 256
    78.2-82.4 against 71.9-76.0.
 Not understood: the long path's code is unchanged, so it may be layout or the caller's inlining.
+
+## Ordinal casing of short text on .NET 8 (1.5x string at 8)
+
+**Kept:** the short path of .NET 10 (see "Ordinal casing of short text"), up to 16 characters, with the length check inside
+`ChangeCaseOrdinal`. The three variants tried before had a limit of 32, or the check in the public methods, which gave longer text
+one more call. Four rounds against the committed code: 8 22.6-24.5 ns against 27.3-29.9, one round of 29.8 (string 19-24);
+non-ASCII at 8 35.6-40.7 against 36.2-44.1. 32 and 256 are within the noise: 32 32.9-35.7 against 32.7-34.7, 256 70.9-83.8
+against 71.6-85.6.

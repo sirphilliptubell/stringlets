@@ -149,7 +149,7 @@ public class Net11Tests
     [Test]
     public async Task OrdinalCasingOfShortAndLongTextMatchesTheTable()
     {
-        // Both sides of the short ordinal path (32 characters on .NET 8 and later), with a non-ASCII character (or
+        // Both sides of the short ordinal path (16 characters on .NET 8, 32 on .NET 10), with a non-ASCII character (or
         // none) at each position.
         string[] others = { "", "\u00E9", "\u00C9", "\u0131", "\u00DF", "\u00FF", "\u0130", "\u01C5", "\uD801\uDC28" };
         var random = new Random(11);
