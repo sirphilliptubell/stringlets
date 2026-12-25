@@ -72,7 +72,14 @@ public readonly partial struct Stringlet
 #else
         ReadOnlySpan<char> src = AsSpan();
         ReadOnlySpan<char> old = oldValue.AsSpan();
-        if (old.Length == 1) return src.IndexOf(old[0]) < 0 ? this : ReplaceChar(src, old[0], old[0], newValue);
+        if (old.Length == 1)
+        {
+            if (src.IndexOf(old[0]) < 0) return this;
+#if NET8_0_OR_GREATER
+            if (src.Length <= ShortReplaceChar && newValue._length <= ShortReplacement) return ReplaceCharShort(src, old[0], newValue.AsSpan());
+#endif
+            return ReplaceChar(src, old[0], old[0], newValue);
+        }
         int first = src.IndexOf(old);
         if (first < 0) return this;
         return ReplaceAt(src, first, old, newValue, StringComparison.Ordinal);

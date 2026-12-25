@@ -12,6 +12,29 @@ public class TransformTests
         Inputs.Slice.SelectMany(s => Gen.Select(Inputs.NeedleFor(s), Inputs.Index, Inputs.Index).Select(t => (s, t.Item1, t.Item2, t.Item3)));
 
     /// <summary>
+    /// One character replaced with a string, for every pattern of matches in short text and on both sides of the lengths of text
+    /// (12) and replacement (2) up to which it is done character by character.
+    /// </summary>
+    [Test]
+    public void ReplacingOneCharacterInShortTextMatchesString()
+    {
+        for (int length = 1; length <= 14; length++)
+        {
+            for (int pattern = 0; pattern < 1 << length; pattern += length > 10 ? 7 : 1)
+            {
+                var chars = new char[length];
+                for (int i = 0; i < length; i++) chars[i] = (pattern >> i & 1) != 0 ? 'o' : (char)('a' + i);
+                string text = new(chars);
+                var view = new Stringlet("o" + text + "o", 1, length);
+                foreach (string? newValue in new[] { null, "", "x", "oo", "xyz" })
+                {
+                    if (view.Replace("o", newValue) != text.Replace("o", newValue)) throw new DiffException($"{text}: o to {newValue ?? "null"}");
+                }
+            }
+        }
+    }
+
+    /// <summary>
     /// Replacing ignoring case, against a search and append on a string: old values that overlap themselves, from no match to
     /// more than the .NET Framework build keeps on the stack (16) or first rents room for (256), with and without text outside
     /// ASCII, and with characters just outside the view that would complete a match.

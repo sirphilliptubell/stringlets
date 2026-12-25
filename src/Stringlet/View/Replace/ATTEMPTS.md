@@ -113,3 +113,23 @@ and 19.3 ns against 21.3 and 21.2 (1.25-1.29x string, was 1.43x); net48 at 8 60.
 78-83), with or without `AggressiveInlining` on the private method, so .NET 10 keeps the old code.
 
 **Still open:** .NET 8 at 8 about 1.25x (no line ending: one search); .NET Framework 1.6-1.7x at 32 and 256.
+
+## Replace(string, string) with a one-character old value in short text (.NET 8: 2x string at 8; .NET 10: 1.6x)
+
+**Kept (.NET 8 and later):** when the text has a match, is at most 12 characters long and the new value at most 2,
+`ReplaceCharShort` counts the matches in one loop and writes the result in another, without a buffer for positions. A probe
+with fully optimized code, ns, after against before (string):
+
+| | 4 characters | 8 | 12 |
+|---|---|---|---|
+| .NET 10, one match, to "" | 30 / 64 (34) | 35 / 61 (34) | 48 / 65 (34) |
+| .NET 10, words, to two characters | 35 / 63 (34) | 40 / 66 (49) | 50 / 68 (51) |
+| .NET 10, half of the text matches, to "" | 28 / 83 (56) | 34 / 103 (87) | 39 / 126 (110) |
+| .NET 8, one match, to "" | 33 / 67 (34) | 42 / 65 (36) | 46 / 67 (37) |
+
+No match, longer text and longer new values are level.
+
+**Limits:** with one match in 16 characters it was level, in 20 slower (.NET 10 73 against 63). A new value of ten characters was
+slower with many matches (129 against 110 at 8).
+
+**Tried, not kept:** the counting loop in place of the search for text without a match: 17-23 against 14-16 up to 16 characters.
