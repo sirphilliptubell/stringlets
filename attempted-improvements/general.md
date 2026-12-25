@@ -51,3 +51,12 @@ code runs on every runtime that loads the netstandard2.0 build (it is correct th
 **Kept:** `CopyTo(Span)` and `TryCopyTo(Span)` without the fallback (`STRINGLET_UNSAFE`). `CopyTo`, quick runs on net48, ns, after
 against before (string): 8 20.4-20.7 against 22.1-22.2 (20.2-20.6), 32 21.7-22.0 against 23.8-24.4 (21.9-22.3), 256 29 against 36
 (35). `TryCopyTo`, a probe: 8 13.6 against 24.1, 2000 85 against 151, a destination that is too short 8.3 against 13.6.
+
+**Kept as well (all builds for netstandard2.0):** `IsNullOrWhiteSpace` and `ToCharArray()` without the fallback. Quick runs on net48,
+ns, after against before (string): `IsNullOrWhiteSpace` 8 6.6 against 10.4-10.6 (17.4-17.8), 32 26 against 29 (72), 256 142-143
+against 146-148 (525); `ToCharArray` 8 9.5-9.8 against 12.5-12.7 (7.3-8.3), 32 12.5-12.8 against 14.1-15.8 (10.4-11.1), 256 36-37
+against 43-45 (34-43).
+
+**Tried, not kept:** the same in `Equals`, `IndexOf(char)`, `LastIndexOf(char)`, `IndexOfAny`, `LastIndexOfAny`, `PadLeft` and
+`PadRight`: level in a probe at 1, 8, 32 and 256 characters. In `Remove(int, int)` 27 against 23 at 32 and 49 against 41 at 256. So a
+fallback doesn't always cost something: measure each member.

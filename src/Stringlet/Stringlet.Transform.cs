@@ -106,9 +106,10 @@ public readonly partial struct Stringlet
         if (_length == 0) return Array.Empty<char>();
 #if !NET6_0_OR_GREATER
         // .NET Framework: string's own copy of the view's range (change perf-parity-round-1).
-        if (!DictionaryHashing.RuntimeHashes) return _value!.ToCharArray(_start, _length);
-#endif
+        return _value!.ToCharArray(_start, _length);
+#else
         return AsSpan().ToArray();
+#endif
     }
 
     /// <summary>Copies a region of this view into a new array.</summary>

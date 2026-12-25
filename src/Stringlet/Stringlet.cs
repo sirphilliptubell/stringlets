@@ -387,27 +387,25 @@ public readonly partial struct Stringlet : IEnumerable<char>, IEquatable<Stringl
         return value.AsSpan().IndexOfAnyExcept(WhiteSpace) < 0;
 #else
 #if !NET6_0_OR_GREATER
-        if (!DictionaryHashing.RuntimeHashes)
-        {
 #if STRINGLET_UNSAFE
-            return IsWhiteSpaceFramework(value._value, value._start, value._length);
+        return IsWhiteSpaceFramework(value._value, value._start, value._length);
 #else
-            // .NET Framework: read the view's string, not a portable span.
-            string? text = value._value;
-            for (int i = value._start, end = value._start + value._length; i < end; i++)
-            {
-                if (!char.IsWhiteSpace(text![i])) return false;
-            }
-            return true;
-#endif
+        // .NET Framework: read the view's string, not a portable span.
+        string? text = value._value;
+        for (int i = value._start, end = value._start + value._length; i < end; i++)
+        {
+            if (!char.IsWhiteSpace(text![i])) return false;
         }
+        return true;
 #endif
+#else
         ReadOnlySpan<char> span = value.AsSpan();
         for (int i = 0; i < span.Length; i++)
         {
             if (!char.IsWhiteSpace(span[i])) return false;
         }
         return true;
+#endif
 #endif
     }
 
