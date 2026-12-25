@@ -24,6 +24,31 @@ public class SplitTests
     private static string[] Strings(IEnumerable<Stringlet> parts) => parts.Select(p => p.ToString()).ToArray();
 
     /// <summary>
+    /// Splitting at several strings, of which some overlap, begin alike, are empty or null, or have first characters 64 apart
+    /// (which one test of the .NET Framework build doesn't tell apart). The view ends in the middle of a separator.
+    /// </summary>
+    [Test]
+    public void SplittingAtSeveralStringsMatchesString()
+    {
+        string?[][] separators = [["ab"], ["ab", "a"], ["a", "ab"], ["b,", ",", "ab"], ["", null, "aa"], [null], [""], ["\u0061b", "!"], ["\u00E1", "\u0121"], ["aba", "ba", "\r\n", "\n"]];
+        var random = new Random(5);
+        const string alphabet = "aaabbb,,!\u00E1\u0121\r\n";
+        for (int round = 0; round < 3000; round++)
+        {
+            var chars = new char[random.Next(0, round % 10 == 0 ? 120 : 12)];
+            for (int i = 0; i < chars.Length; i++) chars[i] = alphabet[random.Next(alphabet.Length)];
+            string text = new(chars);
+            foreach (string?[] separator in separators)
+            {
+                var view = new Stringlet("a" + text + "b,ab", 1, text.Length);
+                string[] expected = text.Split(separator!, StringSplitOptions.None);
+                string[] actual = Array.ConvertAll(view.Split(separator, StringSplitOptions.None), static piece => piece.ToString());
+                if (!expected.AsSpan().SequenceEqual(actual)) throw new DiffException($"{Slice.Escape(text)} at {string.Join(" | ", separator.Select(x => x is null ? "null" : Slice.Escape(x)))}");
+            }
+        }
+    }
+
+    /// <summary>
     /// Long, separator-dense views: exercises the vectorized separator scan across block boundaries and its scalar tail,
     /// and growth past the stack buffer (more than 128 separators).
     /// </summary>

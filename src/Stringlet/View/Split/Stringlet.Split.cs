@@ -155,7 +155,16 @@ public readonly partial struct Stringlet
     public Stringlet[] Split(Stringlet[]? separator, int count, StringSplitOptions options) => ToArray(EnumerateSplit(separator, count, options));
 
     /// <summary>Splits at each occurrence of any of the <paramref name="separator"/> strings (white-space when null or empty).</summary>
-    public Stringlet[] Split(string?[]? separator, StringSplitOptions options) => ToArray(EnumerateSplit(separator, int.MaxValue, options));
+    public Stringlet[] Split(string?[]? separator, StringSplitOptions options)
+    {
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        if (options == StringSplitOptions.None && separator is { Length: > 0 } && _length != 0 && !DictionaryHashing.RuntimeHashes)
+        {
+            return SplitPinned(_value!, _start, _length, separator);
+        }
+#endif
+        return ToArray(EnumerateSplit(separator, int.MaxValue, options));
+    }
 
     /// <summary>Splits at each occurrence of any of the <paramref name="separator"/> strings into at most <paramref name="count"/> pieces.</summary>
     public Stringlet[] Split(string?[]? separator, int count, StringSplitOptions options) => ToArray(EnumerateSplit(separator, count, options));

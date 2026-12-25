@@ -78,3 +78,19 @@ text without the separator, searched for one character, takes 7-13 ns more (256 
   70 ns at 32 characters and from 225 to 365 at 256. The choice is made at the call sites instead.
 
 **Still open:** `EnumerateSplit` is about 1.9x string at 8 (2.1x by ", "); most of it is building the enumerator.
+
+## Split at several strings (6x string at 8, 2.3x at 256; no reference benchmark)
+
+**Kept (`STRINGLET_UNSAFE`):** `Split(string[], None)` reads the pinned string twice, as the splits at one separator do, at every
+length. One 64-bit test on `c % 64` of the separators' first characters passes over most positions; the others are compared with
+each separator in order. Before, the enumerator searched for each separator with a span. A probe on net48, ns, after against before
+(string):
+
+| | 8 | 32 | 256 | 2000 |
+|---|---|---|---|---|
+| one separator, "ab, cd; " repeated | 68 / 419 (67) | 154 / 663 (184) | 804 / 3392 (1004) | 5793 / 21512 (7355) |
+| two | 82 / 497 (89) | 199 / 955 (258) | 1174 / 6352 (1714) | 8447 / 42353 (13020) |
+| six | 103 / 555 (130) | 251 / 1191 (468) | 1566 / 8238 (3344) | 11197 / 56350 (26027) |
+| six, nothing found | 68 / 293 (98) | 97 / 665 (374) | 488 / 3922 (2841) | 3442 / 29283 (21926) |
+
+**Not done:** `Split(Stringlet[])`, a count, and `RemoveEmptyEntries` still go through the enumerator.

@@ -98,6 +98,59 @@ public readonly partial struct Stringlet
         }
     }
 
+    /// <summary>
+    /// Several separator strings, compared ordinally: at each position the first in the array that matches. Null and empty ones
+    /// match nothing. The array may change meanwhile, so the second pass is bounded by the text as well as by the count.
+    /// </summary>
+    private static unsafe Stringlet[] SplitPinned(string text, int start, int length, string?[] separators)
+    {
+        CheckRange(text, start, length);
+        // Bit c % 64 is set for each separator's first character c, so most positions are passed over by one test.
+        ulong firsts = 0;
+        foreach (string? separator in separators)
+        {
+            if (separator is { Length: > 0 }) firsts |= 1UL << separator[0];
+        }
+        fixed (char* p = text)
+        {
+            char* s = p + start;
+            int count = 0, from = 0, n = 0;
+            for (int i = 0; i < length; i++)
+            {
+                if ((firsts >> s[i] & 1) == 0) continue;
+                int matched = MatchAny(s + i, length - i, separators);
+                if (matched == 0) continue;
+                count++;
+                i += matched - 1;
+            }
+            var pieces = new Stringlet[count + 1];
+            for (int i = 0; n < count && i < length; i++)
+            {
+                if ((firsts >> s[i] & 1) == 0) continue;
+                int matched = MatchAny(s + i, length - i, separators);
+                if (matched == 0) continue;
+                pieces[n++] = CreateUnchecked(text, start + from, i - from);
+                from = i + matched;
+                i = from - 1;
+            }
+            pieces[n] = CreateUnchecked(text, start + from, length - from);
+            return pieces;
+        }
+    }
+
+    /// <summary>The length of the first separator that the text starts with, or 0.</summary>
+    private static unsafe int MatchAny(char* s, int length, string?[] separators)
+    {
+        foreach (string? separator in separators)
+        {
+            if (separator is null || separator.Length == 0 || separator[0] != *s || separator.Length > length) continue;
+            int k = 1;
+            while (k < separator.Length && separator[k] == s[k]) k++;
+            if (k == separator.Length) return k;
+        }
+        return 0;
+    }
+
     /// <summary>Whether two texts of <paramref name="length"/> characters are equal, given that their first characters are.</summary>
     private static unsafe bool SameChars(char* x, char* y, int length)
     {
