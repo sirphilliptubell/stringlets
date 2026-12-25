@@ -104,6 +104,17 @@ internal static class CasingCore
             return;
         }
         bool upper = IsUpper(casing);
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        if (!DictionaryHashing.RuntimeHashes)
+        {
+            if (culture is null)
+            {
+                CultureCasing.ConvertAscii(source, destination, upper);
+                return;
+            }
+            if (CultureCasing.For(culture.TextInfo) is { } tables && tables.TryConvert(source, destination, upper)) return;
+        }
+#endif
         if (culture is null)
         {
             ConvertAscii(source, destination, upper);

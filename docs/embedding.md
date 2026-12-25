@@ -119,8 +119,8 @@ whole test suite against both builds.
 - On .NET Framework (netstandard2.0 builds running there), `Join`, `Concat` of two views, `Remove`, `Insert` and
   `Replace(string, string)` copy with `Buffer.MemoryCopy` instead of a portable span copy, which is a managed loop on .NET Framework, the
   ASCII check of `IsNormalized` and `Normalize` reads eight characters at a time, and `ToString(Casing)`, invariant and
-  ordinal casing convert ASCII text four characters at a time instead of one at a time (invariant casing maps
-  Latin-1 by table), and `GetLinePosition` and `GetLineIndex` count lines from the string, up to eight
+  ordinal casing convert ASCII text four characters at a time instead of one at a time (casing by a culture
+  reads its other characters from tables of the culture's own casing), and `GetLinePosition` and `GetLineIndex` count lines from the string, up to eight
   characters at a time, instead of through a portable span, and `IsNullOrWhiteSpace` tests ASCII white space without a
   call per character. `EncodeToUtf8` and `TryEncodeToUtf8` of a view encode from the string, ASCII four characters at a
   time, and so does `ValueStringletBuilder` from 48 characters on. `Split` to an array without options finds the separators in the string
@@ -137,6 +137,7 @@ whole test suite against both builds.
 | `Concat` of two views | about 2.5-3 times as fast (33-42 against 101-107 ns at 8 and 32 characters) | no change | no change |
 | `IsNormalized`, `Normalize` of ASCII text | about 7 and 5.5 times as fast at 256 characters (20.6 against 150-151 ns; 27-28 against 150-151) | no change | no change |
 | `ToString(Casing)`, invariant or ASCII casing of ASCII text | 4-12 times as fast (32 against 139-141 ns at 8, 144-148 against 1769-1881 at 256) | no change | no change |
+| `CopyTo`, `TryCopyTo` and the builders' `Append` with a `Casing` | 2-4 times as fast at 32 characters (89 against 300 ns), 3 times or more at 256 (110-151 against 427-1937), 3-12 ns slower for a single character | no change | no change |
 | `ToString(Casing)`, other casing | about 2 times as fast at 8 characters, 8 or more from 256 (80 against 180 ns at 8, 170 against 1925 at 256) | no change | no change |
 | `ToUpperInvariant`, `ToLowerInvariant` | about 2.5-5 times as fast (36-48 against 96-101 ns at 8, 128-143 against 457-677 at 256) | no change | no change |
 | `ToUpper`, `ToLower` | about 2-3.5 times as fast (54-66 against 126-132 ns at 8, 146-163 against 541-616 at 256); 3-8% slower to upper-case more than about 300 characters of an alphabet past Latin-1 | no change | no change |

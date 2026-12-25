@@ -287,6 +287,50 @@ public class TransformTests
         }
     }
 
+    /// <summary>Casing into a span and into both builders equals string's, for every casing and length, with nothing written past the end.</summary>
+    [Test]
+    public void CasingIntoSpansAndBuildersMatchesString()
+    {
+        string[] texts = ["Words OF text, with `@[{ around the letters", "W\u00F6rds \u00C0f \u00B5text \u00FF\u0178", "\u03BB\u03CC\u03B3\u03BF\u03C2 \u039B\u03A3 abc", "ok \uD83D\uDE00, Yes \uD801\uDC28\uD801\uDC00 no \uD83D", "\u4E2D\u6587 i\u0130\u0131I"];
+        static string Ascii(string s, bool upper) => new(s.Select(c => upper ? c is >= 'a' and <= 'z' ? (char)(c - 32) : c : c is >= 'A' and <= 'Z' ? (char)(c + 32) : c).ToArray());
+        CultureInfo current = CultureInfo.CurrentCulture;
+        try
+        {
+            foreach (string name in new[] { "en-US", "tr-TR", "" })
+            {
+                CultureInfo.CurrentCulture = new CultureInfo(name);
+                foreach (string all in texts)
+                {
+                    for (int start = 0; start < 5; start++)
+                    {
+                        for (int length = 0; length <= all.Length - start; length++)
+                        {
+                            string text = all.Substring(start, length);
+                            var view = new Stringlet(all, start, length);
+                            foreach ((Casing casing, string expected) in new[]
+                            {
+                                (Casing.Upper, text.ToUpper()), (Casing.Lower, text.ToLower()), (Casing.UpperInvariant, text.ToUpperInvariant()),
+                                (Casing.LowerInvariant, text.ToLowerInvariant()), (Casing.UpperAscii, Ascii(text, true)), (Casing.LowerAscii, Ascii(text, false)),
+                            })
+                            {
+                                var destination = new char[length + 2];
+                                bool fits = view.TryCopyTo(destination.AsSpan(1), casing);
+                                using var builder = new StringletBuilder();
+                                builder.Append(view, casing);
+                                if (!fits || new string(destination) != "\0" + expected + "\0" || builder.ToString() != expected || view.ToString(casing) != expected)
+                                    throw new DiffException($"{casing} of {Slice.Escape(text)} by '{name}'");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = current;
+        }
+    }
+
 #if NETFRAMEWORK
     /// <summary>
     /// The casing tables of the .NET Framework build equal every culture's own casing, for the characters of the alphabets in

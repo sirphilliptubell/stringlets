@@ -82,18 +82,70 @@ internal sealed class CultureCasing
             fixed (char* destination = changed)
             {
                 if (first > 0) PinnedCopy.Copy(source, destination, first);
-                int i = first;
-                while (true)
-                {
-                    if (_plainAscii) i = ChangeAscii(source, destination, i, length, upper);
-                    if (i == length) break;
-                    i = ChangeAny(source, destination, i, length, upper);
-                    if (i < 0) return false;
-                    if (i == length) break;
-                }
+                if (!Change(source, destination, first, length, upper)) return false;
             }
             result = changed;
             return true;
+        }
+    }
+
+    /// <summary>
+    /// Converts a span into the start of another. False when it meets a high surrogate with pairs that change; the
+    /// destination may then hold part of the result.
+    /// </summary>
+    internal unsafe bool TryConvert(ReadOnlySpan<char> source, Span<char> destination, bool upper)
+    {
+        if (source.Length > destination.Length) ThrowHelper.ThrowArgument("Destination is too short.", nameof(destination));
+        fixed (char* s = source)
+        fixed (char* d = destination)
+        {
+            return Change(s, d, 0, source.Length, upper);
+        }
+    }
+
+    /// <summary>Converts the ASCII letters of a span into the start of another, and copies the rest.</summary>
+    internal static unsafe void ConvertAscii(ReadOnlySpan<char> source, Span<char> destination, bool upper)
+    {
+        int length = source.Length;
+        if (length > destination.Length) ThrowHelper.ThrowArgument("Destination is too short.", nameof(destination));
+        fixed (char* s = source)
+        fixed (char* d = destination)
+        {
+            const ulong Each = 0x0001_0001_0001_0001UL, Bit7 = 0x80 * Each, AboveAscii = 0xFF80 * Each;
+            char lo = upper ? 'a' : 'A';
+            ulong firstLanes = Bit7 - lo * Each, endLanes = Bit7 - (lo + 26u) * Each;
+            int i = 0;
+            for (; i <= length - 4; i += 4)
+            {
+                ulong x = *(ulong*)(s + i);
+                if ((x & AboveAscii) == 0)
+                {
+                    *(ulong*)(d + i) = x ^ ((((x + firstLanes) ^ (x + endLanes)) & Bit7) >> 2);
+                    continue;
+                }
+                for (int j = i; j < i + 4; j++)
+                {
+                    char c = s[j];
+                    d[j] = (uint)(c - lo) <= 'z' - 'a' ? (char)(c ^ 0x20) : c;
+                }
+            }
+            for (; i < length; i++)
+            {
+                char c = s[i];
+                d[i] = (uint)(c - lo) <= 'z' - 'a' ? (char)(c ^ 0x20) : c;
+            }
+        }
+    }
+
+    private unsafe bool Change(char* source, char* destination, int i, int length, bool upper)
+    {
+        while (true)
+        {
+            if (_plainAscii) i = ChangeAscii(source, destination, i, length, upper);
+            if (i == length) return true;
+            i = ChangeAny(source, destination, i, length, upper);
+            if (i < 0) return false;
+            if (i == length) return true;
         }
     }
 

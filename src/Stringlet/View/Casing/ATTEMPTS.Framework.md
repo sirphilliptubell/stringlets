@@ -89,3 +89,23 @@ that don't change: 2030 against 1720-1730.
 - Sending long text whose first change is past Latin-1 to the culture: slower than converting it (718 against 548 at 257), for a
   reason not found.
 - `ToString(Casing)` with the culture's branch inlined: ASCII at 8 57 against 41. All of it through the tables: 45 against 41.
+
+## CopyTo, TryCopyTo and the builders' Append with a Casing
+
+**Kept (`STRINGLET_UNSAFE`):** `CasingCore.Convert` over spans reads the culture's tables (`CultureCasing.TryConvert`), and
+ASCII casing flips letters four at a time (`CultureCasing.ConvertAscii`). Before, it read and wrote portable spans one character
+at a time, with a `TextInfo` call for each that isn't ASCII. A probe on net48, ns, before against after:
+
+| | 1 | 8 | 32 | 256 | 2000 |
+|---|---|---|---|---|---|
+| TryCopyTo, Upper, words | 65 / 79 | 112 / 79 | 301 / 89 | 1937 / 151 | 14217 / 580 |
+| TryCopyTo, Upper, accents | 65 / 78 | 217 / 101 | 547 / 143 | 3545 / 434 | 27180 / 2633 |
+| TryCopyTo, Upper, Greek | 121 / 95 | 469 / 110 | 1605 / 155 | 12146 / 512 | 94960 / 3338 |
+| TryCopyTo, UpperAscii, words | 37 / 39 | 47 / 40 | 89 / 48 | 427 / 125 | 3016 / 670 |
+| StringletBuilder.Append, Upper, words | 111 / 119 | 160 / 121 | 349 / 129 | 1973 / 202 | 14251 / 636 |
+
+**Cost:** 3-13 ns for one character.
+
+**Tried on the way, not kept:** ASCII casing as runs of ASCII groups with a second loop between them. Leaving that loop after four
+characters made Greek 3007 against 2514 at 2000; after two, three or eight ASCII characters in a row made accents 2888-3810
+against 1531 now.
