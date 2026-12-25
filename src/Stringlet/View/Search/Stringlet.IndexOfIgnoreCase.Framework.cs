@@ -78,6 +78,53 @@ public readonly partial struct Stringlet
         }
     }
 
+    /// <summary>
+    /// As <see cref="TryIndexOfAsciiIgnoreCaseFramework"/>, for the last match, going back from the end of the range. What
+    /// comes before that match doesn't matter in short text. It has no vectorized part: going back, .NET Framework has none that is faster.
+    /// </summary>
+    private unsafe bool TryLastIndexOfAsciiIgnoreCaseFramework(in Stringlet value, int startIndex, int count, out int index)
+    {
+        string text = _value!, sought = value._value!;
+        int start = _start, length = _length, soughtStart = value._start, soughtLength = value._length;
+        CheckRange(text, start, length);
+        CheckRange(sought, soughtStart, soughtLength);
+        if ((uint)startIndex > (uint)length || (uint)count > (uint)(length - startIndex)) ThrowHelper.ThrowArgumentOutOfRange(nameof(count));
+        index = -1;
+        fixed (char* p = text)
+        fixed (char* q = sought)
+        {
+            char* s = p + start + startIndex, t = q + soughtStart;
+            if (!IsAsciiPinned(t, soughtLength)) return false;
+            int i = Math.Max(count - soughtLength + 1, 0); // positions a match can start at, not yet tried
+            // Long text is checked whole first, which is faster than finding out at the end of the loop.
+            int from = i > PinnedIgnoreCaseLimit ? 0 : i;
+            if (!IsAsciiPinned(s + from, count - from)) return false;
+            char a = *t, b = IsAsciiLetter(a) ? (char)(a ^ 0x20) : a;
+            ulong allA = a * EachChar, allB = b * EachChar;
+            while (i > 0)
+            {
+                for (; i >= 4; i -= 4)
+                {
+                    ulong u = *(ulong*)(s + i - 4), x = u ^ allA, y = u ^ allB;
+                    if ((u & AboveAscii) != 0) return false;
+                    if (((((x - EachChar) & ~x) | ((y - EachChar) & ~y)) & ~LowBits) != 0) break;
+                }
+                int stop = Math.Max(i - 4, 0);
+                while (i > stop)
+                {
+                    char c = s[--i];
+                    if (c > 0x7F) return false;
+                    if (c != a && c != b) continue;
+                    // Everything from here to the end is ASCII, so this can't be -1.
+                    if (MatchIgnoreCase(s + i, t, soughtLength) <= 0) continue;
+                    index = startIndex + i;
+                    return true;
+                }
+            }
+            return true;
+        }
+    }
+
     private static unsafe bool IsAsciiPinned(char* s, int length)
     {
         ulong any = 0;

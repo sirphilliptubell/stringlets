@@ -26,6 +26,14 @@ public readonly partial struct Stringlet
         if (value._value is null || value._length == 0 || _length == 0) return false;
         if ((uint)startIndex >= (uint)_length || count <= 0 || count > startIndex + 1) return false;
         if ((uint)comparisonType > (uint)StringComparison.OrdinalIgnoreCase) return false;
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        if (comparisonType == StringComparison.OrdinalIgnoreCase)
+        {
+            if (TryLastIndexOfAsciiIgnoreCaseFramework(value, startIndex - count + 1, count, out result)) return true;
+            result = LastIndexOfInRange(value.ToString(), startIndex, count, comparisonType);
+            return true;
+        }
+#endif
         if (comparisonType < StringComparison.Ordinal || !TryLastIndexOfSpans(value, startIndex, count, comparisonType, out result))
         {
             result = LastIndexOfInRange(value.ToString(), startIndex, count, comparisonType);

@@ -125,6 +125,36 @@ public class AsciiIgnoreCaseTests
         await Assert.That(log.IndexOf('E', StringComparison.OrdinalIgnoreCase)).IsEqualTo(7);
     }
 
+    /// <summary>A match and a character outside ASCII at every place, in short text and around 128 characters, from where on text is checked for ASCII first.</summary>
+    [Test]
+    public void LastIndexOfMatchesStringWhereverTheMatchIs()
+    {
+        foreach (int length in new[] { 1, 2, 3, 4, 5, 8, 9, 13, 127, 128, 129, 130, 131, 134 })
+        {
+            int step = length > 100 ? 5 : 1;
+            foreach (string sought in new[] { "k", "sK", "Skb" })
+            {
+                for (int at = -1; at < length; at += step)
+                {
+                    foreach (char other in "b\u00e9\u017f\u212a")
+                    {
+                        for (int otherAt = 0; otherAt < length; otherAt += step)
+                        {
+                            char[] chars = new string('b', length).ToCharArray();
+                            for (int i = 0; at >= 0 && i < sought.Length && at + i < length; i++) chars[at + i] = (char)(sought[i] ^ 0x20);
+                            chars[otherAt] = other;
+                            string text = new(chars);
+                            var view = new Stringlet(sought + text + sought, sought.Length, length);
+                            int expected = text.LastIndexOf(sought, StringComparison.OrdinalIgnoreCase);
+                            if (view.LastIndexOf(sought, StringComparison.OrdinalIgnoreCase) != expected) throw new DiffException($"{Slice.Escape(text)}: {sought}, expected {expected}");
+                            if (other == 'b') break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     [Test]
     public async Task LastIndexOfMatchesString()
     {

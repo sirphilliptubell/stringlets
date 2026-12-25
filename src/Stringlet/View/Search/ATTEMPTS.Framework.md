@@ -43,3 +43,26 @@ an accent every 16: 1462 against 1421 on a whole string, 1471 against 1546 on pa
 
 **Costs:** ranges of 16 and more in `IndexOfAny` and `LastIndexOfAny` for up to three characters 2-4 ns, `IndexOf(char, int, int)`
 at 36-39 characters 3-6 ns. `IndexOfAny` at 8 16.9 against 16.1-16.4 (string 13.2).
+
+## LastIndexOf ignoring case
+
+**Kept (`STRINGLET_UNSAFE`):** `TryLastIndexOfAsciiIgnoreCaseFramework`, as for `IndexOf`: one pass over the pinned string from the
+end, four characters at a time, which checks for ASCII as it goes. Above 128 positions the text is checked for ASCII first. Two
+rounds on net48, ns, after against before (string): 8 32 against 100-102 (129-132); 32 40-41 against 113-115 (255-258); 256 158-163
+against 172 (1365-1379). A probe:
+
+| | 8 | 32 | 128 | 256 | 2000 |
+|---|---|---|---|---|---|
+| no match | 21 / 61 (124) | 29 / 72 (209) | 72 / 123 (524) | 146 / 199 (941) | 1033 / 1121 (6621) |
+| first character every 4 | 23 / 77 (124) | 57 / 154 (211) | 166 / 431 (524) | 318 / 812 (941) | 2406 / 5922 (6630) |
+| accent at the end | 89 / 122 (68) | 157 / 198 (139) | 446 / 497 (423) | 846 / 913 (805) | 6211 / 6412 (6054) |
+| accent at the start | 94 / 123 (66) | 192 / 214 (156) | 567 / 563 (489) | 974 / 1043 (942) | 7222 / 7436 (7063) |
+
+`LastIndexOf` with `Ordinal` is level (up to 0.7 ns slower in the probe, level in the benchmark).
+
+**Tried, not kept:**
+
+- After 16 positions in long text, going on with the span search, as `IndexOf` does: 170 against 129 at 140 characters, 234 against
+  200 at 256. The portable span search isn't vectorized backward, so the loop is faster at every length.
+- No check for ASCII first in long text: 895 against 1033 for no match in 2000 characters, but 7939 against 7436 before the change
+  with an accent at the start.
