@@ -5,7 +5,7 @@ Every public member of the types below, timed against its Microsoft counterpart 
 [ADR 0002](adr/0002-performance-parity-with-bcl.md) requires. The hand-written workload stories are in
 [benchmarks.md](benchmarks.md), which also says how to run and update these numbers.
 
-**Machine:** AMD Ryzen 7 2700X, 8 physical / 16 logical cores, Windows 11 (10.0.26300.10251). **Measured:** 2026-12-24. **Runtimes:** .NET Framework 4.8, .NET 8.0.34, .NET 10.0.16.
+**Machine:** AMD Ryzen 7 2700X, 8 physical / 16 logical cores, Windows 11 (10.0.26300.10251). **Measured:** 2026-12-24 to 2026-12-25. **Runtimes:** .NET Framework 4.8, .NET 8.0.34, .NET 10.0.16.
 
 **How to read a cell.** The Stringlet member's mean time divided by its counterpart's, at view lengths
 8 · 32 · 256 (one number where the input has a natural length). Lower is better; 1.00 is parity. The counterpart runs
@@ -29,9 +29,9 @@ One score per target for watching the trend; lower is better for both, and 1.00 
 
 | Target | Time | Allocation | Cases |
 |---|---:|---:|---:|
-| .NET Framework 4.8 | 0.887 | 0.589 | 322 |
-| .NET 8 | 0.802 | 0.478 | 328 |
-| .NET 10 | 0.735 | 0.465 | 328 |
+| .NET Framework 4.8 | 0.670 | 0.484 | 322 |
+| .NET 8 | 0.798 | 0.478 | 328 |
+| .NET 10 | 0.731 | 0.465 | 328 |
 
 <details><summary>Score history</summary>
 
@@ -45,16 +45,19 @@ the number of cases (benchmarks added or removed) moves the scores by itself.
 | 2026-12-22 | `f7c05fd` | .NET 10 | 0.808 | 0.517 | 328 |
 | 2026-12-22 | `637733b` | .NET 10 | 0.799 | 0.480 | 328 |
 | 2026-12-24 | `a53826c` | .NET 10 | 0.735 | 0.466 | 328 |
+| 2026-12-25 | `49052c5` | .NET 10 | 0.731 | 0.466 | 328 |
 | 2026-12-22 | `82a45d1` | .NET 8 | 1.057 | 0.568 | 328 |
 | 2026-12-22 | `312f2fe` | .NET 8 | 1.056 | 0.568 | 328 |
 | 2026-12-22 | `adb3499` | .NET 8 | 0.894 | 0.519 | 328 |
 | 2026-12-22 | `f7c05fd` | .NET 8 | 0.888 | 0.519 | 328 |
 | 2026-12-23 | `4fec528` | .NET 8 | 0.856 | 0.480 | 328 |
 | 2026-12-24 | `a53826c` | .NET 8 | 0.802 | 0.479 | 328 |
+| 2026-12-25 | `49052c5` | .NET 8 | 0.798 | 0.479 | 328 |
 | 2026-12-22 | `82a45d1` | .NET Framework 4.8 | 1.254 | 0.677 | 322 |
 | 2026-12-22 | `adb3499` | .NET Framework 4.8 | 1.109 | 0.648 | 322 |
 | 2026-12-22 | `f7c05fd` | .NET Framework 4.8 | 1.060 | 0.648 | 322 |
 | 2026-12-24 | `a53826c` | .NET Framework 4.8 | 0.887 | 0.589 | 322 |
+| 2026-12-25 | `49052c5` | .NET Framework 4.8 | 0.670 | 0.484 | 322 |
 
 </details>
 
@@ -62,122 +65,122 @@ the number of cases (benchmarks added or removed) moves the scores by itself.
 
 | Member | .NET Framework 4.8 | .NET 8 | .NET 10 |
 |---|---|---|---|
-| `Before` † | 0.40 · 0.65 · 0.29 🚀 | 0.56 · 0.45 · 0.29 🚀 | 0.43 · 0.41 · 0.23 🚀 |
-| `Before` (IgnoreCase) † | 0.95 · 0.56 · 0.17 🚀 | 0.83 · 0.71 · 0.51 ✅ | 0.80 · 0.67 · 0.46 🚀 |
-| `Before` (String) † | 0.60 · 0.61 · 0.55 ✅ | 0.79 · 0.65 · 0.49 ✅ | 0.62 · 0.54 · 0.36 🚀 |
-| `BeforeLast` † | 0.40 · 0.65 · 0.46 🚀 | 0.51 · 0.58 · 0.67 ✅ | 0.29 · 0.42 · 0.65 🚀 |
-| `BeforeLast` (IgnoreCase) † | 0.94 · 0.63 · 0.45 🚀 | 0.93 · 0.96 · 1.02 | 0.93 · 0.86 · 0.87 ✅ |
-| `BeforeLast` (String) † | 0.62 · 0.55 · 0.58 ✅ | 0.64 · 0.55 · 0.78 ✅ | 0.48 · 0.58 · 0.81 🚀 |
-| `Between` † | 0.23 · 0.24 · 0.19 🚀 | 0.49 · 0.50 · 0.57 ✅ | 0.41 · 0.44 · 0.55 🚀 |
-| `Between` (IgnoreCase) † | 1.03 · 0.74 · 0.25 🚀 | 0.93 · 1.00 · 1.01 | 0.90 · 0.77 · 0.86 ✅ |
-| `Between` (String) † | 0.68 · 0.68 · 0.67 ✅ | 0.40 · 0.65 · 0.72 🚀 | 0.22 · 0.45 · 0.70 🚀 |
-| `Compare` | 1.70 · 1.51 · 1.35 +1091 B [⚠](#slow-stringlet-compare) | 1.14 · 1.10 · 1.03 [⚠](#slow-stringlet-compare) | 0.94 · 0.96 · 0.97 |
-| `Compare` (IgnoreCase) | 2.64 · 1.36 · 0.54 [⚠](#slow-stringlet-compare) | 1.43 · 1.14 · 0.98 [⚠](#slow-stringlet-compare) | 1.29 · 1.13 · 1.04 [⚠](#slow-stringlet-compare) |
-| `CompareOrdinal` | 1.98 · 2.10 · 1.42 [⚠](#slow-stringlet-compareordinal) | 1.95 · 1.49 · 1.01 [⚠](#slow-stringlet-compareordinal) | 0.74 · 0.76 · 0.66 ✅ |
-| `CompareTo` | 1.53 · 1.50 · 1.58 +1091 B [⚠](#slow-stringlet-compareto) | 1.13 · 1.09 · 1.03 [⚠](#slow-stringlet-compareto) | 0.92 · 0.93 · 0.97 |
-| `Concat` | 3.19 · 3.07 · 1.58 [⚠](#slow-stringlet-concat) | 1.42 · 1.33 · 1.18 [⚠](#slow-stringlet-concat) | 1.18 · 1.11 · 1.02 [⚠](#slow-stringlet-concat) |
-| `Contains` | 1.62 · 1.23 · 0.38 [⚠](#slow-stringlet-contains) | 1.20 · 1.29 · 1.12 | 1.70 · 1.63 · 1.08 |
-| `Contains` (IgnoreCase) | 0.81 · 0.45 · 0.15 🚀 | 1.02 · 1.08 · 1.05 | 0.98 · 1.08 · 1.05 |
-| `Contains` (String) | 0.57 · 0.60 · 0.62 ✅ | 1.20 · 1.23 · 1.10 [⚠](#slow-stringlet-contains) | 1.05 · 1.08 · 1.05 |
-| `CopyTo` | 1.35 · 1.35 · 1.22 [⚠](#slow-stringlet-copyto) | 1.24 · 1.22 · 1.01 | 1.18 · 1.22 · 1.05 |
-| `Create` | 1.71 · 1.46 · 0.60 [⚠](#slow-stringlet-create) | 0.64 · 0.54 · 0.17 🚀 | 0.72 · 0.58 · 0.15 🚀 |
-| `EncodeToUtf8` † | 2.12 · 2.91 · 2.86 [⚠](#slow-stringlet-encodetoutf8) | 1.08 · 0.94 · 1.03 | 1.29 · 1.22 · 1.01 |
-| `EncodeToUtf8` (NonAscii) † | 1.85 · 2.70 · 2.84 [⚠](#slow-stringlet-encodetoutf8) | 0.97 · 0.88 · 0.95 ✅ | 1.18 · 1.36 · 1.06 [⚠](#slow-stringlet-encodetoutf8) |
-| `EndsWith` | 0.98 · 1.03 · 1.20 [⚠](#slow-stringlet-endswith) | 1.02 · 1.03 · 0.88 | 1.00 · 1.02 · 0.82 |
-| `EndsWith` (IgnoreCase) | 1.11 · 0.84 · 0.39 🚀 | 0.96 · 1.01 · 0.97 | 1.18 · 1.12 · 1.02 |
-| `EnumerateBetween` † | 0.77 · 0.41 · 0.35 🚀 | 0.99 · 0.53 · 0.42 🚀 | 1.08 · 0.72 · 0.57 ✅ |
-| `EnumerateBetween` (IgnoreCase) † | 1.31 · 1.04 · 1.13 [⚠](#slow-stringlet-enumeratebetween) | 1.69 · 1.01 · 0.76 [⚠](#slow-stringlet-enumeratebetween) | 1.37 · 0.91 · 0.81 [⚠](#slow-stringlet-enumeratebetween) |
-| `EnumerateBetween` (String) † | 1.25 · 0.84 · 0.69 [⚠](#slow-stringlet-enumeratebetween) | 0.93 · 0.78 · 0.70 ✅ | 1.07 · 0.93 · 0.79 ✅ |
-| `EnumerateLines` | 1.01 · 1.48 · 1.63 [⚠](#slow-stringlet-enumeratelines) | 0.93 · 0.91 · 0.85 ✅ | 1.18 · 1.14 · 1.04 [⚠](#slow-stringlet-enumeratelines) |
-| `EnumerateMatches` † | 0.97 · 0.98 · 0.98 | 1.10 · 0.91 · 0.87 ✅ | 1.04 · 1.07 · 1.09 |
-| `EnumerateRunes` | n/a | 1.33 · 0.87 · 1.02 [⚠](#slow-stringlet-enumeraterunes) | 1.34 · 1.17 · 0.96 [⚠](#slow-stringlet-enumeraterunes) |
-| `EnumerateSplit` † | 2.75 · 1.17 · 0.99 [⚠](#slow-stringlet-enumeratesplit) | 1.41 · 0.58 · 0.42 [⚠](#slow-stringlet-enumeratesplit) | 1.50 · 0.67 · 0.42 [⚠](#slow-stringlet-enumeratesplit) |
-| `EnumerateSplit` (String) † | 3.18 · 1.54 · 1.25 [⚠](#slow-stringlet-enumeratesplit) | 1.55 · 0.72 · 0.55 [⚠](#slow-stringlet-enumeratesplit) | 1.20 · 0.85 · 0.64 [⚠](#slow-stringlet-enumeratesplit) |
-| `Equals` | 1.82 · 1.49 · 1.16 [⚠](#slow-stringlet-equals) | 1.28 · 1.23 · 1.10 | 1.09 · 1.12 · 0.85 ✅ |
-| `Equals` (IgnoreCase) | 1.93 · 1.27 · 0.72 [⚠](#slow-stringlet-equals) | 1.14 · 0.98 · 1.01 | 1.34 · 1.13 · 1.00 [⚠](#slow-stringlet-equals) |
-| `Equals` (IgnoreCase NonAscii) | 1.59 · 1.55 · 1.28 [⚠](#slow-stringlet-equals) | 1.03 · 1.16 · 1.14 [⚠](#slow-stringlet-equals) | 0.95 · 1.06 · 1.01 |
-| `Following` † | 0.23 · 0.19 · 0.04 🚀 | 0.19 · 0.15 · 0.04 🚀 | 0.19 · 0.15 · 0.05 🚀 |
-| `Format` | 1.10 · 1.08 · 1.12 +545 B [⚠](#slow-stringlet-format) | 1.30 · 1.48 · 1.36 +536 B [⚠](#slow-stringlet-format) | 1.22 · 1.36 · 1.35 +536 B [⚠](#slow-stringlet-format) |
-| `GapTo` † | 1.13 · 1.00 · 0.36 🚀 | 0.53 · 0.49 · 0.21 🚀 | 0.21 · 0.18 · 0.08 🚀 |
-| `GetEnumerator` | 1.87 · 1.63 · 1.51 [⚠](#slow-stringlet-getenumerator) | 1.33 · 1.96 · 1.10 [⚠](#slow-stringlet-getenumerator) | 1.09 · 1.10 · 1.11 |
-| `GetHashCode` | 1.40 · 1.39 · 1.48 [⚠](#slow-stringlet-gethashcode) | 1.31 · 1.09 · 1.01 [⚠](#slow-stringlet-gethashcode) | 1.25 · 1.10 · 1.03 |
-| `GetHashCode` (IgnoreCase) | 2.70 · 2.69 · 2.13 +546 B [⚠](#slow-stringlet-gethashcode) | 0.91 · 0.97 · 0.97 | 1.10 · 1.03 · 1.02 |
-| `GetHashCode` (IgnoreCase NonAscii) | 1.87 · 2.02 · 1.65 +546 B [⚠](#slow-stringlet-gethashcode) | 1.07 · 1.00 · 0.99 | 1.01 · 1.02 · 1.01 |
-| `GetLineIndex` † | 10.7 · 1.92 · 0.82 [⚠](#slow-stringlet-getlineindex) | ? · 0.72 · 0.17 🚀 | 107 · 0.55 · 0.19 🚀 |
-| `GetLinePosition` † | 1.55 · 3.28 · 0.91 [⚠](#slow-stringlet-getlineposition) | 1.17 · 1.07 · 0.24 🚀 | 5.37 · 1.02 · 0.24 🚀 |
-| `GetUtf8ByteCount` † | 0.49 · 0.93 · 0.93 ✅ | 1.04 · 0.97 · 0.99 | 1.03 · 1.08 · 0.99 |
-| `GetUtf8ByteCount` (NonAscii) † | 0.40 · 0.96 · 0.91 🚀 | 1.15 · 1.21 · 1.13 [⚠](#slow-stringlet-getutf8bytecount) | 0.97 · 0.85 · 1.00 |
-| `IndexOf` | 1.50 · 1.14 · 0.41 🚀 | 1.12 · 1.08 · 1.06 | 1.26 · 1.18 · 1.16 |
-| `IndexOf` (IgnoreCase) | 0.83 · 0.45 · 0.15 🚀 | 1.00 · 1.06 · 1.01 | 1.02 · 0.97 · 0.95 |
-| `IndexOf` (IgnoreCase NonAscii) | 2.17 · 1.75 · 1.22 +546 B [⚠](#slow-stringlet-indexof) | 1.00 · 1.05 · 1.03 | 1.06 · 0.98 · 1.01 |
-| `IndexOf` (String) | 0.69 · 0.71 · 0.67 ✅ | 1.03 · 1.04 · 1.01 | 1.08 · 0.99 · 0.98 |
-| `IndexOfAny` | 1.00 · 0.96 · 0.45 🚀 | 1.22 · 1.17 · 1.12 | 1.00 · 1.05 · 0.99 |
-| `Insert` | 2.32 · 1.94 · 1.56 [⚠](#slow-stringlet-insert) | 1.40 · 1.28 · 1.19 [⚠](#slow-stringlet-insert) | 1.18 · 1.16 · 1.00 [⚠](#slow-stringlet-insert) |
-| `IsNormalized` | 2.28 · 3.40 · 8.38 [⚠](#slow-stringlet-isnormalized) | 1.06 · 1.05 · 1.02 | 0.42 · 0.48 · 0.83 🚀 |
-| `IsNormalized` (NonAscii) | 1.57 · 1.77 · 1.98 +546 B [⚠](#slow-stringlet-isnormalized) | 1.13 · 1.16 · 1.30 +536 B [⚠](#slow-stringlet-isnormalized) | 1.02 · 1.05 · 1.02 |
-| `IsNullOrWhiteSpace` | 1.08 · 1.02 · 1.00 | 1.32 · 0.33 · 0.14 🚀 | 1.41 · 0.21 · 0.08 [⚠](#slow-stringlet-isnullorwhitespace) |
-| `Join` | 1.84 · 1.83 · 1.56 [⚠](#slow-stringlet-join) | 0.88 · 0.89 · 0.89 | 1.18 · 1.16 · 1.06 [⚠](#slow-stringlet-join) |
-| `LastIndexOf` | 1.15 · 1.05 · 0.48 🚀 | 1.36 · 1.29 · 1.19 [⚠](#slow-stringlet-lastindexof) | 1.12 · 1.28 · 1.04 |
-| `LastIndexOf` (IgnoreCase) | 0.80 · 0.43 · 0.12 🚀 | 1.17 · 1.06 · 1.03 [⚠](#slow-stringlet-lastindexof) | 1.03 · 1.02 · 1.00 |
-| `LastIndexOf` (String) | 0.67 · 0.57 · 0.59 ✅ | 0.88 · 0.83 · 1.01 ✅ | 0.96 · 0.82 · 0.94 |
-| `LastIndexOfAny` | 1.08 · 0.52 · 0.26 🚀 | 1.13 · 1.09 · 1.04 | 1.14 · 1.09 · 1.02 |
-| `Left` † | 0.37 · 0.35 · 0.14 🚀 | 0.19 · 0.17 · 0.07 🚀 | 0.18 · 0.16 · 0.07 🚀 |
-| `Normalize` | 3.20 · 3.60 · 7.37 [⚠](#slow-stringlet-normalize) | 1.70 · 1.60 · 1.31 [⚠](#slow-stringlet-normalize) | 1.38 · 1.33 · 1.28 [⚠](#slow-stringlet-normalize) |
-| `Normalize` (NonAscii) | 1.31 · 1.29 · 1.33 +546 B [⚠](#slow-stringlet-normalize) | 1.04 · 1.10 · 1.09 +536 B [⚠](#slow-stringlet-normalize) | 1.10 · 1.18 · 1.12 +536 B [⚠](#slow-stringlet-normalize) |
-| `PadLeft` | 2.09 · 1.85 · 1.73 [⚠](#slow-stringlet-padleft) | 1.09 · 1.15 · 1.08 [⚠](#slow-stringlet-padleft) | 1.11 · 1.08 · 1.22 [⚠](#slow-stringlet-padleft) |
-| `PadRight` | 2.49 · 2.10 · 1.96 [⚠](#slow-stringlet-padright) | 1.25 · 1.24 · 1.08 [⚠](#slow-stringlet-padright) | 1.30 · 1.16 · 1.02 [⚠](#slow-stringlet-padright) |
-| `ParseByte` † | 0.36 🚀 | 1.23 [⚠](#slow-stringlet-parsebyte) | 1.04 |
-| `ParseGuid` † | 0.45 🚀 | 1.02 | 1.11 |
+| `Before` † | 0.44 · 0.63 · 0.28 🚀 | 0.55 · 0.47 · 0.29 🚀 | 0.44 · 0.41 · 0.23 🚀 |
+| `Before` (IgnoreCase) † | 0.48 · 0.29 · 0.10 🚀 | 0.82 · 0.72 · 0.49 ✅ | 0.81 · 0.70 · 0.46 🚀 |
+| `Before` (String) † | 0.61 · 0.71 · 0.63 ✅ | 0.80 · 0.65 · 0.48 ✅ | 0.61 · 0.43 · 0.39 🚀 |
+| `BeforeLast` † | 0.45 · 0.69 · 0.45 🚀 | 0.53 · 0.58 · 0.65 ✅ | 0.29 · 0.42 · 0.65 🚀 |
+| `BeforeLast` (IgnoreCase) † | 0.44 · 0.28 · 0.20 🚀 | 0.93 · 0.96 · 1.01 | 1.03 · 1.01 · 0.99 |
+| `BeforeLast` (String) † | 0.72 · 0.65 · 0.62 ✅ | 0.62 · 0.59 · 0.80 ✅ | 0.46 · 0.57 · 0.89 🚀 |
+| `Between` † | 0.25 · 0.27 · 0.20 🚀 | 0.50 · 0.53 · 0.60 ✅ | 0.40 · 0.45 · 0.53 🚀 |
+| `Between` (IgnoreCase) † | 0.58 · 0.42 · 0.16 🚀 | 0.91 · 0.98 · 1.01 | 0.88 · 0.79 · 1.00 ✅ |
+| `Between` (String) † | 0.74 · 0.80 · 0.74 ✅ | 0.46 · 0.68 · 0.74 🚀 | 0.22 · 0.43 · 0.70 🚀 |
+| `Compare` | 1.27 · 1.16 · 1.07 [⚠](#slow-stringlet-compare) | 1.14 · 1.13 · 1.05 [⚠](#slow-stringlet-compare) | 0.93 · 0.96 · 0.97 |
+| `Compare` (IgnoreCase) | 1.38 · 0.82 · 0.46 [⚠](#slow-stringlet-compare) | 1.43 · 1.12 · 1.05 [⚠](#slow-stringlet-compare) | 1.26 · 1.09 · 1.03 [⚠](#slow-stringlet-compare) |
+| `CompareOrdinal` | 2.09 · 2.05 · 0.89 [⚠](#slow-stringlet-compareordinal) | 1.96 · 1.48 · 0.98 [⚠](#slow-stringlet-compareordinal) | 0.68 · 0.76 · 0.68 ✅ |
+| `CompareTo` | 1.22 · 1.20 · 1.06 [⚠](#slow-stringlet-compareto) | 1.11 · 1.08 · 1.02 | 0.92 · 0.95 · 0.98 |
+| `Concat` | 2.32 · 2.24 · 1.40 [⚠](#slow-stringlet-concat) | 1.39 · 1.35 · 1.15 [⚠](#slow-stringlet-concat) | 1.15 · 1.25 · 1.00 [⚠](#slow-stringlet-concat) |
+| `Contains` | 1.58 · 0.98 · 0.37 🚀 | 1.14 · 1.11 · 1.05 | 1.26 · 1.19 · 1.07 |
+| `Contains` (IgnoreCase) | 0.29 · 0.19 · 0.08 🚀 | 1.01 · 1.05 · 1.03 | 0.97 · 1.08 · 1.06 |
+| `Contains` (String) | 0.57 · 0.61 · 0.63 ✅ | 1.19 · 1.25 · 1.09 [⚠](#slow-stringlet-contains) | 1.06 · 1.04 · 1.02 |
+| `CopyTo` | 1.04 · 1.07 · 0.86 ✅ | 1.23 · 1.22 · 1.01 | 1.15 · 1.21 · 1.16 |
+| `Create` | 1.71 · 1.46 · 0.60 [⚠](#slow-stringlet-create) | 0.64 · 0.55 · 0.17 🚀 | 0.76 · 0.60 · 0.16 🚀 |
+| `EncodeToUtf8` † | 1.11 · 0.98 · 0.66 ✅ | 1.04 · 1.01 · 1.05 | 1.17 · 1.12 · 0.98 |
+| `EncodeToUtf8` (NonAscii) † | 1.13 · 1.03 · 0.67 [⚠](#slow-stringlet-encodetoutf8) | 1.00 · 1.00 · 0.99 | 1.15 · 1.19 · 1.11 |
+| `EndsWith` | 1.03 · 0.94 · 0.90 | 1.03 · 0.97 · 0.88 | 0.99 · 1.01 · 0.86 |
+| `EndsWith` (IgnoreCase) | 0.71 · 0.56 · 0.28 🚀 | 0.95 · 1.01 · 0.97 | 1.17 · 1.14 · 1.02 |
+| `EnumerateBetween` † | 0.83 · 0.43 · 0.35 🚀 | 0.99 · 0.53 · 0.48 🚀 | 1.07 · 0.72 · 0.57 ✅ |
+| `EnumerateBetween` (IgnoreCase) † | 0.90 · 0.65 · 0.54 ✅ | 1.66 · 1.00 · 0.78 [⚠](#slow-stringlet-enumeratebetween) | 1.46 · 0.94 · 0.79 [⚠](#slow-stringlet-enumeratebetween) |
+| `EnumerateBetween` (String) † | 1.40 · 0.91 · 0.73 [⚠](#slow-stringlet-enumeratebetween) | 0.96 · 0.77 · 0.70 ✅ | 0.83 · 0.91 · 0.78 ✅ |
+| `EnumerateLines` | 0.70 · 0.71 · 0.93 ✅ | 0.93 · 0.89 · 0.85 ✅ | 1.14 · 1.14 · 1.07 [⚠](#slow-stringlet-enumeratelines) |
+| `EnumerateMatches` † | 0.97 · 0.98 · 0.98 | 1.09 · 1.05 · 1.00 | 1.04 · 0.93 · 1.00 |
+| `EnumerateRunes` | n/a | 1.29 · 0.87 · 1.03 [⚠](#slow-stringlet-enumeraterunes) | 1.34 · 1.10 · 0.96 [⚠](#slow-stringlet-enumeraterunes) |
+| `EnumerateSplit` † | 1.88 · 0.92 · 0.73 [⚠](#slow-stringlet-enumeratesplit) | 1.36 · 0.63 · 0.45 [⚠](#slow-stringlet-enumeratesplit) | 1.51 · 0.65 · 0.39 [⚠](#slow-stringlet-enumeratesplit) |
+| `EnumerateSplit` (String) † | 2.30 · 1.01 · 0.91 [⚠](#slow-stringlet-enumeratesplit) | 1.45 · 0.70 · 0.55 [⚠](#slow-stringlet-enumeratesplit) | 1.18 · 1.07 · 0.64 [⚠](#slow-stringlet-enumeratesplit) |
+| `Equals` | 1.57 · 1.37 · 0.98 [⚠](#slow-stringlet-equals) | 1.26 · 1.22 · 1.10 | 1.09 · 1.13 · 0.79 ✅ |
+| `Equals` (IgnoreCase) | 1.46 · 1.07 · 0.67 [⚠](#slow-stringlet-equals) | 1.14 · 0.99 · 0.98 | 1.38 · 1.12 · 1.01 [⚠](#slow-stringlet-equals) |
+| `Equals` (IgnoreCase NonAscii) | 1.52 · 1.40 · 1.26 [⚠](#slow-stringlet-equals) | 1.00 · 1.18 · 1.13 [⚠](#slow-stringlet-equals) | 0.91 · 1.13 · 1.01 [⚠](#slow-stringlet-equals) |
+| `Following` † | 0.23 · 0.19 · 0.04 🚀 | 0.18 · 0.15 · 0.05 🚀 | 0.18 · 0.15 · 0.05 🚀 |
+| `Format` | 1.10 · 1.08 · 1.12 +545 B [⚠](#slow-stringlet-format) | 1.25 · 1.28 · 1.34 +536 B [⚠](#slow-stringlet-format) | 1.20 · 1.35 · 1.27 +536 B [⚠](#slow-stringlet-format) |
+| `GapTo` † | 1.13 · 1.00 · 0.36 🚀 | 0.54 · 0.50 · 0.20 🚀 | 0.20 · 0.18 · 0.08 🚀 |
+| `GetEnumerator` | 1.87 · 1.63 · 1.51 [⚠](#slow-stringlet-getenumerator) | 1.29 · 1.96 · 1.11 [⚠](#slow-stringlet-getenumerator) | 1.09 · 1.12 · 1.08 |
+| `GetHashCode` | 1.26 · 1.15 · 1.02 [⚠](#slow-stringlet-gethashcode) | 1.30 · 1.12 · 1.02 | 1.24 · 1.09 · 1.03 |
+| `GetHashCode` (IgnoreCase) | 0.76 · 0.97 · 0.89 ✅ | 0.93 · 0.97 · 0.98 | 1.08 · 1.03 · 1.03 |
+| `GetHashCode` (IgnoreCase NonAscii) | 0.37 · 0.41 · 0.33 🚀 | 0.99 · 0.95 · 0.98 | 1.00 · 1.02 · 1.00 |
+| `GetLineIndex` † | 7.52 · 0.75 · 0.35 🚀 | ? · 0.72 · 0.17 🚀 | 37.2 · 0.55 · 0.19 🚀 |
+| `GetLinePosition` † | 1.27 · 1.81 · 0.75 [⚠](#slow-stringlet-getlineposition) | 1.15 · 1.09 · 0.23 🚀 | 5.53 · 1.01 · 0.24 🚀 |
+| `GetUtf8ByteCount` † | 0.42 · 0.93 · 0.92 🚀 | 1.12 · 0.97 · 0.98 | 1.02 · 0.85 · 0.93 |
+| `GetUtf8ByteCount` (NonAscii) † | 0.42 · 1.00 · 0.92 🚀 | 1.16 · 1.26 · 0.94 [⚠](#slow-stringlet-getutf8bytecount) | 0.98 · 0.80 · 1.06 ✅ |
+| `IndexOf` | 1.58 · 1.23 · 0.38 [⚠](#slow-stringlet-indexof) | 1.11 · 1.10 · 1.05 | 1.27 · 1.17 · 1.16 |
+| `IndexOf` (IgnoreCase) | 0.28 · 0.18 · 0.08 🚀 | 1.00 · 1.04 · 1.01 | 0.96 · 0.99 · 0.96 |
+| `IndexOf` (IgnoreCase NonAscii) | 1.63 · 1.24 · 0.96 [⚠](#slow-stringlet-indexof) | 1.01 · 1.06 · 1.03 | 1.05 · 0.88 · 0.99 ✅ |
+| `IndexOf` (String) | 0.56 · 0.60 · 0.63 ✅ | 1.03 · 1.04 · 1.02 | 1.08 · 0.99 · 0.97 |
+| `IndexOfAny` | 0.98 · 1.00 · 0.44 🚀 | 1.13 · 1.16 · 1.14 [⚠](#slow-stringlet-indexofany) | 1.04 · 1.05 · 1.02 |
+| `Insert` | 1.78 · 1.80 · 1.39 [⚠](#slow-stringlet-insert) | 1.36 · 1.28 · 1.20 [⚠](#slow-stringlet-insert) | 1.17 · 1.12 · 0.99 |
+| `IsNormalized` | 2.82 · 3.61 · 10.7 [⚠](#slow-stringlet-isnormalized) | 1.38 · 1.33 · 1.14 | 0.47 · 0.54 · 0.86 🚀 |
+| `IsNormalized` (NonAscii) | 1.65 · 1.78 · 1.92 +546 B [⚠](#slow-stringlet-isnormalized) | 1.17 · 1.20 · 1.30 +536 B [⚠](#slow-stringlet-isnormalized) | 0.99 · 1.13 · 1.09 |
+| `IsNullOrWhiteSpace` | 0.36 · 0.35 · 0.27 🚀 | 1.34 · 0.33 · 0.14 🚀 | 1.42 · 0.21 · 0.08 [⚠](#slow-stringlet-isnullorwhitespace) |
+| `Join` | 1.08 · 1.07 · 1.14 | 0.88 · 0.85 · 0.90 ✅ | 1.14 · 1.16 · 1.06 |
+| `LastIndexOf` | 1.27 · 1.03 · 0.46 🚀 | 1.37 · 1.30 · 1.18 [⚠](#slow-stringlet-lastindexof) | 1.19 · 1.30 · 1.03 |
+| `LastIndexOf` (IgnoreCase) | 0.26 · 0.16 · 0.12 🚀 | 1.17 · 1.06 · 1.02 [⚠](#slow-stringlet-lastindexof) | 0.92 · 0.86 · 0.99 ✅ |
+| `LastIndexOf` (String) | 0.64 · 0.56 · 0.59 ✅ | 0.87 · 0.84 · 1.00 ✅ | 1.00 · 0.87 · 0.94 |
+| `LastIndexOfAny` | 1.24 · 0.54 · 0.27 [⚠](#slow-stringlet-lastindexofany) | 1.14 · 1.11 · 1.03 | 1.15 · 1.09 · 1.02 |
+| `Left` † | 0.37 · 0.35 · 0.14 🚀 | 0.18 · 0.16 · 0.08 🚀 | 0.19 · 0.15 · 0.07 🚀 |
+| `Normalize` | 3.68 · 4.52 · 11.1 [⚠](#slow-stringlet-normalize) | 1.72 · 1.60 · 1.34 [⚠](#slow-stringlet-normalize) | 1.51 · 1.39 · 1.28 [⚠](#slow-stringlet-normalize) |
+| `Normalize` (NonAscii) | 1.26 · 1.29 · 1.27 +546 B [⚠](#slow-stringlet-normalize) | 1.04 · 1.05 · 1.13 +536 B [⚠](#slow-stringlet-normalize) | 1.18 · 1.14 · 1.14 +536 B [⚠](#slow-stringlet-normalize) |
+| `PadLeft` | 0.73 · 0.69 · 0.83 ✅ | 1.03 · 1.10 · 1.01 | 1.12 · 1.10 · 0.98 |
+| `PadRight` | 0.75 · 0.72 · 0.82 ✅ | 1.29 · 1.19 · 1.03 [⚠](#slow-stringlet-padright) | 1.29 · 1.21 · 0.98 [⚠](#slow-stringlet-padright) |
+| `ParseByte` † | 0.36 🚀 | 1.25 [⚠](#slow-stringlet-parsebyte) | 1.03 |
+| `ParseGuid` † | 0.47 🚀 | 1.06 | 1.10 |
 | `ParseInt16` † | 0.41 🚀 | 1.06 | 1.05 |
-| `ParseInt32` † | 0.48 ✅ | 1.04 | 0.79 ✅ |
-| `ParseInt64` † | 0.53 ✅ | 0.96 | 0.98 |
-| `ParseSByte` † | 0.34 🚀 | 1.22 [⚠](#slow-stringlet-parsesbyte) | 1.16 |
-| `ParseUInt16` † | 0.36 🚀 | 1.14 | 0.88 |
-| `ParseUInt32` † | 0.34 🚀 | 1.15 | 0.96 |
-| `ParseUInt64` † | 0.52 ✅ | 1.10 | 0.97 |
-| `Preceding` † | 0.20 · 0.16 · 0.05 🚀 | 0.16 · 0.13 · 0.05 🚀 | 0.16 · 0.13 · 0.03 🚀 |
-| `ReadLines` † | 1.80 · 1.52 · 1.60 +56 B [⚠](#slow-stringlet-readlines) | 1.99 · 0.99 · 0.79 +56 B [⚠](#slow-stringlet-readlines) | 1.83 · 0.95 · 0.73 +56 B [⚠](#slow-stringlet-readlines) |
-| `ReadLinesAsync` † | n/a | 1.55 · 1.05 · 0.81 +24 B [⚠](#slow-stringlet-readlinesasync) | 1.76 · 0.97 · 0.71 +24 B [⚠](#slow-stringlet-readlinesasync) |
-| `Remove` | 1.97 · 1.86 · 1.45 [⚠](#slow-stringlet-remove) | 1.08 · 1.09 · 1.01 | 1.07 · 1.10 · 0.99 |
-| `RemovePrefix` † | 1.21 · 1.24 · 0.70 [⚠](#slow-stringlet-removeprefix) | 1.09 · 1.09 · 0.60 ✅ | 0.74 · 0.51 · 0.33 🚀 |
-| `RemovePrefix` (IgnoreCase) † | 1.01 · 0.81 · 0.42 🚀 | 1.33 · 1.53 · 0.76 [⚠](#slow-stringlet-removeprefix) | 0.64 · 0.56 · 0.54 ✅ |
-| `RemoveSuffix` † | 1.22 · 1.28 · 0.82 [⚠](#slow-stringlet-removesuffix) | 1.07 · 1.10 · 0.68 ✅ | 0.57 · 0.52 · 0.35 🚀 |
-| `RemoveSuffix` (IgnoreCase) † | 1.21 · 0.91 · 0.41 [⚠](#slow-stringlet-removesuffix) | 1.33 · 1.12 · 0.78 [⚠](#slow-stringlet-removesuffix) | 0.66 · 0.60 · 0.56 ✅ |
-| `Replace` | 2.74 · 2.88 · 2.35 [⚠](#slow-stringlet-replace) | 1.67 · 1.08 · 1.15 [⚠](#slow-stringlet-replace) | 1.04 · 1.18 · 1.13 [⚠](#slow-stringlet-replace) |
-| `Replace` (IgnoreCase) | 0.60 · 0.48 · 0.53 🚀 | 0.84 · 0.73 · 0.45 🚀 | 0.73 · 0.73 · 0.61 ✅ |
-| `Replace` (String) | 1.33 · 2.08 · 1.05 [⚠](#slow-stringlet-replace) | 1.40 · 0.69 · 0.57 [⚠](#slow-stringlet-replace) | 0.84 · 0.68 · 0.46 🚀 |
-| `ReplaceLineEndings` | 1.31 · 1.61 · 1.52 [⚠](#slow-stringlet-replacelineendings) | 1.29 · 0.93 · 0.66 [⚠](#slow-stringlet-replacelineendings) | 1.04 · 1.14 · 0.77 [⚠](#slow-stringlet-replacelineendings) |
-| `Right` † | 0.36 · 0.35 · 0.14 🚀 | 0.20 · 0.18 · 0.07 🚀 | 0.22 · 0.19 · 0.08 🚀 |
-| `Split` | 2.24 · 1.20 · 0.65 [⚠](#slow-stringlet-split) | 0.63 · 0.60 · 0.51 +8 B [⚠](#slow-stringlet-split) | 0.57 · 0.64 · 0.45 +8 B [⚠](#slow-stringlet-split) |
-| `Split` (AnyOf) | 3.97 · 2.16 · 1.54 [⚠](#slow-stringlet-split) | 0.82 · 0.81 · 0.84 +8 B [⚠](#slow-stringlet-split) | 0.63 · 0.90 · 0.60 +8 B [⚠](#slow-stringlet-split) |
-| `Split` (Regex) | 2.27 · 1.06 · 1.02 +8 B [⚠](#slow-stringlet-split) | 1.13 · 0.96 · 1.10 | 0.99 · 0.86 · 0.92 ✅ |
-| `Split` (String) | 3.72 · 1.15 · 0.77 [⚠](#slow-stringlet-split) | 0.88 · 0.58 · 0.45 +8 B [⚠](#slow-stringlet-split) | 0.75 · 0.66 · 0.45 +8 B [⚠](#slow-stringlet-split) |
-| `StartsWith` | 1.19 · 1.16 · 1.26 [⚠](#slow-stringlet-startswith) | 0.83 · 0.83 · 0.80 ✅ | 0.94 · 0.88 · 0.82 |
-| `StartsWith` (IgnoreCase) | 1.01 · 0.78 · 0.41 🚀 | 0.75 · 0.94 · 0.99 | 1.30 · 1.14 · 1.03 |
-| `Substring` | 0.32 · 0.28 · 0.12 🚀 | 0.20 · 0.16 · 0.08 🚀 | 0.23 · 0.21 · 0.09 🚀 |
-| `Through` † | 1.10 · 0.83 · 0.24 🚀 | 0.52 · 0.40 · 0.13 🚀 | 0.21 · 0.17 · 0.05 🚀 |
-| `ToCharArray` | 1.53 · 1.25 · 1.10 [⚠](#slow-stringlet-tochararray) | 1.16 · 1.21 · 0.94 [⚠](#slow-stringlet-tochararray) | 1.17 · 1.19 · 1.07 |
-| `ToLower` | 1.23 · 1.26 · 1.11 +545 B [⚠](#slow-stringlet-tolower) | 1.28 · 1.23 · 1.08 [⚠](#slow-stringlet-tolower) | 1.05 · 1.04 · 1.02 |
-| `ToLower` (NonAscii) | 1.28 · 1.24 · 1.14 +545 B [⚠](#slow-stringlet-tolower) | 1.11 · 1.10 · 0.89 | 0.82 · 1.20 · 1.08 ✅ |
-| `ToLowerInvariant` | 0.54 · 0.39 · 0.29 🚀 | 0.85 · 1.02 · 1.11 ✅ | 1.20 · 1.15 · 1.02 [⚠](#slow-stringlet-tolowerinvariant) |
-| `ToLowerInvariant` (NonAscii) | 0.78 · 0.74 · 0.31 🚀 | 0.47 · 0.61 · 0.80 🚀 | 0.90 · 1.02 · 0.86 ✅ |
-| `ToLowerOrdinal` † | 0.63 · 0.49 · 0.37 🚀 | 1.52 · 1.37 · 1.16 [⚠](#slow-stringlet-tolowerordinal) | 1.09 · 1.28 · 1.14 [⚠](#slow-stringlet-tolowerordinal) |
-| `ToLowerOrdinal` (NonAscii) † | 1.22 · 1.03 · 0.44 [⚠](#slow-stringlet-tolowerordinal) | 1.08 · 1.04 · 1.11 | 0.82 · 0.96 · 1.00 ✅ |
-| `ToString` | 1.32 · 1.13 · 0.99 [⚠](#slow-stringlet-tostring) | 1.03 · 1.05 · 1.00 | 1.14 · 1.03 · 1.01 |
-| `ToString` (Casing) | 0.45 · 0.34 · 0.34 🚀 | 1.21 · 1.01 · 0.53 [⚠](#slow-stringlet-tostring) | 1.29 · 0.98 · 0.52 [⚠](#slow-stringlet-tostring) |
-| `ToUpper` | 1.33 · 1.26 · 1.11 +545 B [⚠](#slow-stringlet-toupper) | 1.08 · 0.96 · 0.94 | 1.03 · 1.07 · 0.96 |
-| `ToUpper` (NonAscii) | 1.26 · 1.32 · 1.10 +545 B [⚠](#slow-stringlet-toupper) | 1.02 · 0.98 · 1.13 | 0.82 · 1.06 · 1.02 ✅ |
-| `ToUpperInvariant` | 0.58 · 0.40 · 0.40 🚀 | 0.87 · 1.05 · 0.97 | 1.18 · 1.06 · 0.99 [⚠](#slow-stringlet-toupperinvariant) |
-| `ToUpperInvariant` (NonAscii) | 0.85 · 0.64 · 0.39 🚀 | 0.45 · 0.55 · 0.83 🚀 | 0.90 · 0.87 · 0.88 ✅ |
-| `ToUpperOrdinal` † | 0.67 · 0.52 · 0.52 ✅ | 1.56 · 1.28 · 1.04 [⚠](#slow-stringlet-toupperordinal) | 1.04 · 1.29 · 1.06 [⚠](#slow-stringlet-toupperordinal) |
-| `ToUpperOrdinal` (NonAscii) † | 1.24 · 0.95 · 0.55 [⚠](#slow-stringlet-toupperordinal) | 1.09 · 1.03 · 1.11 | 0.85 · 0.91 · 1.00 ✅ |
-| `ToUtf8Bytes` † | 0.84 · 1.00 · 1.02 ✅ | 0.88 · 0.95 · 0.63 ✅ | 0.71 · 0.84 · 0.64 ✅ |
-| `Trim` | 0.90 · 0.85 · 0.45 🚀 | 0.55 · 0.48 · 0.22 🚀 | 0.66 · 0.56 · 0.16 🚀 |
-| `Trim` (Char) | 0.25 · 0.23 · 0.13 🚀 | 0.48 · 0.44 · 0.15 🚀 | 0.38 · 0.32 · 0.11 🚀 |
-| `TrimEnd` | 0.88 · 0.70 · 0.37 🚀 | 0.41 · 0.36 · 0.15 🚀 | 0.40 · 0.32 · 0.10 🚀 |
-| `TrimStart` | 0.90 · 0.82 · 0.37 🚀 | 0.39 · 0.32 · 0.13 🚀 | 0.49 · 0.40 · 0.12 🚀 |
-| `TryParse` † | 0.48 🚀 | 1.19 [⚠](#slow-stringlet-tryparse) | 0.89 |
-| `Until` † | 1.10 · 0.88 · 0.30 🚀 | 0.55 · 0.43 · 0.16 🚀 | 0.20 · 0.16 · 0.05 🚀 |
+| `ParseInt32` † | 0.48 ✅ | 1.04 | 0.84 ✅ |
+| `ParseInt64` † | 0.53 ✅ | 0.97 | 0.83 ✅ |
+| `ParseSByte` † | 0.34 🚀 | 1.21 [⚠](#slow-stringlet-parsesbyte) | 1.14 |
+| `ParseUInt16` † | 0.36 🚀 | 1.21 [⚠](#slow-stringlet-parseuint16) | 0.78 ✅ |
+| `ParseUInt32` † | 0.34 🚀 | 1.17 [⚠](#slow-stringlet-parseuint32) | 0.99 |
+| `ParseUInt64` † | 0.52 ✅ | 1.11 | 0.98 |
+| `Preceding` † | 0.20 · 0.16 · 0.05 🚀 | 0.16 · 0.13 · 0.04 🚀 | 0.17 · 0.13 · 0.04 🚀 |
+| `ReadLines` † | 1.80 · 1.52 · 1.60 +56 B [⚠](#slow-stringlet-readlines) | 2.03 · 1.00 · 0.79 +56 B [⚠](#slow-stringlet-readlines) | 1.92 · 0.94 · 0.72 +56 B [⚠](#slow-stringlet-readlines) |
+| `ReadLinesAsync` † | n/a | 1.66 · 1.04 · 0.80 +24 B [⚠](#slow-stringlet-readlinesasync) | 1.73 · 0.96 · 0.70 +24 B [⚠](#slow-stringlet-readlinesasync) |
+| `Remove` | 2.34 · 2.13 · 1.46 [⚠](#slow-stringlet-remove) | 1.07 · 1.05 · 0.98 | 1.08 · 1.09 · 1.00 |
+| `RemovePrefix` † | 1.12 · 0.98 · 0.62 ✅ | 0.89 · 0.80 · 0.48 ✅ | 0.53 · 0.50 · 0.32 🚀 |
+| `RemovePrefix` (IgnoreCase) † | 0.80 · 0.65 · 0.34 🚀 | 1.21 · 1.08 · 0.73 [⚠](#slow-stringlet-removeprefix) | 0.62 · 0.57 · 0.57 ✅ |
+| `RemoveSuffix` † | 1.20 · 1.09 · 0.73 [⚠](#slow-stringlet-removesuffix) | 0.86 · 0.80 · 0.50 ✅ | 0.60 · 0.53 · 0.34 🚀 |
+| `RemoveSuffix` (IgnoreCase) † | 0.78 · 0.66 · 0.31 🚀 | 1.14 · 1.10 · 0.75 ✅ | 0.67 · 0.60 · 0.50 ✅ |
+| `Replace` | 1.26 · 0.64 · 0.52 ✅ | 1.69 · 1.10 · 1.07 [⚠](#slow-stringlet-replace) | 1.04 · 1.18 · 1.10 |
+| `Replace` (IgnoreCase) | 0.19 · 0.16 · 0.12 🚀 | 0.86 · 0.77 · 0.50 ✅ | 0.74 · 0.70 · 0.64 ✅ |
+| `Replace` (String) | 0.97 · 0.97 · 0.74 ✅ | 1.42 · 0.74 · 0.49 [⚠](#slow-stringlet-replace) | 0.82 · 0.70 · 0.47 🚀 |
+| `ReplaceLineEndings` | 0.51 · 0.47 · 0.47 🚀 | 1.31 · 0.90 · 0.68 [⚠](#slow-stringlet-replacelineendings) | 1.06 · 1.12 · 0.81 ✅ |
+| `Right` † | 0.36 · 0.35 · 0.14 🚀 | 0.20 · 0.16 · 0.08 🚀 | 0.22 · 0.19 · 0.07 🚀 |
+| `Split` | 0.50 · 0.45 · 0.68 🚀 | 0.64 · 0.62 · 0.48 +8 B [⚠](#slow-stringlet-split) | 0.59 · 0.62 · 0.45 +8 B [⚠](#slow-stringlet-split) |
+| `Split` (AnyOf) | 0.59 · 0.69 · 1.52 [⚠](#slow-stringlet-split) | 0.82 · 0.83 · 0.73 +8 B [⚠](#slow-stringlet-split) | 0.67 · 0.87 · 0.65 +8 B [⚠](#slow-stringlet-split) |
+| `Split` (Regex) | 2.17 · 1.08 · 1.02 +8 B [⚠](#slow-stringlet-split) | 1.08 · 1.00 · 0.99 | 1.04 · 0.83 · 0.92 ✅ |
+| `Split` (String) | 0.71 · 0.62 · 0.75 ✅ | 0.82 · 0.60 · 0.46 +8 B [⚠](#slow-stringlet-split) | 0.69 · 0.71 · 0.45 +8 B [⚠](#slow-stringlet-split) |
+| `StartsWith` | 1.12 · 1.00 · 0.84 ✅ | 0.82 · 0.83 · 0.81 ✅ | 0.91 · 0.86 · 0.84 |
+| `StartsWith` (IgnoreCase) | 0.69 · 0.54 · 0.31 🚀 | 0.73 · 0.93 · 1.01 | 1.31 · 1.15 · 1.05 |
+| `Substring` | 0.32 · 0.28 · 0.12 🚀 | 0.19 · 0.18 · 0.08 🚀 | 0.24 · 0.21 · 0.08 🚀 |
+| `Through` † | 1.10 · 0.83 · 0.24 🚀 | 0.52 · 0.41 · 0.13 🚀 | 0.24 · 0.16 · 0.05 🚀 |
+| `ToCharArray` | 1.37 · 1.19 · 1.05 [⚠](#slow-stringlet-tochararray) | 1.17 · 1.18 · 1.03 | 1.02 · 1.08 · 1.07 |
+| `ToLower` | 0.54 · 0.48 · 0.31 🚀 | 1.10 · 1.02 · 1.08 | 1.07 · 0.96 · 0.98 |
+| `ToLower` (NonAscii) | 0.65 · 0.54 · 0.34 🚀 | 1.18 · 1.13 · 1.00 [⚠](#slow-stringlet-tolower) | 0.86 · 1.07 · 1.10 ✅ |
+| `ToLowerInvariant` | 0.65 · 0.47 · 0.25 🚀 | 0.81 · 1.03 · 1.06 ✅ | 1.18 · 1.21 · 0.98 [⚠](#slow-stringlet-tolowerinvariant) |
+| `ToLowerInvariant` (NonAscii) | 0.67 · 0.60 · 0.26 🚀 | 0.44 · 0.59 · 0.82 🚀 | 0.89 · 0.99 · 0.89 |
+| `ToLowerOrdinal` † | 0.60 · 0.47 · 0.37 🚀 | 1.21 · 1.41 · 1.10 [⚠](#slow-stringlet-tolowerordinal) | 1.03 · 1.30 · 1.24 [⚠](#slow-stringlet-tolowerordinal) |
+| `ToLowerOrdinal` (NonAscii) † | 1.27 · 1.04 · 0.42 [⚠](#slow-stringlet-tolowerordinal) | 0.81 · 1.08 · 1.15 ✅ | 0.85 · 1.05 · 0.81 ✅ |
+| `ToString` | 1.58 · 1.26 · 1.00 [⚠](#slow-stringlet-tostring) | 1.04 · 1.05 · 1.03 | 1.09 · 0.97 · 1.03 |
+| `ToString` (Casing) | 0.33 · 0.30 · 0.35 🚀 | 1.24 · 0.96 · 0.52 [⚠](#slow-stringlet-tostring) | 1.31 · 1.02 · 0.63 [⚠](#slow-stringlet-tostring) |
+| `ToUpper` | 0.55 · 0.47 · 0.29 🚀 | 1.16 · 1.03 · 0.95 [⚠](#slow-stringlet-toupper) | 1.00 · 1.00 · 0.98 |
+| `ToUpper` (NonAscii) | 0.66 · 0.58 · 0.32 🚀 | 1.28 · 1.25 · 1.15 [⚠](#slow-stringlet-toupper) | 0.84 · 0.88 · 0.96 ✅ |
+| `ToUpperInvariant` | 0.61 · 0.47 · 0.36 🚀 | 0.81 · 1.05 · 1.01 ✅ | 1.14 · 1.15 · 0.89 |
+| `ToUpperInvariant` (NonAscii) | 0.68 · 0.57 · 0.32 🚀 | 0.43 · 0.55 · 0.81 🚀 | 0.91 · 0.84 · 0.87 ✅ |
+| `ToUpperOrdinal` † | 0.58 · 0.48 · 0.53 🚀 | 1.24 · 1.39 · 1.10 [⚠](#slow-stringlet-toupperordinal) | 1.03 · 1.21 · 1.06 [⚠](#slow-stringlet-toupperordinal) |
+| `ToUpperOrdinal` (NonAscii) † | 1.29 · 0.98 · 0.56 [⚠](#slow-stringlet-toupperordinal) | 0.86 · 1.06 · 1.13 ✅ | 0.82 · 0.92 · 0.84 ✅ |
+| `ToUtf8Bytes` † | 0.83 · 1.03 · 0.97 ✅ | 0.87 · 1.00 · 0.64 ✅ | 0.69 · 0.85 · 0.65 ✅ |
+| `Trim` | 0.91 · 0.84 · 0.46 🚀 | 0.55 · 0.49 · 0.21 🚀 | 0.68 · 0.52 · 0.19 🚀 |
+| `Trim` (Char) | 0.25 · 0.23 · 0.14 🚀 | 0.50 · 0.38 · 0.19 🚀 | 0.37 · 0.30 · 0.11 🚀 |
+| `TrimEnd` | 0.87 · 0.78 · 0.37 🚀 | 0.40 · 0.36 · 0.14 🚀 | 0.41 · 0.34 · 0.12 🚀 |
+| `TrimStart` | 0.91 · 0.80 · 0.35 🚀 | 0.39 · 0.32 · 0.13 🚀 | 0.51 · 0.41 · 0.12 🚀 |
+| `TryParse` † | 0.51 ✅ | 1.19 [⚠](#slow-stringlet-tryparse) | 0.89 |
+| `Until` † | 1.10 · 0.88 · 0.30 🚀 | 0.54 · 0.44 · 0.16 🚀 | 0.20 · 0.16 · 0.06 🚀 |
 
 **Slower than the counterpart, and why:**
 
@@ -186,10 +189,8 @@ the number of cases (benchmarks added or removed) moves the scores by itself.
 - <a id="slow-stringlet-compareto"></a>`CompareTo`: Compares with the current culture, like Compare: on .NET Framework the view is copied into a string first, because there is no culture-aware comparison over spans there. On .NET 8 only the 8-character case is a few nanoseconds slower.
 - <a id="slow-stringlet-concat"></a>`Concat`: **Not yet explained.**
 - <a id="slow-stringlet-contains"></a>`Contains`: **Not yet explained.**
-- <a id="slow-stringlet-copyto"></a>`CopyTo`: **Not yet explained.**
 - <a id="slow-stringlet-create"></a>`Create`: **Not yet explained.**
 - <a id="slow-stringlet-encodetoutf8"></a>`EncodeToUtf8`: **Not yet explained.**
-- <a id="slow-stringlet-endswith"></a>`EndsWith`: **Not yet explained.**
 - <a id="slow-stringlet-enumeratebetween"></a>`EnumerateBetween`: **Not yet explained.**
 - <a id="slow-stringlet-enumeratelines"></a>`EnumerateLines`: **Not yet explained.**
 - <a id="slow-stringlet-enumeraterunes"></a>`EnumerateRunes`: **Not yet explained.**
@@ -198,20 +199,21 @@ the number of cases (benchmarks added or removed) moves the scores by itself.
 - <a id="slow-stringlet-format"></a>`Format`: string.Format takes its format as a string, so a view in the middle of a longer string is copied first; the extra bytes are that copy, and the extra time is copying it. A view that is a whole string is passed as is.
 - <a id="slow-stringlet-getenumerator"></a>`GetEnumerator`: **Not yet explained.**
 - <a id="slow-stringlet-gethashcode"></a>`GetHashCode`: **Not yet explained.**
-- <a id="slow-stringlet-getlineindex"></a>`GetLineIndex`: **Not yet explained.**
 - <a id="slow-stringlet-getlineposition"></a>`GetLinePosition`: **Not yet explained.**
 - <a id="slow-stringlet-getutf8bytecount"></a>`GetUtf8ByteCount`: **Not yet explained.**
 - <a id="slow-stringlet-indexof"></a>`IndexOf`: **Not yet explained.**
+- <a id="slow-stringlet-indexofany"></a>`IndexOfAny`: **Not yet explained.**
 - <a id="slow-stringlet-insert"></a>`Insert`: **Not yet explained.**
 - <a id="slow-stringlet-isnormalized"></a>`IsNormalized`: **Not yet explained.**
 - <a id="slow-stringlet-isnullorwhitespace"></a>`IsNullOrWhiteSpace`: **Not yet explained.**
-- <a id="slow-stringlet-join"></a>`Join`: **Not yet explained.**
 - <a id="slow-stringlet-lastindexof"></a>`LastIndexOf`: **Not yet explained.**
+- <a id="slow-stringlet-lastindexofany"></a>`LastIndexOfAny`: **Not yet explained.**
 - <a id="slow-stringlet-normalize"></a>`Normalize`: **Not yet explained.**
-- <a id="slow-stringlet-padleft"></a>`PadLeft`: **Not yet explained.**
 - <a id="slow-stringlet-padright"></a>`PadRight`: **Not yet explained.**
 - <a id="slow-stringlet-parsebyte"></a>`ParseByte`: **Not yet explained.**
 - <a id="slow-stringlet-parsesbyte"></a>`ParseSByte`: **Not yet explained.**
+- <a id="slow-stringlet-parseuint16"></a>`ParseUInt16`: **Not yet explained.**
+- <a id="slow-stringlet-parseuint32"></a>`ParseUInt32`: **Not yet explained.**
 - <a id="slow-stringlet-readlines"></a>`ReadLines`: **Not yet explained.**
 - <a id="slow-stringlet-readlinesasync"></a>`ReadLinesAsync`: **Not yet explained.**
 - <a id="slow-stringlet-remove"></a>`Remove`: **Not yet explained.**
@@ -220,14 +222,12 @@ the number of cases (benchmarks added or removed) moves the scores by itself.
 - <a id="slow-stringlet-replace"></a>`Replace`: **Not yet explained.**
 - <a id="slow-stringlet-replacelineendings"></a>`ReplaceLineEndings`: **Not yet explained.**
 - <a id="slow-stringlet-split"></a>`Split`: **Not yet explained.**
-- <a id="slow-stringlet-startswith"></a>`StartsWith`: **Not yet explained.**
 - <a id="slow-stringlet-tochararray"></a>`ToCharArray`: **Not yet explained.**
 - <a id="slow-stringlet-tolower"></a>`ToLower`: **Not yet explained.**
 - <a id="slow-stringlet-tolowerinvariant"></a>`ToLowerInvariant`: **Not yet explained.**
 - <a id="slow-stringlet-tolowerordinal"></a>`ToLowerOrdinal`: **Not yet explained.**
 - <a id="slow-stringlet-tostring"></a>`ToString`: **Not yet explained.**
 - <a id="slow-stringlet-toupper"></a>`ToUpper`: **Not yet explained.**
-- <a id="slow-stringlet-toupperinvariant"></a>`ToUpperInvariant`: **Not yet explained.**
 - <a id="slow-stringlet-toupperordinal"></a>`ToUpperOrdinal`: **Not yet explained.**
 - <a id="slow-stringlet-tryparse"></a>`TryParse`: **Not yet explained.**
 
@@ -238,984 +238,984 @@ In the Stringlet columns, 🚀 marks a time at most half of `string`'s or no all
 
 | Benchmark | Target | Length | `string` (ns) | Stringlet (ns) | `string` ± | Stringlet ± | `string` (B) | Stringlet (B) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| Before | .NET Framework 4.8 | 8 | 12.84 | 5.124 🚀 | 0.608 | 0.081 | 32 | 0 🚀 |
-| Before | .NET Framework 4.8 | 32 | 22.56 | 14.67 ✅ | 0.849 | 0.329 | 80 | 0 🚀 |
-| Before | .NET Framework 4.8 | 256 | 117.40 | 34.46 🚀 | 1.381 | 0.386 | 530 | 0 🚀 |
-| Before | .NET 8 | 8 | 11.66 | 6.489 ✅ | 0.387 | 0.088 | 24 | 0 🚀 |
-| Before | .NET 8 | 32 | 16.33 | 7.332 🚀 | 0.720 | 0.076 | 72 | 0 🚀 |
-| Before | .NET 8 | 256 | 45.38 | 13.34 🚀 | 2.160 | 0.237 | 520 | 0 🚀 |
-| Before | .NET 10 | 8 | 11.23 | 4.830 🚀 | 0.326 | 0.056 | 24 | 0 🚀 |
-| Before | .NET 10 | 32 | 14.06 | 5.798 🚀 | 0.347 | 0.077 | 72 | 0 🚀 |
-| Before | .NET 10 | 256 | 50.74 | 11.58 🚀 | 1.090 | 0.175 | 520 | 0 🚀 |
-| Before (IgnoreCase) | .NET Framework 4.8 | 8 | 125.30 | 118.50 | 2.165 | 2.421 | 32 | 0 🚀 |
-| Before (IgnoreCase) | .NET Framework 4.8 | 32 | 235.30 | 130.70 ✅ | 5.492 | 1.839 | 80 | 0 🚀 |
-| Before (IgnoreCase) | .NET Framework 4.8 | 256 | 1,111.8 | 183.80 🚀 | 23.65 | 2.013 | 530 | 0 🚀 |
-| Before (IgnoreCase) | .NET 8 | 8 | 23.10 | 19.23 ✅ | 0.379 | 0.193 | 32 | 0 🚀 |
-| Before (IgnoreCase) | .NET 8 | 32 | 26.71 | 18.91 ✅ | 0.526 | 0.251 | 80 | 0 🚀 |
-| Before (IgnoreCase) | .NET 8 | 256 | 71.83 | 36.76 ✅ | 1.283 | 0.456 | 528 | 0 🚀 |
-| Before (IgnoreCase) | .NET 10 | 8 | 17.16 | 13.75 ✅ | 0.400 | 0.217 | 32 | 0 🚀 |
-| Before (IgnoreCase) | .NET 10 | 32 | 23.51 | 15.70 ✅ | 0.437 | 0.126 | 80 | 0 🚀 |
-| Before (IgnoreCase) | .NET 10 | 256 | 72.66 | 33.22 🚀 | 2.979 | 0.265 | 528 | 0 🚀 |
-| Before (String) | .NET Framework 4.8 | 8 | 73.05 | 43.51 ✅ | 1.316 | 0.409 | 32 | 0 🚀 |
-| Before (String) | .NET Framework 4.8 | 32 | 82.48 | 50.65 ✅ | 1.334 | 1.265 | 80 | 0 🚀 |
-| Before (String) | .NET Framework 4.8 | 256 | 201.60 | 110.20 ✅ | 4.752 | 1.232 | 530 | 0 🚀 |
-| Before (String) | .NET 8 | 8 | 23.56 | 18.67 ✅ | 0.548 | 0.186 | 32 | 0 🚀 |
-| Before (String) | .NET 8 | 32 | 18.93 | 12.23 ✅ | 0.499 | 0.060 | 80 | 0 🚀 |
-| Before (String) | .NET 8 | 256 | 61.04 | 29.88 ✅ | 1.637 | 0.313 | 528 | 0 🚀 |
-| Before (String) | .NET 10 | 8 | 18.55 | 11.48 ✅ | 0.349 | 0.161 | 32 | 0 🚀 |
-| Before (String) | .NET 10 | 32 | 16.56 | 8.908 ✅ | 0.321 | 0.102 | 80 | 0 🚀 |
-| Before (String) | .NET 10 | 256 | 72.90 | 26.47 🚀 | 3.233 | 0.454 | 528 | 0 🚀 |
-| BeforeLast | .NET Framework 4.8 | 8 | 15.37 | 6.105 🚀 | 0.385 | 0.169 | 40 | 0 🚀 |
-| BeforeLast | .NET Framework 4.8 | 32 | 23.77 | 15.49 ✅ | 0.410 | 0.350 | 40 | 0 🚀 |
-| BeforeLast | .NET Framework 4.8 | 256 | 95.81 | 44.07 🚀 | 0.900 | 0.743 | 40 | 0 🚀 |
-| BeforeLast | .NET 8 | 8 | 11.67 | 5.944 ✅ | 0.264 | 0.074 | 32 | 0 🚀 |
-| BeforeLast | .NET 8 | 32 | 12.19 | 7.120 ✅ | 0.196 | 0.076 | 32 | 0 🚀 |
-| BeforeLast | .NET 8 | 256 | 24.25 | 16.13 ✅ | 0.387 | 0.196 | 32 | 0 🚀 |
-| BeforeLast | .NET 10 | 8 | 9.204 | 2.706 🚀 | 0.177 | 0.079 | 32 | 0 🚀 |
-| BeforeLast | .NET 10 | 32 | 13.21 | 5.494 🚀 | 0.377 | 0.038 | 32 | 0 🚀 |
-| BeforeLast | .NET 10 | 256 | 24.39 | 15.94 ✅ | 0.321 | 0.230 | 32 | 0 🚀 |
-| BeforeLast (IgnoreCase) | .NET Framework 4.8 | 8 | 125.30 | 117.20 | 1.743 | 0.986 | 0 | 0 |
-| BeforeLast (IgnoreCase) | .NET Framework 4.8 | 32 | 249.00 | 156.50 ✅ | 2.520 | 1.070 | 0 | 0 |
-| BeforeLast (IgnoreCase) | .NET Framework 4.8 | 256 | 1,284.1 | 573.10 🚀 | 8.798 | 3.834 | 0 | 0 |
-| BeforeLast (IgnoreCase) | .NET 8 | 8 | 28.33 | 26.24 | 0.307 | 0.375 | 0 | 0 |
-| BeforeLast (IgnoreCase) | .NET 8 | 32 | 114.00 | 109.40 | 1.085 | 0.904 | 0 | 0 |
-| BeforeLast (IgnoreCase) | .NET 8 | 256 | 732.10 | 744.60 | 8.912 | 17.67 | 0 | 0 |
-| BeforeLast (IgnoreCase) | .NET 10 | 8 | 27.39 | 25.58 | 0.373 | 0.261 | 0 | 0 |
-| BeforeLast (IgnoreCase) | .NET 10 | 32 | 132.70 | 114.30 ✅ | 1.250 | 1.029 | 0 | 0 |
-| BeforeLast (IgnoreCase) | .NET 10 | 256 | 914.40 | 797.50 ✅ | 13.53 | 10.41 | 0 | 0 |
-| BeforeLast (String) | .NET Framework 4.8 | 8 | 72.59 | 45.25 ✅ | 0.851 | 0.476 | 32 | 0 🚀 |
-| BeforeLast (String) | .NET Framework 4.8 | 32 | 94.10 | 52.14 ✅ | 1.003 | 0.805 | 32 | 0 🚀 |
-| BeforeLast (String) | .NET Framework 4.8 | 256 | 211.80 | 122.10 ✅ | 3.919 | 1.136 | 32 | 0 🚀 |
-| BeforeLast (String) | .NET 8 | 8 | 29.66 | 19.04 ✅ | 0.764 | 0.289 | 32 | 0 🚀 |
-| BeforeLast (String) | .NET 8 | 32 | 23.03 | 12.61 ✅ | 0.263 | 0.184 | 32 | 0 🚀 |
-| BeforeLast (String) | .NET 8 | 256 | 38.81 | 30.31 ✅ | 0.723 | 0.457 | 32 | 0 🚀 |
-| BeforeLast (String) | .NET 10 | 8 | 17.57 | 8.379 🚀 | 0.375 | 0.161 | 32 | 0 🚀 |
-| BeforeLast (String) | .NET 10 | 32 | 15.14 | 8.777 ✅ | 0.364 | 0.109 | 32 | 0 🚀 |
-| BeforeLast (String) | .NET 10 | 256 | 30.14 | 24.30 ✅ | 0.294 | 0.287 | 32 | 0 🚀 |
-| Between | .NET Framework 4.8 | 8 | 128.90 | 29.09 🚀 | 1.909 | 0.377 | 32 | 0 🚀 |
-| Between | .NET Framework 4.8 | 32 | 138.10 | 33.07 🚀 | 1.567 | 0.298 | 32 | 0 🚀 |
-| Between | .NET Framework 4.8 | 256 | 229.90 | 43.89 🚀 | 1.287 | 0.577 | 32 | 0 🚀 |
-| Between | .NET 8 | 8 | 34.95 | 17.23 ✅ | 0.518 | 0.259 | 24 | 0 🚀 |
-| Between | .NET 8 | 32 | 36.13 | 18.16 ✅ | 0.576 | 0.235 | 24 | 0 🚀 |
-| Between | .NET 8 | 256 | 42.33 | 23.96 ✅ | 0.735 | 0.197 | 24 | 0 🚀 |
-| Between | .NET 10 | 8 | 22.57 | 9.178 🚀 | 0.580 | 0.180 | 24 | 0 🚀 |
-| Between | .NET 10 | 32 | 24.08 | 10.57 🚀 | 0.330 | 0.154 | 24 | 0 🚀 |
-| Between | .NET 10 | 256 | 29.31 | 16.04 ✅ | 0.419 | 0.193 | 24 | 0 🚀 |
-| Between (IgnoreCase) | .NET Framework 4.8 | 8 | 219.70 | 227.20 | 2.052 | 1.392 | 32 | 0 🚀 |
-| Between (IgnoreCase) | .NET Framework 4.8 | 32 | 324.10 | 240.70 ✅ | 2.865 | 4.773 | 32 | 0 🚀 |
-| Between (IgnoreCase) | .NET Framework 4.8 | 256 | 1,147.3 | 292.50 🚀 | 10.80 | 3.047 | 32 | 0 🚀 |
-| Between (IgnoreCase) | .NET 8 | 8 | 48.45 | 45.07 | 0.469 | 0.378 | 24 | 0 🚀 |
-| Between (IgnoreCase) | .NET 8 | 32 | 44.41 | 44.29 | 0.317 | 0.752 | 24 | 0 🚀 |
-| Between (IgnoreCase) | .NET 8 | 256 | 62.27 | 62.95 | 0.624 | 1.974 | 24 | 0 🚀 |
-| Between (IgnoreCase) | .NET 10 | 8 | 31.69 | 28.60 | 0.452 | 0.466 | 24 | 0 🚀 |
-| Between (IgnoreCase) | .NET 10 | 32 | 39.45 | 30.53 ✅ | 0.469 | 0.462 | 24 | 0 🚀 |
-| Between (IgnoreCase) | .NET 10 | 256 | 54.42 | 46.96 ✅ | 0.701 | 0.560 | 24 | 0 🚀 |
-| Between (String) | .NET Framework 4.8 | 8 | 129.90 | 87.77 ✅ | 1.534 | 2.444 | 32 | 0 🚀 |
-| Between (String) | .NET Framework 4.8 | 32 | 139.00 | 94.41 ✅ | 2.347 | 1.407 | 32 | 0 🚀 |
-| Between (String) | .NET Framework 4.8 | 256 | 232.00 | 154.40 ✅ | 1.427 | 1.826 | 32 | 0 🚀 |
-| Between (String) | .NET 8 | 8 | 45.18 | 18.04 🚀 | 0.445 | 0.316 | 24 | 0 🚀 |
-| Between (String) | .NET 8 | 32 | 38.91 | 25.15 ✅ | 0.651 | 0.278 | 24 | 0 🚀 |
-| Between (String) | .NET 8 | 256 | 53.95 | 39.10 ✅ | 0.363 | 0.688 | 24 | 0 🚀 |
-| Between (String) | .NET 10 | 8 | 28.94 | 6.335 🚀 | 0.543 | 0.055 | 24 | 0 🚀 |
-| Between (String) | .NET 10 | 32 | 27.11 | 12.12 🚀 | 0.592 | 0.202 | 24 | 0 🚀 |
-| Between (String) | .NET 10 | 256 | 41.88 | 29.41 ✅ | 0.538 | 0.376 | 24 | 0 🚀 |
-| Compare | .NET Framework 4.8 | 8 | 79.83 | 135.50 ⚠ | 0.355 | 2.113 | 0 | 96 ⚠ |
-| Compare | .NET Framework 4.8 | 32 | 103.70 | 156.90 ⚠ | 0.874 | 2.307 | 0 | 193 ⚠ |
-| Compare | .NET Framework 4.8 | 256 | 288.50 | 389.20 ⚠ | 3.275 | 4.900 | 0 | 1091 ⚠ |
-| Compare | .NET 8 | 8 | 49.04 | 56.09 ⚠ | 0.595 | 0.581 | 0 | 0 |
-| Compare | .NET 8 | 32 | 73.29 | 80.67 | 1.510 | 1.210 | 0 | 0 |
-| Compare | .NET 8 | 256 | 301.30 | 310.90 | 4.057 | 4.712 | 0 | 0 |
-| Compare | .NET 10 | 8 | 41.48 | 38.90 | 0.569 | 0.896 | 0 | 0 |
-| Compare | .NET 10 | 32 | 67.09 | 64.43 | 1.806 | 0.729 | 0 | 0 |
-| Compare | .NET 10 | 256 | 296.00 | 286.60 | 4.771 | 2.663 | 0 | 0 |
-| Compare (IgnoreCase) | .NET Framework 4.8 | 8 | 15.74 | 41.49 ⚠ | 0.149 | 0.428 | 0 | 0 |
-| Compare (IgnoreCase) | .NET Framework 4.8 | 32 | 41.99 | 57.20 ⚠ | 0.354 | 0.417 | 0 | 0 |
-| Compare (IgnoreCase) | .NET Framework 4.8 | 256 | 395.20 | 211.60 ✅ | 49.01 | 2.139 | 0 | 0 |
-| Compare (IgnoreCase) | .NET 8 | 8 | 12.07 | 17.27 ⚠ | 0.106 | 0.163 | 0 | 0 |
-| Compare (IgnoreCase) | .NET 8 | 32 | 34.69 | 39.39 ⚠ | 0.456 | 0.405 | 0 | 0 |
-| Compare (IgnoreCase) | .NET 8 | 256 | 301.10 | 296.10 | 6.206 | 3.747 | 0 | 0 |
-| Compare (IgnoreCase) | .NET 10 | 8 | 12.47 | 16.03 ⚠ | 0.132 | 0.410 | 0 | 0 |
-| Compare (IgnoreCase) | .NET 10 | 32 | 57.93 | 65.17 | 0.780 | 0.949 | 0 | 0 |
-| Compare (IgnoreCase) | .NET 10 | 256 | 506.50 | 529.00 | 5.317 | 3.853 | 0 | 0 |
-| CompareOrdinal | .NET Framework 4.8 | 8 | 8.205 | 16.22 ⚠ | 0.079 | 0.110 | 0 | 0 |
-| CompareOrdinal | .NET Framework 4.8 | 32 | 9.326 | 19.55 ⚠ | 0.239 | 0.187 | 0 | 0 |
-| CompareOrdinal | .NET Framework 4.8 | 256 | 39.39 | 55.88 ⚠ | 0.414 | 0.990 | 0 | 0 |
-| CompareOrdinal | .NET 8 | 8 | 4.935 | 9.615 ⚠ | 0.061 | 0.248 | 0 | 0 |
-| CompareOrdinal | .NET 8 | 32 | 7.303 | 10.91 ⚠ | 0.100 | 0.159 | 0 | 0 |
-| CompareOrdinal | .NET 8 | 256 | 20.96 | 21.07 | 0.143 | 0.401 | 0 | 0 |
-| CompareOrdinal | .NET 10 | 8 | 5.000 | 3.717 | 0.044 | 0.069 | 0 | 0 |
-| CompareOrdinal | .NET 10 | 32 | 7.908 | 5.994 | 0.127 | 0.115 | 0 | 0 |
-| CompareOrdinal | .NET 10 | 256 | 23.20 | 15.24 ✅ | 0.357 | 0.185 | 0 | 0 |
-| CompareTo | .NET Framework 4.8 | 8 | 83.95 | 128.10 ⚠ | 0.899 | 0.690 | 0 | 96 ⚠ |
-| CompareTo | .NET Framework 4.8 | 32 | 105.50 | 158.40 ⚠ | 0.802 | 1.651 | 0 | 193 ⚠ |
-| CompareTo | .NET Framework 4.8 | 256 | 296.20 | 467.70 ⚠ | 2.836 | 26.20 | 0 | 1091 ⚠ |
-| CompareTo | .NET 8 | 8 | 48.67 | 54.99 ⚠ | 0.424 | 0.637 | 0 | 0 |
-| CompareTo | .NET 8 | 32 | 70.78 | 77.06 | 1.278 | 1.408 | 0 | 0 |
-| CompareTo | .NET 8 | 256 | 295.60 | 305.70 | 6.445 | 3.120 | 0 | 0 |
-| CompareTo | .NET 10 | 8 | 42.63 | 39.23 | 0.361 | 0.780 | 0 | 0 |
-| CompareTo | .NET 10 | 32 | 71.16 | 65.96 | 1.200 | 0.752 | 0 | 0 |
-| CompareTo | .NET 10 | 256 | 296.60 | 286.90 | 3.649 | 5.737 | 0 | 0 |
-| Concat | .NET Framework 4.8 | 8 | 13.27 | 42.29 ⚠ | 0.950 | 0.769 | 48 | 48 |
-| Concat | .NET Framework 4.8 | 32 | 14.60 | 44.90 ⚠ | 0.465 | 0.548 | 96 | 96 |
-| Concat | .NET Framework 4.8 | 256 | 45.33 | 71.73 ⚠ | 1.793 | 2.926 | 546 | 546 |
-| Concat | .NET 8 | 8 | 12.65 | 17.94 ⚠ | 0.256 | 0.338 | 40 | 40 |
-| Concat | .NET 8 | 32 | 14.83 | 19.69 ⚠ | 0.630 | 0.558 | 88 | 88 |
-| Concat | .NET 8 | 256 | 40.12 | 47.41 | 3.354 | 2.659 | 536 | 536 |
-| Concat | .NET 10 | 8 | 12.35 | 14.63 ⚠ | 0.305 | 0.630 | 40 | 40 |
-| Concat | .NET 10 | 32 | 14.92 | 16.52 | 0.668 | 0.197 | 88 | 88 |
-| Concat | .NET 10 | 256 | 41.82 | 42.81 | 0.362 | 2.401 | 536 | 536 |
-| Contains | .NET Framework 4.8 | 8 | 3.411 | 5.528 ⚠ | 0.025 | 0.066 | 0 | 0 |
-| Contains | .NET Framework 4.8 | 32 | 11.52 | 14.13 ⚠ | 0.300 | 0.057 | 0 | 0 |
-| Contains | .NET Framework 4.8 | 256 | 83.00 | 31.76 🚀 | 1.460 | 0.377 | 0 | 0 |
-| Contains | .NET 8 | 8 | 4.183 | 5.038 | 0.040 | 0.072 | 0 | 0 |
-| Contains | .NET 8 | 32 | 4.723 | 6.083 | 0.087 | 0.109 | 0 | 0 |
-| Contains | .NET 8 | 256 | 10.44 | 11.69 | 0.157 | 0.183 | 0 | 0 |
-| Contains | .NET 10 | 8 | 2.032 | 3.449 | 0.047 | 0.084 | 0 | 0 |
-| Contains | .NET 10 | 32 | 2.729 | 4.454 | 0.030 | 0.081 | 0 | 0 |
-| Contains | .NET 10 | 256 | 9.627 | 10.43 | 0.199 | 0.099 | 0 | 0 |
-| Contains (IgnoreCase) | .NET Framework 4.8 | 8 | 119.80 | 96.83 ✅ | 1.308 | 0.483 | 0 | 0 |
-| Contains (IgnoreCase) | .NET Framework 4.8 | 32 | 232.60 | 103.80 🚀 | 0.841 | 0.523 | 0 | 0 |
-| Contains (IgnoreCase) | .NET Framework 4.8 | 256 | 1,089.3 | 159.40 🚀 | 17.34 | 2.655 | 0 | 0 |
-| Contains (IgnoreCase) | .NET 8 | 8 | 18.04 | 18.44 | 0.322 | 0.149 | 0 | 0 |
-| Contains (IgnoreCase) | .NET 8 | 32 | 15.80 | 17.06 | 0.290 | 0.371 | 0 | 0 |
-| Contains (IgnoreCase) | .NET 8 | 256 | 33.70 | 35.23 | 0.277 | 0.310 | 0 | 0 |
-| Contains (IgnoreCase) | .NET 10 | 8 | 10.68 | 10.52 | 0.134 | 0.158 | 0 | 0 |
-| Contains (IgnoreCase) | .NET 10 | 32 | 10.94 | 11.79 | 0.071 | 0.185 | 0 | 0 |
-| Contains (IgnoreCase) | .NET 10 | 256 | 28.03 | 29.33 | 0.197 | 0.251 | 0 | 0 |
-| Contains (String) | .NET Framework 4.8 | 8 | 55.11 | 31.35 ✅ | 0.792 | 0.428 | 0 | 0 |
-| Contains (String) | .NET Framework 4.8 | 32 | 63.42 | 37.99 ✅ | 1.183 | 0.516 | 0 | 0 |
-| Contains (String) | .NET Framework 4.8 | 256 | 156.30 | 97.65 ✅ | 1.775 | 0.841 | 0 | 0 |
-| Contains (String) | .NET 8 | 8 | 15.03 | 17.98 ⚠ | 0.172 | 0.174 | 0 | 0 |
-| Contains (String) | .NET 8 | 32 | 13.35 | 16.40 ⚠ | 0.162 | 0.219 | 0 | 0 |
-| Contains (String) | .NET 8 | 256 | 31.10 | 34.30 | 0.338 | 0.567 | 0 | 0 |
-| Contains (String) | .NET 10 | 8 | 8.910 | 9.400 | 0.110 | 0.079 | 0 | 0 |
-| Contains (String) | .NET 10 | 32 | 7.708 | 8.318 | 0.122 | 0.099 | 0 | 0 |
-| Contains (String) | .NET 10 | 256 | 22.41 | 23.45 | 0.129 | 0.472 | 0 | 0 |
-| CopyTo | .NET Framework 4.8 | 8 | 20.90 | 28.16 ⚠ | 0.296 | 0.487 | 0 | 0 |
-| CopyTo | .NET Framework 4.8 | 32 | 22.36 | 30.12 ⚠ | 0.216 | 0.489 | 0 | 0 |
-| CopyTo | .NET Framework 4.8 | 256 | 35.97 | 43.73 ⚠ | 0.150 | 0.503 | 0 | 0 |
-| CopyTo | .NET 8 | 8 | 3.580 | 4.439 | 0.042 | 0.051 | 0 | 0 |
-| CopyTo | .NET 8 | 32 | 4.199 | 5.117 | 0.044 | 0.035 | 0 | 0 |
-| CopyTo | .NET 8 | 256 | 12.21 | 12.38 | 0.197 | 0.146 | 0 | 0 |
-| CopyTo | .NET 10 | 8 | 3.665 | 4.331 | 0.053 | 0.086 | 0 | 0 |
-| CopyTo | .NET 10 | 32 | 4.171 | 5.077 | 0.046 | 0.083 | 0 | 0 |
-| CopyTo | .NET 10 | 256 | 12.43 | 13.08 | 0.189 | 0.146 | 0 | 0 |
+| Before | .NET Framework 4.8 | 8 | 12.14 | 5.346 🚀 | 0.215 | 0.066 | 32 | 0 🚀 |
+| Before | .NET Framework 4.8 | 32 | 23.84 | 14.92 ✅ | 0.287 | 0.255 | 80 | 0 🚀 |
+| Before | .NET Framework 4.8 | 256 | 119.40 | 34.01 🚀 | 5.197 | 0.447 | 530 | 0 🚀 |
+| Before | .NET 8 | 8 | 11.91 | 6.494 ✅ | 0.077 | 0.089 | 24 | 0 🚀 |
+| Before | .NET 8 | 32 | 16.04 | 7.540 🚀 | 0.353 | 0.077 | 72 | 0 🚀 |
+| Before | .NET 8 | 256 | 45.49 | 13.42 🚀 | 2.361 | 0.173 | 520 | 0 🚀 |
+| Before | .NET 10 | 8 | 11.13 | 4.915 🚀 | 0.141 | 0.088 | 24 | 0 🚀 |
+| Before | .NET 10 | 32 | 14.52 | 5.935 🚀 | 0.633 | 0.221 | 72 | 0 🚀 |
+| Before | .NET 10 | 256 | 51.34 | 11.78 🚀 | 1.664 | 0.124 | 520 | 0 🚀 |
+| Before (IgnoreCase) | .NET Framework 4.8 | 8 | 129.40 | 62.03 🚀 | 1.461 | 0.786 | 32 | 0 🚀 |
+| Before (IgnoreCase) | .NET Framework 4.8 | 32 | 243.30 | 69.83 🚀 | 4.819 | 0.746 | 80 | 0 🚀 |
+| Before (IgnoreCase) | .NET Framework 4.8 | 256 | 1,140.7 | 113.20 🚀 | 21.45 | 1.677 | 530 | 0 🚀 |
+| Before (IgnoreCase) | .NET 8 | 8 | 23.31 | 19.14 ✅ | 0.369 | 0.189 | 32 | 0 🚀 |
+| Before (IgnoreCase) | .NET 8 | 32 | 26.71 | 19.12 ✅ | 0.215 | 0.264 | 80 | 0 🚀 |
+| Before (IgnoreCase) | .NET 8 | 256 | 74.72 | 36.63 ✅ | 2.005 | 0.334 | 528 | 0 🚀 |
+| Before (IgnoreCase) | .NET 10 | 8 | 16.82 | 13.62 ✅ | 0.291 | 0.146 | 32 | 0 🚀 |
+| Before (IgnoreCase) | .NET 10 | 32 | 22.77 | 15.99 ✅ | 0.392 | 0.288 | 80 | 0 🚀 |
+| Before (IgnoreCase) | .NET 10 | 256 | 71.56 | 33.18 🚀 | 1.802 | 0.473 | 528 | 0 🚀 |
+| Before (String) | .NET Framework 4.8 | 8 | 70.44 | 43.06 ✅ | 1.537 | 0.241 | 32 | 0 🚀 |
+| Before (String) | .NET Framework 4.8 | 32 | 81.44 | 58.08 ✅ | 1.579 | 0.528 | 80 | 0 🚀 |
+| Before (String) | .NET Framework 4.8 | 256 | 200.40 | 126.70 ✅ | 4.871 | 1.099 | 530 | 0 🚀 |
+| Before (String) | .NET 8 | 8 | 23.26 | 18.66 ✅ | 0.134 | 0.107 | 32 | 0 🚀 |
+| Before (String) | .NET 8 | 32 | 19.07 | 12.33 ✅ | 0.459 | 0.192 | 80 | 0 🚀 |
+| Before (String) | .NET 8 | 256 | 62.00 | 29.74 ✅ | 2.008 | 0.373 | 528 | 0 🚀 |
+| Before (String) | .NET 10 | 8 | 18.73 | 11.40 ✅ | 0.286 | 0.222 | 32 | 0 🚀 |
+| Before (String) | .NET 10 | 32 | 19.81 | 8.596 🚀 | 0.247 | 0.106 | 80 | 0 🚀 |
+| Before (String) | .NET 10 | 256 | 67.05 | 26.46 🚀 | 1.474 | 0.150 | 528 | 0 🚀 |
+| BeforeLast | .NET Framework 4.8 | 8 | 16.39 | 7.338 🚀 | 0.413 | 0.027 | 40 | 0 🚀 |
+| BeforeLast | .NET Framework 4.8 | 32 | 25.63 | 17.70 ✅ | 0.726 | 0.117 | 40 | 0 🚀 |
+| BeforeLast | .NET Framework 4.8 | 256 | 96.11 | 43.63 🚀 | 0.775 | 0.810 | 40 | 0 🚀 |
+| BeforeLast | .NET 8 | 8 | 11.38 | 6.041 ✅ | 0.192 | 0.111 | 32 | 0 🚀 |
+| BeforeLast | .NET 8 | 32 | 12.39 | 7.163 ✅ | 0.293 | 0.080 | 32 | 0 🚀 |
+| BeforeLast | .NET 8 | 256 | 24.68 | 16.00 ✅ | 0.368 | 0.185 | 32 | 0 🚀 |
+| BeforeLast | .NET 10 | 8 | 9.237 | 2.678 🚀 | 0.200 | 0.059 | 32 | 0 🚀 |
+| BeforeLast | .NET 10 | 32 | 13.22 | 5.509 🚀 | 0.430 | 0.066 | 32 | 0 🚀 |
+| BeforeLast | .NET 10 | 256 | 24.43 | 15.84 ✅ | 0.393 | 0.109 | 32 | 0 🚀 |
+| BeforeLast (IgnoreCase) | .NET Framework 4.8 | 8 | 125.70 | 55.15 🚀 | 2.121 | 0.744 | 0 | 0 |
+| BeforeLast (IgnoreCase) | .NET Framework 4.8 | 32 | 249.30 | 69.87 🚀 | 3.209 | 0.973 | 0 | 0 |
+| BeforeLast (IgnoreCase) | .NET Framework 4.8 | 256 | 1,298.5 | 262.70 🚀 | 16.59 | 2.323 | 0 | 0 |
+| BeforeLast (IgnoreCase) | .NET 8 | 8 | 27.94 | 26.02 | 0.611 | 0.304 | 0 | 0 |
+| BeforeLast (IgnoreCase) | .NET 8 | 32 | 115.60 | 111.50 | 1.465 | 1.000 | 0 | 0 |
+| BeforeLast (IgnoreCase) | .NET 8 | 256 | 733.80 | 739.00 | 9.502 | 7.258 | 0 | 0 |
+| BeforeLast (IgnoreCase) | .NET 10 | 8 | 27.60 | 28.35 | 0.481 | 0.269 | 0 | 0 |
+| BeforeLast (IgnoreCase) | .NET 10 | 32 | 133.00 | 134.20 | 1.375 | 1.555 | 0 | 0 |
+| BeforeLast (IgnoreCase) | .NET 10 | 256 | 921.20 | 908.10 | 10.99 | 3.656 | 0 | 0 |
+| BeforeLast (String) | .NET Framework 4.8 | 8 | 71.55 | 51.80 ✅ | 1.191 | 0.423 | 32 | 0 🚀 |
+| BeforeLast (String) | .NET Framework 4.8 | 32 | 92.33 | 60.01 ✅ | 0.987 | 0.469 | 32 | 0 🚀 |
+| BeforeLast (String) | .NET Framework 4.8 | 256 | 211.70 | 130.40 ✅ | 2.944 | 1.007 | 32 | 0 🚀 |
+| BeforeLast (String) | .NET 8 | 8 | 30.51 | 19.06 ✅ | 0.878 | 0.141 | 32 | 0 🚀 |
+| BeforeLast (String) | .NET 8 | 32 | 21.39 | 12.69 ✅ | 0.208 | 0.119 | 32 | 0 🚀 |
+| BeforeLast (String) | .NET 8 | 256 | 37.83 | 30.21 ✅ | 0.332 | 0.280 | 32 | 0 🚀 |
+| BeforeLast (String) | .NET 10 | 8 | 17.90 | 8.305 🚀 | 0.601 | 0.136 | 32 | 0 🚀 |
+| BeforeLast (String) | .NET 10 | 32 | 15.30 | 8.793 ✅ | 0.434 | 0.086 | 32 | 0 🚀 |
+| BeforeLast (String) | .NET 10 | 256 | 30.10 | 26.66 | 0.790 | 0.412 | 32 | 0 🚀 |
+| Between | .NET Framework 4.8 | 8 | 120.30 | 29.84 🚀 | 2.156 | 0.468 | 32 | 0 🚀 |
+| Between | .NET Framework 4.8 | 32 | 127.40 | 34.07 🚀 | 1.385 | 0.307 | 32 | 0 🚀 |
+| Between | .NET Framework 4.8 | 256 | 222.70 | 45.06 🚀 | 2.142 | 0.734 | 32 | 0 🚀 |
+| Between | .NET 8 | 8 | 36.36 | 18.17 ✅ | 1.472 | 0.202 | 24 | 0 🚀 |
+| Between | .NET 8 | 32 | 36.46 | 19.39 ✅ | 0.523 | 0.330 | 24 | 0 🚀 |
+| Between | .NET 8 | 256 | 42.24 | 25.18 ✅ | 0.269 | 0.229 | 24 | 0 🚀 |
+| Between | .NET 10 | 8 | 23.11 | 9.313 🚀 | 0.670 | 0.110 | 24 | 0 🚀 |
+| Between | .NET 10 | 32 | 24.10 | 10.79 🚀 | 0.463 | 0.153 | 24 | 0 🚀 |
+| Between | .NET 10 | 256 | 29.96 | 15.97 ✅ | 0.508 | 0.094 | 24 | 0 🚀 |
+| Between (IgnoreCase) | .NET Framework 4.8 | 8 | 220.70 | 127.20 ✅ | 3.000 | 1.287 | 32 | 0 🚀 |
+| Between (IgnoreCase) | .NET Framework 4.8 | 32 | 325.00 | 136.10 🚀 | 3.157 | 1.730 | 32 | 0 🚀 |
+| Between (IgnoreCase) | .NET Framework 4.8 | 256 | 1,144.1 | 179.60 🚀 | 21.02 | 1.743 | 32 | 0 🚀 |
+| Between (IgnoreCase) | .NET 8 | 8 | 48.96 | 44.62 | 0.669 | 0.510 | 24 | 0 🚀 |
+| Between (IgnoreCase) | .NET 8 | 32 | 45.46 | 44.55 | 0.566 | 0.368 | 24 | 0 🚀 |
+| Between (IgnoreCase) | .NET 8 | 256 | 62.98 | 63.60 | 0.546 | 0.983 | 24 | 0 🚀 |
+| Between (IgnoreCase) | .NET 10 | 8 | 32.54 | 28.58 ✅ | 0.605 | 0.423 | 24 | 0 🚀 |
+| Between (IgnoreCase) | .NET 10 | 32 | 39.61 | 31.17 ✅ | 0.770 | 0.459 | 24 | 0 🚀 |
+| Between (IgnoreCase) | .NET 10 | 256 | 54.64 | 54.84 | 0.836 | 0.716 | 24 | 0 🚀 |
+| Between (String) | .NET Framework 4.8 | 8 | 120.40 | 89.50 ✅ | 1.386 | 0.974 | 32 | 0 🚀 |
+| Between (String) | .NET Framework 4.8 | 32 | 128.50 | 102.20 ✅ | 3.229 | 1.135 | 32 | 0 🚀 |
+| Between (String) | .NET Framework 4.8 | 256 | 219.90 | 162.80 ✅ | 2.210 | 1.266 | 32 | 0 🚀 |
+| Between (String) | .NET 8 | 8 | 45.45 | 20.69 🚀 | 0.610 | 0.175 | 24 | 0 🚀 |
+| Between (String) | .NET 8 | 32 | 38.81 | 26.28 ✅ | 0.949 | 0.403 | 24 | 0 🚀 |
+| Between (String) | .NET 8 | 256 | 54.21 | 40.01 ✅ | 0.817 | 0.332 | 24 | 0 🚀 |
+| Between (String) | .NET 10 | 8 | 29.22 | 6.401 🚀 | 0.357 | 0.092 | 24 | 0 🚀 |
+| Between (String) | .NET 10 | 32 | 27.37 | 11.73 🚀 | 0.316 | 0.085 | 24 | 0 🚀 |
+| Between (String) | .NET 10 | 256 | 41.95 | 29.50 ✅ | 0.665 | 0.276 | 24 | 0 🚀 |
+| Compare | .NET Framework 4.8 | 8 | 82.98 | 105.20 ⚠ | 1.016 | 1.076 | 0 | 0 |
+| Compare | .NET Framework 4.8 | 32 | 105.40 | 121.90 ⚠ | 1.070 | 1.527 | 0 | 0 |
+| Compare | .NET Framework 4.8 | 256 | 288.40 | 309.80 | 5.577 | 17.33 | 0 | 0 |
+| Compare | .NET 8 | 8 | 48.99 | 55.85 ⚠ | 0.576 | 0.433 | 0 | 0 |
+| Compare | .NET 8 | 32 | 72.08 | 81.61 ⚠ | 0.817 | 0.859 | 0 | 0 |
+| Compare | .NET 8 | 256 | 294.90 | 309.80 | 6.823 | 2.808 | 0 | 0 |
+| Compare | .NET 10 | 8 | 41.66 | 38.64 | 0.503 | 0.489 | 0 | 0 |
+| Compare | .NET 10 | 32 | 66.41 | 63.98 | 0.885 | 1.033 | 0 | 0 |
+| Compare | .NET 10 | 256 | 294.50 | 284.40 | 6.141 | 5.712 | 0 | 0 |
+| Compare (IgnoreCase) | .NET Framework 4.8 | 8 | 16.01 | 22.04 ⚠ | 0.199 | 0.321 | 0 | 0 |
+| Compare (IgnoreCase) | .NET Framework 4.8 | 32 | 42.34 | 34.71 ✅ | 0.540 | 0.317 | 0 | 0 |
+| Compare (IgnoreCase) | .NET Framework 4.8 | 256 | 363.50 | 165.90 🚀 | 4.491 | 1.364 | 0 | 0 |
+| Compare (IgnoreCase) | .NET 8 | 8 | 12.14 | 17.31 ⚠ | 0.126 | 0.240 | 0 | 0 |
+| Compare (IgnoreCase) | .NET 8 | 32 | 35.45 | 39.85 ⚠ | 0.598 | 0.198 | 0 | 0 |
+| Compare (IgnoreCase) | .NET 8 | 256 | 287.90 | 303.60 | 5.168 | 5.670 | 0 | 0 |
+| Compare (IgnoreCase) | .NET 10 | 8 | 12.59 | 15.91 ⚠ | 0.090 | 0.109 | 0 | 0 |
+| Compare (IgnoreCase) | .NET 10 | 32 | 58.33 | 63.76 | 0.686 | 0.429 | 0 | 0 |
+| Compare (IgnoreCase) | .NET 10 | 256 | 515.60 | 529.00 | 5.012 | 4.948 | 0 | 0 |
+| CompareOrdinal | .NET Framework 4.8 | 8 | 7.946 | 16.58 ⚠ | 0.057 | 0.144 | 0 | 0 |
+| CompareOrdinal | .NET Framework 4.8 | 32 | 9.083 | 18.63 ⚠ | 0.102 | 0.090 | 0 | 0 |
+| CompareOrdinal | .NET Framework 4.8 | 256 | 38.74 | 34.51 ✅ | 0.266 | 0.330 | 0 | 0 |
+| CompareOrdinal | .NET 8 | 8 | 4.968 | 9.730 ⚠ | 0.081 | 0.106 | 0 | 0 |
+| CompareOrdinal | .NET 8 | 32 | 7.377 | 10.90 ⚠ | 0.079 | 0.105 | 0 | 0 |
+| CompareOrdinal | .NET 8 | 256 | 21.35 | 20.99 | 0.196 | 0.191 | 0 | 0 |
+| CompareOrdinal | .NET 10 | 8 | 5.449 | 3.700 | 0.081 | 0.060 | 0 | 0 |
+| CompareOrdinal | .NET 10 | 32 | 7.902 | 6.017 | 0.145 | 0.107 | 0 | 0 |
+| CompareOrdinal | .NET 10 | 256 | 23.09 | 15.60 ✅ | 0.234 | 0.314 | 0 | 0 |
+| CompareTo | .NET Framework 4.8 | 8 | 83.10 | 101.50 ⚠ | 1.055 | 0.877 | 0 | 0 |
+| CompareTo | .NET Framework 4.8 | 32 | 101.90 | 121.90 ⚠ | 0.756 | 1.121 | 0 | 0 |
+| CompareTo | .NET Framework 4.8 | 256 | 292.30 | 309.70 | 4.171 | 6.924 | 0 | 0 |
+| CompareTo | .NET 8 | 8 | 50.59 | 56.35 | 1.806 | 0.515 | 0 | 0 |
+| CompareTo | .NET 8 | 32 | 71.10 | 76.92 | 0.978 | 0.785 | 0 | 0 |
+| CompareTo | .NET 8 | 256 | 299.00 | 304.70 | 7.588 | 5.178 | 0 | 0 |
+| CompareTo | .NET 10 | 8 | 42.34 | 39.04 | 0.409 | 0.342 | 0 | 0 |
+| CompareTo | .NET 10 | 32 | 68.62 | 65.43 | 1.296 | 1.075 | 0 | 0 |
+| CompareTo | .NET 10 | 256 | 294.40 | 288.30 | 5.650 | 7.542 | 0 | 0 |
+| Concat | .NET Framework 4.8 | 8 | 14.39 | 33.34 ⚠ | 0.730 | 0.391 | 48 | 48 |
+| Concat | .NET Framework 4.8 | 32 | 15.73 | 35.26 ⚠ | 0.554 | 0.988 | 96 | 96 |
+| Concat | .NET Framework 4.8 | 256 | 42.11 | 58.75 ⚠ | 1.926 | 0.760 | 546 | 546 |
+| Concat | .NET 8 | 8 | 12.77 | 17.72 ⚠ | 0.220 | 0.219 | 40 | 40 |
+| Concat | .NET 8 | 32 | 14.72 | 19.92 ⚠ | 0.384 | 0.579 | 88 | 88 |
+| Concat | .NET 8 | 256 | 38.77 | 44.62 | 1.106 | 2.606 | 536 | 536 |
+| Concat | .NET 10 | 8 | 12.54 | 14.46 | 0.661 | 0.466 | 40 | 40 |
+| Concat | .NET 10 | 32 | 14.71 | 18.38 ⚠ | 0.242 | 1.420 | 88 | 88 |
+| Concat | .NET 10 | 256 | 45.21 | 45.11 | 0.834 | 2.391 | 536 | 536 |
+| Contains | .NET Framework 4.8 | 8 | 3.349 | 5.306 | 0.057 | 0.045 | 0 | 0 |
+| Contains | .NET Framework 4.8 | 32 | 14.23 | 13.96 | 0.557 | 0.181 | 0 | 0 |
+| Contains | .NET Framework 4.8 | 256 | 82.06 | 30.04 🚀 | 0.959 | 0.252 | 0 | 0 |
+| Contains | .NET 8 | 8 | 4.157 | 4.731 | 0.044 | 0.063 | 0 | 0 |
+| Contains | .NET 8 | 32 | 4.671 | 5.192 | 0.041 | 0.049 | 0 | 0 |
+| Contains | .NET 8 | 256 | 10.33 | 10.86 | 0.125 | 0.119 | 0 | 0 |
+| Contains | .NET 10 | 8 | 1.986 | 2.502 | 0.031 | 0.048 | 0 | 0 |
+| Contains | .NET 10 | 32 | 2.740 | 3.257 | 0.055 | 0.035 | 0 | 0 |
+| Contains | .NET 10 | 256 | 9.696 | 10.34 | 0.172 | 0.101 | 0 | 0 |
+| Contains (IgnoreCase) | .NET Framework 4.8 | 8 | 115.30 | 33.05 🚀 | 0.979 | 0.281 | 0 | 0 |
+| Contains (IgnoreCase) | .NET Framework 4.8 | 32 | 229.70 | 42.76 🚀 | 3.473 | 0.491 | 0 | 0 |
+| Contains (IgnoreCase) | .NET Framework 4.8 | 256 | 1,092.3 | 82.46 🚀 | 9.798 | 0.735 | 0 | 0 |
+| Contains (IgnoreCase) | .NET 8 | 8 | 18.20 | 18.42 | 0.682 | 0.187 | 0 | 0 |
+| Contains (IgnoreCase) | .NET 8 | 32 | 16.22 | 17.05 | 0.316 | 0.213 | 0 | 0 |
+| Contains (IgnoreCase) | .NET 8 | 256 | 34.04 | 35.01 | 0.434 | 0.376 | 0 | 0 |
+| Contains (IgnoreCase) | .NET 10 | 8 | 10.64 | 10.31 | 0.099 | 0.068 | 0 | 0 |
+| Contains (IgnoreCase) | .NET 10 | 32 | 10.95 | 11.82 | 0.211 | 0.104 | 0 | 0 |
+| Contains (IgnoreCase) | .NET 10 | 256 | 28.05 | 29.66 | 0.328 | 0.294 | 0 | 0 |
+| Contains (String) | .NET Framework 4.8 | 8 | 54.02 | 30.52 ✅ | 1.040 | 0.389 | 0 | 0 |
+| Contains (String) | .NET Framework 4.8 | 32 | 62.24 | 38.10 ✅ | 0.600 | 0.281 | 0 | 0 |
+| Contains (String) | .NET Framework 4.8 | 256 | 156.00 | 98.32 ✅ | 0.851 | 0.937 | 0 | 0 |
+| Contains (String) | .NET 8 | 8 | 15.13 | 18.04 ⚠ | 0.206 | 0.152 | 0 | 0 |
+| Contains (String) | .NET 8 | 32 | 13.29 | 16.61 ⚠ | 0.148 | 0.125 | 0 | 0 |
+| Contains (String) | .NET 8 | 256 | 31.11 | 34.03 | 0.199 | 0.192 | 0 | 0 |
+| Contains (String) | .NET 10 | 8 | 8.965 | 9.472 | 0.151 | 0.108 | 0 | 0 |
+| Contains (String) | .NET 10 | 32 | 8.065 | 8.349 | 0.095 | 0.116 | 0 | 0 |
+| Contains (String) | .NET 10 | 256 | 22.42 | 22.90 | 0.210 | 0.172 | 0 | 0 |
+| CopyTo | .NET Framework 4.8 | 8 | 20.36 | 21.23 | 0.391 | 0.241 | 0 | 0 |
+| CopyTo | .NET Framework 4.8 | 32 | 21.75 | 23.25 | 0.177 | 0.291 | 0 | 0 |
+| CopyTo | .NET Framework 4.8 | 256 | 35.49 | 30.57 ✅ | 0.517 | 0.680 | 0 | 0 |
+| CopyTo | .NET 8 | 8 | 3.627 | 4.462 | 0.034 | 0.063 | 0 | 0 |
+| CopyTo | .NET 8 | 32 | 4.235 | 5.169 | 0.070 | 0.060 | 0 | 0 |
+| CopyTo | .NET 8 | 256 | 12.06 | 12.24 | 0.102 | 0.074 | 0 | 0 |
+| CopyTo | .NET 10 | 8 | 3.650 | 4.199 | 0.040 | 0.056 | 0 | 0 |
+| CopyTo | .NET 10 | 32 | 4.197 | 5.076 | 0.059 | 0.060 | 0 | 0 |
+| CopyTo | .NET 10 | 256 | 12.59 | 14.55 | 0.132 | 0.178 | 0 | 0 |
 | Create | .NET Framework 4.8 | 8 | 17.71 | 30.27 ⚠ | 0.233 | 0.448 | 48 | 0 🚀 |
 | Create | .NET Framework 4.8 | 32 | 20.54 | 30.03 ⚠ | 0.637 | 0.316 | 96 | 0 🚀 |
 | Create | .NET Framework 4.8 | 256 | 51.18 | 30.84 ✅ | 5.824 | 0.240 | 546 | 0 🚀 |
-| Create | .NET 8 | 8 | 9.757 | 6.266 ✅ | 0.092 | 0.087 | 40 | 0 🚀 |
-| Create | .NET 8 | 32 | 11.72 | 6.279 ✅ | 0.511 | 0.077 | 88 | 0 🚀 |
-| Create | .NET 8 | 256 | 37.55 | 6.367 🚀 | 1.405 | 0.081 | 536 | 0 🚀 |
-| Create | .NET 10 | 8 | 8.518 | 6.170 ✅ | 0.282 | 0.132 | 40 | 0 🚀 |
-| Create | .NET 10 | 32 | 10.75 | 6.185 ✅ | 0.213 | 0.106 | 88 | 0 🚀 |
-| Create | .NET 10 | 256 | 41.28 | 6.194 🚀 | 1.562 | 0.094 | 536 | 0 🚀 |
-| EncodeToUtf8 | .NET Framework 4.8 | 8 | 24.45 | 51.78 ⚠ | 0.271 | 0.591 | 0 | 0 |
-| EncodeToUtf8 | .NET Framework 4.8 | 32 | 36.22 | 105.30 ⚠ | 0.752 | 1.181 | 0 | 0 |
-| EncodeToUtf8 | .NET Framework 4.8 | 256 | 194.70 | 556.60 ⚠ | 6.036 | 9.220 | 0 | 0 |
-| EncodeToUtf8 | .NET 8 | 8 | 11.05 | 11.93 | 0.080 | 0.201 | 0 | 0 |
-| EncodeToUtf8 | .NET 8 | 32 | 13.05 | 12.25 | 0.201 | 0.185 | 0 | 0 |
-| EncodeToUtf8 | .NET 8 | 256 | 24.86 | 25.53 | 0.153 | 0.362 | 0 | 0 |
-| EncodeToUtf8 | .NET 10 | 8 | 6.793 | 8.760 | 0.103 | 0.062 | 0 | 0 |
-| EncodeToUtf8 | .NET 10 | 32 | 7.479 | 9.126 | 0.094 | 0.098 | 0 | 0 |
-| EncodeToUtf8 | .NET 10 | 256 | 19.88 | 20.13 | 0.133 | 0.270 | 0 | 0 |
-| EncodeToUtf8 (NonAscii) | .NET Framework 4.8 | 8 | 28.65 | 52.93 ⚠ | 0.278 | 0.439 | 0 | 0 |
-| EncodeToUtf8 (NonAscii) | .NET Framework 4.8 | 32 | 39.85 | 107.40 ⚠ | 0.526 | 1.141 | 0 | 0 |
-| EncodeToUtf8 (NonAscii) | .NET Framework 4.8 | 256 | 196.50 | 557.60 ⚠ | 2.803 | 7.942 | 0 | 0 |
-| EncodeToUtf8 (NonAscii) | .NET 8 | 8 | 13.98 | 13.60 | 0.146 | 0.450 | 0 | 0 |
-| EncodeToUtf8 (NonAscii) | .NET 8 | 32 | 17.44 | 15.27 ✅ | 0.107 | 0.216 | 0 | 0 |
-| EncodeToUtf8 (NonAscii) | .NET 8 | 256 | 30.20 | 28.56 | 0.342 | 0.278 | 0 | 0 |
-| EncodeToUtf8 (NonAscii) | .NET 10 | 8 | 7.967 | 9.412 | 0.079 | 0.083 | 0 | 0 |
-| EncodeToUtf8 (NonAscii) | .NET 10 | 32 | 10.05 | 13.69 ⚠ | 0.146 | 0.199 | 0 | 0 |
-| EncodeToUtf8 (NonAscii) | .NET 10 | 256 | 19.98 | 21.11 | 0.199 | 0.437 | 0 | 0 |
-| EndsWith | .NET Framework 4.8 | 8 | 10.18 | 9.991 | 0.089 | 0.120 | 0 | 0 |
-| EndsWith | .NET Framework 4.8 | 32 | 12.16 | 12.49 | 0.141 | 0.198 | 0 | 0 |
-| EndsWith | .NET Framework 4.8 | 256 | 25.30 | 30.38 ⚠ | 0.411 | 0.566 | 0 | 0 |
-| EndsWith | .NET 8 | 8 | 6.115 | 6.224 | 0.099 | 0.120 | 0 | 0 |
-| EndsWith | .NET 8 | 32 | 5.751 | 5.923 | 0.083 | 0.059 | 0 | 0 |
-| EndsWith | .NET 8 | 256 | 10.74 | 9.432 | 0.161 | 0.095 | 0 | 0 |
-| EndsWith | .NET 10 | 8 | 4.049 | 4.032 | 0.054 | 0.072 | 0 | 0 |
-| EndsWith | .NET 10 | 32 | 4.021 | 4.116 | 0.054 | 0.054 | 0 | 0 |
-| EndsWith | .NET 10 | 256 | 9.546 | 7.867 | 0.153 | 0.052 | 0 | 0 |
-| EndsWith (IgnoreCase) | .NET Framework 4.8 | 8 | 33.60 | 37.43 | 0.298 | 0.274 | 0 | 0 |
-| EndsWith (IgnoreCase) | .NET Framework 4.8 | 32 | 53.74 | 45.18 ✅ | 0.244 | 0.392 | 0 | 0 |
-| EndsWith (IgnoreCase) | .NET Framework 4.8 | 256 | 292.50 | 115.40 🚀 | 3.448 | 1.190 | 0 | 0 |
-| EndsWith (IgnoreCase) | .NET 8 | 8 | 4.653 | 4.449 | 0.066 | 0.058 | 0 | 0 |
-| EndsWith (IgnoreCase) | .NET 8 | 32 | 7.799 | 7.914 | 0.122 | 0.198 | 0 | 0 |
-| EndsWith (IgnoreCase) | .NET 8 | 256 | 25.99 | 25.21 | 0.386 | 0.290 | 0 | 0 |
-| EndsWith (IgnoreCase) | .NET 10 | 8 | 3.207 | 3.794 | 0.049 | 0.111 | 0 | 0 |
-| EndsWith (IgnoreCase) | .NET 10 | 32 | 6.272 | 7.032 | 0.073 | 0.108 | 0 | 0 |
-| EndsWith (IgnoreCase) | .NET 10 | 256 | 28.65 | 29.22 | 0.340 | 0.340 | 0 | 0 |
-| EnumerateBetween | .NET Framework 4.8 | 8 | 115.50 | 89.09 ✅ | 2.716 | 1.246 | 0 | 0 |
-| EnumerateBetween | .NET Framework 4.8 | 32 | 509.40 | 207.30 🚀 | 14.60 | 3.020 | 120 | 0 🚀 |
-| EnumerateBetween | .NET Framework 4.8 | 256 | 3,719.1 | 1,313.0 🚀 | 22.89 | 12.42 | 1155 | 0 🚀 |
-| EnumerateBetween | .NET 8 | 8 | 27.37 | 27.14 | 0.185 | 0.339 | 0 | 0 |
-| EnumerateBetween | .NET 8 | 32 | 137.60 | 72.91 ✅ | 1.744 | 0.925 | 104 | 0 🚀 |
-| EnumerateBetween | .NET 8 | 256 | 1,109.3 | 471.30 🚀 | 19.83 | 4.910 | 1024 | 0 🚀 |
-| EnumerateBetween | .NET 10 | 8 | 16.93 | 18.26 | 0.278 | 0.301 | 0 | 0 |
-| EnumerateBetween | .NET 10 | 32 | 90.47 | 64.79 ✅ | 2.063 | 0.634 | 104 | 0 🚀 |
-| EnumerateBetween | .NET 10 | 256 | 740.40 | 423.50 ✅ | 11.34 | 5.265 | 1024 | 0 🚀 |
-| EnumerateBetween (IgnoreCase) | .NET Framework 4.8 | 8 | 208.60 | 273.10 ⚠ | 1.962 | 3.529 | 0 | 0 |
-| EnumerateBetween (IgnoreCase) | .NET Framework 4.8 | 32 | 717.90 | 744.70 | 12.26 | 11.23 | 80 | 0 🚀 |
-| EnumerateBetween (IgnoreCase) | .NET Framework 4.8 | 256 | 4,609.5 | 5,196.9 ⚠ | 40.17 | 62.10 | 738 | 0 🚀 |
-| EnumerateBetween (IgnoreCase) | .NET 8 | 8 | 31.95 | 54.08 ⚠ | 0.647 | 0.519 | 0 | 0 |
-| EnumerateBetween (IgnoreCase) | .NET 8 | 32 | 108.50 | 110.00 | 1.406 | 1.081 | 72 | 0 🚀 |
-| EnumerateBetween (IgnoreCase) | .NET 8 | 256 | 768.30 | 586.50 ✅ | 24.39 | 7.770 | 672 | 0 🚀 |
-| EnumerateBetween (IgnoreCase) | .NET 10 | 8 | 21.28 | 29.22 ⚠ | 0.311 | 0.396 | 0 | 0 |
-| EnumerateBetween (IgnoreCase) | .NET 10 | 32 | 76.08 | 69.11 | 1.200 | 0.954 | 72 | 0 🚀 |
-| EnumerateBetween (IgnoreCase) | .NET 10 | 256 | 588.80 | 478.30 ✅ | 11.70 | 6.457 | 672 | 0 🚀 |
-| EnumerateBetween (String) | .NET Framework 4.8 | 8 | 116.90 | 145.90 ⚠ | 1.034 | 1.456 | 0 | 0 |
-| EnumerateBetween (String) | .NET Framework 4.8 | 32 | 436.00 | 367.80 ✅ | 8.038 | 4.610 | 120 | 0 🚀 |
-| EnumerateBetween (String) | .NET Framework 4.8 | 256 | 2,965.5 | 2,040.3 ✅ | 27.31 | 37.97 | 947 | 0 🚀 |
-| EnumerateBetween (String) | .NET 8 | 8 | 32.12 | 29.89 | 0.555 | 0.351 | 0 | 0 |
-| EnumerateBetween (String) | .NET 8 | 32 | 102.30 | 79.80 ✅ | 1.269 | 0.746 | 104 | 0 🚀 |
-| EnumerateBetween (String) | .NET 8 | 256 | 714.70 | 502.70 ✅ | 10.83 | 5.290 | 848 | 0 🚀 |
-| EnumerateBetween (String) | .NET 10 | 8 | 18.77 | 20.17 | 0.159 | 0.352 | 0 | 0 |
-| EnumerateBetween (String) | .NET 10 | 32 | 71.87 | 66.51 | 1.124 | 0.837 | 104 | 0 🚀 |
-| EnumerateBetween (String) | .NET 10 | 256 | 527.30 | 417.40 ✅ | 17.80 | 6.282 | 848 | 0 🚀 |
-| EnumerateLines | .NET Framework 4.8 | 8 | 48.71 | 49.32 | 0.465 | 0.519 | 40 | 0 🚀 |
-| EnumerateLines | .NET Framework 4.8 | 32 | 127.00 | 188.40 ⚠ | 3.049 | 2.745 | 241 | 0 🚀 |
-| EnumerateLines | .NET Framework 4.8 | 256 | 779.90 | 1,271.5 ⚠ | 12.67 | 12.49 | 1508 | 0 🚀 |
-| EnumerateLines | .NET 8 | 8 | 8.608 | 8.041 | 0.088 | 0.108 | 0 | 0 |
-| EnumerateLines | .NET 8 | 32 | 48.86 | 44.51 | 0.521 | 0.448 | 0 | 0 |
-| EnumerateLines | .NET 8 | 256 | 350.50 | 297.30 ✅ | 5.550 | 6.014 | 0 | 0 |
-| EnumerateLines | .NET 10 | 8 | 4.478 | 5.287 | 0.083 | 0.055 | 0 | 0 |
-| EnumerateLines | .NET 10 | 32 | 33.96 | 38.67 ⚠ | 0.413 | 0.511 | 0 | 0 |
-| EnumerateLines | .NET 10 | 256 | 260.40 | 270.50 | 2.143 | 3.754 | 0 | 0 |
+| Create | .NET 8 | 8 | 10.08 | 6.446 ✅ | 0.653 | 0.117 | 40 | 0 🚀 |
+| Create | .NET 8 | 32 | 11.88 | 6.545 ✅ | 0.216 | 0.097 | 88 | 0 🚀 |
+| Create | .NET 8 | 256 | 38.02 | 6.562 🚀 | 1.660 | 0.137 | 536 | 0 🚀 |
+| Create | .NET 10 | 8 | 8.679 | 6.580 ✅ | 0.373 | 0.124 | 40 | 0 🚀 |
+| Create | .NET 10 | 32 | 11.06 | 6.590 ✅ | 0.438 | 0.126 | 88 | 0 🚀 |
+| Create | .NET 10 | 256 | 42.90 | 6.652 🚀 | 1.713 | 0.242 | 536 | 0 🚀 |
+| EncodeToUtf8 | .NET Framework 4.8 | 8 | 24.43 | 27.19 | 0.209 | 0.222 | 0 | 0 |
+| EncodeToUtf8 | .NET Framework 4.8 | 32 | 36.97 | 36.27 | 1.258 | 0.289 | 0 | 0 |
+| EncodeToUtf8 | .NET Framework 4.8 | 256 | 191.50 | 126.40 ✅ | 3.099 | 1.884 | 0 | 0 |
+| EncodeToUtf8 | .NET 8 | 8 | 11.67 | 12.12 | 0.244 | 0.193 | 0 | 0 |
+| EncodeToUtf8 | .NET 8 | 32 | 13.30 | 13.38 | 0.139 | 0.144 | 0 | 0 |
+| EncodeToUtf8 | .NET 8 | 256 | 25.43 | 26.68 | 0.210 | 0.653 | 0 | 0 |
+| EncodeToUtf8 | .NET 10 | 8 | 6.700 | 7.817 | 0.044 | 0.060 | 0 | 0 |
+| EncodeToUtf8 | .NET 10 | 32 | 8.985 | 10.10 | 0.165 | 0.070 | 0 | 0 |
+| EncodeToUtf8 | .NET 10 | 256 | 20.04 | 19.73 | 0.279 | 0.202 | 0 | 0 |
+| EncodeToUtf8 (NonAscii) | .NET Framework 4.8 | 8 | 28.63 | 32.35 ⚠ | 0.411 | 0.341 | 0 | 0 |
+| EncodeToUtf8 (NonAscii) | .NET Framework 4.8 | 32 | 40.73 | 42.12 | 0.970 | 0.473 | 0 | 0 |
+| EncodeToUtf8 (NonAscii) | .NET Framework 4.8 | 256 | 198.70 | 132.40 ✅ | 4.390 | 1.321 | 0 | 0 |
+| EncodeToUtf8 (NonAscii) | .NET 8 | 8 | 14.57 | 14.61 | 0.350 | 0.301 | 0 | 0 |
+| EncodeToUtf8 (NonAscii) | .NET 8 | 32 | 17.57 | 17.49 | 0.168 | 0.248 | 0 | 0 |
+| EncodeToUtf8 (NonAscii) | .NET 8 | 256 | 30.59 | 30.15 | 0.186 | 0.505 | 0 | 0 |
+| EncodeToUtf8 (NonAscii) | .NET 10 | 8 | 7.986 | 9.145 | 0.154 | 0.121 | 0 | 0 |
+| EncodeToUtf8 (NonAscii) | .NET 10 | 32 | 10.46 | 12.41 | 0.157 | 0.150 | 0 | 0 |
+| EncodeToUtf8 (NonAscii) | .NET 10 | 256 | 19.83 | 21.97 | 0.227 | 0.261 | 0 | 0 |
+| EndsWith | .NET Framework 4.8 | 8 | 9.555 | 9.848 | 0.128 | 0.124 | 0 | 0 |
+| EndsWith | .NET Framework 4.8 | 32 | 11.64 | 10.91 | 0.133 | 0.103 | 0 | 0 |
+| EndsWith | .NET Framework 4.8 | 256 | 24.55 | 22.07 | 0.306 | 0.420 | 0 | 0 |
+| EndsWith | .NET 8 | 8 | 6.083 | 6.252 | 0.048 | 0.072 | 0 | 0 |
+| EndsWith | .NET 8 | 32 | 5.817 | 5.663 | 0.045 | 0.064 | 0 | 0 |
+| EndsWith | .NET 8 | 256 | 10.75 | 9.423 | 0.092 | 0.104 | 0 | 0 |
+| EndsWith | .NET 10 | 8 | 4.109 | 4.048 | 0.037 | 0.040 | 0 | 0 |
+| EndsWith | .NET 10 | 32 | 4.032 | 4.092 | 0.028 | 0.034 | 0 | 0 |
+| EndsWith | .NET 10 | 256 | 9.558 | 8.222 | 0.086 | 0.077 | 0 | 0 |
+| EndsWith (IgnoreCase) | .NET Framework 4.8 | 8 | 33.40 | 23.83 ✅ | 0.331 | 0.307 | 0 | 0 |
+| EndsWith (IgnoreCase) | .NET Framework 4.8 | 32 | 53.15 | 29.69 ✅ | 0.404 | 0.355 | 0 | 0 |
+| EndsWith (IgnoreCase) | .NET Framework 4.8 | 256 | 294.10 | 83.48 🚀 | 3.747 | 0.692 | 0 | 0 |
+| EndsWith (IgnoreCase) | .NET 8 | 8 | 4.685 | 4.466 | 0.089 | 0.067 | 0 | 0 |
+| EndsWith (IgnoreCase) | .NET 8 | 32 | 7.808 | 7.885 | 0.048 | 0.187 | 0 | 0 |
+| EndsWith (IgnoreCase) | .NET 8 | 256 | 25.70 | 24.94 | 0.311 | 0.344 | 0 | 0 |
+| EndsWith (IgnoreCase) | .NET 10 | 8 | 3.178 | 3.734 | 0.045 | 0.045 | 0 | 0 |
+| EndsWith (IgnoreCase) | .NET 10 | 32 | 6.242 | 7.086 | 0.067 | 0.070 | 0 | 0 |
+| EndsWith (IgnoreCase) | .NET 10 | 256 | 28.38 | 28.89 | 0.198 | 0.322 | 0 | 0 |
+| EnumerateBetween | .NET Framework 4.8 | 8 | 110.60 | 91.99 ✅ | 0.761 | 1.329 | 0 | 0 |
+| EnumerateBetween | .NET Framework 4.8 | 32 | 489.00 | 210.20 🚀 | 6.147 | 1.459 | 120 | 0 🚀 |
+| EnumerateBetween | .NET Framework 4.8 | 256 | 3,703.7 | 1,305.2 🚀 | 35.12 | 12.56 | 1155 | 0 🚀 |
+| EnumerateBetween | .NET 8 | 8 | 27.40 | 27.16 | 0.307 | 0.270 | 0 | 0 |
+| EnumerateBetween | .NET 8 | 32 | 139.10 | 73.27 ✅ | 1.989 | 0.613 | 104 | 0 🚀 |
+| EnumerateBetween | .NET 8 | 256 | 1,130.3 | 545.40 🚀 | 16.10 | 4.007 | 1024 | 0 🚀 |
+| EnumerateBetween | .NET 10 | 8 | 16.90 | 18.17 | 0.141 | 0.126 | 0 | 0 |
+| EnumerateBetween | .NET 10 | 32 | 90.98 | 65.33 ✅ | 1.923 | 0.510 | 104 | 0 🚀 |
+| EnumerateBetween | .NET 10 | 256 | 747.50 | 425.20 ✅ | 9.432 | 1.717 | 1024 | 0 🚀 |
+| EnumerateBetween (IgnoreCase) | .NET Framework 4.8 | 8 | 211.40 | 190.70 | 2.260 | 1.804 | 0 | 0 |
+| EnumerateBetween (IgnoreCase) | .NET Framework 4.8 | 32 | 703.70 | 455.10 ✅ | 10.76 | 3.459 | 80 | 0 🚀 |
+| EnumerateBetween (IgnoreCase) | .NET Framework 4.8 | 256 | 4,600.1 | 2,489.6 ✅ | 47.58 | 28.83 | 738 | 0 🚀 |
+| EnumerateBetween (IgnoreCase) | .NET 8 | 8 | 32.50 | 53.83 ⚠ | 0.351 | 0.426 | 0 | 0 |
+| EnumerateBetween (IgnoreCase) | .NET 8 | 32 | 108.80 | 108.40 | 1.919 | 1.341 | 72 | 0 🚀 |
+| EnumerateBetween (IgnoreCase) | .NET 8 | 256 | 754.50 | 591.30 ✅ | 6.569 | 6.417 | 672 | 0 🚀 |
+| EnumerateBetween (IgnoreCase) | .NET 10 | 8 | 21.43 | 31.24 ⚠ | 0.320 | 0.229 | 0 | 0 |
+| EnumerateBetween (IgnoreCase) | .NET 10 | 32 | 76.18 | 71.82 | 1.336 | 0.619 | 72 | 0 🚀 |
+| EnumerateBetween (IgnoreCase) | .NET 10 | 256 | 596.40 | 474.00 ✅ | 7.301 | 4.895 | 672 | 0 🚀 |
+| EnumerateBetween (String) | .NET Framework 4.8 | 8 | 112.40 | 157.80 ⚠ | 1.442 | 1.886 | 0 | 0 |
+| EnumerateBetween (String) | .NET Framework 4.8 | 32 | 427.10 | 390.50 | 5.276 | 3.948 | 120 | 0 🚀 |
+| EnumerateBetween (String) | .NET Framework 4.8 | 256 | 2,993.4 | 2,171.9 ✅ | 20.14 | 22.17 | 947 | 0 🚀 |
+| EnumerateBetween (String) | .NET 8 | 8 | 32.09 | 30.74 | 0.366 | 0.368 | 0 | 0 |
+| EnumerateBetween (String) | .NET 8 | 32 | 104.60 | 80.34 ✅ | 2.587 | 0.904 | 104 | 0 🚀 |
+| EnumerateBetween (String) | .NET 8 | 256 | 721.80 | 502.30 ✅ | 4.580 | 5.180 | 848 | 0 🚀 |
+| EnumerateBetween (String) | .NET 10 | 8 | 18.80 | 15.69 ✅ | 0.087 | 0.260 | 0 | 0 |
+| EnumerateBetween (String) | .NET 10 | 32 | 72.80 | 66.28 | 1.901 | 0.857 | 104 | 0 🚀 |
+| EnumerateBetween (String) | .NET 10 | 256 | 528.60 | 414.10 ✅ | 7.266 | 2.592 | 848 | 0 🚀 |
+| EnumerateLines | .NET Framework 4.8 | 8 | 48.48 | 33.98 ✅ | 0.844 | 0.313 | 40 | 0 🚀 |
+| EnumerateLines | .NET Framework 4.8 | 32 | 127.10 | 89.66 ✅ | 1.635 | 0.841 | 241 | 0 🚀 |
+| EnumerateLines | .NET Framework 4.8 | 256 | 812.60 | 756.20 | 35.76 | 10.32 | 1508 | 0 🚀 |
+| EnumerateLines | .NET 8 | 8 | 8.509 | 7.954 | 0.062 | 0.121 | 0 | 0 |
+| EnumerateLines | .NET 8 | 32 | 51.14 | 45.31 ✅ | 0.491 | 0.563 | 0 | 0 |
+| EnumerateLines | .NET 8 | 256 | 352.10 | 298.20 ✅ | 3.082 | 2.013 | 0 | 0 |
+| EnumerateLines | .NET 10 | 8 | 4.604 | 5.251 | 0.072 | 0.075 | 0 | 0 |
+| EnumerateLines | .NET 10 | 32 | 34.50 | 39.22 ⚠ | 0.518 | 0.590 | 0 | 0 |
+| EnumerateLines | .NET 10 | 256 | 260.90 | 279.00 | 2.078 | 6.777 | 0 | 0 |
 | EnumerateMatches | .NET Framework 4.8 | 8 | 2,009.2 | 1,955.2 | 17.89 | 27.47 | 409 | 209 ✅ |
 | EnumerateMatches | .NET Framework 4.8 | 32 | 7,157.9 | 7,042.2 | 61.30 | 107.20 | 1332 | 1043 ✅ |
 | EnumerateMatches | .NET Framework 4.8 | 256 | 56,318.4 | 55,407.7 | 414.00 | 450.20 | 8561 | 7301 ✅ |
-| EnumerateMatches | .NET 8 | 8 | 380.60 | 417.00 | 4.700 | 6.144 | 0 | 0 |
-| EnumerateMatches | .NET 8 | 32 | 1,572.3 | 1,426.5 | 25.31 | 12.09 | 0 | 0 |
-| EnumerateMatches | .NET 8 | 256 | 12,122.9 | 10,607.1 ✅ | 151.40 | 93.37 | 0 | 0 |
-| EnumerateMatches | .NET 10 | 8 | 366.20 | 380.20 | 3.584 | 4.148 | 0 | 0 |
-| EnumerateMatches | .NET 10 | 32 | 1,399.4 | 1,490.5 | 10.34 | 24.61 | 0 | 0 |
-| EnumerateMatches | .NET 10 | 256 | 9,674.8 | 10,574.8 | 87.61 | 108.80 | 0 | 0 |
-| EnumerateRunes | .NET 8 | 8 | 10.88 | 14.44 ⚠ | 0.092 | 0.212 | 0 | 0 |
-| EnumerateRunes | .NET 8 | 32 | 74.44 | 64.60 ✅ | 0.542 | 0.902 | 0 | 0 |
-| EnumerateRunes | .NET 8 | 256 | 544.70 | 553.80 | 4.023 | 5.301 | 0 | 0 |
-| EnumerateRunes | .NET 10 | 8 | 10.21 | 13.65 ⚠ | 0.167 | 0.256 | 0 | 0 |
-| EnumerateRunes | .NET 10 | 32 | 59.20 | 69.46 ⚠ | 0.640 | 0.632 | 0 | 0 |
-| EnumerateRunes | .NET 10 | 256 | 550.40 | 529.80 | 6.105 | 6.549 | 0 | 0 |
-| EnumerateSplit | .NET Framework 4.8 | 8 | 33.59 | 92.44 ⚠ | 0.824 | 1.294 | 120 | 0 🚀 |
-| EnumerateSplit | .NET Framework 4.8 | 32 | 155.60 | 181.30 ⚠ | 2.873 | 4.673 | 449 | 0 🚀 |
-| EnumerateSplit | .NET Framework 4.8 | 256 | 1,019.2 | 1,007.9 | 31.81 | 15.16 | 2856 | 0 🚀 |
-| EnumerateSplit | .NET 8 | 8 | 22.54 | 31.68 ⚠ | 0.268 | 0.435 | 32 | 0 🚀 |
-| EnumerateSplit | .NET 8 | 32 | 87.33 | 50.30 ✅ | 2.486 | 0.571 | 240 | 0 🚀 |
-| EnumerateSplit | .NET 8 | 256 | 529.50 | 223.50 🚀 | 17.94 | 3.284 | 1592 | 0 🚀 |
-| EnumerateSplit | .NET 10 | 8 | 17.17 | 25.79 ⚠ | 0.264 | 0.310 | 32 | 0 🚀 |
-| EnumerateSplit | .NET 10 | 32 | 68.49 | 45.92 ✅ | 2.220 | 0.801 | 240 | 0 🚀 |
-| EnumerateSplit | .NET 10 | 256 | 454.90 | 190.70 🚀 | 7.837 | 1.714 | 1592 | 0 🚀 |
-| EnumerateSplit (String) | .NET Framework 4.8 | 8 | 33.22 | 105.50 ⚠ | 0.733 | 1.119 | 144 | 0 🚀 |
-| EnumerateSplit (String) | .NET Framework 4.8 | 32 | 198.80 | 305.70 ⚠ | 4.440 | 4.668 | 562 | 0 🚀 |
-| EnumerateSplit (String) | .NET Framework 4.8 | 256 | 1,285.1 | 1,600.6 ⚠ | 35.12 | 9.194 | 3667 | 0 🚀 |
-| EnumerateSplit (String) | .NET 8 | 8 | 25.02 | 38.81 ⚠ | 0.301 | 0.701 | 32 | 0 🚀 |
-| EnumerateSplit (String) | .NET 8 | 32 | 153.40 | 110.90 ✅ | 4.025 | 2.180 | 232 | 0 🚀 |
-| EnumerateSplit (String) | .NET 8 | 256 | 1,021.4 | 560.10 ✅ | 11.66 | 5.546 | 1416 | 0 🚀 |
-| EnumerateSplit (String) | .NET 10 | 8 | 24.62 | 29.65 ⚠ | 0.366 | 0.384 | 32 | 0 🚀 |
-| EnumerateSplit (String) | .NET 10 | 32 | 120.40 | 102.80 ✅ | 2.072 | 1.147 | 232 | 0 🚀 |
-| EnumerateSplit (String) | .NET 10 | 256 | 903.10 | 574.00 ✅ | 21.20 | 13.99 | 1416 | 0 🚀 |
-| Equals | .NET Framework 4.8 | 8 | 4.707 | 8.554 ⚠ | 0.058 | 0.056 | 0 | 0 |
-| Equals | .NET Framework 4.8 | 32 | 7.438 | 11.07 ⚠ | 0.110 | 0.080 | 0 | 0 |
-| Equals | .NET Framework 4.8 | 256 | 25.91 | 29.95 ⚠ | 0.316 | 0.371 | 0 | 0 |
-| Equals | .NET 8 | 8 | 4.889 | 6.251 | 0.037 | 0.080 | 0 | 0 |
-| Equals | .NET 8 | 32 | 5.296 | 6.510 | 0.079 | 0.063 | 0 | 0 |
-| Equals | .NET 8 | 256 | 15.52 | 17.05 | 0.109 | 0.153 | 0 | 0 |
-| Equals | .NET 10 | 8 | 3.425 | 3.723 | 0.062 | 0.041 | 0 | 0 |
-| Equals | .NET 10 | 32 | 3.715 | 4.178 | 0.078 | 0.065 | 0 | 0 |
-| Equals | .NET 10 | 256 | 14.91 | 12.67 ✅ | 0.196 | 0.277 | 0 | 0 |
-| Equals (IgnoreCase) | .NET Framework 4.8 | 8 | 15.19 | 29.36 ⚠ | 0.247 | 0.222 | 0 | 0 |
-| Equals (IgnoreCase) | .NET Framework 4.8 | 32 | 31.74 | 40.40 ⚠ | 0.138 | 0.402 | 0 | 0 |
-| Equals (IgnoreCase) | .NET Framework 4.8 | 256 | 219.80 | 157.60 ✅ | 2.056 | 1.213 | 0 | 0 |
-| Equals (IgnoreCase) | .NET 8 | 8 | 5.060 | 5.772 | 0.063 | 0.131 | 0 | 0 |
-| Equals (IgnoreCase) | .NET 8 | 32 | 9.972 | 9.780 | 0.102 | 0.117 | 0 | 0 |
-| Equals (IgnoreCase) | .NET 8 | 256 | 43.23 | 43.83 | 0.292 | 0.343 | 0 | 0 |
-| Equals (IgnoreCase) | .NET 10 | 8 | 8.033 | 10.77 ⚠ | 0.179 | 0.153 | 0 | 0 |
-| Equals (IgnoreCase) | .NET 10 | 32 | 8.792 | 9.897 | 0.135 | 0.167 | 0 | 0 |
-| Equals (IgnoreCase) | .NET 10 | 256 | 52.83 | 52.57 | 0.483 | 0.298 | 0 | 0 |
-| Equals (IgnoreCase NonAscii) | .NET Framework 4.8 | 8 | 47.78 | 75.78 ⚠ | 0.327 | 0.446 | 0 | 0 |
-| Equals (IgnoreCase NonAscii) | .NET Framework 4.8 | 32 | 86.58 | 134.00 ⚠ | 0.967 | 1.546 | 0 | 0 |
-| Equals (IgnoreCase NonAscii) | .NET Framework 4.8 | 256 | 569.10 | 729.50 ⚠ | 4.944 | 9.488 | 0 | 0 |
-| Equals (IgnoreCase NonAscii) | .NET 8 | 8 | 21.30 | 21.90 | 0.322 | 0.298 | 0 | 0 |
-| Equals (IgnoreCase NonAscii) | .NET 8 | 32 | 26.30 | 30.43 ⚠ | 0.383 | 0.355 | 0 | 0 |
-| Equals (IgnoreCase NonAscii) | .NET 8 | 256 | 61.26 | 69.79 ⚠ | 1.150 | 0.767 | 0 | 0 |
-| Equals (IgnoreCase NonAscii) | .NET 10 | 8 | 38.59 | 36.55 | 0.561 | 0.486 | 0 | 0 |
-| Equals (IgnoreCase NonAscii) | .NET 10 | 32 | 30.76 | 32.61 | 0.252 | 0.531 | 0 | 0 |
-| Equals (IgnoreCase NonAscii) | .NET 10 | 256 | 74.50 | 75.46 | 0.610 | 1.001 | 0 | 0 |
+| EnumerateMatches | .NET 8 | 8 | 386.00 | 419.60 | 7.588 | 3.920 | 0 | 0 |
+| EnumerateMatches | .NET 8 | 32 | 1,341.6 | 1,406.3 | 12.82 | 24.50 | 0 | 0 |
+| EnumerateMatches | .NET 8 | 256 | 10,445.4 | 10,453.8 | 107.80 | 127.50 | 0 | 0 |
+| EnumerateMatches | .NET 10 | 8 | 364.60 | 378.70 | 1.664 | 4.061 | 0 | 0 |
+| EnumerateMatches | .NET 10 | 32 | 1,371.8 | 1,282.2 | 11.07 | 11.50 | 0 | 0 |
+| EnumerateMatches | .NET 10 | 256 | 9,681.4 | 9,671.8 | 156.30 | 54.43 | 0 | 0 |
+| EnumerateRunes | .NET 8 | 8 | 10.88 | 14.07 ⚠ | 0.089 | 0.258 | 0 | 0 |
+| EnumerateRunes | .NET 8 | 32 | 73.71 | 64.49 ✅ | 0.302 | 0.673 | 0 | 0 |
+| EnumerateRunes | .NET 8 | 256 | 537.80 | 553.30 | 4.630 | 6.851 | 0 | 0 |
+| EnumerateRunes | .NET 10 | 8 | 10.16 | 13.66 ⚠ | 0.048 | 0.228 | 0 | 0 |
+| EnumerateRunes | .NET 10 | 32 | 59.01 | 64.69 | 0.671 | 0.642 | 0 | 0 |
+| EnumerateRunes | .NET 10 | 256 | 554.60 | 532.70 | 13.51 | 3.956 | 0 | 0 |
+| EnumerateSplit | .NET Framework 4.8 | 8 | 36.74 | 68.99 ⚠ | 1.139 | 0.855 | 120 | 0 🚀 |
+| EnumerateSplit | .NET Framework 4.8 | 32 | 143.80 | 131.60 | 5.307 | 1.965 | 449 | 0 🚀 |
+| EnumerateSplit | .NET Framework 4.8 | 256 | 1,027.7 | 750.80 ✅ | 34.43 | 6.092 | 2856 | 0 🚀 |
+| EnumerateSplit | .NET 8 | 8 | 24.01 | 32.72 ⚠ | 0.715 | 0.467 | 32 | 0 🚀 |
+| EnumerateSplit | .NET 8 | 32 | 80.57 | 50.99 ✅ | 1.606 | 0.717 | 240 | 0 🚀 |
+| EnumerateSplit | .NET 8 | 256 | 497.80 | 224.20 🚀 | 11.04 | 2.461 | 1592 | 0 🚀 |
+| EnumerateSplit | .NET 10 | 8 | 17.38 | 26.31 ⚠ | 0.219 | 0.231 | 32 | 0 🚀 |
+| EnumerateSplit | .NET 10 | 32 | 70.57 | 45.96 ✅ | 1.638 | 0.676 | 240 | 0 🚀 |
+| EnumerateSplit | .NET 10 | 256 | 484.20 | 190.10 🚀 | 18.01 | 6.291 | 1592 | 0 🚀 |
+| EnumerateSplit (String) | .NET Framework 4.8 | 8 | 32.63 | 75.09 ⚠ | 1.057 | 0.831 | 144 | 0 🚀 |
+| EnumerateSplit (String) | .NET Framework 4.8 | 32 | 205.50 | 207.90 | 7.196 | 1.238 | 562 | 0 🚀 |
+| EnumerateSplit (String) | .NET Framework 4.8 | 256 | 1,269.5 | 1,161.2 | 8.762 | 16.41 | 3667 | 0 🚀 |
+| EnumerateSplit (String) | .NET 8 | 8 | 26.70 | 38.70 ⚠ | 0.772 | 0.555 | 32 | 0 🚀 |
+| EnumerateSplit (String) | .NET 8 | 32 | 156.60 | 109.80 ✅ | 6.011 | 1.277 | 232 | 0 🚀 |
+| EnumerateSplit (String) | .NET 8 | 256 | 1,020.9 | 559.70 ✅ | 18.78 | 6.595 | 1416 | 0 🚀 |
+| EnumerateSplit (String) | .NET 10 | 8 | 25.37 | 30.06 ⚠ | 0.525 | 0.280 | 32 | 0 🚀 |
+| EnumerateSplit (String) | .NET 10 | 32 | 113.60 | 121.80 | 4.017 | 1.183 | 232 | 0 🚀 |
+| EnumerateSplit (String) | .NET 10 | 256 | 905.00 | 578.90 ✅ | 8.747 | 8.688 | 1416 | 0 🚀 |
+| Equals | .NET Framework 4.8 | 8 | 4.842 | 7.610 ⚠ | 0.056 | 0.097 | 0 | 0 |
+| Equals | .NET Framework 4.8 | 32 | 7.564 | 10.33 ⚠ | 0.065 | 0.101 | 0 | 0 |
+| Equals | .NET Framework 4.8 | 256 | 25.77 | 25.23 | 0.219 | 0.264 | 0 | 0 |
+| Equals | .NET 8 | 8 | 4.960 | 6.227 | 0.064 | 0.086 | 0 | 0 |
+| Equals | .NET 8 | 32 | 5.374 | 6.559 | 0.150 | 0.073 | 0 | 0 |
+| Equals | .NET 8 | 256 | 15.46 | 17.02 | 0.214 | 0.152 | 0 | 0 |
+| Equals | .NET 10 | 8 | 3.426 | 3.727 | 0.029 | 0.081 | 0 | 0 |
+| Equals | .NET 10 | 32 | 3.734 | 4.208 | 0.063 | 0.054 | 0 | 0 |
+| Equals | .NET 10 | 256 | 14.93 | 11.80 ✅ | 0.078 | 0.092 | 0 | 0 |
+| Equals (IgnoreCase) | .NET Framework 4.8 | 8 | 15.23 | 22.27 ⚠ | 0.164 | 0.149 | 0 | 0 |
+| Equals (IgnoreCase) | .NET Framework 4.8 | 32 | 32.07 | 34.25 | 0.201 | 0.572 | 0 | 0 |
+| Equals (IgnoreCase) | .NET Framework 4.8 | 256 | 220.90 | 148.10 ✅ | 2.054 | 1.512 | 0 | 0 |
+| Equals (IgnoreCase) | .NET 8 | 8 | 5.097 | 5.811 | 0.048 | 0.094 | 0 | 0 |
+| Equals (IgnoreCase) | .NET 8 | 32 | 9.986 | 9.871 | 0.115 | 0.097 | 0 | 0 |
+| Equals (IgnoreCase) | .NET 8 | 256 | 44.07 | 43.07 | 0.524 | 0.218 | 0 | 0 |
+| Equals (IgnoreCase) | .NET 10 | 8 | 8.077 | 11.16 ⚠ | 0.162 | 0.219 | 0 | 0 |
+| Equals (IgnoreCase) | .NET 10 | 32 | 8.779 | 9.823 | 0.092 | 0.074 | 0 | 0 |
+| Equals (IgnoreCase) | .NET 10 | 256 | 52.02 | 52.67 | 0.274 | 0.527 | 0 | 0 |
+| Equals (IgnoreCase NonAscii) | .NET Framework 4.8 | 8 | 47.82 | 72.79 ⚠ | 0.702 | 0.446 | 0 | 0 |
+| Equals (IgnoreCase NonAscii) | .NET Framework 4.8 | 32 | 87.86 | 123.20 ⚠ | 1.540 | 0.911 | 0 | 0 |
+| Equals (IgnoreCase NonAscii) | .NET Framework 4.8 | 256 | 568.50 | 716.50 ⚠ | 5.228 | 5.761 | 0 | 0 |
+| Equals (IgnoreCase NonAscii) | .NET 8 | 8 | 22.08 | 21.98 | 0.178 | 0.187 | 0 | 0 |
+| Equals (IgnoreCase NonAscii) | .NET 8 | 32 | 25.78 | 30.37 ⚠ | 0.306 | 0.286 | 0 | 0 |
+| Equals (IgnoreCase NonAscii) | .NET 8 | 256 | 61.57 | 69.69 ⚠ | 0.956 | 0.637 | 0 | 0 |
+| Equals (IgnoreCase NonAscii) | .NET 10 | 8 | 38.30 | 34.79 | 0.373 | 0.359 | 0 | 0 |
+| Equals (IgnoreCase NonAscii) | .NET 10 | 32 | 29.35 | 33.16 ⚠ | 0.297 | 0.420 | 0 | 0 |
+| Equals (IgnoreCase NonAscii) | .NET 10 | 256 | 74.17 | 74.97 | 0.587 | 0.744 | 0 | 0 |
 | Following | .NET Framework 4.8 | 8 | 8.344 | 1.905 🚀 | 0.351 | 0.067 | 40 | 0 🚀 |
 | Following | .NET Framework 4.8 | 32 | 10.03 | 1.934 🚀 | 0.303 | 0.019 | 80 | 0 🚀 |
 | Following | .NET Framework 4.8 | 256 | 51.50 | 1.891 🚀 | 1.312 | 0.024 | 417 | 0 🚀 |
-| Following | .NET 8 | 8 | 8.371 | 1.562 🚀 | 0.226 | 0.036 | 40 | 0 🚀 |
-| Following | .NET 8 | 32 | 10.50 | 1.550 🚀 | 0.371 | 0.043 | 72 | 0 🚀 |
-| Following | .NET 8 | 256 | 39.39 | 1.572 🚀 | 0.951 | 0.033 | 408 | 0 🚀 |
-| Following | .NET 10 | 8 | 8.265 | 1.535 🚀 | 0.422 | 0.039 | 40 | 0 🚀 |
-| Following | .NET 10 | 32 | 9.782 | 1.515 🚀 | 0.190 | 0.037 | 72 | 0 🚀 |
-| Following | .NET 10 | 256 | 32.88 | 1.551 🚀 | 1.581 | 0.038 | 408 | 0 🚀 |
+| Following | .NET 8 | 8 | 8.443 | 1.537 🚀 | 0.203 | 0.017 | 40 | 0 🚀 |
+| Following | .NET 8 | 32 | 10.56 | 1.544 🚀 | 0.390 | 0.018 | 72 | 0 🚀 |
+| Following | .NET 8 | 256 | 29.16 | 1.540 🚀 | 1.030 | 0.017 | 408 | 0 🚀 |
+| Following | .NET 10 | 8 | 8.387 | 1.550 🚀 | 0.318 | 0.046 | 40 | 0 🚀 |
+| Following | .NET 10 | 32 | 9.936 | 1.512 🚀 | 0.723 | 0.019 | 72 | 0 🚀 |
+| Following | .NET 10 | 256 | 30.07 | 1.568 🚀 | 1.051 | 0.018 | 408 | 0 🚀 |
 | Format | .NET Framework 4.8 | 8 | 152.30 | 168.10 | 2.026 | 3.338 | 72 | 120 ⚠ |
 | Format | .NET Framework 4.8 | 32 | 229.90 | 249.20 | 3.857 | 4.919 | 120 | 217 ⚠ |
 | Format | .NET Framework 4.8 | 256 | 877.30 | 984.80 | 10.95 | 26.04 | 570 | 1115 ⚠ |
-| Format | .NET 8 | 8 | 39.76 | 51.61 ⚠ | 0.535 | 2.556 | 40 | 80 ⚠ |
-| Format | .NET 8 | 32 | 44.69 | 66.30 ⚠ | 0.814 | 1.119 | 88 | 176 ⚠ |
-| Format | .NET 8 | 256 | 120.20 | 164.00 ⚠ | 1.817 | 4.202 | 536 | 1072 ⚠ |
-| Format | .NET 10 | 8 | 35.73 | 43.72 ⚠ | 0.471 | 0.883 | 40 | 80 ⚠ |
-| Format | .NET 10 | 32 | 39.36 | 53.44 ⚠ | 0.808 | 2.072 | 88 | 176 ⚠ |
-| Format | .NET 10 | 256 | 109.20 | 147.30 ⚠ | 1.458 | 4.658 | 536 | 1072 ⚠ |
+| Format | .NET 8 | 8 | 40.53 | 50.71 ⚠ | 0.717 | 0.374 | 40 | 80 ⚠ |
+| Format | .NET 8 | 32 | 44.80 | 57.35 ⚠ | 0.976 | 1.517 | 88 | 176 ⚠ |
+| Format | .NET 8 | 256 | 123.50 | 165.20 ⚠ | 7.564 | 5.528 | 536 | 1072 ⚠ |
+| Format | .NET 10 | 8 | 37.01 | 44.24 ⚠ | 0.473 | 0.789 | 40 | 80 ⚠ |
+| Format | .NET 10 | 32 | 39.75 | 53.86 ⚠ | 0.505 | 0.625 | 88 | 176 ⚠ |
+| Format | .NET 10 | 256 | 118.00 | 150.10 ⚠ | 6.728 | 10.50 | 536 | 1072 ⚠ |
 | GapTo | .NET Framework 4.8 | 8 | 7.546 | 8.538 | 0.390 | 0.108 | 40 | 0 🚀 |
 | GapTo | .NET Framework 4.8 | 32 | 8.553 | 8.575 | 0.401 | 0.079 | 64 | 0 🚀 |
 | GapTo | .NET Framework 4.8 | 256 | 21.72 | 7.917 🚀 | 0.865 | 0.155 | 289 | 0 🚀 |
-| GapTo | .NET 8 | 8 | 8.712 | 4.602 ✅ | 0.297 | 0.044 | 32 | 0 🚀 |
-| GapTo | .NET 8 | 32 | 9.361 | 4.616 ✅ | 0.249 | 0.103 | 56 | 0 🚀 |
-| GapTo | .NET 8 | 256 | 22.22 | 4.590 🚀 | 0.664 | 0.052 | 280 | 0 🚀 |
-| GapTo | .NET 10 | 8 | 8.378 | 1.756 🚀 | 0.350 | 0.030 | 32 | 0 🚀 |
-| GapTo | .NET 10 | 32 | 9.842 | 1.744 🚀 | 0.158 | 0.027 | 56 | 0 🚀 |
-| GapTo | .NET 10 | 256 | 23.53 | 1.781 🚀 | 1.349 | 0.036 | 280 | 0 🚀 |
+| GapTo | .NET 8 | 8 | 8.702 | 4.738 ✅ | 0.114 | 0.120 | 32 | 0 🚀 |
+| GapTo | .NET 8 | 32 | 9.515 | 4.762 ✅ | 0.152 | 0.076 | 56 | 0 🚀 |
+| GapTo | .NET 8 | 256 | 22.96 | 4.693 🚀 | 0.613 | 0.069 | 280 | 0 🚀 |
+| GapTo | .NET 10 | 8 | 9.042 | 1.784 🚀 | 0.443 | 0.027 | 32 | 0 🚀 |
+| GapTo | .NET 10 | 32 | 9.914 | 1.785 🚀 | 0.162 | 0.020 | 56 | 0 🚀 |
+| GapTo | .NET 10 | 256 | 23.05 | 1.769 🚀 | 0.502 | 0.035 | 280 | 0 🚀 |
 | GetEnumerator | .NET Framework 4.8 | 8 | 2.531 | 4.726 ⚠ | 0.069 | 0.077 | 0 | 0 |
 | GetEnumerator | .NET Framework 4.8 | 32 | 10.87 | 17.72 ⚠ | 0.174 | 0.199 | 0 | 0 |
 | GetEnumerator | .NET Framework 4.8 | 256 | 98.28 | 148.40 ⚠ | 1.438 | 2.737 | 0 | 0 |
-| GetEnumerator | .NET 8 | 8 | 2.517 | 3.356 | 0.065 | 0.074 | 0 | 0 |
-| GetEnumerator | .NET 8 | 32 | 9.966 | 19.53 ⚠ | 0.178 | 0.356 | 0 | 0 |
-| GetEnumerator | .NET 8 | 256 | 96.60 | 106.10 | 1.171 | 1.011 | 0 | 0 |
-| GetEnumerator | .NET 10 | 8 | 2.749 | 3.004 | 0.047 | 0.048 | 0 | 0 |
-| GetEnumerator | .NET 10 | 32 | 11.86 | 13.10 | 0.181 | 0.112 | 0 | 0 |
-| GetEnumerator | .NET 10 | 256 | 97.21 | 107.60 | 0.620 | 0.842 | 0 | 0 |
-| GetHashCode | .NET Framework 4.8 | 8 | 6.320 | 8.875 ⚠ | 0.092 | 0.100 | 0 | 0 |
-| GetHashCode | .NET Framework 4.8 | 32 | 17.39 | 24.13 ⚠ | 0.228 | 0.219 | 0 | 0 |
-| GetHashCode | .NET Framework 4.8 | 256 | 123.20 | 182.60 ⚠ | 1.136 | 3.820 | 0 | 0 |
-| GetHashCode | .NET 8 | 8 | 6.503 | 8.551 ⚠ | 0.073 | 0.042 | 0 | 0 |
-| GetHashCode | .NET 8 | 32 | 22.40 | 24.49 | 0.386 | 0.195 | 0 | 0 |
-| GetHashCode | .NET 8 | 256 | 176.90 | 179.50 | 1.699 | 2.447 | 0 | 0 |
-| GetHashCode | .NET 10 | 8 | 6.450 | 8.048 | 0.083 | 0.112 | 0 | 0 |
-| GetHashCode | .NET 10 | 32 | 22.29 | 24.44 | 0.315 | 0.184 | 0 | 0 |
-| GetHashCode | .NET 10 | 256 | 176.70 | 182.50 | 1.978 | 1.942 | 0 | 0 |
-| GetHashCode (IgnoreCase) | .NET Framework 4.8 | 8 | 24.21 | 65.26 ⚠ | 0.230 | 0.951 | 0 | 48 ⚠ |
-| GetHashCode (IgnoreCase) | .NET Framework 4.8 | 32 | 42.31 | 113.70 ⚠ | 0.283 | 0.693 | 0 | 96 ⚠ |
-| GetHashCode (IgnoreCase) | .NET Framework 4.8 | 256 | 279.50 | 595.80 ⚠ | 1.960 | 10.91 | 0 | 546 ⚠ |
-| GetHashCode (IgnoreCase) | .NET 8 | 8 | 11.56 | 10.55 | 0.152 | 0.091 | 0 | 0 |
-| GetHashCode (IgnoreCase) | .NET 8 | 32 | 30.47 | 29.47 | 0.696 | 0.356 | 0 | 0 |
-| GetHashCode (IgnoreCase) | .NET 8 | 256 | 215.90 | 209.20 | 2.635 | 1.657 | 0 | 0 |
-| GetHashCode (IgnoreCase) | .NET 10 | 8 | 8.867 | 9.719 | 0.081 | 0.147 | 0 | 0 |
-| GetHashCode (IgnoreCase) | .NET 10 | 32 | 28.08 | 28.90 | 0.303 | 0.324 | 0 | 0 |
-| GetHashCode (IgnoreCase) | .NET 10 | 256 | 207.60 | 211.80 | 1.025 | 2.295 | 0 | 0 |
-| GetHashCode (IgnoreCase NonAscii) | .NET Framework 4.8 | 8 | 57.69 | 107.70 ⚠ | 0.789 | 1.152 | 0 | 48 ⚠ |
-| GetHashCode (IgnoreCase NonAscii) | .NET Framework 4.8 | 32 | 101.70 | 205.70 ⚠ | 1.067 | 2.488 | 0 | 96 ⚠ |
-| GetHashCode (IgnoreCase NonAscii) | .NET Framework 4.8 | 256 | 745.00 | 1,232.1 ⚠ | 11.08 | 14.30 | 0 | 546 ⚠ |
-| GetHashCode (IgnoreCase NonAscii) | .NET 8 | 8 | 20.85 | 22.33 | 0.193 | 0.422 | 0 | 0 |
-| GetHashCode (IgnoreCase NonAscii) | .NET 8 | 32 | 40.11 | 40.22 | 0.517 | 0.786 | 0 | 0 |
-| GetHashCode (IgnoreCase NonAscii) | .NET 8 | 256 | 224.50 | 221.90 | 1.631 | 1.595 | 0 | 0 |
-| GetHashCode (IgnoreCase NonAscii) | .NET 10 | 8 | 16.57 | 16.80 | 0.250 | 0.232 | 0 | 0 |
-| GetHashCode (IgnoreCase NonAscii) | .NET 10 | 32 | 35.57 | 36.24 | 0.338 | 0.453 | 0 | 0 |
-| GetHashCode (IgnoreCase NonAscii) | .NET 10 | 256 | 217.50 | 218.60 | 1.874 | 2.793 | 0 | 0 |
-| GetLineIndex | .NET Framework 4.8 | 8 | 0.255 | 2.732 ⚠ | 0.019 | 0.040 | 0 | 0 |
-| GetLineIndex | .NET Framework 4.8 | 32 | 22.80 | 43.69 ⚠ | 0.321 | 0.826 | 0 | 0 |
-| GetLineIndex | .NET Framework 4.8 | 256 | 366.40 | 300.60 ✅ | 1.874 | 3.995 | 0 | 0 |
-| GetLineIndex | .NET 8 | 8 | 0.000 | 1.136 | 0.000 | 0.030 | 0 | 0 |
-| GetLineIndex | .NET 8 | 32 | 14.84 | 10.73 ✅ | 0.220 | 0.078 | 0 | 0 |
-| GetLineIndex | .NET 8 | 256 | 176.70 | 30.76 🚀 | 1.738 | 0.378 | 0 | 0 |
-| GetLineIndex | .NET 10 | 8 | 0.009 | 0.963 | 0.007 | 0.019 | 0 | 0 |
-| GetLineIndex | .NET 10 | 32 | 14.05 | 7.742 ✅ | 0.149 | 0.151 | 0 | 0 |
-| GetLineIndex | .NET 10 | 256 | 139.60 | 26.81 🚀 | 1.143 | 0.279 | 0 | 0 |
-| GetLinePosition | .NET Framework 4.8 | 8 | 7.299 | 11.35 ⚠ | 0.085 | 0.165 | 0 | 0 |
-| GetLinePosition | .NET Framework 4.8 | 32 | 17.62 | 57.75 ⚠ | 0.223 | 0.885 | 0 | 0 |
-| GetLinePosition | .NET Framework 4.8 | 256 | 307.40 | 280.30 | 3.720 | 3.173 | 0 | 0 |
-| GetLinePosition | .NET 8 | 8 | 6.879 | 8.045 | 0.055 | 0.073 | 0 | 0 |
-| GetLinePosition | .NET 8 | 32 | 15.27 | 16.30 | 0.228 | 0.364 | 0 | 0 |
-| GetLinePosition | .NET 8 | 256 | 169.60 | 40.19 🚀 | 1.669 | 0.482 | 0 | 0 |
-| GetLinePosition | .NET 10 | 8 | 0.313 | 1.682 | 0.028 | 0.029 | 0 | 0 |
-| GetLinePosition | .NET 10 | 32 | 14.33 | 14.55 | 0.282 | 0.218 | 0 | 0 |
-| GetLinePosition | .NET 10 | 256 | 132.20 | 31.79 🚀 | 1.879 | 0.507 | 0 | 0 |
-| GetUtf8ByteCount | .NET Framework 4.8 | 8 | 15.93 | 7.808 ✅ | 0.531 | 0.148 | 0 | 0 |
-| GetUtf8ByteCount | .NET Framework 4.8 | 32 | 28.98 | 26.86 | 0.340 | 0.341 | 0 | 0 |
-| GetUtf8ByteCount | .NET Framework 4.8 | 256 | 154.20 | 142.90 | 1.504 | 2.247 | 0 | 0 |
-| GetUtf8ByteCount | .NET 8 | 8 | 9.755 | 10.18 | 0.117 | 0.124 | 0 | 0 |
-| GetUtf8ByteCount | .NET 8 | 32 | 11.84 | 11.46 | 0.088 | 0.107 | 0 | 0 |
-| GetUtf8ByteCount | .NET 8 | 256 | 22.73 | 22.45 | 0.173 | 0.274 | 0 | 0 |
-| GetUtf8ByteCount | .NET 10 | 8 | 6.342 | 6.518 | 0.105 | 0.144 | 0 | 0 |
-| GetUtf8ByteCount | .NET 10 | 32 | 7.201 | 7.778 | 0.092 | 0.053 | 0 | 0 |
-| GetUtf8ByteCount | .NET 10 | 256 | 16.33 | 16.23 | 0.295 | 0.153 | 0 | 0 |
-| GetUtf8ByteCount (NonAscii) | .NET Framework 4.8 | 8 | 17.20 | 6.922 🚀 | 0.480 | 0.122 | 0 | 0 |
-| GetUtf8ByteCount (NonAscii) | .NET Framework 4.8 | 32 | 31.31 | 30.13 | 0.771 | 0.424 | 0 | 0 |
-| GetUtf8ByteCount (NonAscii) | .NET Framework 4.8 | 256 | 157.10 | 143.20 | 1.243 | 1.116 | 0 | 0 |
-| GetUtf8ByteCount (NonAscii) | .NET 8 | 8 | 11.38 | 13.09 | 0.140 | 0.243 | 0 | 0 |
-| GetUtf8ByteCount (NonAscii) | .NET 8 | 32 | 13.46 | 16.31 ⚠ | 0.212 | 0.151 | 0 | 0 |
-| GetUtf8ByteCount (NonAscii) | .NET 8 | 256 | 24.68 | 27.79 ⚠ | 0.202 | 0.336 | 0 | 0 |
-| GetUtf8ByteCount (NonAscii) | .NET 10 | 8 | 7.792 | 7.557 | 0.068 | 0.091 | 0 | 0 |
-| GetUtf8ByteCount (NonAscii) | .NET 10 | 32 | 10.32 | 8.770 | 0.126 | 0.090 | 0 | 0 |
-| GetUtf8ByteCount (NonAscii) | .NET 10 | 256 | 17.69 | 17.73 | 0.235 | 0.401 | 0 | 0 |
-| IndexOf | .NET Framework 4.8 | 8 | 3.361 | 5.054 | 0.014 | 0.031 | 0 | 0 |
-| IndexOf | .NET Framework 4.8 | 32 | 11.98 | 13.64 | 0.436 | 0.214 | 0 | 0 |
-| IndexOf | .NET Framework 4.8 | 256 | 83.13 | 34.15 🚀 | 1.175 | 0.348 | 0 | 0 |
-| IndexOf | .NET 8 | 8 | 4.398 | 4.905 | 0.072 | 0.089 | 0 | 0 |
-| IndexOf | .NET 8 | 32 | 5.495 | 5.913 | 0.044 | 0.105 | 0 | 0 |
-| IndexOf | .NET 8 | 256 | 11.04 | 11.67 | 0.088 | 0.098 | 0 | 0 |
-| IndexOf | .NET 10 | 8 | 2.462 | 3.103 | 0.079 | 0.057 | 0 | 0 |
-| IndexOf | .NET 10 | 32 | 3.444 | 4.062 | 0.025 | 0.067 | 0 | 0 |
-| IndexOf | .NET 10 | 256 | 9.071 | 10.51 | 0.187 | 0.139 | 0 | 0 |
-| IndexOf (IgnoreCase) | .NET Framework 4.8 | 8 | 117.80 | 98.09 ✅ | 1.258 | 0.756 | 0 | 0 |
-| IndexOf (IgnoreCase) | .NET Framework 4.8 | 32 | 231.60 | 103.60 🚀 | 1.586 | 0.635 | 0 | 0 |
-| IndexOf (IgnoreCase) | .NET Framework 4.8 | 256 | 1,086.2 | 159.10 🚀 | 8.001 | 1.783 | 0 | 0 |
-| IndexOf (IgnoreCase) | .NET 8 | 8 | 18.65 | 18.64 | 0.275 | 0.167 | 0 | 0 |
-| IndexOf (IgnoreCase) | .NET 8 | 32 | 16.04 | 16.97 | 0.193 | 0.183 | 0 | 0 |
-| IndexOf (IgnoreCase) | .NET 8 | 256 | 34.36 | 34.72 | 0.215 | 0.347 | 0 | 0 |
-| IndexOf (IgnoreCase) | .NET 10 | 8 | 10.19 | 10.36 | 0.097 | 0.183 | 0 | 0 |
-| IndexOf (IgnoreCase) | .NET 10 | 32 | 10.75 | 10.43 | 0.074 | 0.154 | 0 | 0 |
-| IndexOf (IgnoreCase) | .NET 10 | 256 | 29.28 | 27.77 | 0.388 | 0.114 | 0 | 0 |
-| IndexOf (IgnoreCase NonAscii) | .NET Framework 4.8 | 8 | 58.44 | 127.10 ⚠ | 0.776 | 2.953 | 0 | 48 ⚠ |
-| IndexOf (IgnoreCase NonAscii) | .NET Framework 4.8 | 32 | 106.20 | 185.80 ⚠ | 1.140 | 1.409 | 0 | 96 ⚠ |
-| IndexOf (IgnoreCase NonAscii) | .NET Framework 4.8 | 256 | 518.40 | 631.00 ⚠ | 9.535 | 8.236 | 0 | 546 ⚠ |
-| IndexOf (IgnoreCase NonAscii) | .NET 8 | 8 | 31.38 | 31.37 | 0.757 | 0.388 | 0 | 0 |
-| IndexOf (IgnoreCase NonAscii) | .NET 8 | 32 | 31.31 | 32.74 | 0.227 | 0.312 | 0 | 0 |
-| IndexOf (IgnoreCase NonAscii) | .NET 8 | 256 | 49.92 | 51.34 | 0.806 | 0.669 | 0 | 0 |
-| IndexOf (IgnoreCase NonAscii) | .NET 10 | 8 | 21.15 | 22.47 | 0.241 | 0.168 | 0 | 0 |
-| IndexOf (IgnoreCase NonAscii) | .NET 10 | 32 | 23.06 | 22.50 | 0.290 | 0.271 | 0 | 0 |
-| IndexOf (IgnoreCase NonAscii) | .NET 10 | 256 | 39.99 | 40.45 | 0.302 | 0.574 | 0 | 0 |
-| IndexOf (String) | .NET Framework 4.8 | 8 | 55.21 | 37.91 ✅ | 1.335 | 0.441 | 0 | 0 |
-| IndexOf (String) | .NET Framework 4.8 | 32 | 64.39 | 45.70 ✅ | 0.924 | 0.235 | 0 | 0 |
-| IndexOf (String) | .NET Framework 4.8 | 256 | 160.10 | 107.40 ✅ | 1.578 | 1.037 | 0 | 0 |
-| IndexOf (String) | .NET 8 | 8 | 17.44 | 18.04 | 0.188 | 0.251 | 0 | 0 |
-| IndexOf (String) | .NET 8 | 32 | 15.79 | 16.43 | 0.351 | 0.282 | 0 | 0 |
-| IndexOf (String) | .NET 8 | 256 | 33.50 | 33.82 | 0.426 | 0.494 | 0 | 0 |
-| IndexOf (String) | .NET 10 | 8 | 8.705 | 9.411 | 0.109 | 0.116 | 0 | 0 |
-| IndexOf (String) | .NET 10 | 32 | 8.074 | 7.980 | 0.110 | 0.146 | 0 | 0 |
-| IndexOf (String) | .NET 10 | 256 | 23.53 | 22.95 | 0.295 | 0.190 | 0 | 0 |
-| IndexOfAny | .NET Framework 4.8 | 8 | 15.38 | 15.42 | 0.104 | 0.252 | 0 | 0 |
-| IndexOfAny | .NET Framework 4.8 | 32 | 40.53 | 38.99 | 0.262 | 0.472 | 0 | 0 |
-| IndexOfAny | .NET Framework 4.8 | 256 | 277.40 | 125.20 🚀 | 4.032 | 1.603 | 0 | 0 |
-| IndexOfAny | .NET 8 | 8 | 6.499 | 7.924 | 0.087 | 0.091 | 0 | 0 |
-| IndexOfAny | .NET 8 | 32 | 7.762 | 9.056 | 0.132 | 0.160 | 0 | 0 |
-| IndexOfAny | .NET 8 | 256 | 15.16 | 17.02 | 0.191 | 0.137 | 0 | 0 |
-| IndexOfAny | .NET 10 | 8 | 4.744 | 4.729 | 0.086 | 0.066 | 0 | 0 |
-| IndexOfAny | .NET 10 | 32 | 5.725 | 6.002 | 0.104 | 0.160 | 0 | 0 |
-| IndexOfAny | .NET 10 | 256 | 13.66 | 13.54 | 0.221 | 0.165 | 0 | 0 |
-| Insert | .NET Framework 4.8 | 8 | 19.41 | 44.96 ⚠ | 0.448 | 0.931 | 56 | 56 |
-| Insert | .NET Framework 4.8 | 32 | 24.13 | 46.90 ⚠ | 0.496 | 0.587 | 104 | 104 |
-| Insert | .NET Framework 4.8 | 256 | 44.66 | 69.51 ⚠ | 1.115 | 0.854 | 554 | 554 |
-| Insert | .NET 8 | 8 | 17.57 | 24.63 ⚠ | 0.521 | 0.476 | 48 | 48 |
-| Insert | .NET 8 | 32 | 20.68 | 26.56 ⚠ | 0.857 | 1.017 | 96 | 96 |
-| Insert | .NET 8 | 256 | 45.14 | 53.93 ⚠ | 1.257 | 0.728 | 544 | 544 |
-| Insert | .NET 10 | 8 | 12.55 | 14.79 ⚠ | 0.348 | 0.429 | 48 | 48 |
-| Insert | .NET 10 | 32 | 15.44 | 17.98 | 0.608 | 0.850 | 96 | 96 |
-| Insert | .NET 10 | 256 | 41.20 | 41.18 | 0.724 | 1.182 | 544 | 544 |
-| IsNormalized | .NET Framework 4.8 | 8 | 2.653 | 6.062 ⚠ | 0.058 | 0.101 | 0 | 0 |
-| IsNormalized | .NET Framework 4.8 | 32 | 2.653 | 9.009 ⚠ | 0.085 | 0.149 | 0 | 0 |
-| IsNormalized | .NET Framework 4.8 | 256 | 2.748 | 23.02 ⚠ | 0.045 | 0.211 | 0 | 0 |
-| IsNormalized | .NET 8 | 8 | 4.037 | 4.297 | 0.041 | 0.074 | 0 | 0 |
-| IsNormalized | .NET 8 | 32 | 4.674 | 4.907 | 0.057 | 0.058 | 0 | 0 |
-| IsNormalized | .NET 8 | 256 | 10.11 | 10.29 | 0.096 | 0.207 | 0 | 0 |
-| IsNormalized | .NET 10 | 8 | 7.290 | 3.078 🚀 | 0.191 | 0.050 | 0 | 0 |
-| IsNormalized | .NET 10 | 32 | 7.792 | 3.722 🚀 | 0.109 | 0.041 | 0 | 0 |
-| IsNormalized | .NET 10 | 256 | 13.24 | 10.97 ✅ | 0.195 | 0.127 | 0 | 0 |
-| IsNormalized (NonAscii) | .NET Framework 4.8 | 8 | 52.92 | 83.24 ⚠ | 0.481 | 0.541 | 0 | 48 ⚠ |
-| IsNormalized (NonAscii) | .NET Framework 4.8 | 32 | 74.01 | 130.70 ⚠ | 1.015 | 1.716 | 0 | 96 ⚠ |
-| IsNormalized (NonAscii) | .NET Framework 4.8 | 256 | 295.80 | 586.20 ⚠ | 6.518 | 8.401 | 0 | 546 ⚠ |
-| IsNormalized (NonAscii) | .NET 8 | 8 | 106.10 | 119.60 | 0.928 | 1.924 | 0 | 40 ⚠ |
-| IsNormalized (NonAscii) | .NET 8 | 32 | 146.90 | 170.90 ⚠ | 1.422 | 3.186 | 0 | 88 ⚠ |
-| IsNormalized (NonAscii) | .NET 8 | 256 | 325.60 | 423.40 ⚠ | 5.913 | 7.509 | 0 | 536 ⚠ |
-| IsNormalized (NonAscii) | .NET 10 | 8 | 101.20 | 102.90 | 0.925 | 1.031 | 0 | 0 |
-| IsNormalized (NonAscii) | .NET 10 | 32 | 121.30 | 127.80 | 1.997 | 2.140 | 0 | 0 |
-| IsNormalized (NonAscii) | .NET 10 | 256 | 268.30 | 273.10 | 16.44 | 11.54 | 0 | 0 |
-| IsNullOrWhiteSpace | .NET Framework 4.8 | 8 | 17.36 | 18.81 | 0.188 | 0.198 | 0 | 0 |
-| IsNullOrWhiteSpace | .NET Framework 4.8 | 32 | 71.76 | 73.29 | 0.588 | 0.614 | 0 | 0 |
-| IsNullOrWhiteSpace | .NET Framework 4.8 | 256 | 530.30 | 532.60 | 6.790 | 5.291 | 0 | 0 |
-| IsNullOrWhiteSpace | .NET 8 | 8 | 5.519 | 7.294 | 0.051 | 0.115 | 0 | 0 |
-| IsNullOrWhiteSpace | .NET 8 | 32 | 25.25 | 8.285 🚀 | 0.368 | 0.167 | 0 | 0 |
-| IsNullOrWhiteSpace | .NET 8 | 256 | 154.40 | 20.99 🚀 | 1.705 | 0.157 | 0 | 0 |
-| IsNullOrWhiteSpace | .NET 10 | 8 | 5.852 | 8.241 ⚠ | 0.107 | 0.125 | 0 | 0 |
-| IsNullOrWhiteSpace | .NET 10 | 32 | 26.25 | 5.591 🚀 | 0.198 | 0.107 | 0 | 0 |
-| IsNullOrWhiteSpace | .NET 10 | 256 | 196.90 | 16.65 🚀 | 1.482 | 0.134 | 0 | 0 |
-| Join | .NET Framework 4.8 | 8 | 44.52 | 81.93 ⚠ | 0.981 | 1.137 | 56 | 56 |
-| Join | .NET Framework 4.8 | 32 | 46.81 | 85.83 ⚠ | 0.264 | 3.502 | 104 | 104 |
-| Join | .NET Framework 4.8 | 256 | 76.31 | 119.10 ⚠ | 2.913 | 4.145 | 554 | 554 |
-| Join | .NET 8 | 8 | 39.45 | 34.72 | 0.726 | 0.566 | 56 | 56 |
-| Join | .NET 8 | 32 | 42.20 | 37.48 | 0.663 | 0.930 | 104 | 104 |
-| Join | .NET 8 | 256 | 66.71 | 59.67 | 2.609 | 0.863 | 552 | 552 |
-| Join | .NET 10 | 8 | 28.21 | 33.43 ⚠ | 0.517 | 0.614 | 56 | 56 |
-| Join | .NET 10 | 32 | 28.70 | 33.41 ⚠ | 0.704 | 0.426 | 104 | 104 |
-| Join | .NET 10 | 256 | 52.78 | 55.83 | 0.494 | 1.269 | 552 | 552 |
-| LastIndexOf | .NET Framework 4.8 | 8 | 5.893 | 6.790 | 0.118 | 0.062 | 0 | 0 |
-| LastIndexOf | .NET Framework 4.8 | 32 | 14.70 | 15.37 | 0.146 | 0.338 | 0 | 0 |
-| LastIndexOf | .NET Framework 4.8 | 256 | 85.79 | 41.58 🚀 | 1.238 | 0.658 | 0 | 0 |
-| LastIndexOf | .NET 8 | 8 | 3.412 | 4.649 | 0.067 | 0.065 | 0 | 0 |
-| LastIndexOf | .NET 8 | 32 | 4.439 | 5.735 | 0.053 | 0.078 | 0 | 0 |
-| LastIndexOf | .NET 8 | 256 | 12.00 | 14.28 ⚠ | 0.116 | 0.197 | 0 | 0 |
-| LastIndexOf | .NET 10 | 8 | 1.164 | 1.308 | 0.035 | 0.040 | 0 | 0 |
-| LastIndexOf | .NET 10 | 32 | 3.493 | 4.482 | 0.074 | 0.081 | 0 | 0 |
-| LastIndexOf | .NET 10 | 256 | 14.67 | 15.26 | 0.166 | 0.337 | 0 | 0 |
-| LastIndexOf (IgnoreCase) | .NET Framework 4.8 | 8 | 131.20 | 105.40 ✅ | 1.658 | 2.493 | 0 | 0 |
-| LastIndexOf (IgnoreCase) | .NET Framework 4.8 | 32 | 256.20 | 111.30 🚀 | 1.950 | 0.788 | 0 | 0 |
-| LastIndexOf (IgnoreCase) | .NET Framework 4.8 | 256 | 1,359.4 | 164.30 🚀 | 15.57 | 1.781 | 0 | 0 |
-| LastIndexOf (IgnoreCase) | .NET 8 | 8 | 28.90 | 33.77 ⚠ | 0.324 | 0.511 | 0 | 0 |
-| LastIndexOf (IgnoreCase) | .NET 8 | 32 | 86.38 | 91.41 | 0.821 | 1.552 | 0 | 0 |
-| LastIndexOf (IgnoreCase) | .NET 8 | 256 | 551.10 | 569.50 | 11.42 | 8.832 | 0 | 0 |
-| LastIndexOf (IgnoreCase) | .NET 10 | 8 | 29.73 | 30.53 | 0.556 | 0.770 | 0 | 0 |
-| LastIndexOf (IgnoreCase) | .NET 10 | 32 | 101.90 | 103.90 | 1.111 | 1.823 | 0 | 0 |
-| LastIndexOf (IgnoreCase) | .NET 10 | 256 | 662.60 | 665.20 | 8.616 | 6.029 | 0 | 0 |
-| LastIndexOf (String) | .NET Framework 4.8 | 8 | 60.90 | 40.52 ✅ | 0.904 | 0.688 | 0 | 0 |
-| LastIndexOf (String) | .NET Framework 4.8 | 32 | 82.83 | 47.46 ✅ | 0.688 | 0.184 | 0 | 0 |
-| LastIndexOf (String) | .NET Framework 4.8 | 256 | 199.60 | 117.40 ✅ | 2.843 | 1.236 | 0 | 0 |
-| LastIndexOf (String) | .NET 8 | 8 | 20.08 | 17.75 ✅ | 0.172 | 0.247 | 0 | 0 |
-| LastIndexOf (String) | .NET 8 | 32 | 20.11 | 16.68 ✅ | 0.315 | 0.176 | 0 | 0 |
-| LastIndexOf (String) | .NET 8 | 256 | 34.07 | 34.53 | 0.598 | 0.319 | 0 | 0 |
-| LastIndexOf (String) | .NET 10 | 8 | 7.407 | 7.144 | 0.093 | 0.129 | 0 | 0 |
-| LastIndexOf (String) | .NET 10 | 32 | 10.23 | 8.429 | 0.202 | 0.069 | 0 | 0 |
-| LastIndexOf (String) | .NET 10 | 256 | 24.98 | 23.41 | 0.368 | 0.380 | 0 | 0 |
-| LastIndexOfAny | .NET Framework 4.8 | 8 | 24.00 | 25.96 | 1.141 | 0.781 | 0 | 0 |
-| LastIndexOfAny | .NET Framework 4.8 | 32 | 75.97 | 39.62 ✅ | 0.529 | 0.415 | 0 | 0 |
-| LastIndexOfAny | .NET Framework 4.8 | 256 | 469.70 | 123.90 🚀 | 5.863 | 1.132 | 0 | 0 |
-| LastIndexOfAny | .NET 8 | 8 | 5.479 | 6.198 | 0.084 | 0.074 | 0 | 0 |
-| LastIndexOfAny | .NET 8 | 32 | 7.303 | 7.982 | 0.158 | 0.076 | 0 | 0 |
-| LastIndexOfAny | .NET 8 | 256 | 21.34 | 22.15 | 0.141 | 0.179 | 0 | 0 |
-| LastIndexOfAny | .NET 10 | 8 | 3.492 | 3.987 | 0.051 | 0.105 | 0 | 0 |
-| LastIndexOfAny | .NET 10 | 32 | 5.506 | 5.983 | 0.050 | 0.064 | 0 | 0 |
-| LastIndexOfAny | .NET 10 | 256 | 19.67 | 20.11 | 0.205 | 0.200 | 0 | 0 |
+| GetEnumerator | .NET 8 | 8 | 2.590 | 3.338 | 0.053 | 0.053 | 0 | 0 |
+| GetEnumerator | .NET 8 | 32 | 9.988 | 19.58 ⚠ | 0.169 | 0.249 | 0 | 0 |
+| GetEnumerator | .NET 8 | 256 | 96.15 | 107.20 | 0.569 | 1.083 | 0 | 0 |
+| GetEnumerator | .NET 10 | 8 | 2.766 | 3.028 | 0.060 | 0.025 | 0 | 0 |
+| GetEnumerator | .NET 10 | 32 | 11.66 | 13.02 | 0.141 | 0.121 | 0 | 0 |
+| GetEnumerator | .NET 10 | 256 | 96.21 | 103.90 | 0.477 | 0.556 | 0 | 0 |
+| GetHashCode | .NET Framework 4.8 | 8 | 5.559 | 7.009 | 0.062 | 0.119 | 0 | 0 |
+| GetHashCode | .NET Framework 4.8 | 32 | 15.79 | 18.21 ⚠ | 0.102 | 0.174 | 0 | 0 |
+| GetHashCode | .NET Framework 4.8 | 256 | 122.80 | 125.20 | 0.895 | 1.208 | 0 | 0 |
+| GetHashCode | .NET 8 | 8 | 6.467 | 8.402 | 0.056 | 0.094 | 0 | 0 |
+| GetHashCode | .NET 8 | 32 | 22.08 | 24.71 | 0.103 | 0.313 | 0 | 0 |
+| GetHashCode | .NET 8 | 256 | 176.20 | 179.90 | 1.414 | 1.059 | 0 | 0 |
+| GetHashCode | .NET 10 | 8 | 6.508 | 8.055 | 0.086 | 0.051 | 0 | 0 |
+| GetHashCode | .NET 10 | 32 | 22.13 | 24.06 | 0.302 | 0.142 | 0 | 0 |
+| GetHashCode | .NET 10 | 256 | 176.90 | 181.80 | 1.830 | 1.299 | 0 | 0 |
+| GetHashCode (IgnoreCase) | .NET Framework 4.8 | 8 | 23.49 | 17.79 ✅ | 0.412 | 0.113 | 0 | 0 |
+| GetHashCode (IgnoreCase) | .NET Framework 4.8 | 32 | 40.78 | 39.46 | 0.763 | 0.578 | 0 | 0 |
+| GetHashCode (IgnoreCase) | .NET Framework 4.8 | 256 | 274.80 | 244.00 ✅ | 0.561 | 1.521 | 0 | 0 |
+| GetHashCode (IgnoreCase) | .NET 8 | 8 | 11.35 | 10.59 | 0.192 | 0.093 | 0 | 0 |
+| GetHashCode (IgnoreCase) | .NET 8 | 32 | 30.44 | 29.44 | 0.211 | 0.404 | 0 | 0 |
+| GetHashCode (IgnoreCase) | .NET 8 | 256 | 216.40 | 212.00 | 3.458 | 0.463 | 0 | 0 |
+| GetHashCode (IgnoreCase) | .NET 10 | 8 | 8.873 | 9.575 | 0.080 | 0.049 | 0 | 0 |
+| GetHashCode (IgnoreCase) | .NET 10 | 32 | 28.13 | 29.10 | 0.211 | 0.231 | 0 | 0 |
+| GetHashCode (IgnoreCase) | .NET 10 | 256 | 207.20 | 212.90 | 2.729 | 1.514 | 0 | 0 |
+| GetHashCode (IgnoreCase NonAscii) | .NET Framework 4.8 | 8 | 56.01 | 20.85 🚀 | 0.823 | 0.183 | 0 | 0 |
+| GetHashCode (IgnoreCase NonAscii) | .NET Framework 4.8 | 32 | 100.20 | 41.36 🚀 | 1.874 | 0.231 | 0 | 0 |
+| GetHashCode (IgnoreCase NonAscii) | .NET Framework 4.8 | 256 | 726.60 | 241.20 🚀 | 4.495 | 1.704 | 0 | 0 |
+| GetHashCode (IgnoreCase NonAscii) | .NET 8 | 8 | 20.86 | 20.71 | 0.142 | 0.269 | 0 | 0 |
+| GetHashCode (IgnoreCase NonAscii) | .NET 8 | 32 | 42.12 | 39.84 | 0.479 | 0.666 | 0 | 0 |
+| GetHashCode (IgnoreCase NonAscii) | .NET 8 | 256 | 228.10 | 223.10 | 2.254 | 1.228 | 0 | 0 |
+| GetHashCode (IgnoreCase NonAscii) | .NET 10 | 8 | 16.59 | 16.62 | 0.160 | 0.226 | 0 | 0 |
+| GetHashCode (IgnoreCase NonAscii) | .NET 10 | 32 | 35.55 | 36.42 | 0.333 | 0.415 | 0 | 0 |
+| GetHashCode (IgnoreCase NonAscii) | .NET 10 | 256 | 218.40 | 218.40 | 3.104 | 2.049 | 0 | 0 |
+| GetLineIndex | .NET Framework 4.8 | 8 | 0.267 | 2.007 | 0.029 | 0.053 | 0 | 0 |
+| GetLineIndex | .NET Framework 4.8 | 32 | 23.78 | 17.91 ✅ | 0.463 | 0.291 | 0 | 0 |
+| GetLineIndex | .NET Framework 4.8 | 256 | 372.60 | 132.00 🚀 | 6.391 | 1.649 | 0 | 0 |
+| GetLineIndex | .NET 8 | 8 | 0.000 | 1.147 | 0.000 | 0.021 | 0 | 0 |
+| GetLineIndex | .NET 8 | 32 | 14.81 | 10.74 ✅ | 0.112 | 0.108 | 0 | 0 |
+| GetLineIndex | .NET 8 | 256 | 178.40 | 31.12 🚀 | 1.848 | 0.600 | 0 | 0 |
+| GetLineIndex | .NET 10 | 8 | 0.025 | 0.931 | 0.014 | 0.025 | 0 | 0 |
+| GetLineIndex | .NET 10 | 32 | 14.13 | 7.745 ✅ | 0.127 | 0.061 | 0 | 0 |
+| GetLineIndex | .NET 10 | 256 | 139.50 | 26.81 🚀 | 1.629 | 0.307 | 0 | 0 |
+| GetLinePosition | .NET Framework 4.8 | 8 | 7.306 | 9.248 | 0.136 | 0.112 | 0 | 0 |
+| GetLinePosition | .NET Framework 4.8 | 32 | 17.75 | 32.16 ⚠ | 0.277 | 0.441 | 0 | 0 |
+| GetLinePosition | .NET Framework 4.8 | 256 | 314.30 | 234.30 ✅ | 2.990 | 2.319 | 0 | 0 |
+| GetLinePosition | .NET 8 | 8 | 6.909 | 7.974 | 0.060 | 0.079 | 0 | 0 |
+| GetLinePosition | .NET 8 | 32 | 15.00 | 16.35 | 0.189 | 0.552 | 0 | 0 |
+| GetLinePosition | .NET 8 | 256 | 169.20 | 38.21 🚀 | 1.663 | 0.349 | 0 | 0 |
+| GetLinePosition | .NET 10 | 8 | 0.309 | 1.708 | 0.012 | 0.022 | 0 | 0 |
+| GetLinePosition | .NET 10 | 32 | 14.42 | 14.49 | 0.170 | 0.126 | 0 | 0 |
+| GetLinePosition | .NET 10 | 256 | 130.70 | 31.41 🚀 | 1.416 | 0.314 | 0 | 0 |
+| GetUtf8ByteCount | .NET Framework 4.8 | 8 | 15.57 | 6.548 🚀 | 0.187 | 0.060 | 0 | 0 |
+| GetUtf8ByteCount | .NET Framework 4.8 | 32 | 28.79 | 26.90 | 0.234 | 0.181 | 0 | 0 |
+| GetUtf8ByteCount | .NET Framework 4.8 | 256 | 154.80 | 143.10 | 0.929 | 1.864 | 0 | 0 |
+| GetUtf8ByteCount | .NET 8 | 8 | 9.704 | 10.82 | 0.053 | 0.310 | 0 | 0 |
+| GetUtf8ByteCount | .NET 8 | 32 | 12.05 | 11.70 | 0.142 | 0.121 | 0 | 0 |
+| GetUtf8ByteCount | .NET 8 | 256 | 23.21 | 22.83 | 0.166 | 0.091 | 0 | 0 |
+| GetUtf8ByteCount | .NET 10 | 8 | 6.354 | 6.512 | 0.055 | 0.094 | 0 | 0 |
+| GetUtf8ByteCount | .NET 10 | 32 | 8.586 | 7.319 | 0.133 | 0.102 | 0 | 0 |
+| GetUtf8ByteCount | .NET 10 | 256 | 17.37 | 16.20 | 0.188 | 0.334 | 0 | 0 |
+| GetUtf8ByteCount (NonAscii) | .NET Framework 4.8 | 8 | 16.87 | 7.120 🚀 | 0.309 | 0.078 | 0 | 0 |
+| GetUtf8ByteCount (NonAscii) | .NET Framework 4.8 | 32 | 30.22 | 30.14 | 0.367 | 0.325 | 0 | 0 |
+| GetUtf8ByteCount (NonAscii) | .NET Framework 4.8 | 256 | 156.80 | 143.50 | 1.521 | 1.304 | 0 | 0 |
+| GetUtf8ByteCount (NonAscii) | .NET 8 | 8 | 11.75 | 13.62 | 0.160 | 0.201 | 0 | 0 |
+| GetUtf8ByteCount (NonAscii) | .NET 8 | 32 | 13.92 | 17.54 ⚠ | 0.080 | 0.374 | 0 | 0 |
+| GetUtf8ByteCount (NonAscii) | .NET 8 | 256 | 26.51 | 24.88 | 0.175 | 0.118 | 0 | 0 |
+| GetUtf8ByteCount (NonAscii) | .NET 10 | 8 | 7.736 | 7.550 | 0.068 | 0.104 | 0 | 0 |
+| GetUtf8ByteCount (NonAscii) | .NET 10 | 32 | 10.36 | 8.282 ✅ | 0.133 | 0.074 | 0 | 0 |
+| GetUtf8ByteCount (NonAscii) | .NET 10 | 256 | 17.79 | 18.90 | 0.341 | 0.389 | 0 | 0 |
+| IndexOf | .NET Framework 4.8 | 8 | 3.303 | 5.205 | 0.062 | 0.064 | 0 | 0 |
+| IndexOf | .NET Framework 4.8 | 32 | 10.73 | 13.22 ⚠ | 0.111 | 0.106 | 0 | 0 |
+| IndexOf | .NET Framework 4.8 | 256 | 82.50 | 31.13 🚀 | 1.268 | 0.234 | 0 | 0 |
+| IndexOf | .NET 8 | 8 | 4.480 | 4.962 | 0.082 | 0.063 | 0 | 0 |
+| IndexOf | .NET 8 | 32 | 5.431 | 5.966 | 0.092 | 0.074 | 0 | 0 |
+| IndexOf | .NET 8 | 256 | 11.10 | 11.65 | 0.074 | 0.069 | 0 | 0 |
+| IndexOf | .NET 10 | 8 | 2.462 | 3.121 | 0.026 | 0.040 | 0 | 0 |
+| IndexOf | .NET 10 | 32 | 3.516 | 4.111 | 0.064 | 0.048 | 0 | 0 |
+| IndexOf | .NET 10 | 256 | 9.132 | 10.63 | 0.099 | 0.145 | 0 | 0 |
+| IndexOf (IgnoreCase) | .NET Framework 4.8 | 8 | 116.20 | 32.62 🚀 | 1.112 | 0.310 | 0 | 0 |
+| IndexOf (IgnoreCase) | .NET Framework 4.8 | 32 | 227.90 | 42.05 🚀 | 1.621 | 0.497 | 0 | 0 |
+| IndexOf (IgnoreCase) | .NET Framework 4.8 | 256 | 1,092.4 | 83.31 🚀 | 9.952 | 1.910 | 0 | 0 |
+| IndexOf (IgnoreCase) | .NET 8 | 8 | 18.72 | 18.79 | 0.169 | 0.260 | 0 | 0 |
+| IndexOf (IgnoreCase) | .NET 8 | 32 | 16.21 | 16.80 | 0.152 | 0.108 | 0 | 0 |
+| IndexOf (IgnoreCase) | .NET 8 | 256 | 34.37 | 34.77 | 1.005 | 0.300 | 0 | 0 |
+| IndexOf (IgnoreCase) | .NET 10 | 8 | 10.74 | 10.32 | 0.097 | 0.126 | 0 | 0 |
+| IndexOf (IgnoreCase) | .NET 10 | 32 | 10.78 | 10.65 | 0.128 | 0.167 | 0 | 0 |
+| IndexOf (IgnoreCase) | .NET 10 | 256 | 29.17 | 27.97 | 0.303 | 0.323 | 0 | 0 |
+| IndexOf (IgnoreCase NonAscii) | .NET Framework 4.8 | 8 | 55.54 | 90.41 ⚠ | 0.601 | 0.821 | 0 | 0 |
+| IndexOf (IgnoreCase NonAscii) | .NET Framework 4.8 | 32 | 103.90 | 129.10 ⚠ | 1.726 | 1.590 | 0 | 0 |
+| IndexOf (IgnoreCase NonAscii) | .NET Framework 4.8 | 256 | 568.90 | 548.40 | 5.420 | 5.402 | 0 | 0 |
+| IndexOf (IgnoreCase NonAscii) | .NET 8 | 8 | 31.24 | 31.45 | 0.347 | 0.324 | 0 | 0 |
+| IndexOf (IgnoreCase NonAscii) | .NET 8 | 32 | 31.23 | 33.08 | 0.214 | 0.389 | 0 | 0 |
+| IndexOf (IgnoreCase NonAscii) | .NET 8 | 256 | 49.64 | 51.34 | 0.674 | 0.492 | 0 | 0 |
+| IndexOf (IgnoreCase NonAscii) | .NET 10 | 8 | 21.34 | 22.42 | 0.219 | 0.241 | 0 | 0 |
+| IndexOf (IgnoreCase NonAscii) | .NET 10 | 32 | 24.70 | 21.79 ✅ | 0.250 | 0.183 | 0 | 0 |
+| IndexOf (IgnoreCase NonAscii) | .NET 10 | 256 | 40.22 | 39.84 | 0.336 | 0.262 | 0 | 0 |
+| IndexOf (String) | .NET Framework 4.8 | 8 | 60.96 | 34.08 ✅ | 0.459 | 0.186 | 0 | 0 |
+| IndexOf (String) | .NET Framework 4.8 | 32 | 68.76 | 41.17 ✅ | 0.928 | 0.437 | 0 | 0 |
+| IndexOf (String) | .NET Framework 4.8 | 256 | 160.70 | 101.00 ✅ | 1.974 | 1.377 | 0 | 0 |
+| IndexOf (String) | .NET 8 | 8 | 17.53 | 17.99 | 0.125 | 0.110 | 0 | 0 |
+| IndexOf (String) | .NET 8 | 32 | 15.89 | 16.55 | 0.165 | 0.129 | 0 | 0 |
+| IndexOf (String) | .NET 8 | 256 | 33.58 | 34.09 | 0.183 | 0.542 | 0 | 0 |
+| IndexOf (String) | .NET 10 | 8 | 8.758 | 9.429 | 0.084 | 0.143 | 0 | 0 |
+| IndexOf (String) | .NET 10 | 32 | 8.169 | 8.071 | 0.187 | 0.161 | 0 | 0 |
+| IndexOf (String) | .NET 10 | 256 | 23.66 | 22.86 | 0.205 | 0.169 | 0 | 0 |
+| IndexOfAny | .NET Framework 4.8 | 8 | 14.44 | 14.16 | 0.344 | 0.070 | 0 | 0 |
+| IndexOfAny | .NET Framework 4.8 | 32 | 39.11 | 39.20 | 0.380 | 0.494 | 0 | 0 |
+| IndexOfAny | .NET Framework 4.8 | 256 | 280.10 | 123.70 🚀 | 5.005 | 1.164 | 0 | 0 |
+| IndexOfAny | .NET 8 | 8 | 7.113 | 8.046 | 0.175 | 0.112 | 0 | 0 |
+| IndexOfAny | .NET 8 | 32 | 7.779 | 9.059 | 0.058 | 0.096 | 0 | 0 |
+| IndexOfAny | .NET 8 | 256 | 15.04 | 17.20 ⚠ | 0.210 | 0.129 | 0 | 0 |
+| IndexOfAny | .NET 10 | 8 | 4.739 | 4.918 | 0.042 | 0.065 | 0 | 0 |
+| IndexOfAny | .NET 10 | 32 | 5.720 | 5.982 | 0.047 | 0.047 | 0 | 0 |
+| IndexOfAny | .NET 10 | 256 | 13.56 | 13.80 | 0.242 | 0.114 | 0 | 0 |
+| Insert | .NET Framework 4.8 | 8 | 18.87 | 33.61 ⚠ | 0.512 | 0.510 | 56 | 56 |
+| Insert | .NET Framework 4.8 | 32 | 21.36 | 38.41 ⚠ | 1.098 | 1.108 | 104 | 104 |
+| Insert | .NET Framework 4.8 | 256 | 46.39 | 64.45 ⚠ | 2.122 | 3.856 | 554 | 554 |
+| Insert | .NET 8 | 8 | 17.46 | 23.81 ⚠ | 0.244 | 0.446 | 48 | 48 |
+| Insert | .NET 8 | 32 | 20.11 | 25.82 ⚠ | 0.316 | 0.453 | 96 | 96 |
+| Insert | .NET 8 | 256 | 44.96 | 53.94 | 1.602 | 2.812 | 544 | 544 |
+| Insert | .NET 10 | 8 | 12.74 | 14.87 | 0.394 | 0.512 | 48 | 48 |
+| Insert | .NET 10 | 32 | 15.35 | 17.14 | 0.609 | 0.703 | 96 | 96 |
+| Insert | .NET 10 | 256 | 42.66 | 42.16 | 1.862 | 1.857 | 544 | 544 |
+| IsNormalized | .NET Framework 4.8 | 8 | 2.895 | 8.150 ⚠ | 0.053 | 0.067 | 0 | 0 |
+| IsNormalized | .NET Framework 4.8 | 32 | 2.891 | 10.44 ⚠ | 0.029 | 0.185 | 0 | 0 |
+| IsNormalized | .NET Framework 4.8 | 256 | 2.936 | 31.45 ⚠ | 0.047 | 0.456 | 0 | 0 |
+| IsNormalized | .NET 8 | 8 | 3.988 | 5.496 | 0.071 | 0.047 | 0 | 0 |
+| IsNormalized | .NET 8 | 32 | 4.737 | 6.302 | 0.054 | 0.123 | 0 | 0 |
+| IsNormalized | .NET 8 | 256 | 10.18 | 11.56 | 0.177 | 0.083 | 0 | 0 |
+| IsNormalized | .NET 10 | 8 | 7.332 | 3.469 🚀 | 0.154 | 0.042 | 0 | 0 |
+| IsNormalized | .NET 10 | 32 | 7.854 | 4.203 ✅ | 0.201 | 0.068 | 0 | 0 |
+| IsNormalized | .NET 10 | 256 | 13.06 | 11.17 | 0.239 | 0.056 | 0 | 0 |
+| IsNormalized (NonAscii) | .NET Framework 4.8 | 8 | 53.55 | 88.43 ⚠ | 0.772 | 1.317 | 0 | 48 ⚠ |
+| IsNormalized (NonAscii) | .NET Framework 4.8 | 32 | 74.21 | 131.90 ⚠ | 0.448 | 1.837 | 0 | 96 ⚠ |
+| IsNormalized (NonAscii) | .NET Framework 4.8 | 256 | 296.00 | 568.40 ⚠ | 5.502 | 11.08 | 0 | 546 ⚠ |
+| IsNormalized (NonAscii) | .NET 8 | 8 | 103.50 | 120.70 ⚠ | 1.170 | 1.249 | 0 | 40 ⚠ |
+| IsNormalized (NonAscii) | .NET 8 | 32 | 145.80 | 175.60 ⚠ | 1.056 | 2.110 | 0 | 88 ⚠ |
+| IsNormalized (NonAscii) | .NET 8 | 256 | 337.10 | 436.90 ⚠ | 8.897 | 9.947 | 0 | 536 ⚠ |
+| IsNormalized (NonAscii) | .NET 10 | 8 | 102.30 | 101.70 | 0.813 | 0.718 | 0 | 0 |
+| IsNormalized (NonAscii) | .NET 10 | 32 | 122.40 | 138.50 | 1.486 | 2.322 | 0 | 0 |
+| IsNormalized (NonAscii) | .NET 10 | 256 | 271.30 | 296.80 | 5.626 | 7.490 | 0 | 0 |
+| IsNullOrWhiteSpace | .NET Framework 4.8 | 8 | 17.52 | 6.363 🚀 | 0.223 | 0.107 | 0 | 0 |
+| IsNullOrWhiteSpace | .NET Framework 4.8 | 32 | 72.25 | 25.43 🚀 | 1.317 | 0.258 | 0 | 0 |
+| IsNullOrWhiteSpace | .NET Framework 4.8 | 256 | 523.40 | 143.60 🚀 | 3.374 | 2.079 | 0 | 0 |
+| IsNullOrWhiteSpace | .NET 8 | 8 | 5.538 | 7.402 | 0.061 | 0.046 | 0 | 0 |
+| IsNullOrWhiteSpace | .NET 8 | 32 | 25.18 | 8.313 🚀 | 0.207 | 0.160 | 0 | 0 |
+| IsNullOrWhiteSpace | .NET 8 | 256 | 153.50 | 21.06 🚀 | 1.788 | 0.174 | 0 | 0 |
+| IsNullOrWhiteSpace | .NET 10 | 8 | 5.898 | 8.351 ⚠ | 0.133 | 0.122 | 0 | 0 |
+| IsNullOrWhiteSpace | .NET 10 | 32 | 26.20 | 5.628 🚀 | 0.284 | 0.151 | 0 | 0 |
+| IsNullOrWhiteSpace | .NET 10 | 256 | 197.60 | 16.73 🚀 | 2.323 | 0.166 | 0 | 0 |
+| Join | .NET Framework 4.8 | 8 | 46.94 | 50.92 | 1.871 | 0.866 | 56 | 56 |
+| Join | .NET Framework 4.8 | 32 | 49.89 | 53.36 | 0.942 | 0.655 | 104 | 104 |
+| Join | .NET Framework 4.8 | 256 | 73.00 | 83.36 | 3.032 | 2.337 | 554 | 554 |
+| Join | .NET 8 | 8 | 39.81 | 34.98 ✅ | 0.626 | 0.489 | 56 | 56 |
+| Join | .NET 8 | 32 | 42.14 | 35.78 ✅ | 0.737 | 0.735 | 104 | 104 |
+| Join | .NET 8 | 256 | 67.61 | 60.88 | 3.675 | 4.291 | 552 | 552 |
+| Join | .NET 10 | 8 | 28.69 | 32.63 | 0.813 | 1.126 | 56 | 56 |
+| Join | .NET 10 | 32 | 29.22 | 33.81 | 1.421 | 1.018 | 104 | 104 |
+| Join | .NET 10 | 256 | 54.83 | 58.21 | 3.169 | 2.721 | 552 | 552 |
+| LastIndexOf | .NET Framework 4.8 | 8 | 5.358 | 6.823 | 0.059 | 0.053 | 0 | 0 |
+| LastIndexOf | .NET Framework 4.8 | 32 | 14.35 | 14.79 | 0.261 | 0.348 | 0 | 0 |
+| LastIndexOf | .NET Framework 4.8 | 256 | 85.85 | 39.81 🚀 | 0.990 | 0.238 | 0 | 0 |
+| LastIndexOf | .NET 8 | 8 | 3.410 | 4.680 | 0.048 | 0.069 | 0 | 0 |
+| LastIndexOf | .NET 8 | 32 | 4.437 | 5.763 | 0.067 | 0.110 | 0 | 0 |
+| LastIndexOf | .NET 8 | 256 | 11.95 | 14.13 ⚠ | 0.180 | 0.183 | 0 | 0 |
+| LastIndexOf | .NET 10 | 8 | 1.161 | 1.381 | 0.034 | 0.059 | 0 | 0 |
+| LastIndexOf | .NET 10 | 32 | 3.482 | 4.525 | 0.099 | 0.203 | 0 | 0 |
+| LastIndexOf | .NET 10 | 256 | 14.64 | 15.09 | 0.121 | 0.133 | 0 | 0 |
+| LastIndexOf (IgnoreCase) | .NET Framework 4.8 | 8 | 128.90 | 33.01 🚀 | 1.361 | 0.469 | 0 | 0 |
+| LastIndexOf (IgnoreCase) | .NET Framework 4.8 | 32 | 252.20 | 40.54 🚀 | 2.639 | 0.315 | 0 | 0 |
+| LastIndexOf (IgnoreCase) | .NET Framework 4.8 | 256 | 1,360.9 | 159.80 🚀 | 9.834 | 1.436 | 0 | 0 |
+| LastIndexOf (IgnoreCase) | .NET 8 | 8 | 28.82 | 33.70 ⚠ | 0.601 | 0.440 | 0 | 0 |
+| LastIndexOf (IgnoreCase) | .NET 8 | 32 | 87.12 | 92.16 | 1.073 | 1.304 | 0 | 0 |
+| LastIndexOf (IgnoreCase) | .NET 8 | 256 | 546.40 | 556.60 | 5.734 | 8.056 | 0 | 0 |
+| LastIndexOf (IgnoreCase) | .NET 10 | 8 | 29.87 | 27.60 | 0.419 | 1.086 | 0 | 0 |
+| LastIndexOf (IgnoreCase) | .NET 10 | 32 | 103.70 | 88.90 ✅ | 1.855 | 0.967 | 0 | 0 |
+| LastIndexOf (IgnoreCase) | .NET 10 | 256 | 675.80 | 668.40 | 12.39 | 10.84 | 0 | 0 |
+| LastIndexOf (String) | .NET Framework 4.8 | 8 | 59.47 | 37.77 ✅ | 0.486 | 0.165 | 0 | 0 |
+| LastIndexOf (String) | .NET Framework 4.8 | 32 | 81.77 | 45.48 ✅ | 0.457 | 0.286 | 0 | 0 |
+| LastIndexOf (String) | .NET Framework 4.8 | 256 | 197.50 | 116.30 ✅ | 1.308 | 0.658 | 0 | 0 |
+| LastIndexOf (String) | .NET 8 | 8 | 20.30 | 17.65 ✅ | 0.282 | 0.133 | 0 | 0 |
+| LastIndexOf (String) | .NET 8 | 32 | 19.78 | 16.62 ✅ | 0.178 | 0.171 | 0 | 0 |
+| LastIndexOf (String) | .NET 8 | 256 | 33.97 | 34.12 | 0.593 | 0.388 | 0 | 0 |
+| LastIndexOf (String) | .NET 10 | 8 | 7.538 | 7.525 | 0.164 | 0.156 | 0 | 0 |
+| LastIndexOf (String) | .NET 10 | 32 | 9.791 | 8.494 | 0.212 | 0.106 | 0 | 0 |
+| LastIndexOf (String) | .NET 10 | 256 | 25.15 | 23.59 | 0.320 | 0.252 | 0 | 0 |
+| LastIndexOfAny | .NET Framework 4.8 | 8 | 22.61 | 27.98 ⚠ | 0.187 | 0.244 | 0 | 0 |
+| LastIndexOfAny | .NET Framework 4.8 | 32 | 74.88 | 40.58 ✅ | 0.680 | 0.440 | 0 | 0 |
+| LastIndexOfAny | .NET Framework 4.8 | 256 | 467.30 | 126.20 🚀 | 1.835 | 1.772 | 0 | 0 |
+| LastIndexOfAny | .NET 8 | 8 | 5.422 | 6.205 | 0.069 | 0.073 | 0 | 0 |
+| LastIndexOfAny | .NET 8 | 32 | 7.268 | 8.048 | 0.064 | 0.070 | 0 | 0 |
+| LastIndexOfAny | .NET 8 | 256 | 21.58 | 22.23 | 0.315 | 0.216 | 0 | 0 |
+| LastIndexOfAny | .NET 10 | 8 | 3.479 | 3.987 | 0.039 | 0.047 | 0 | 0 |
+| LastIndexOfAny | .NET 10 | 32 | 5.533 | 6.024 | 0.105 | 0.062 | 0 | 0 |
+| LastIndexOfAny | .NET 10 | 256 | 19.68 | 20.15 | 0.131 | 0.102 | 0 | 0 |
 | Left | .NET Framework 4.8 | 8 | 8.159 | 3.033 🚀 | 0.313 | 0.036 | 40 | 0 🚀 |
 | Left | .NET Framework 4.8 | 32 | 8.566 | 2.956 🚀 | 0.352 | 0.060 | 64 | 0 🚀 |
 | Left | .NET Framework 4.8 | 256 | 21.64 | 2.935 🚀 | 0.650 | 0.033 | 289 | 0 🚀 |
-| Left | .NET 8 | 8 | 8.135 | 1.529 🚀 | 0.275 | 0.027 | 32 | 0 🚀 |
-| Left | .NET 8 | 32 | 8.977 | 1.561 🚀 | 0.467 | 0.053 | 56 | 0 🚀 |
-| Left | .NET 8 | 256 | 21.97 | 1.529 🚀 | 1.712 | 0.025 | 280 | 0 🚀 |
-| Left | .NET 10 | 8 | 8.283 | 1.508 🚀 | 0.404 | 0.026 | 32 | 0 🚀 |
-| Left | .NET 10 | 32 | 9.236 | 1.522 🚀 | 0.203 | 0.032 | 56 | 0 🚀 |
-| Left | .NET 10 | 256 | 22.38 | 1.541 🚀 | 0.451 | 0.062 | 280 | 0 🚀 |
-| Normalize | .NET Framework 4.8 | 8 | 3.226 | 10.32 ⚠ | 0.070 | 0.086 | 0 | 0 |
-| Normalize | .NET Framework 4.8 | 32 | 3.139 | 11.30 ⚠ | 0.081 | 0.089 | 0 | 0 |
-| Normalize | .NET Framework 4.8 | 256 | 3.148 | 23.21 ⚠ | 0.052 | 0.281 | 0 | 0 |
-| Normalize | .NET 8 | 8 | 4.085 | 6.950 ⚠ | 0.110 | 0.122 | 0 | 0 |
-| Normalize | .NET 8 | 32 | 4.824 | 7.711 ⚠ | 0.058 | 0.112 | 0 | 0 |
-| Normalize | .NET 8 | 256 | 9.723 | 12.73 ⚠ | 0.096 | 0.175 | 0 | 0 |
-| Normalize | .NET 10 | 8 | 2.901 | 4.010 | 0.066 | 0.062 | 0 | 0 |
-| Normalize | .NET 10 | 32 | 3.621 | 4.813 | 0.094 | 0.100 | 0 | 0 |
-| Normalize | .NET 10 | 256 | 9.033 | 11.54 ⚠ | 0.134 | 0.116 | 0 | 0 |
-| Normalize (NonAscii) | .NET Framework 4.8 | 8 | 124.30 | 163.40 ⚠ | 3.042 | 2.312 | 112 | 160 ⚠ |
-| Normalize (NonAscii) | .NET Framework 4.8 | 32 | 187.00 | 241.70 ⚠ | 4.039 | 4.381 | 241 | 337 ⚠ |
-| Normalize (NonAscii) | .NET Framework 4.8 | 256 | 808.30 | 1,072.4 ⚠ | 16.54 | 25.97 | 1139 | 1685 ⚠ |
-| Normalize (NonAscii) | .NET 8 | 8 | 144.90 | 151.10 | 1.537 | 2.813 | 40 | 80 ⚠ |
-| Normalize (NonAscii) | .NET 8 | 32 | 185.30 | 203.00 | 3.048 | 3.814 | 88 | 176 ⚠ |
-| Normalize (NonAscii) | .NET 8 | 256 | 482.30 | 524.80 | 8.459 | 11.31 | 536 | 1072 ⚠ |
-| Normalize (NonAscii) | .NET 10 | 8 | 130.90 | 143.80 | 1.895 | 2.351 | 40 | 80 ⚠ |
-| Normalize (NonAscii) | .NET 10 | 32 | 158.30 | 186.50 ⚠ | 2.887 | 8.309 | 88 | 176 ⚠ |
-| Normalize (NonAscii) | .NET 10 | 256 | 392.60 | 438.00 | 7.279 | 3.412 | 536 | 1072 ⚠ |
-| PadLeft | .NET Framework 4.8 | 8 | 33.70 | 70.48 ⚠ | 0.781 | 2.055 | 64 | 64 |
-| PadLeft | .NET Framework 4.8 | 32 | 38.30 | 71.02 ⚠ | 0.564 | 0.870 | 112 | 112 |
-| PadLeft | .NET Framework 4.8 | 256 | 58.16 | 100.90 ⚠ | 2.027 | 3.210 | 562 | 562 |
-| PadLeft | .NET 8 | 8 | 16.20 | 17.70 | 0.284 | 0.379 | 56 | 56 |
-| PadLeft | .NET 8 | 32 | 16.99 | 19.50 ⚠ | 0.361 | 0.365 | 104 | 104 |
-| PadLeft | .NET 8 | 256 | 41.97 | 45.26 | 1.928 | 1.773 | 552 | 552 |
-| PadLeft | .NET 10 | 8 | 12.64 | 14.04 | 0.314 | 0.629 | 56 | 56 |
-| PadLeft | .NET 10 | 32 | 15.27 | 16.54 | 0.847 | 0.259 | 104 | 104 |
-| PadLeft | .NET 10 | 256 | 41.38 | 50.29 ⚠ | 0.766 | 1.781 | 552 | 552 |
-| PadRight | .NET Framework 4.8 | 8 | 32.12 | 79.87 ⚠ | 0.718 | 1.070 | 64 | 64 |
-| PadRight | .NET Framework 4.8 | 32 | 41.17 | 86.43 ⚠ | 0.816 | 1.507 | 112 | 112 |
-| PadRight | .NET Framework 4.8 | 256 | 57.25 | 112.10 ⚠ | 0.970 | 2.404 | 562 | 562 |
-| PadRight | .NET 8 | 8 | 14.74 | 18.45 ⚠ | 0.544 | 0.569 | 56 | 56 |
-| PadRight | .NET 8 | 32 | 16.74 | 20.75 ⚠ | 0.980 | 0.708 | 104 | 104 |
-| PadRight | .NET 8 | 256 | 41.78 | 45.22 | 1.501 | 1.536 | 552 | 552 |
-| PadRight | .NET 10 | 8 | 12.59 | 16.38 ⚠ | 0.581 | 0.634 | 56 | 56 |
-| PadRight | .NET 10 | 32 | 15.47 | 18.00 | 1.198 | 0.537 | 104 | 104 |
-| PadRight | .NET 10 | 256 | 42.44 | 43.48 | 1.417 | 1.894 | 552 | 552 |
+| Left | .NET 8 | 8 | 8.345 | 1.534 🚀 | 0.367 | 0.022 | 32 | 0 🚀 |
+| Left | .NET 8 | 32 | 9.777 | 1.571 🚀 | 0.693 | 0.032 | 56 | 0 🚀 |
+| Left | .NET 8 | 256 | 20.73 | 1.587 🚀 | 0.418 | 0.027 | 280 | 0 🚀 |
+| Left | .NET 10 | 8 | 8.134 | 1.535 🚀 | 0.183 | 0.057 | 32 | 0 🚀 |
+| Left | .NET 10 | 32 | 10.15 | 1.538 🚀 | 0.237 | 0.013 | 56 | 0 🚀 |
+| Left | .NET 10 | 256 | 23.34 | 1.532 🚀 | 0.335 | 0.035 | 280 | 0 🚀 |
+| Normalize | .NET Framework 4.8 | 8 | 2.950 | 10.85 ⚠ | 0.047 | 0.193 | 0 | 0 |
+| Normalize | .NET Framework 4.8 | 32 | 2.931 | 13.25 ⚠ | 0.032 | 0.152 | 0 | 0 |
+| Normalize | .NET Framework 4.8 | 256 | 3.023 | 33.71 ⚠ | 0.114 | 0.337 | 0 | 0 |
+| Normalize | .NET 8 | 8 | 4.123 | 7.086 ⚠ | 0.071 | 0.104 | 0 | 0 |
+| Normalize | .NET 8 | 32 | 4.906 | 7.853 ⚠ | 0.060 | 0.074 | 0 | 0 |
+| Normalize | .NET 8 | 256 | 9.697 | 12.95 ⚠ | 0.074 | 0.173 | 0 | 0 |
+| Normalize | .NET 10 | 8 | 2.924 | 4.418 | 0.065 | 0.036 | 0 | 0 |
+| Normalize | .NET 10 | 32 | 3.656 | 5.069 | 0.089 | 0.039 | 0 | 0 |
+| Normalize | .NET 10 | 256 | 8.995 | 11.54 ⚠ | 0.152 | 0.054 | 0 | 0 |
+| Normalize (NonAscii) | .NET Framework 4.8 | 8 | 125.90 | 158.20 ⚠ | 2.484 | 3.431 | 112 | 160 ⚠ |
+| Normalize (NonAscii) | .NET Framework 4.8 | 32 | 188.00 | 242.40 ⚠ | 2.459 | 4.564 | 241 | 337 ⚠ |
+| Normalize (NonAscii) | .NET Framework 4.8 | 256 | 829.30 | 1,050.9 ⚠ | 22.87 | 18.56 | 1139 | 1685 ⚠ |
+| Normalize (NonAscii) | .NET 8 | 8 | 146.10 | 151.60 | 2.320 | 1.427 | 40 | 80 ⚠ |
+| Normalize (NonAscii) | .NET 8 | 32 | 186.10 | 195.30 | 1.219 | 1.773 | 88 | 176 ⚠ |
+| Normalize (NonAscii) | .NET 8 | 256 | 472.10 | 534.10 | 6.975 | 8.519 | 536 | 1072 ⚠ |
+| Normalize (NonAscii) | .NET 10 | 8 | 131.60 | 154.70 ⚠ | 1.662 | 3.739 | 40 | 80 ⚠ |
+| Normalize (NonAscii) | .NET 10 | 32 | 159.00 | 182.00 ⚠ | 1.933 | 3.860 | 88 | 176 ⚠ |
+| Normalize (NonAscii) | .NET 10 | 256 | 390.60 | 446.00 ⚠ | 3.059 | 6.657 | 536 | 1072 ⚠ |
+| PadLeft | .NET Framework 4.8 | 8 | 33.41 | 24.51 ✅ | 0.763 | 0.306 | 64 | 64 |
+| PadLeft | .NET Framework 4.8 | 32 | 37.67 | 26.01 ✅ | 0.745 | 0.378 | 112 | 112 |
+| PadLeft | .NET Framework 4.8 | 256 | 59.43 | 49.14 | 3.824 | 1.919 | 562 | 562 |
+| PadLeft | .NET 8 | 8 | 16.38 | 16.86 | 0.188 | 0.524 | 56 | 56 |
+| PadLeft | .NET 8 | 32 | 17.43 | 19.09 | 0.544 | 0.554 | 104 | 104 |
+| PadLeft | .NET 8 | 256 | 42.99 | 43.51 | 2.126 | 0.571 | 552 | 552 |
+| PadLeft | .NET 10 | 8 | 12.78 | 14.37 | 0.256 | 0.271 | 56 | 56 |
+| PadLeft | .NET 10 | 32 | 15.50 | 17.08 | 0.731 | 0.789 | 104 | 104 |
+| PadLeft | .NET 10 | 256 | 42.20 | 41.38 | 0.697 | 1.478 | 552 | 552 |
+| PadRight | .NET Framework 4.8 | 8 | 32.51 | 24.36 ✅ | 0.807 | 0.527 | 64 | 64 |
+| PadRight | .NET Framework 4.8 | 32 | 37.21 | 26.85 ✅ | 1.235 | 0.410 | 112 | 112 |
+| PadRight | .NET Framework 4.8 | 256 | 59.18 | 48.29 ✅ | 3.993 | 1.831 | 562 | 562 |
+| PadRight | .NET 8 | 8 | 14.06 | 18.13 ⚠ | 0.221 | 0.485 | 56 | 56 |
+| PadRight | .NET 8 | 32 | 17.03 | 20.30 ⚠ | 0.708 | 0.707 | 104 | 104 |
+| PadRight | .NET 8 | 256 | 42.37 | 43.84 | 2.011 | 0.726 | 552 | 552 |
+| PadRight | .NET 10 | 8 | 12.57 | 16.25 ⚠ | 0.301 | 0.613 | 56 | 56 |
+| PadRight | .NET 10 | 32 | 14.93 | 18.02 ⚠ | 0.761 | 0.253 | 104 | 104 |
+| PadRight | .NET 10 | 256 | 44.53 | 43.50 | 2.037 | 1.132 | 552 | 552 |
 | ParseByte | .NET Framework 4.8 |  | 89.95 | 32.01 🚀 | 5.634 | 0.372 | 0 | 0 |
-| ParseByte | .NET 8 |  | 9.173 | 11.30 ⚠ | 0.115 | 0.132 | 0 | 0 |
-| ParseByte | .NET 10 |  | 10.53 | 10.96 | 0.060 | 0.164 | 0 | 0 |
-| ParseGuid | .NET Framework 4.8 |  | 291.80 | 132.30 🚀 | 2.500 | 1.360 | 0 | 0 |
-| ParseGuid | .NET 8 |  | 28.80 | 29.47 | 0.484 | 0.329 | 0 | 0 |
-| ParseGuid | .NET 10 |  | 24.23 | 26.87 | 0.226 | 0.354 | 0 | 0 |
+| ParseByte | .NET 8 |  | 9.208 | 11.54 ⚠ | 0.093 | 0.199 | 0 | 0 |
+| ParseByte | .NET 10 |  | 10.71 | 11.03 | 0.217 | 0.179 | 0 | 0 |
+| ParseGuid | .NET Framework 4.8 |  | 286.10 | 135.80 🚀 | 2.209 | 2.829 | 0 | 0 |
+| ParseGuid | .NET 8 |  | 28.96 | 30.64 | 0.249 | 0.474 | 0 | 0 |
+| ParseGuid | .NET 10 |  | 24.39 | 26.86 | 0.207 | 0.286 | 0 | 0 |
 | ParseInt16 | .NET Framework 4.8 |  | 92.10 | 37.32 🚀 | 1.114 | 0.403 | 0 | 0 |
-| ParseInt16 | .NET 8 |  | 13.97 | 14.84 | 0.203 | 0.290 | 0 | 0 |
-| ParseInt16 | .NET 10 |  | 13.22 | 13.93 | 0.231 | 0.354 | 0 | 0 |
+| ParseInt16 | .NET 8 |  | 14.18 | 14.99 | 0.294 | 0.240 | 0 | 0 |
+| ParseInt16 | .NET 10 |  | 13.12 | 13.75 | 0.168 | 0.136 | 0 | 0 |
 | ParseInt32 | .NET Framework 4.8 |  | 120.10 | 57.68 ✅ | 5.470 | 1.295 | 0 | 0 |
-| ParseInt32 | .NET 8 |  | 16.27 | 16.93 | 0.119 | 0.263 | 0 | 0 |
-| ParseInt32 | .NET 10 |  | 18.58 | 14.74 ✅ | 0.293 | 0.128 | 0 | 0 |
+| ParseInt32 | .NET 8 |  | 16.17 | 16.79 | 0.232 | 0.139 | 0 | 0 |
+| ParseInt32 | .NET 10 |  | 18.53 | 15.63 ✅ | 0.191 | 0.170 | 0 | 0 |
 | ParseInt64 | .NET Framework 4.8 |  | 143.80 | 75.60 ✅ | 2.360 | 3.715 | 0 | 0 |
-| ParseInt64 | .NET 8 |  | 24.88 | 23.97 | 0.241 | 0.212 | 0 | 0 |
-| ParseInt64 | .NET 10 |  | 23.73 | 23.35 | 0.309 | 0.428 | 0 | 0 |
+| ParseInt64 | .NET 8 |  | 24.84 | 24.11 | 0.225 | 0.214 | 0 | 0 |
+| ParseInt64 | .NET 10 |  | 28.08 | 23.41 ✅ | 0.411 | 0.257 | 0 | 0 |
 | ParseSByte | .NET Framework 4.8 |  | 98.79 | 33.23 🚀 | 7.196 | 0.431 | 0 | 0 |
-| ParseSByte | .NET 8 |  | 10.47 | 12.72 ⚠ | 0.139 | 0.156 | 0 | 0 |
-| ParseSByte | .NET 10 |  | 10.66 | 12.37 | 0.113 | 0.195 | 0 | 0 |
+| ParseSByte | .NET 8 |  | 10.46 | 12.68 ⚠ | 0.087 | 0.071 | 0 | 0 |
+| ParseSByte | .NET 10 |  | 10.75 | 12.26 | 0.166 | 0.112 | 0 | 0 |
 | ParseUInt16 | .NET Framework 4.8 |  | 107.20 | 38.19 🚀 | 1.597 | 0.204 | 0 | 0 |
-| ParseUInt16 | .NET 8 |  | 11.36 | 12.93 | 0.156 | 0.141 | 0 | 0 |
-| ParseUInt16 | .NET 10 |  | 14.35 | 12.62 | 0.175 | 0.179 | 0 | 0 |
+| ParseUInt16 | .NET 8 |  | 10.85 | 13.10 ⚠ | 0.133 | 0.161 | 0 | 0 |
+| ParseUInt16 | .NET 10 |  | 14.43 | 11.28 ✅ | 0.267 | 0.139 | 0 | 0 |
 | ParseUInt32 | .NET Framework 4.8 |  | 140.00 | 48.07 🚀 | 14.32 | 3.501 | 0 | 0 |
-| ParseUInt32 | .NET 8 |  | 13.14 | 15.12 | 0.232 | 0.123 | 0 | 0 |
-| ParseUInt32 | .NET 10 |  | 15.96 | 15.32 | 0.166 | 0.355 | 0 | 0 |
+| ParseUInt32 | .NET 8 |  | 13.04 | 15.22 ⚠ | 0.136 | 0.192 | 0 | 0 |
+| ParseUInt32 | .NET 10 |  | 16.17 | 15.93 | 0.183 | 0.230 | 0 | 0 |
 | ParseUInt64 | .NET Framework 4.8 |  | 139.30 | 72.93 ✅ | 3.789 | 0.663 | 0 | 0 |
-| ParseUInt64 | .NET 8 |  | 21.37 | 23.42 | 0.428 | 0.347 | 0 | 0 |
-| ParseUInt64 | .NET 10 |  | 25.46 | 24.76 | 0.278 | 0.401 | 0 | 0 |
+| ParseUInt64 | .NET 8 |  | 21.12 | 23.37 | 0.165 | 0.215 | 0 | 0 |
+| ParseUInt64 | .NET 10 |  | 24.88 | 24.31 | 0.218 | 0.283 | 0 | 0 |
 | Preceding | .NET Framework 4.8 | 8 | 7.666 | 1.560 🚀 | 0.250 | 0.037 | 40 | 0 🚀 |
 | Preceding | .NET Framework 4.8 | 32 | 10.04 | 1.568 🚀 | 0.358 | 0.039 | 80 | 0 🚀 |
 | Preceding | .NET Framework 4.8 | 256 | 29.35 | 1.575 🚀 | 0.819 | 0.047 | 417 | 0 🚀 |
-| Preceding | .NET 8 | 8 | 8.050 | 1.275 🚀 | 0.322 | 0.023 | 40 | 0 🚀 |
-| Preceding | .NET 8 | 32 | 9.896 | 1.283 🚀 | 0.638 | 0.017 | 72 | 0 🚀 |
-| Preceding | .NET 8 | 256 | 28.46 | 1.282 🚀 | 1.130 | 0.040 | 408 | 0 🚀 |
-| Preceding | .NET 10 | 8 | 7.764 | 1.217 🚀 | 0.305 | 0.020 | 40 | 0 🚀 |
-| Preceding | .NET 10 | 32 | 9.296 | 1.253 🚀 | 0.339 | 0.040 | 72 | 0 🚀 |
-| Preceding | .NET 10 | 256 | 41.06 | 1.261 🚀 | 1.257 | 0.036 | 408 | 0 🚀 |
+| Preceding | .NET 8 | 8 | 8.191 | 1.309 🚀 | 0.213 | 0.043 | 40 | 0 🚀 |
+| Preceding | .NET 8 | 32 | 9.680 | 1.301 🚀 | 0.344 | 0.024 | 72 | 0 🚀 |
+| Preceding | .NET 8 | 256 | 29.89 | 1.280 🚀 | 2.530 | 0.021 | 408 | 0 🚀 |
+| Preceding | .NET 10 | 8 | 7.657 | 1.267 🚀 | 0.347 | 0.026 | 40 | 0 🚀 |
+| Preceding | .NET 10 | 32 | 9.539 | 1.283 🚀 | 0.243 | 0.034 | 72 | 0 🚀 |
+| Preceding | .NET 10 | 256 | 31.75 | 1.269 🚀 | 1.113 | 0.019 | 408 | 0 🚀 |
 | ReadLines | .NET Framework 4.8 | 8 | 48.72 | 87.76 ⚠ | 0.747 | 0.658 | 40 | 96 ⚠ |
 | ReadLines | .NET Framework 4.8 | 32 | 129.50 | 196.30 ⚠ | 3.152 | 3.637 | 241 | 96 ✅ |
 | ReadLines | .NET Framework 4.8 | 256 | 776.80 | 1,242.7 ⚠ | 10.44 | 12.92 | 1508 | 96 ✅ |
-| ReadLines | .NET 8 | 8 | 12.89 | 25.61 ⚠ | 0.285 | 0.442 | 32 | 88 ⚠ |
-| ReadLines | .NET 8 | 32 | 81.17 | 80.10 | 1.864 | 2.056 | 208 | 88 ✅ |
-| ReadLines | .NET 8 | 256 | 578.60 | 459.80 ✅ | 21.97 | 4.975 | 1320 | 88 ✅ |
-| ReadLines | .NET 10 | 8 | 11.83 | 21.59 ⚠ | 0.198 | 0.288 | 32 | 88 ⚠ |
-| ReadLines | .NET 10 | 32 | 73.77 | 70.25 | 1.176 | 3.107 | 208 | 88 ✅ |
-| ReadLines | .NET 10 | 256 | 575.40 | 418.50 ✅ | 19.52 | 6.559 | 1320 | 88 ✅ |
-| ReadLinesAsync | .NET 8 | 8 | 47.07 | 72.76 ⚠ | 1.146 | 1.324 | 176 | 200 ⚠ |
-| ReadLinesAsync | .NET 8 | 32 | 146.90 | 153.70 | 4.009 | 1.970 | 640 | 200 ✅ |
-| ReadLinesAsync | .NET 8 | 256 | 908.70 | 732.70 ✅ | 16.20 | 7.473 | 3912 | 200 ✅ |
-| ReadLinesAsync | .NET 10 | 8 | 34.08 | 60.05 ⚠ | 1.603 | 2.250 | 176 | 200 ⚠ |
-| ReadLinesAsync | .NET 10 | 32 | 124.60 | 121.00 | 4.771 | 3.476 | 640 | 200 ✅ |
-| ReadLinesAsync | .NET 10 | 256 | 786.30 | 560.80 ✅ | 22.28 | 10.33 | 3912 | 200 ✅ |
-| Remove | .NET Framework 4.8 | 8 | 12.19 | 24.06 ⚠ | 0.297 | 0.305 | 40 | 40 |
-| Remove | .NET Framework 4.8 | 32 | 12.95 | 24.05 ⚠ | 0.816 | 0.452 | 64 | 64 |
-| Remove | .NET Framework 4.8 | 256 | 23.47 | 34.12 ⚠ | 0.426 | 0.834 | 289 | 289 |
-| Remove | .NET 8 | 8 | 14.33 | 15.53 | 0.284 | 0.204 | 32 | 32 |
-| Remove | .NET 8 | 32 | 15.05 | 16.48 | 0.398 | 0.405 | 56 | 56 |
-| Remove | .NET 8 | 256 | 28.10 | 28.45 | 0.779 | 0.621 | 280 | 280 |
-| Remove | .NET 10 | 8 | 12.91 | 13.85 | 0.289 | 0.243 | 32 | 32 |
-| Remove | .NET 10 | 32 | 13.17 | 14.45 | 0.210 | 0.190 | 56 | 56 |
-| Remove | .NET 10 | 256 | 27.05 | 26.89 | 0.674 | 1.716 | 280 | 280 |
-| RemovePrefix | .NET Framework 4.8 | 8 | 21.76 | 26.26 ⚠ | 0.609 | 0.306 | 40 | 0 🚀 |
-| RemovePrefix | .NET Framework 4.8 | 32 | 24.85 | 30.90 ⚠ | 0.329 | 0.313 | 64 | 0 🚀 |
-| RemovePrefix | .NET Framework 4.8 | 256 | 60.92 | 42.49 ✅ | 1.957 | 0.359 | 289 | 0 🚀 |
-| RemovePrefix | .NET 8 | 8 | 13.89 | 15.20 | 0.297 | 0.238 | 32 | 0 🚀 |
-| RemovePrefix | .NET 8 | 32 | 14.28 | 15.56 | 0.460 | 0.310 | 56 | 0 🚀 |
-| RemovePrefix | .NET 8 | 256 | 31.59 | 18.95 ✅ | 1.620 | 0.165 | 280 | 0 🚀 |
-| RemovePrefix | .NET 10 | 8 | 8.162 | 6.055 ✅ | 0.140 | 0.105 | 32 | 0 🚀 |
-| RemovePrefix | .NET 10 | 32 | 12.14 | 6.155 ✅ | 0.285 | 0.093 | 56 | 0 🚀 |
-| RemovePrefix | .NET 10 | 256 | 34.93 | 11.64 🚀 | 1.508 | 0.189 | 280 | 0 🚀 |
-| RemovePrefix (IgnoreCase) | .NET Framework 4.8 | 8 | 46.62 | 47.08 | 0.726 | 0.478 | 40 | 0 🚀 |
-| RemovePrefix (IgnoreCase) | .NET Framework 4.8 | 32 | 68.80 | 55.54 ✅ | 2.619 | 0.358 | 64 | 0 🚀 |
-| RemovePrefix (IgnoreCase) | .NET Framework 4.8 | 256 | 307.30 | 128.80 🚀 | 3.767 | 1.419 | 289 | 0 🚀 |
-| RemovePrefix (IgnoreCase) | .NET 8 | 8 | 12.37 | 16.44 ⚠ | 0.346 | 0.165 | 32 | 0 🚀 |
-| RemovePrefix (IgnoreCase) | .NET 8 | 32 | 16.13 | 24.64 ⚠ | 0.556 | 0.347 | 56 | 0 🚀 |
-| RemovePrefix (IgnoreCase) | .NET 8 | 256 | 46.28 | 35.09 ✅ | 1.030 | 0.552 | 280 | 0 🚀 |
-| RemovePrefix (IgnoreCase) | .NET 10 | 8 | 10.86 | 6.920 ✅ | 0.130 | 0.104 | 32 | 0 🚀 |
-| RemovePrefix (IgnoreCase) | .NET 10 | 32 | 16.78 | 9.337 ✅ | 0.567 | 0.125 | 56 | 0 🚀 |
-| RemovePrefix (IgnoreCase) | .NET 10 | 256 | 57.02 | 30.62 ✅ | 3.954 | 0.260 | 280 | 0 🚀 |
-| RemoveSuffix | .NET Framework 4.8 | 8 | 20.34 | 24.87 ⚠ | 0.394 | 0.255 | 40 | 0 🚀 |
-| RemoveSuffix | .NET Framework 4.8 | 32 | 24.41 | 31.17 ⚠ | 0.318 | 0.520 | 64 | 0 🚀 |
-| RemoveSuffix | .NET Framework 4.8 | 256 | 60.27 | 49.20 ✅ | 1.226 | 0.378 | 289 | 0 🚀 |
-| RemoveSuffix | .NET 8 | 8 | 13.87 | 14.84 | 0.297 | 0.089 | 32 | 0 🚀 |
-| RemoveSuffix | .NET 8 | 32 | 14.54 | 16.00 | 0.409 | 0.210 | 56 | 0 🚀 |
-| RemoveSuffix | .NET 8 | 256 | 32.03 | 21.79 ✅ | 1.635 | 0.298 | 280 | 0 🚀 |
-| RemoveSuffix | .NET 10 | 8 | 10.91 | 6.169 ✅ | 0.480 | 0.192 | 32 | 0 🚀 |
-| RemoveSuffix | .NET 10 | 32 | 12.09 | 6.271 ✅ | 0.670 | 0.106 | 56 | 0 🚀 |
-| RemoveSuffix | .NET 10 | 256 | 34.30 | 11.89 🚀 | 1.026 | 0.131 | 280 | 0 🚀 |
-| RemoveSuffix (IgnoreCase) | .NET Framework 4.8 | 8 | 42.22 | 51.01 ⚠ | 0.313 | 0.738 | 40 | 0 🚀 |
-| RemoveSuffix (IgnoreCase) | .NET Framework 4.8 | 32 | 65.06 | 59.10 | 0.899 | 0.765 | 64 | 0 🚀 |
-| RemoveSuffix (IgnoreCase) | .NET Framework 4.8 | 256 | 319.80 | 129.80 🚀 | 6.701 | 1.519 | 289 | 0 🚀 |
-| RemoveSuffix (IgnoreCase) | .NET 8 | 8 | 12.79 | 16.97 ⚠ | 0.357 | 0.303 | 32 | 0 🚀 |
-| RemoveSuffix (IgnoreCase) | .NET 8 | 32 | 17.44 | 19.61 | 0.748 | 0.244 | 56 | 0 🚀 |
-| RemoveSuffix (IgnoreCase) | .NET 8 | 256 | 45.80 | 35.81 ✅ | 0.422 | 0.796 | 280 | 0 🚀 |
-| RemoveSuffix (IgnoreCase) | .NET 10 | 8 | 10.88 | 7.159 ✅ | 0.470 | 0.084 | 32 | 0 🚀 |
-| RemoveSuffix (IgnoreCase) | .NET 10 | 32 | 16.16 | 9.770 ✅ | 0.353 | 0.174 | 56 | 0 🚀 |
-| RemoveSuffix (IgnoreCase) | .NET 10 | 256 | 55.51 | 30.97 ✅ | 1.032 | 0.233 | 280 | 0 🚀 |
-| Replace | .NET Framework 4.8 | 8 | 7.026 | 19.25 ⚠ | 0.085 | 0.246 | 0 | 0 |
-| Replace | .NET Framework 4.8 | 32 | 53.00 | 152.80 ⚠ | 0.970 | 2.422 | 96 | 96 |
-| Replace | .NET Framework 4.8 | 256 | 307.40 | 723.20 ⚠ | 5.949 | 9.762 | 546 | 546 |
-| Replace | .NET 8 | 8 | 5.821 | 9.744 ⚠ | 0.138 | 0.153 | 0 | 0 |
-| Replace | .NET 8 | 32 | 23.77 | 25.60 | 0.779 | 0.575 | 88 | 88 |
-| Replace | .NET 8 | 256 | 47.39 | 54.67 | 0.658 | 2.446 | 536 | 536 |
-| Replace | .NET 10 | 8 | 3.572 | 3.702 | 0.085 | 0.043 | 0 | 0 |
-| Replace | .NET 10 | 32 | 17.62 | 20.79 ⚠ | 0.416 | 0.487 | 88 | 88 |
-| Replace | .NET 10 | 256 | 42.05 | 47.51 | 1.418 | 1.939 | 536 | 536 |
-| Replace (IgnoreCase) | .NET Framework 4.8 | 8 | 732.60 | 437.00 ✅ | 9.452 | 8.544 | 666 | 185 ✅ |
-| Replace (IgnoreCase) | .NET Framework 4.8 | 32 | 1,210.5 | 577.40 🚀 | 14.25 | 6.724 | 1027 | 329 ✅ |
-| Replace (IgnoreCase) | .NET Framework 4.8 | 256 | 5,492.7 | 2,937.5 ✅ | 84.98 | 18.75 | 4309 | 1677 ✅ |
-| Replace (IgnoreCase) | .NET 8 | 8 | 72.83 | 60.92 ✅ | 0.987 | 1.364 | 40 | 40 |
-| Replace (IgnoreCase) | .NET 8 | 32 | 102.90 | 75.23 ✅ | 1.350 | 1.557 | 88 | 88 |
-| Replace (IgnoreCase) | .NET 8 | 256 | 401.30 | 179.10 🚀 | 5.400 | 1.989 | 536 | 536 |
-| Replace (IgnoreCase) | .NET 10 | 8 | 51.96 | 37.89 ✅ | 0.697 | 0.823 | 40 | 40 |
-| Replace (IgnoreCase) | .NET 10 | 32 | 71.64 | 51.95 ✅ | 1.174 | 0.675 | 88 | 88 |
-| Replace (IgnoreCase) | .NET 10 | 256 | 285.70 | 174.00 ✅ | 5.837 | 2.894 | 536 | 536 |
-| Replace (String) | .NET Framework 4.8 | 8 | 27.31 | 36.38 ⚠ | 0.313 | 0.492 | 0 | 0 |
-| Replace (String) | .NET Framework 4.8 | 32 | 121.20 | 251.80 ⚠ | 1.760 | 3.485 | 104 | 104 |
-| Replace (String) | .NET Framework 4.8 | 256 | 1,049.3 | 1,100.4 | 15.49 | 19.73 | 610 | 610 |
-| Replace (String) | .NET 8 | 8 | 9.452 | 13.27 ⚠ | 0.236 | 0.246 | 0 | 0 |
-| Replace (String) | .NET 8 | 32 | 93.94 | 65.26 ✅ | 4.931 | 0.885 | 96 | 96 |
-| Replace (String) | .NET 8 | 256 | 645.20 | 365.30 ✅ | 7.677 | 4.182 | 608 | 608 |
-| Replace (String) | .NET 10 | 8 | 6.149 | 5.182 | 0.066 | 0.075 | 0 | 0 |
-| Replace (String) | .NET 10 | 32 | 86.30 | 58.64 ✅ | 1.551 | 0.969 | 96 | 96 |
-| Replace (String) | .NET 10 | 256 | 687.00 | 316.70 🚀 | 9.990 | 4.425 | 608 | 608 |
-| ReplaceLineEndings | .NET Framework 4.8 | 8 | 55.39 | 72.35 ⚠ | 0.666 | 0.825 | 0 | 0 |
-| ReplaceLineEndings | .NET Framework 4.8 | 32 | 283.30 | 457.40 ⚠ | 6.142 | 2.197 | 201 | 104 ✅ |
-| ReplaceLineEndings | .NET Framework 4.8 | 256 | 2,003.5 | 3,047.5 ⚠ | 31.97 | 17.74 | 1155 | 610 ✅ |
-| ReplaceLineEndings | .NET 8 | 8 | 14.99 | 19.38 ⚠ | 0.209 | 0.329 | 0 | 0 |
-| ReplaceLineEndings | .NET 8 | 32 | 106.50 | 98.72 | 1.368 | 1.428 | 96 | 96 |
-| ReplaceLineEndings | .NET 8 | 256 | 706.20 | 465.30 ✅ | 23.09 | 5.147 | 608 | 608 |
-| ReplaceLineEndings | .NET 10 | 8 | 5.976 | 6.223 | 0.066 | 0.081 | 0 | 0 |
-| ReplaceLineEndings | .NET 10 | 32 | 65.79 | 74.72 ⚠ | 1.049 | 0.930 | 96 | 96 |
-| ReplaceLineEndings | .NET 10 | 256 | 464.00 | 356.50 ✅ | 9.999 | 3.871 | 608 | 608 |
+| ReadLines | .NET 8 | 8 | 12.95 | 26.34 ⚠ | 0.343 | 0.522 | 32 | 88 ⚠ |
+| ReadLines | .NET 8 | 32 | 78.86 | 78.69 | 1.410 | 1.351 | 208 | 88 ✅ |
+| ReadLines | .NET 8 | 256 | 581.30 | 460.20 ✅ | 26.86 | 2.649 | 1320 | 88 ✅ |
+| ReadLines | .NET 10 | 8 | 11.84 | 22.76 ⚠ | 0.212 | 0.670 | 32 | 88 ⚠ |
+| ReadLines | .NET 10 | 32 | 74.38 | 69.66 | 1.974 | 1.354 | 208 | 88 ✅ |
+| ReadLines | .NET 10 | 256 | 577.10 | 413.90 ✅ | 17.01 | 2.464 | 1320 | 88 ✅ |
+| ReadLinesAsync | .NET 8 | 8 | 43.39 | 71.97 ⚠ | 0.972 | 2.105 | 176 | 200 ⚠ |
+| ReadLinesAsync | .NET 8 | 32 | 149.80 | 155.50 | 3.951 | 4.593 | 640 | 200 ✅ |
+| ReadLinesAsync | .NET 8 | 256 | 908.80 | 729.60 ✅ | 17.47 | 11.82 | 3912 | 200 ✅ |
+| ReadLinesAsync | .NET 10 | 8 | 33.48 | 58.02 ⚠ | 0.507 | 1.237 | 176 | 200 ⚠ |
+| ReadLinesAsync | .NET 10 | 32 | 127.80 | 123.10 | 2.857 | 6.333 | 640 | 200 ✅ |
+| ReadLinesAsync | .NET 10 | 256 | 810.50 | 565.60 ✅ | 26.75 | 9.068 | 3912 | 200 ✅ |
+| Remove | .NET Framework 4.8 | 8 | 10.70 | 24.98 ⚠ | 0.191 | 0.793 | 40 | 40 |
+| Remove | .NET Framework 4.8 | 32 | 11.46 | 24.40 ⚠ | 0.217 | 0.372 | 64 | 64 |
+| Remove | .NET Framework 4.8 | 256 | 24.33 | 35.42 ⚠ | 1.140 | 1.071 | 289 | 289 |
+| Remove | .NET 8 | 8 | 14.20 | 15.16 | 0.364 | 0.437 | 32 | 32 |
+| Remove | .NET 8 | 32 | 15.38 | 16.11 | 0.643 | 0.515 | 56 | 56 |
+| Remove | .NET 8 | 256 | 29.47 | 28.83 | 1.578 | 2.224 | 280 | 280 |
+| Remove | .NET 10 | 8 | 13.11 | 14.22 | 0.399 | 0.343 | 32 | 32 |
+| Remove | .NET 10 | 32 | 13.44 | 14.60 | 0.361 | 0.985 | 56 | 56 |
+| Remove | .NET 10 | 256 | 26.94 | 26.97 | 1.273 | 0.755 | 280 | 280 |
+| RemovePrefix | .NET Framework 4.8 | 8 | 21.10 | 23.56 | 0.312 | 0.165 | 40 | 0 🚀 |
+| RemovePrefix | .NET Framework 4.8 | 32 | 25.45 | 25.05 | 0.311 | 0.280 | 64 | 0 🚀 |
+| RemovePrefix | .NET Framework 4.8 | 256 | 57.63 | 36.01 ✅ | 1.736 | 0.595 | 289 | 0 🚀 |
+| RemovePrefix | .NET 8 | 8 | 13.88 | 12.41 | 0.321 | 0.087 | 32 | 0 🚀 |
+| RemovePrefix | .NET 8 | 32 | 14.84 | 11.92 ✅ | 0.733 | 0.063 | 56 | 0 🚀 |
+| RemovePrefix | .NET 8 | 256 | 31.79 | 15.38 ✅ | 0.747 | 0.192 | 280 | 0 🚀 |
+| RemovePrefix | .NET 10 | 8 | 11.09 | 5.908 ✅ | 0.305 | 0.074 | 32 | 0 🚀 |
+| RemovePrefix | .NET 10 | 32 | 12.31 | 6.133 ✅ | 0.636 | 0.091 | 56 | 0 🚀 |
+| RemovePrefix | .NET 10 | 256 | 36.18 | 11.59 🚀 | 1.656 | 0.142 | 280 | 0 🚀 |
+| RemovePrefix (IgnoreCase) | .NET Framework 4.8 | 8 | 46.26 | 37.07 ✅ | 0.296 | 0.281 | 40 | 0 🚀 |
+| RemovePrefix (IgnoreCase) | .NET Framework 4.8 | 32 | 67.67 | 44.14 ✅ | 1.387 | 0.511 | 64 | 0 🚀 |
+| RemovePrefix (IgnoreCase) | .NET Framework 4.8 | 256 | 302.00 | 102.10 🚀 | 2.393 | 2.820 | 289 | 0 🚀 |
+| RemovePrefix (IgnoreCase) | .NET 8 | 8 | 12.05 | 14.60 ⚠ | 0.245 | 0.115 | 32 | 0 🚀 |
+| RemovePrefix (IgnoreCase) | .NET 8 | 32 | 16.39 | 17.67 | 0.407 | 0.154 | 56 | 0 🚀 |
+| RemovePrefix (IgnoreCase) | .NET 8 | 256 | 46.79 | 34.35 ✅ | 1.156 | 0.275 | 280 | 0 🚀 |
+| RemovePrefix (IgnoreCase) | .NET 10 | 8 | 11.02 | 6.878 ✅ | 0.513 | 0.024 | 32 | 0 🚀 |
+| RemovePrefix (IgnoreCase) | .NET 10 | 32 | 16.51 | 9.366 ✅ | 0.367 | 0.128 | 56 | 0 🚀 |
+| RemovePrefix (IgnoreCase) | .NET 10 | 256 | 54.93 | 31.11 ✅ | 0.431 | 0.470 | 280 | 0 🚀 |
+| RemoveSuffix | .NET Framework 4.8 | 8 | 19.69 | 23.72 ⚠ | 0.500 | 0.304 | 40 | 0 🚀 |
+| RemoveSuffix | .NET Framework 4.8 | 32 | 22.49 | 24.48 | 0.870 | 0.139 | 64 | 0 🚀 |
+| RemoveSuffix | .NET Framework 4.8 | 256 | 49.10 | 35.99 ✅ | 1.021 | 0.263 | 289 | 0 🚀 |
+| RemoveSuffix | .NET 8 | 8 | 14.05 | 12.12 | 0.328 | 0.154 | 32 | 0 🚀 |
+| RemoveSuffix | .NET 8 | 32 | 14.87 | 11.85 ✅ | 0.448 | 0.100 | 56 | 0 🚀 |
+| RemoveSuffix | .NET 8 | 256 | 33.05 | 16.42 ✅ | 1.684 | 0.113 | 280 | 0 🚀 |
+| RemoveSuffix | .NET 10 | 8 | 10.75 | 6.431 ✅ | 0.168 | 0.105 | 32 | 0 🚀 |
+| RemoveSuffix | .NET 10 | 32 | 12.14 | 6.437 ✅ | 0.715 | 0.127 | 56 | 0 🚀 |
+| RemoveSuffix | .NET 10 | 256 | 35.85 | 12.09 🚀 | 1.484 | 0.156 | 280 | 0 🚀 |
+| RemoveSuffix (IgnoreCase) | .NET Framework 4.8 | 8 | 47.51 | 36.94 ✅ | 0.857 | 0.340 | 40 | 0 🚀 |
+| RemoveSuffix (IgnoreCase) | .NET Framework 4.8 | 32 | 66.06 | 43.65 ✅ | 0.950 | 0.348 | 64 | 0 🚀 |
+| RemoveSuffix (IgnoreCase) | .NET Framework 4.8 | 256 | 319.70 | 98.98 🚀 | 3.625 | 1.005 | 289 | 0 🚀 |
+| RemoveSuffix (IgnoreCase) | .NET 8 | 8 | 12.88 | 14.73 | 0.358 | 0.055 | 32 | 0 🚀 |
+| RemoveSuffix (IgnoreCase) | .NET 8 | 32 | 16.68 | 18.41 | 0.472 | 0.258 | 56 | 0 🚀 |
+| RemoveSuffix (IgnoreCase) | .NET 8 | 256 | 46.39 | 34.96 ✅ | 1.056 | 0.327 | 280 | 0 🚀 |
+| RemoveSuffix (IgnoreCase) | .NET 10 | 8 | 10.93 | 7.309 ✅ | 0.445 | 0.113 | 32 | 0 🚀 |
+| RemoveSuffix (IgnoreCase) | .NET 10 | 32 | 16.19 | 9.761 ✅ | 0.641 | 0.163 | 56 | 0 🚀 |
+| RemoveSuffix (IgnoreCase) | .NET 10 | 256 | 61.51 | 30.92 ✅ | 4.002 | 0.238 | 280 | 0 🚀 |
+| Replace | .NET Framework 4.8 | 8 | 7.274 | 9.136 | 0.112 | 0.108 | 0 | 0 |
+| Replace | .NET Framework 4.8 | 32 | 54.65 | 34.76 ✅ | 2.134 | 1.020 | 96 | 96 |
+| Replace | .NET Framework 4.8 | 256 | 308.40 | 160.20 ✅ | 7.252 | 3.771 | 546 | 546 |
+| Replace | .NET 8 | 8 | 5.799 | 9.824 ⚠ | 0.077 | 0.148 | 0 | 0 |
+| Replace | .NET 8 | 32 | 23.40 | 25.67 | 0.425 | 0.423 | 88 | 88 |
+| Replace | .NET 8 | 256 | 49.04 | 52.45 | 2.179 | 0.722 | 536 | 536 |
+| Replace | .NET 10 | 8 | 3.602 | 3.745 | 0.035 | 0.025 | 0 | 0 |
+| Replace | .NET 10 | 32 | 18.03 | 21.32 | 0.624 | 0.877 | 88 | 88 |
+| Replace | .NET 10 | 256 | 42.32 | 46.40 | 0.837 | 0.750 | 536 | 536 |
+| Replace (IgnoreCase) | .NET Framework 4.8 | 8 | 731.00 | 141.20 🚀 | 14.99 | 1.552 | 666 | 48 ✅ |
+| Replace (IgnoreCase) | .NET Framework 4.8 | 32 | 1,153.6 | 190.00 🚀 | 16.05 | 2.505 | 1027 | 96 ✅ |
+| Replace (IgnoreCase) | .NET Framework 4.8 | 256 | 5,502.0 | 656.30 🚀 | 92.00 | 5.559 | 4309 | 546 ✅ |
+| Replace (IgnoreCase) | .NET 8 | 8 | 74.26 | 63.89 ✅ | 0.744 | 1.463 | 40 | 40 |
+| Replace (IgnoreCase) | .NET 8 | 32 | 98.54 | 76.12 ✅ | 2.752 | 2.404 | 88 | 88 |
+| Replace (IgnoreCase) | .NET 8 | 256 | 398.20 | 199.10 ✅ | 18.23 | 5.006 | 536 | 536 |
+| Replace (IgnoreCase) | .NET 10 | 8 | 52.03 | 38.65 ✅ | 0.465 | 1.213 | 40 | 40 |
+| Replace (IgnoreCase) | .NET 10 | 32 | 74.47 | 52.44 ✅ | 0.474 | 1.192 | 88 | 88 |
+| Replace (IgnoreCase) | .NET 10 | 256 | 284.00 | 180.70 ✅ | 8.624 | 3.492 | 536 | 536 |
+| Replace (String) | .NET Framework 4.8 | 8 | 27.28 | 26.55 | 0.279 | 0.481 | 0 | 0 |
+| Replace (String) | .NET Framework 4.8 | 32 | 129.00 | 124.50 | 2.261 | 2.520 | 104 | 104 |
+| Replace (String) | .NET Framework 4.8 | 256 | 1,079.8 | 801.40 ✅ | 26.38 | 5.420 | 610 | 610 |
+| Replace (String) | .NET 8 | 8 | 9.443 | 13.42 ⚠ | 0.094 | 0.184 | 0 | 0 |
+| Replace (String) | .NET 8 | 32 | 89.72 | 66.28 ✅ | 1.237 | 0.962 | 96 | 96 |
+| Replace (String) | .NET 8 | 256 | 654.50 | 322.90 ✅ | 11.57 | 4.494 | 608 | 608 |
+| Replace (String) | .NET 10 | 8 | 6.199 | 5.064 | 0.091 | 0.080 | 0 | 0 |
+| Replace (String) | .NET 10 | 32 | 86.68 | 60.55 ✅ | 1.456 | 1.774 | 96 | 96 |
+| Replace (String) | .NET 10 | 256 | 694.40 | 329.40 🚀 | 9.813 | 8.149 | 608 | 608 |
+| ReplaceLineEndings | .NET Framework 4.8 | 8 | 53.45 | 27.02 ✅ | 0.936 | 0.194 | 0 | 0 |
+| ReplaceLineEndings | .NET Framework 4.8 | 32 | 276.80 | 131.40 🚀 | 5.418 | 1.411 | 201 | 104 ✅ |
+| ReplaceLineEndings | .NET Framework 4.8 | 256 | 2,022.1 | 956.50 🚀 | 41.96 | 13.85 | 1155 | 610 ✅ |
+| ReplaceLineEndings | .NET 8 | 8 | 15.13 | 19.78 ⚠ | 0.264 | 0.454 | 0 | 0 |
+| ReplaceLineEndings | .NET 8 | 32 | 109.40 | 98.42 | 1.365 | 2.076 | 96 | 96 |
+| ReplaceLineEndings | .NET 8 | 256 | 695.10 | 473.50 ✅ | 12.53 | 3.710 | 608 | 608 |
+| ReplaceLineEndings | .NET 10 | 8 | 5.950 | 6.325 | 0.111 | 0.177 | 0 | 0 |
+| ReplaceLineEndings | .NET 10 | 32 | 70.67 | 79.33 | 1.277 | 1.524 | 96 | 96 |
+| ReplaceLineEndings | .NET 10 | 256 | 454.80 | 366.50 ✅ | 5.593 | 9.603 | 608 | 608 |
 | Right | .NET Framework 4.8 | 8 | 8.233 | 2.951 🚀 | 0.276 | 0.059 | 40 | 0 🚀 |
 | Right | .NET Framework 4.8 | 32 | 9.113 | 3.144 🚀 | 0.335 | 0.068 | 64 | 0 🚀 |
 | Right | .NET Framework 4.8 | 256 | 21.42 | 3.096 🚀 | 0.299 | 0.070 | 289 | 0 🚀 |
-| Right | .NET 8 | 8 | 8.909 | 1.750 🚀 | 0.289 | 0.029 | 32 | 0 🚀 |
-| Right | .NET 8 | 32 | 9.975 | 1.771 🚀 | 0.224 | 0.023 | 56 | 0 🚀 |
-| Right | .NET 8 | 256 | 23.61 | 1.734 🚀 | 0.858 | 0.046 | 280 | 0 🚀 |
-| Right | .NET 10 | 8 | 8.270 | 1.796 🚀 | 0.446 | 0.041 | 32 | 0 🚀 |
-| Right | .NET 10 | 32 | 9.268 | 1.771 🚀 | 0.368 | 0.038 | 56 | 0 🚀 |
-| Right | .NET 10 | 256 | 22.75 | 1.734 🚀 | 0.473 | 0.024 | 280 | 0 🚀 |
-| Split | .NET Framework 4.8 | 8 | 36.82 | 82.49 ⚠ | 0.796 | 0.820 | 120 | 40 ✅ |
-| Split | .NET Framework 4.8 | 32 | 139.10 | 167.60 ⚠ | 2.705 | 2.309 | 449 | 104 ✅ |
-| Split | .NET Framework 4.8 | 256 | 1,011.4 | 662.30 ✅ | 34.36 | 19.83 | 2856 | 586 ✅ |
-| Split | .NET 8 | 8 | 20.56 | 12.95 ✅ | 0.521 | 0.204 | 32 | 40 ⚠ |
-| Split | .NET 8 | 32 | 84.29 | 50.74 ✅ | 1.982 | 1.349 | 240 | 104 ✅ |
-| Split | .NET 8 | 256 | 479.30 | 245.90 ✅ | 14.15 | 7.350 | 1592 | 584 ✅ |
-| Split | .NET 10 | 8 | 17.92 | 10.29 ✅ | 0.794 | 0.217 | 32 | 40 ⚠ |
-| Split | .NET 10 | 32 | 68.52 | 44.13 ✅ | 1.557 | 0.403 | 240 | 104 ✅ |
-| Split | .NET 10 | 256 | 451.00 | 203.90 🚀 | 10.65 | 2.324 | 1592 | 584 ✅ |
-| Split (AnyOf) | .NET Framework 4.8 | 8 | 34.59 | 137.40 ⚠ | 1.012 | 1.958 | 88 | 40 ✅ |
-| Split (AnyOf) | .NET Framework 4.8 | 32 | 166.60 | 359.50 ⚠ | 3.704 | 4.968 | 441 | 168 ✅ |
-| Split (AnyOf) | .NET Framework 4.8 | 256 | 1,176.2 | 1,807.3 ⚠ | 29.64 | 39.14 | 2856 | 1003 ✅ |
-| Split (AnyOf) | .NET 8 | 8 | 21.59 | 17.76 ✅ | 0.433 | 0.614 | 32 | 40 ⚠ |
-| Split (AnyOf) | .NET 8 | 32 | 116.30 | 94.04 ✅ | 4.473 | 3.431 | 264 | 168 ✅ |
-| Split (AnyOf) | .NET 8 | 256 | 612.50 | 517.00 ✅ | 19.44 | 18.30 | 1656 | 1000 ✅ |
-| Split (AnyOf) | .NET 10 | 8 | 18.92 | 11.99 ✅ | 0.295 | 0.333 | 32 | 40 ⚠ |
-| Split (AnyOf) | .NET 10 | 32 | 90.38 | 81.05 | 3.246 | 2.267 | 264 | 168 ✅ |
-| Split (AnyOf) | .NET 10 | 256 | 604.00 | 364.00 ✅ | 16.83 | 12.04 | 1656 | 1000 ✅ |
-| Split (Regex) | .NET Framework 4.8 | 8 | 209.20 | 474.00 ⚠ | 1.671 | 3.610 | 32 | 40 ⚠ |
-| Split (Regex) | .NET Framework 4.8 | 32 | 1,994.8 | 2,107.1 | 55.80 | 23.26 | 1444 | 939 ✅ |
-| Split (Regex) | .NET Framework 4.8 | 256 | 15,690.0 | 15,949.0 | 239.90 | 100.30 | 11385 | 7678 ✅ |
-| Split (Regex) | .NET 8 | 8 | 63.33 | 71.40 | 1.948 | 1.105 | 64 | 40 ✅ |
-| Split (Regex) | .NET 8 | 32 | 562.50 | 542.80 | 12.59 | 7.193 | 416 | 104 ✅ |
-| Split (Regex) | .NET 8 | 256 | 3,747.3 | 4,122.2 | 53.20 | 102.60 | 2736 | 584 ✅ |
-| Split (Regex) | .NET 10 | 8 | 45.98 | 45.66 | 0.528 | 0.614 | 64 | 40 ✅ |
-| Split (Regex) | .NET 10 | 32 | 504.60 | 432.30 ✅ | 8.293 | 3.478 | 416 | 104 ✅ |
-| Split (Regex) | .NET 10 | 256 | 3,728.0 | 3,424.9 | 51.70 | 40.02 | 2736 | 584 ✅ |
-| Split (String) | .NET Framework 4.8 | 8 | 32.52 | 121.00 ⚠ | 1.009 | 1.762 | 144 | 40 ✅ |
-| Split (String) | .NET Framework 4.8 | 32 | 197.00 | 226.40 ⚠ | 3.417 | 2.797 | 562 | 104 ✅ |
-| Split (String) | .NET Framework 4.8 | 256 | 1,254.1 | 960.90 ✅ | 24.24 | 15.91 | 3667 | 522 ✅ |
-| Split (String) | .NET 8 | 8 | 27.02 | 23.70 | 0.558 | 0.600 | 32 | 40 ⚠ |
-| Split (String) | .NET 8 | 32 | 154.50 | 90.35 ✅ | 2.144 | 1.039 | 232 | 104 ✅ |
-| Split (String) | .NET 8 | 256 | 1,008.5 | 454.70 🚀 | 16.18 | 9.264 | 1416 | 520 ✅ |
-| Split (String) | .NET 10 | 8 | 26.39 | 19.83 ✅ | 0.183 | 0.280 | 32 | 40 ⚠ |
-| Split (String) | .NET 10 | 32 | 122.40 | 80.35 ✅ | 3.044 | 1.572 | 232 | 104 ✅ |
-| Split (String) | .NET 10 | 256 | 905.60 | 404.50 🚀 | 9.389 | 8.283 | 1416 | 520 ✅ |
-| StartsWith | .NET Framework 4.8 | 8 | 8.523 | 10.17 | 0.088 | 0.123 | 0 | 0 |
-| StartsWith | .NET Framework 4.8 | 32 | 11.09 | 12.82 | 0.057 | 0.164 | 0 | 0 |
-| StartsWith | .NET Framework 4.8 | 256 | 23.31 | 29.27 ⚠ | 0.280 | 0.420 | 0 | 0 |
-| StartsWith | .NET 8 | 8 | 7.252 | 5.985 | 0.098 | 0.044 | 0 | 0 |
-| StartsWith | .NET 8 | 32 | 6.787 | 5.647 | 0.118 | 0.048 | 0 | 0 |
-| StartsWith | .NET 8 | 256 | 11.43 | 9.164 ✅ | 0.236 | 0.077 | 0 | 0 |
-| StartsWith | .NET 10 | 8 | 3.692 | 3.473 | 0.043 | 0.069 | 0 | 0 |
-| StartsWith | .NET 10 | 32 | 3.798 | 3.333 | 0.075 | 0.074 | 0 | 0 |
-| StartsWith | .NET 10 | 256 | 9.300 | 7.621 | 0.155 | 0.063 | 0 | 0 |
-| StartsWith (IgnoreCase) | .NET Framework 4.8 | 8 | 34.27 | 34.47 | 0.280 | 0.296 | 0 | 0 |
-| StartsWith (IgnoreCase) | .NET Framework 4.8 | 32 | 54.04 | 42.28 ✅ | 0.470 | 0.459 | 0 | 0 |
-| StartsWith (IgnoreCase) | .NET Framework 4.8 | 256 | 270.70 | 112.10 🚀 | 3.163 | 0.933 | 0 | 0 |
-| StartsWith (IgnoreCase) | .NET 8 | 8 | 5.539 | 4.165 | 0.058 | 0.086 | 0 | 0 |
-| StartsWith (IgnoreCase) | .NET 8 | 32 | 8.247 | 7.736 | 0.114 | 0.189 | 0 | 0 |
-| StartsWith (IgnoreCase) | .NET 8 | 256 | 25.73 | 25.46 | 0.408 | 0.310 | 0 | 0 |
-| StartsWith (IgnoreCase) | .NET 10 | 8 | 2.731 | 3.549 | 0.046 | 0.082 | 0 | 0 |
-| StartsWith (IgnoreCase) | .NET 10 | 32 | 5.966 | 6.820 | 0.081 | 0.114 | 0 | 0 |
-| StartsWith (IgnoreCase) | .NET 10 | 256 | 28.14 | 28.92 | 0.553 | 0.332 | 0 | 0 |
+| Right | .NET 8 | 8 | 8.933 | 1.774 🚀 | 0.337 | 0.031 | 32 | 0 🚀 |
+| Right | .NET 8 | 32 | 11.17 | 1.812 🚀 | 0.941 | 0.032 | 56 | 0 🚀 |
+| Right | .NET 8 | 256 | 23.34 | 1.773 🚀 | 1.860 | 0.031 | 280 | 0 🚀 |
+| Right | .NET 10 | 8 | 8.300 | 1.785 🚀 | 0.246 | 0.028 | 32 | 0 🚀 |
+| Right | .NET 10 | 32 | 9.418 | 1.777 🚀 | 0.353 | 0.025 | 56 | 0 🚀 |
+| Right | .NET 10 | 256 | 24.11 | 1.790 🚀 | 0.903 | 0.019 | 280 | 0 🚀 |
+| Split | .NET Framework 4.8 | 8 | 34.75 | 17.25 ✅ | 0.671 | 0.206 | 120 | 40 ✅ |
+| Split | .NET Framework 4.8 | 32 | 139.30 | 62.47 🚀 | 4.140 | 1.248 | 449 | 104 ✅ |
+| Split | .NET Framework 4.8 | 256 | 1,017.2 | 692.50 ✅ | 38.40 | 15.22 | 2856 | 586 ✅ |
+| Split | .NET 8 | 8 | 20.75 | 13.30 ✅ | 0.388 | 0.327 | 32 | 40 ⚠ |
+| Split | .NET 8 | 32 | 86.47 | 53.70 ✅ | 1.944 | 3.037 | 240 | 104 ✅ |
+| Split | .NET 8 | 256 | 506.70 | 244.00 ✅ | 38.05 | 8.394 | 1592 | 584 ✅ |
+| Split | .NET 10 | 8 | 18.22 | 10.83 ✅ | 0.265 | 0.546 | 32 | 40 ⚠ |
+| Split | .NET 10 | 32 | 71.47 | 44.49 ✅ | 0.719 | 0.793 | 240 | 104 ✅ |
+| Split | .NET 10 | 256 | 458.10 | 204.00 🚀 | 12.87 | 4.106 | 1592 | 584 ✅ |
+| Split (AnyOf) | .NET Framework 4.8 | 8 | 33.95 | 19.99 ✅ | 1.092 | 0.565 | 88 | 40 ✅ |
+| Split (AnyOf) | .NET Framework 4.8 | 32 | 167.60 | 116.30 ✅ | 4.780 | 1.811 | 441 | 168 ✅ |
+| Split (AnyOf) | .NET Framework 4.8 | 256 | 1,185.1 | 1,799.9 ⚠ | 24.82 | 27.89 | 2856 | 1003 ✅ |
+| Split (AnyOf) | .NET 8 | 8 | 21.60 | 17.70 ✅ | 0.574 | 0.200 | 32 | 40 ⚠ |
+| Split (AnyOf) | .NET 8 | 32 | 113.20 | 93.64 ✅ | 1.403 | 0.950 | 264 | 168 ✅ |
+| Split (AnyOf) | .NET 8 | 256 | 606.00 | 440.70 ✅ | 13.37 | 19.47 | 1656 | 1000 ✅ |
+| Split (AnyOf) | .NET 10 | 8 | 19.01 | 12.78 ✅ | 0.328 | 0.477 | 32 | 40 ⚠ |
+| Split (AnyOf) | .NET 10 | 32 | 91.01 | 79.57 ✅ | 1.201 | 0.987 | 264 | 168 ✅ |
+| Split (AnyOf) | .NET 10 | 256 | 580.60 | 377.60 ✅ | 6.976 | 12.76 | 1656 | 1000 ✅ |
+| Split (Regex) | .NET Framework 4.8 | 8 | 211.80 | 460.40 ⚠ | 2.584 | 2.289 | 32 | 40 ⚠ |
+| Split (Regex) | .NET Framework 4.8 | 32 | 2,023.8 | 2,192.4 | 49.41 | 58.69 | 1444 | 939 ✅ |
+| Split (Regex) | .NET Framework 4.8 | 256 | 15,843.4 | 16,225.2 | 254.90 | 318.60 | 11385 | 7678 ✅ |
+| Split (Regex) | .NET 8 | 8 | 63.98 | 68.88 | 0.854 | 0.656 | 64 | 40 ✅ |
+| Split (Regex) | .NET 8 | 32 | 545.80 | 544.30 | 11.55 | 6.380 | 416 | 104 ✅ |
+| Split (Regex) | .NET 8 | 256 | 4,060.1 | 4,017.4 | 53.74 | 26.59 | 2736 | 584 ✅ |
+| Split (Regex) | .NET 10 | 8 | 46.32 | 48.19 | 1.300 | 2.493 | 64 | 40 ✅ |
+| Split (Regex) | .NET 10 | 32 | 510.40 | 424.70 ✅ | 7.090 | 7.791 | 416 | 104 ✅ |
+| Split (Regex) | .NET 10 | 256 | 3,756.7 | 3,473.7 | 34.24 | 25.65 | 2736 | 584 ✅ |
+| Split (String) | .NET Framework 4.8 | 8 | 34.15 | 24.33 ✅ | 1.126 | 0.746 | 144 | 40 ✅ |
+| Split (String) | .NET Framework 4.8 | 32 | 195.90 | 121.20 ✅ | 4.091 | 1.459 | 562 | 104 ✅ |
+| Split (String) | .NET Framework 4.8 | 256 | 1,311.5 | 984.90 ✅ | 67.46 | 20.82 | 3667 | 522 ✅ |
+| Split (String) | .NET 8 | 8 | 28.15 | 22.94 ✅ | 0.555 | 0.377 | 32 | 40 ⚠ |
+| Split (String) | .NET 8 | 32 | 156.00 | 92.82 ✅ | 3.233 | 1.011 | 232 | 104 ✅ |
+| Split (String) | .NET 8 | 256 | 1,033.3 | 479.50 🚀 | 12.19 | 16.29 | 1416 | 520 ✅ |
+| Split (String) | .NET 10 | 8 | 29.16 | 20.20 ✅ | 0.519 | 0.398 | 32 | 40 ⚠ |
+| Split (String) | .NET 10 | 32 | 112.30 | 80.02 ✅ | 1.927 | 1.421 | 232 | 104 ✅ |
+| Split (String) | .NET 10 | 256 | 898.60 | 402.30 🚀 | 12.53 | 6.804 | 1416 | 520 ✅ |
+| StartsWith | .NET Framework 4.8 | 8 | 8.244 | 9.237 | 0.094 | 0.171 | 0 | 0 |
+| StartsWith | .NET Framework 4.8 | 32 | 10.99 | 10.95 | 0.098 | 0.166 | 0 | 0 |
+| StartsWith | .NET Framework 4.8 | 256 | 23.61 | 19.79 ✅ | 0.244 | 0.250 | 0 | 0 |
+| StartsWith | .NET 8 | 8 | 7.313 | 5.966 | 0.099 | 0.160 | 0 | 0 |
+| StartsWith | .NET 8 | 32 | 6.784 | 5.640 | 0.109 | 0.061 | 0 | 0 |
+| StartsWith | .NET 8 | 256 | 11.49 | 9.251 ✅ | 0.106 | 0.105 | 0 | 0 |
+| StartsWith | .NET 10 | 8 | 3.810 | 3.475 | 0.095 | 0.044 | 0 | 0 |
+| StartsWith | .NET 10 | 32 | 3.809 | 3.281 | 0.033 | 0.035 | 0 | 0 |
+| StartsWith | .NET 10 | 256 | 9.382 | 7.854 | 0.126 | 0.041 | 0 | 0 |
+| StartsWith (IgnoreCase) | .NET Framework 4.8 | 8 | 34.00 | 23.33 ✅ | 0.530 | 0.284 | 0 | 0 |
+| StartsWith (IgnoreCase) | .NET Framework 4.8 | 32 | 53.74 | 29.24 ✅ | 0.478 | 0.255 | 0 | 0 |
+| StartsWith (IgnoreCase) | .NET Framework 4.8 | 256 | 273.20 | 85.36 🚀 | 2.513 | 0.873 | 0 | 0 |
+| StartsWith (IgnoreCase) | .NET 8 | 8 | 5.674 | 4.118 | 0.062 | 0.078 | 0 | 0 |
+| StartsWith (IgnoreCase) | .NET 8 | 32 | 8.335 | 7.721 | 0.078 | 0.093 | 0 | 0 |
+| StartsWith (IgnoreCase) | .NET 8 | 256 | 25.37 | 25.52 | 0.171 | 0.512 | 0 | 0 |
+| StartsWith (IgnoreCase) | .NET 10 | 8 | 2.761 | 3.610 | 0.081 | 0.044 | 0 | 0 |
+| StartsWith (IgnoreCase) | .NET 10 | 32 | 6.004 | 6.883 | 0.128 | 0.073 | 0 | 0 |
+| StartsWith (IgnoreCase) | .NET 10 | 256 | 27.56 | 28.90 | 0.337 | 0.287 | 0 | 0 |
 | Substring | .NET Framework 4.8 | 8 | 8.156 | 2.571 🚀 | 0.264 | 0.044 | 40 | 0 🚀 |
 | Substring | .NET Framework 4.8 | 32 | 9.306 | 2.645 🚀 | 0.542 | 0.093 | 64 | 0 🚀 |
 | Substring | .NET Framework 4.8 | 256 | 21.21 | 2.603 🚀 | 0.412 | 0.078 | 289 | 0 🚀 |
-| Substring | .NET 8 | 8 | 9.669 | 1.900 🚀 | 0.221 | 0.031 | 32 | 0 🚀 |
-| Substring | .NET 8 | 32 | 11.48 | 1.875 🚀 | 0.181 | 0.035 | 56 | 0 🚀 |
-| Substring | .NET 8 | 256 | 22.72 | 1.905 🚀 | 1.406 | 0.054 | 280 | 0 🚀 |
-| Substring | .NET 10 | 8 | 8.682 | 2.019 🚀 | 0.264 | 0.021 | 32 | 0 🚀 |
-| Substring | .NET 10 | 32 | 9.749 | 2.007 🚀 | 0.257 | 0.033 | 56 | 0 🚀 |
-| Substring | .NET 10 | 256 | 23.72 | 2.038 🚀 | 0.733 | 0.064 | 280 | 0 🚀 |
+| Substring | .NET 8 | 8 | 9.866 | 1.912 🚀 | 0.296 | 0.045 | 32 | 0 🚀 |
+| Substring | .NET 8 | 32 | 10.94 | 1.961 🚀 | 0.564 | 0.148 | 56 | 0 🚀 |
+| Substring | .NET 8 | 256 | 23.50 | 1.883 🚀 | 0.691 | 0.029 | 280 | 0 🚀 |
+| Substring | .NET 10 | 8 | 8.497 | 2.028 🚀 | 0.176 | 0.026 | 32 | 0 🚀 |
+| Substring | .NET 10 | 32 | 9.883 | 2.058 🚀 | 0.200 | 0.048 | 56 | 0 🚀 |
+| Substring | .NET 10 | 256 | 24.10 | 2.046 🚀 | 0.616 | 0.029 | 280 | 0 🚀 |
 | Through | .NET Framework 4.8 | 8 | 7.631 | 8.374 | 0.303 | 0.081 | 40 | 0 🚀 |
 | Through | .NET Framework 4.8 | 32 | 10.09 | 8.353 | 0.485 | 0.111 | 88 | 0 🚀 |
 | Through | .NET Framework 4.8 | 256 | 35.12 | 8.392 🚀 | 0.563 | 0.155 | 538 | 0 🚀 |
-| Through | .NET 8 | 8 | 8.802 | 4.618 ✅ | 0.160 | 0.056 | 40 | 0 🚀 |
-| Through | .NET 8 | 32 | 11.37 | 4.582 🚀 | 0.239 | 0.064 | 88 | 0 🚀 |
-| Through | .NET 8 | 256 | 36.03 | 4.651 🚀 | 1.852 | 0.088 | 536 | 0 🚀 |
-| Through | .NET 10 | 8 | 8.685 | 1.842 🚀 | 0.283 | 0.039 | 40 | 0 🚀 |
-| Through | .NET 10 | 32 | 10.79 | 1.811 🚀 | 0.224 | 0.054 | 88 | 0 🚀 |
-| Through | .NET 10 | 256 | 36.58 | 1.841 🚀 | 0.522 | 0.036 | 536 | 0 🚀 |
-| ToCharArray | .NET Framework 4.8 | 8 | 7.653 | 11.68 ⚠ | 0.174 | 0.505 | 40 | 40 |
-| ToCharArray | .NET Framework 4.8 | 32 | 10.58 | 13.25 ⚠ | 0.183 | 0.377 | 88 | 88 |
-| ToCharArray | .NET Framework 4.8 | 256 | 35.82 | 39.47 | 1.915 | 2.349 | 538 | 538 |
-| ToCharArray | .NET 8 | 8 | 8.104 | 9.383 | 0.272 | 0.252 | 40 | 40 |
-| ToCharArray | .NET 8 | 32 | 10.20 | 12.38 ⚠ | 0.210 | 0.447 | 88 | 88 |
-| ToCharArray | .NET 8 | 256 | 43.90 | 41.23 | 0.752 | 1.128 | 536 | 536 |
-| ToCharArray | .NET 10 | 8 | 7.553 | 8.816 | 0.283 | 0.266 | 40 | 40 |
-| ToCharArray | .NET 10 | 32 | 9.801 | 11.62 | 0.334 | 0.399 | 88 | 88 |
-| ToCharArray | .NET 10 | 256 | 36.57 | 39.09 | 1.320 | 3.012 | 536 | 536 |
-| ToLower | .NET Framework 4.8 | 8 | 102.20 | 125.50 ⚠ | 0.936 | 2.236 | 48 | 96 ⚠ |
-| ToLower | .NET Framework 4.8 | 32 | 137.40 | 173.20 ⚠ | 2.217 | 2.084 | 96 | 193 ⚠ |
-| ToLower | .NET Framework 4.8 | 256 | 491.70 | 543.50 | 11.02 | 11.73 | 546 | 1091 ⚠ |
-| ToLower | .NET 8 | 8 | 26.49 | 33.89 ⚠ | 0.444 | 1.130 | 40 | 40 |
-| ToLower | .NET 8 | 32 | 31.99 | 39.41 ⚠ | 0.420 | 2.214 | 88 | 88 |
-| ToLower | .NET 8 | 256 | 74.04 | 80.10 | 1.591 | 3.877 | 536 | 536 |
-| ToLower | .NET 10 | 8 | 19.21 | 20.12 | 0.351 | 0.360 | 40 | 40 |
-| ToLower | .NET 10 | 32 | 23.83 | 24.87 | 0.864 | 0.639 | 88 | 88 |
-| ToLower | .NET 10 | 256 | 61.10 | 62.26 | 0.933 | 3.179 | 536 | 536 |
-| ToLower (NonAscii) | .NET Framework 4.8 | 8 | 96.64 | 124.10 ⚠ | 1.981 | 1.570 | 48 | 96 ⚠ |
-| ToLower (NonAscii) | .NET Framework 4.8 | 32 | 135.10 | 166.90 ⚠ | 1.719 | 1.768 | 96 | 193 ⚠ |
-| ToLower (NonAscii) | .NET Framework 4.8 | 256 | 479.50 | 547.00 ⚠ | 8.000 | 9.939 | 546 | 1091 ⚠ |
-| ToLower (NonAscii) | .NET 8 | 8 | 46.44 | 51.70 | 0.644 | 0.492 | 40 | 40 |
-| ToLower (NonAscii) | .NET 8 | 32 | 59.22 | 65.24 | 0.507 | 1.138 | 88 | 88 |
-| ToLower (NonAscii) | .NET 8 | 256 | 105.70 | 94.56 | 1.386 | 3.306 | 536 | 536 |
-| ToLower (NonAscii) | .NET 10 | 8 | 43.41 | 35.59 ✅ | 0.516 | 0.434 | 40 | 40 |
-| ToLower (NonAscii) | .NET 10 | 32 | 46.32 | 55.66 | 1.571 | 4.168 | 88 | 88 |
-| ToLower (NonAscii) | .NET 10 | 256 | 82.24 | 88.58 | 2.160 | 1.753 | 536 | 536 |
-| ToLowerInvariant | .NET Framework 4.8 | 8 | 65.35 | 34.97 ✅ | 0.736 | 0.311 | 48 | 48 |
-| ToLowerInvariant | .NET Framework 4.8 | 32 | 112.80 | 44.14 🚀 | 2.554 | 0.487 | 96 | 96 |
-| ToLowerInvariant | .NET Framework 4.8 | 256 | 514.20 | 148.80 🚀 | 8.108 | 5.499 | 546 | 546 |
-| ToLowerInvariant | .NET 8 | 8 | 19.61 | 16.67 ✅ | 0.657 | 0.338 | 40 | 40 |
-| ToLowerInvariant | .NET 8 | 32 | 25.85 | 26.43 | 1.698 | 0.374 | 88 | 88 |
-| ToLowerInvariant | .NET 8 | 256 | 65.76 | 73.21 | 1.820 | 2.877 | 536 | 536 |
-| ToLowerInvariant | .NET 10 | 8 | 16.85 | 20.29 ⚠ | 0.584 | 0.381 | 40 | 40 |
-| ToLowerInvariant | .NET 10 | 32 | 21.13 | 24.21 | 0.749 | 0.434 | 88 | 88 |
-| ToLowerInvariant | .NET 10 | 256 | 57.33 | 58.44 | 1.545 | 1.111 | 536 | 536 |
-| ToLowerInvariant (NonAscii) | .NET Framework 4.8 | 8 | 82.05 | 63.76 | 10.88 | 0.985 | 48 | 48 |
-| ToLowerInvariant (NonAscii) | .NET Framework 4.8 | 32 | 104.20 | 76.68 ✅ | 1.334 | 1.436 | 96 | 96 |
-| ToLowerInvariant (NonAscii) | .NET Framework 4.8 | 256 | 571.30 | 178.80 🚀 | 7.884 | 3.943 | 546 | 546 |
-| ToLowerInvariant (NonAscii) | .NET 8 | 8 | 41.08 | 19.17 🚀 | 0.545 | 0.454 | 40 | 40 |
-| ToLowerInvariant (NonAscii) | .NET 8 | 32 | 48.05 | 29.33 ✅ | 0.653 | 0.712 | 88 | 88 |
-| ToLowerInvariant (NonAscii) | .NET 8 | 256 | 86.66 | 69.41 ✅ | 2.200 | 1.017 | 536 | 536 |
-| ToLowerInvariant (NonAscii) | .NET 10 | 8 | 37.81 | 34.14 | 0.815 | 0.695 | 40 | 40 |
-| ToLowerInvariant (NonAscii) | .NET 10 | 32 | 44.38 | 45.07 | 0.544 | 0.666 | 88 | 88 |
-| ToLowerInvariant (NonAscii) | .NET 10 | 256 | 90.13 | 77.63 ✅ | 2.049 | 1.888 | 536 | 536 |
-| ToLowerOrdinal | .NET Framework 4.8 | 8 | 68.75 | 43.57 ✅ | 1.122 | 0.669 | 48 | 48 |
-| ToLowerOrdinal | .NET Framework 4.8 | 32 | 111.80 | 54.67 🚀 | 1.353 | 0.453 | 96 | 96 |
-| ToLowerOrdinal | .NET Framework 4.8 | 256 | 517.70 | 193.80 🚀 | 11.27 | 4.629 | 546 | 546 |
-| ToLowerOrdinal | .NET 8 | 8 | 19.52 | 29.61 ⚠ | 0.276 | 0.819 | 40 | 40 |
-| ToLowerOrdinal | .NET 8 | 32 | 24.74 | 34.02 ⚠ | 0.781 | 0.564 | 88 | 88 |
-| ToLowerOrdinal | .NET 8 | 256 | 64.74 | 74.81 ⚠ | 0.843 | 1.569 | 536 | 536 |
-| ToLowerOrdinal | .NET 10 | 8 | 16.33 | 17.78 | 0.568 | 0.410 | 40 | 40 |
-| ToLowerOrdinal | .NET 10 | 32 | 21.34 | 27.33 ⚠ | 0.458 | 0.248 | 88 | 88 |
-| ToLowerOrdinal | .NET 10 | 256 | 58.84 | 67.03 | 2.371 | 4.629 | 536 | 536 |
-| ToLowerOrdinal (NonAscii) | .NET Framework 4.8 | 8 | 75.79 | 92.44 ⚠ | 0.632 | 1.953 | 48 | 48 |
-| ToLowerOrdinal (NonAscii) | .NET Framework 4.8 | 32 | 103.30 | 106.20 | 1.224 | 0.785 | 96 | 96 |
-| ToLowerOrdinal (NonAscii) | .NET Framework 4.8 | 256 | 569.20 | 249.10 🚀 | 9.885 | 5.597 | 546 | 546 |
-| ToLowerOrdinal (NonAscii) | .NET 8 | 8 | 41.61 | 45.00 | 0.715 | 1.215 | 40 | 40 |
-| ToLowerOrdinal (NonAscii) | .NET 8 | 32 | 47.88 | 49.96 | 0.582 | 0.891 | 88 | 88 |
-| ToLowerOrdinal (NonAscii) | .NET 8 | 256 | 88.33 | 98.09 | 2.028 | 4.874 | 536 | 536 |
-| ToLowerOrdinal (NonAscii) | .NET 10 | 8 | 37.99 | 31.34 ✅ | 0.714 | 0.346 | 40 | 40 |
-| ToLowerOrdinal (NonAscii) | .NET 10 | 32 | 45.32 | 43.34 | 0.520 | 0.709 | 88 | 88 |
-| ToLowerOrdinal (NonAscii) | .NET 10 | 256 | 90.83 | 90.72 | 2.854 | 1.751 | 536 | 536 |
-| ToString | .NET Framework 4.8 | 8 | 7.689 | 10.18 ⚠ | 0.628 | 0.148 | 48 | 48 |
-| ToString | .NET Framework 4.8 | 32 | 10.45 | 11.75 | 0.381 | 0.259 | 96 | 96 |
-| ToString | .NET Framework 4.8 | 256 | 36.53 | 36.03 | 1.025 | 0.633 | 546 | 546 |
-| ToString | .NET 8 | 8 | 9.460 | 9.732 | 0.280 | 0.583 | 40 | 40 |
-| ToString | .NET 8 | 32 | 11.29 | 11.82 | 0.273 | 0.471 | 88 | 88 |
-| ToString | .NET 8 | 256 | 36.17 | 36.16 | 0.633 | 0.877 | 536 | 536 |
-| ToString | .NET 10 | 8 | 7.486 | 8.566 | 0.166 | 0.290 | 40 | 40 |
-| ToString | .NET 10 | 32 | 11.01 | 11.34 | 0.582 | 0.394 | 88 | 88 |
-| ToString | .NET 10 | 256 | 38.36 | 38.68 | 1.129 | 1.020 | 536 | 536 |
-| ToString (Casing) | .NET Framework 4.8 | 8 | 86.08 | 39.01 🚀 | 1.459 | 0.886 | 96 | 48 ✅ |
-| ToString (Casing) | .NET Framework 4.8 | 32 | 139.00 | 47.20 🚀 | 1.887 | 1.158 | 193 | 96 ✅ |
-| ToString (Casing) | .NET Framework 4.8 | 256 | 433.10 | 146.60 🚀 | 18.94 | 3.261 | 1091 | 546 ✅ |
-| ToString (Casing) | .NET 8 | 8 | 33.24 | 40.16 ⚠ | 0.346 | 0.558 | 80 | 40 ✅ |
-| ToString (Casing) | .NET 8 | 32 | 45.48 | 46.15 | 0.478 | 1.557 | 176 | 88 ✅ |
-| ToString (Casing) | .NET 8 | 256 | 153.40 | 82.07 ✅ | 4.448 | 1.362 | 1072 | 536 ✅ |
-| ToString (Casing) | .NET 10 | 8 | 31.07 | 40.06 ⚠ | 0.548 | 0.798 | 80 | 40 ✅ |
-| ToString (Casing) | .NET 10 | 32 | 42.17 | 41.19 | 0.428 | 0.666 | 176 | 88 ✅ |
-| ToString (Casing) | .NET 10 | 256 | 150.40 | 77.78 ✅ | 5.476 | 3.095 | 1072 | 536 ✅ |
-| ToUpper | .NET Framework 4.8 | 8 | 97.32 | 129.90 ⚠ | 1.013 | 1.730 | 48 | 96 ⚠ |
-| ToUpper | .NET Framework 4.8 | 32 | 138.50 | 174.50 ⚠ | 1.679 | 3.664 | 96 | 193 ⚠ |
-| ToUpper | .NET Framework 4.8 | 256 | 491.50 | 546.50 | 11.65 | 8.493 | 546 | 1091 ⚠ |
-| ToUpper | .NET 8 | 8 | 25.50 | 27.51 | 0.413 | 0.425 | 40 | 40 |
-| ToUpper | .NET 8 | 32 | 37.85 | 36.46 | 0.748 | 0.744 | 88 | 88 |
-| ToUpper | .NET 8 | 256 | 77.17 | 72.70 | 1.978 | 0.954 | 536 | 536 |
-| ToUpper | .NET 10 | 8 | 20.26 | 20.96 | 0.461 | 0.323 | 40 | 40 |
-| ToUpper | .NET 10 | 32 | 23.54 | 25.14 | 0.596 | 0.814 | 88 | 88 |
-| ToUpper | .NET 10 | 256 | 61.85 | 59.49 | 1.396 | 3.033 | 536 | 536 |
-| ToUpper (NonAscii) | .NET Framework 4.8 | 8 | 102.30 | 128.60 ⚠ | 0.791 | 5.516 | 48 | 96 ⚠ |
-| ToUpper (NonAscii) | .NET Framework 4.8 | 32 | 138.30 | 182.00 ⚠ | 2.154 | 2.881 | 96 | 193 ⚠ |
-| ToUpper (NonAscii) | .NET Framework 4.8 | 256 | 498.40 | 549.10 | 18.96 | 6.122 | 546 | 1091 ⚠ |
-| ToUpper (NonAscii) | .NET 8 | 8 | 38.66 | 39.53 | 0.338 | 0.578 | 40 | 40 |
-| ToUpper (NonAscii) | .NET 8 | 32 | 60.35 | 59.42 | 2.003 | 1.406 | 88 | 88 |
-| ToUpper (NonAscii) | .NET 8 | 256 | 81.66 | 92.60 | 1.422 | 1.711 | 536 | 536 |
-| ToUpper (NonAscii) | .NET 10 | 8 | 44.12 | 36.40 ✅ | 0.581 | 0.542 | 40 | 40 |
-| ToUpper (NonAscii) | .NET 10 | 32 | 48.45 | 51.20 | 0.859 | 0.733 | 88 | 88 |
-| ToUpper (NonAscii) | .NET 10 | 256 | 86.99 | 88.36 | 2.972 | 0.807 | 536 | 536 |
-| ToUpperInvariant | .NET Framework 4.8 | 8 | 66.62 | 38.92 ✅ | 1.000 | 0.359 | 48 | 48 |
-| ToUpperInvariant | .NET Framework 4.8 | 32 | 111.70 | 45.23 🚀 | 0.997 | 1.277 | 96 | 96 |
-| ToUpperInvariant | .NET Framework 4.8 | 256 | 369.20 | 148.10 🚀 | 3.175 | 3.950 | 546 | 546 |
-| ToUpperInvariant | .NET 8 | 8 | 18.92 | 16.48 | 0.373 | 0.441 | 40 | 40 |
-| ToUpperInvariant | .NET 8 | 32 | 24.88 | 26.04 | 0.872 | 0.880 | 88 | 88 |
-| ToUpperInvariant | .NET 8 | 256 | 73.08 | 70.93 | 3.233 | 1.832 | 536 | 536 |
-| ToUpperInvariant | .NET 10 | 8 | 17.07 | 20.10 ⚠ | 0.510 | 0.608 | 40 | 40 |
-| ToUpperInvariant | .NET 10 | 32 | 22.17 | 23.58 | 0.475 | 0.317 | 88 | 88 |
-| ToUpperInvariant | .NET 10 | 256 | 59.54 | 58.76 | 3.218 | 3.339 | 536 | 536 |
-| ToUpperInvariant (NonAscii) | .NET Framework 4.8 | 8 | 73.46 | 62.38 ✅ | 0.769 | 1.961 | 48 | 48 |
-| ToUpperInvariant (NonAscii) | .NET Framework 4.8 | 32 | 118.30 | 75.14 ✅ | 5.476 | 0.752 | 96 | 96 |
-| ToUpperInvariant (NonAscii) | .NET Framework 4.8 | 256 | 454.20 | 177.60 🚀 | 3.886 | 3.170 | 546 | 546 |
-| ToUpperInvariant (NonAscii) | .NET 8 | 8 | 42.11 | 19.07 🚀 | 0.417 | 0.322 | 40 | 40 |
-| ToUpperInvariant (NonAscii) | .NET 8 | 32 | 53.60 | 29.30 ✅ | 3.060 | 0.480 | 88 | 88 |
-| ToUpperInvariant (NonAscii) | .NET 8 | 256 | 84.84 | 70.38 ✅ | 1.336 | 1.573 | 536 | 536 |
-| ToUpperInvariant (NonAscii) | .NET 10 | 8 | 38.59 | 34.58 | 0.798 | 0.514 | 40 | 40 |
-| ToUpperInvariant (NonAscii) | .NET 10 | 32 | 46.65 | 40.45 ✅ | 1.167 | 0.664 | 88 | 88 |
-| ToUpperInvariant (NonAscii) | .NET 10 | 256 | 90.65 | 79.45 | 1.759 | 2.464 | 536 | 536 |
-| ToUpperOrdinal | .NET Framework 4.8 | 8 | 68.46 | 46.15 ✅ | 0.714 | 0.540 | 48 | 48 |
-| ToUpperOrdinal | .NET Framework 4.8 | 32 | 109.40 | 57.37 ✅ | 1.580 | 0.797 | 96 | 96 |
-| ToUpperOrdinal | .NET Framework 4.8 | 256 | 371.60 | 194.50 ✅ | 4.254 | 1.776 | 546 | 546 |
-| ToUpperOrdinal | .NET 8 | 8 | 18.97 | 29.59 ⚠ | 0.291 | 0.709 | 40 | 40 |
-| ToUpperOrdinal | .NET 8 | 32 | 26.84 | 34.35 ⚠ | 0.567 | 0.951 | 88 | 88 |
-| ToUpperOrdinal | .NET 8 | 256 | 68.55 | 71.38 | 2.006 | 1.254 | 536 | 536 |
-| ToUpperOrdinal | .NET 10 | 8 | 17.05 | 17.81 | 0.333 | 0.361 | 40 | 40 |
-| ToUpperOrdinal | .NET 10 | 32 | 21.09 | 27.26 ⚠ | 0.530 | 0.234 | 88 | 88 |
-| ToUpperOrdinal | .NET 10 | 256 | 59.13 | 62.97 | 1.963 | 0.858 | 536 | 536 |
-| ToUpperOrdinal (NonAscii) | .NET Framework 4.8 | 8 | 75.96 | 94.31 ⚠ | 1.810 | 1.107 | 48 | 48 |
-| ToUpperOrdinal (NonAscii) | .NET Framework 4.8 | 32 | 113.40 | 107.20 | 1.023 | 0.816 | 96 | 96 |
-| ToUpperOrdinal (NonAscii) | .NET Framework 4.8 | 256 | 453.60 | 248.60 ✅ | 4.199 | 5.200 | 546 | 546 |
-| ToUpperOrdinal (NonAscii) | .NET 8 | 8 | 42.30 | 46.12 | 0.706 | 0.380 | 40 | 40 |
-| ToUpperOrdinal (NonAscii) | .NET 8 | 32 | 50.17 | 51.55 | 0.800 | 0.923 | 88 | 88 |
-| ToUpperOrdinal (NonAscii) | .NET 8 | 256 | 83.29 | 92.56 | 2.065 | 3.630 | 536 | 536 |
-| ToUpperOrdinal (NonAscii) | .NET 10 | 8 | 38.47 | 32.83 ✅ | 0.913 | 0.512 | 40 | 40 |
-| ToUpperOrdinal (NonAscii) | .NET 10 | 32 | 46.68 | 42.62 | 1.004 | 0.983 | 88 | 88 |
-| ToUpperOrdinal (NonAscii) | .NET 10 | 256 | 88.21 | 87.95 | 2.298 | 1.808 | 536 | 536 |
-| ToUtf8Bytes | .NET Framework 4.8 | 8 | 44.83 | 37.58 ✅ | 0.574 | 0.614 | 32 | 32 |
-| ToUtf8Bytes | .NET Framework 4.8 | 32 | 71.45 | 71.25 | 2.588 | 1.275 | 56 | 56 |
-| ToUtf8Bytes | .NET Framework 4.8 | 256 | 365.20 | 371.00 | 6.368 | 3.957 | 281 | 281 |
-| ToUtf8Bytes | .NET 8 | 8 | 19.70 | 17.29 | 0.342 | 0.404 | 32 | 32 |
-| ToUtf8Bytes | .NET 8 | 32 | 22.09 | 21.05 | 0.351 | 0.382 | 56 | 56 |
-| ToUtf8Bytes | .NET 8 | 256 | 77.31 | 48.54 ✅ | 2.171 | 0.969 | 280 | 280 |
-| ToUtf8Bytes | .NET 10 | 8 | 16.49 | 11.75 ✅ | 0.174 | 0.301 | 32 | 32 |
-| ToUtf8Bytes | .NET 10 | 32 | 19.05 | 15.99 ✅ | 0.539 | 0.414 | 56 | 56 |
-| ToUtf8Bytes | .NET 10 | 256 | 63.94 | 40.79 ✅ | 0.931 | 1.174 | 280 | 280 |
-| Trim | .NET Framework 4.8 | 8 | 23.30 | 20.98 | 0.233 | 0.326 | 40 | 0 🚀 |
-| Trim | .NET Framework 4.8 | 32 | 25.18 | 21.33 ✅ | 0.626 | 0.207 | 88 | 0 🚀 |
-| Trim | .NET Framework 4.8 | 256 | 47.11 | 21.17 🚀 | 1.708 | 0.197 | 538 | 0 🚀 |
-| Trim | .NET 8 | 8 | 15.92 | 8.729 ✅ | 0.408 | 0.187 | 32 | 0 🚀 |
-| Trim | .NET 8 | 32 | 17.94 | 8.629 🚀 | 0.328 | 0.135 | 80 | 0 🚀 |
-| Trim | .NET 8 | 256 | 40.14 | 8.850 🚀 | 1.559 | 0.209 | 528 | 0 🚀 |
-| Trim | .NET 10 | 8 | 12.62 | 8.302 ✅ | 0.347 | 0.239 | 32 | 0 🚀 |
-| Trim | .NET 10 | 32 | 14.63 | 8.217 ✅ | 0.528 | 0.242 | 80 | 0 🚀 |
-| Trim | .NET 10 | 256 | 50.97 | 8.208 🚀 | 1.410 | 0.159 | 528 | 0 🚀 |
-| Trim (Char) | .NET Framework 4.8 | 8 | 27.15 | 6.913 🚀 | 0.898 | 0.111 | 72 | 0 🚀 |
-| Trim (Char) | .NET Framework 4.8 | 32 | 29.20 | 6.843 🚀 | 0.633 | 0.061 | 120 | 0 🚀 |
-| Trim (Char) | .NET Framework 4.8 | 256 | 50.86 | 6.813 🚀 | 1.631 | 0.128 | 570 | 0 🚀 |
-| Trim (Char) | .NET 8 | 8 | 17.32 | 8.258 ✅ | 0.690 | 0.127 | 32 | 0 🚀 |
-| Trim (Char) | .NET 8 | 32 | 19.37 | 8.577 🚀 | 0.376 | 0.292 | 80 | 0 🚀 |
-| Trim (Char) | .NET 8 | 256 | 57.27 | 8.422 🚀 | 1.022 | 0.221 | 528 | 0 🚀 |
-| Trim (Char) | .NET 10 | 8 | 13.19 | 4.996 🚀 | 0.335 | 0.062 | 32 | 0 🚀 |
-| Trim (Char) | .NET 10 | 32 | 15.71 | 5.013 🚀 | 0.550 | 0.056 | 80 | 0 🚀 |
-| Trim (Char) | .NET 10 | 256 | 44.89 | 4.963 🚀 | 1.229 | 0.049 | 528 | 0 🚀 |
-| TrimEnd | .NET Framework 4.8 | 8 | 17.46 | 15.37 | 0.432 | 0.208 | 40 | 0 🚀 |
-| TrimEnd | .NET Framework 4.8 | 32 | 22.40 | 15.58 ✅ | 0.410 | 0.230 | 88 | 0 🚀 |
-| TrimEnd | .NET Framework 4.8 | 256 | 41.64 | 15.33 🚀 | 1.852 | 0.118 | 538 | 0 🚀 |
-| TrimEnd | .NET 8 | 8 | 13.84 | 5.744 🚀 | 0.656 | 0.089 | 40 | 0 🚀 |
-| TrimEnd | .NET 8 | 32 | 16.24 | 5.802 🚀 | 0.597 | 0.090 | 88 | 0 🚀 |
-| TrimEnd | .NET 8 | 256 | 40.57 | 5.938 🚀 | 2.197 | 0.146 | 536 | 0 🚀 |
-| TrimEnd | .NET 10 | 8 | 11.40 | 4.602 🚀 | 0.731 | 0.132 | 40 | 0 🚀 |
-| TrimEnd | .NET 10 | 32 | 13.88 | 4.477 🚀 | 0.664 | 0.069 | 88 | 0 🚀 |
-| TrimEnd | .NET 10 | 256 | 42.38 | 4.293 🚀 | 2.347 | 0.070 | 536 | 0 🚀 |
-| TrimStart | .NET Framework 4.8 | 8 | 16.41 | 14.74 | 0.466 | 0.215 | 40 | 0 🚀 |
-| TrimStart | .NET Framework 4.8 | 32 | 18.22 | 14.93 ✅ | 0.264 | 0.348 | 88 | 0 🚀 |
-| TrimStart | .NET Framework 4.8 | 256 | 39.63 | 14.76 🚀 | 1.445 | 0.142 | 538 | 0 🚀 |
-| TrimStart | .NET 8 | 8 | 13.29 | 5.151 🚀 | 0.264 | 0.101 | 40 | 0 🚀 |
-| TrimStart | .NET 8 | 32 | 16.18 | 5.186 🚀 | 0.489 | 0.073 | 88 | 0 🚀 |
-| TrimStart | .NET 8 | 256 | 38.42 | 5.180 🚀 | 0.819 | 0.092 | 536 | 0 🚀 |
-| TrimStart | .NET 10 | 8 | 10.07 | 4.965 ✅ | 0.244 | 0.060 | 40 | 0 🚀 |
-| TrimStart | .NET 10 | 32 | 12.39 | 4.966 🚀 | 0.433 | 0.107 | 88 | 0 🚀 |
-| TrimStart | .NET 10 | 256 | 40.69 | 5.002 🚀 | 1.979 | 0.135 | 536 | 0 🚀 |
-| TryParse | .NET Framework 4.8 |  | 113.00 | 54.12 🚀 | 3.575 | 0.361 | 0 | 0 |
-| TryParse | .NET 8 |  | 13.64 | 16.26 ⚠ | 0.289 | 0.166 | 0 | 0 |
-| TryParse | .NET 10 |  | 17.36 | 15.50 | 0.243 | 0.240 | 0 | 0 |
+| Through | .NET 8 | 8 | 8.992 | 4.682 ✅ | 0.158 | 0.143 | 40 | 0 🚀 |
+| Through | .NET 8 | 32 | 11.47 | 4.728 🚀 | 0.350 | 0.050 | 88 | 0 🚀 |
+| Through | .NET 8 | 256 | 36.68 | 4.707 🚀 | 2.057 | 0.070 | 536 | 0 🚀 |
+| Through | .NET 10 | 8 | 7.700 | 1.834 🚀 | 0.189 | 0.017 | 40 | 0 🚀 |
+| Through | .NET 10 | 32 | 11.39 | 1.836 🚀 | 0.338 | 0.044 | 88 | 0 🚀 |
+| Through | .NET 10 | 256 | 38.24 | 1.837 🚀 | 1.697 | 0.022 | 536 | 0 🚀 |
+| ToCharArray | .NET Framework 4.8 | 8 | 7.686 | 10.57 ⚠ | 0.250 | 0.345 | 40 | 40 |
+| ToCharArray | .NET Framework 4.8 | 32 | 11.10 | 13.20 ⚠ | 0.281 | 0.659 | 88 | 88 |
+| ToCharArray | .NET Framework 4.8 | 256 | 36.52 | 38.29 | 2.458 | 1.962 | 538 | 538 |
+| ToCharArray | .NET 8 | 8 | 7.902 | 9.225 | 0.193 | 0.115 | 40 | 40 |
+| ToCharArray | .NET 8 | 32 | 10.86 | 12.77 | 0.466 | 0.627 | 88 | 88 |
+| ToCharArray | .NET 8 | 256 | 36.27 | 37.19 | 2.263 | 3.612 | 536 | 536 |
+| ToCharArray | .NET 10 | 8 | 7.759 | 7.951 | 0.252 | 0.334 | 40 | 40 |
+| ToCharArray | .NET 10 | 32 | 9.893 | 10.70 | 0.458 | 0.305 | 88 | 88 |
+| ToCharArray | .NET 10 | 256 | 38.00 | 40.55 | 2.036 | 2.865 | 536 | 536 |
+| ToLower | .NET Framework 4.8 | 8 | 98.14 | 52.64 ✅ | 1.141 | 0.682 | 48 | 48 |
+| ToLower | .NET Framework 4.8 | 32 | 133.50 | 63.83 🚀 | 2.632 | 1.468 | 96 | 96 |
+| ToLower | .NET Framework 4.8 | 256 | 478.90 | 150.60 🚀 | 9.304 | 6.336 | 546 | 546 |
+| ToLower | .NET 8 | 8 | 26.75 | 29.53 | 0.298 | 0.596 | 40 | 40 |
+| ToLower | .NET 8 | 32 | 33.68 | 34.50 | 1.052 | 0.638 | 88 | 88 |
+| ToLower | .NET 8 | 256 | 71.44 | 77.31 | 1.048 | 2.747 | 536 | 536 |
+| ToLower | .NET 10 | 8 | 21.18 | 22.62 | 0.359 | 0.411 | 40 | 40 |
+| ToLower | .NET 10 | 32 | 28.52 | 27.46 | 0.369 | 1.106 | 88 | 88 |
+| ToLower | .NET 10 | 256 | 61.70 | 60.61 | 1.916 | 0.992 | 536 | 536 |
+| ToLower (NonAscii) | .NET Framework 4.8 | 8 | 98.49 | 64.11 ✅ | 1.342 | 1.444 | 48 | 48 |
+| ToLower (NonAscii) | .NET Framework 4.8 | 32 | 133.80 | 72.13 ✅ | 4.604 | 1.165 | 96 | 96 |
+| ToLower (NonAscii) | .NET Framework 4.8 | 256 | 478.50 | 160.70 🚀 | 4.711 | 4.127 | 546 | 546 |
+| ToLower (NonAscii) | .NET 8 | 8 | 46.35 | 54.80 ⚠ | 0.401 | 0.688 | 40 | 40 |
+| ToLower (NonAscii) | .NET 8 | 32 | 55.92 | 63.05 | 1.096 | 0.615 | 88 | 88 |
+| ToLower (NonAscii) | .NET 8 | 256 | 106.00 | 105.80 | 3.159 | 2.532 | 536 | 536 |
+| ToLower (NonAscii) | .NET 10 | 8 | 43.37 | 37.38 ✅ | 0.586 | 0.866 | 40 | 40 |
+| ToLower (NonAscii) | .NET 10 | 32 | 49.15 | 52.37 | 0.732 | 0.625 | 88 | 88 |
+| ToLower (NonAscii) | .NET 10 | 256 | 81.76 | 89.87 | 2.293 | 1.921 | 536 | 536 |
+| ToLowerInvariant | .NET Framework 4.8 | 8 | 66.09 | 43.14 ✅ | 0.787 | 0.601 | 48 | 48 |
+| ToLowerInvariant | .NET Framework 4.8 | 32 | 110.60 | 52.44 🚀 | 1.697 | 1.003 | 96 | 96 |
+| ToLowerInvariant | .NET Framework 4.8 | 256 | 532.30 | 131.50 🚀 | 15.62 | 3.084 | 546 | 546 |
+| ToLowerInvariant | .NET 8 | 8 | 19.44 | 15.77 ✅ | 0.275 | 0.392 | 40 | 40 |
+| ToLowerInvariant | .NET 8 | 32 | 24.59 | 25.45 | 0.458 | 1.021 | 88 | 88 |
+| ToLowerInvariant | .NET 8 | 256 | 66.97 | 70.99 | 3.859 | 3.786 | 536 | 536 |
+| ToLowerInvariant | .NET 10 | 8 | 18.33 | 21.71 ⚠ | 0.657 | 0.406 | 40 | 40 |
+| ToLowerInvariant | .NET 10 | 32 | 22.47 | 27.27 | 1.499 | 1.339 | 88 | 88 |
+| ToLowerInvariant | .NET 10 | 256 | 61.42 | 59.89 | 4.530 | 1.618 | 536 | 536 |
+| ToLowerInvariant (NonAscii) | .NET Framework 4.8 | 8 | 75.00 | 50.07 ✅ | 1.355 | 0.311 | 48 | 48 |
+| ToLowerInvariant (NonAscii) | .NET Framework 4.8 | 32 | 106.90 | 64.04 ✅ | 1.084 | 0.812 | 96 | 96 |
+| ToLowerInvariant (NonAscii) | .NET Framework 4.8 | 256 | 569.70 | 145.70 🚀 | 5.535 | 3.379 | 546 | 546 |
+| ToLowerInvariant (NonAscii) | .NET 8 | 8 | 41.47 | 18.33 🚀 | 0.392 | 0.579 | 40 | 40 |
+| ToLowerInvariant (NonAscii) | .NET 8 | 32 | 47.95 | 28.28 ✅ | 0.513 | 0.713 | 88 | 88 |
+| ToLowerInvariant (NonAscii) | .NET 8 | 256 | 86.71 | 71.31 ✅ | 2.280 | 1.066 | 536 | 536 |
+| ToLowerInvariant (NonAscii) | .NET 10 | 8 | 39.86 | 35.68 | 0.483 | 0.604 | 40 | 40 |
+| ToLowerInvariant (NonAscii) | .NET 10 | 32 | 47.27 | 46.63 | 1.966 | 0.451 | 88 | 88 |
+| ToLowerInvariant (NonAscii) | .NET 10 | 256 | 87.87 | 78.53 | 1.363 | 3.137 | 536 | 536 |
+| ToLowerOrdinal | .NET Framework 4.8 | 8 | 66.53 | 39.95 ✅ | 0.954 | 0.650 | 48 | 48 |
+| ToLowerOrdinal | .NET Framework 4.8 | 32 | 112.70 | 53.35 🚀 | 2.185 | 1.336 | 96 | 96 |
+| ToLowerOrdinal | .NET Framework 4.8 | 256 | 514.80 | 190.50 🚀 | 12.76 | 5.478 | 546 | 546 |
+| ToLowerOrdinal | .NET 8 | 8 | 19.65 | 23.81 ⚠ | 0.458 | 0.348 | 40 | 40 |
+| ToLowerOrdinal | .NET 8 | 32 | 24.69 | 34.77 ⚠ | 0.262 | 1.277 | 88 | 88 |
+| ToLowerOrdinal | .NET 8 | 256 | 70.59 | 77.51 | 5.359 | 4.818 | 536 | 536 |
+| ToLowerOrdinal | .NET 10 | 8 | 18.91 | 19.57 | 0.703 | 0.806 | 40 | 40 |
+| ToLowerOrdinal | .NET 10 | 32 | 21.38 | 27.81 ⚠ | 0.595 | 0.845 | 88 | 88 |
+| ToLowerOrdinal | .NET 10 | 256 | 61.29 | 76.04 ⚠ | 3.675 | 1.680 | 536 | 536 |
+| ToLowerOrdinal (NonAscii) | .NET Framework 4.8 | 8 | 74.29 | 94.56 ⚠ | 0.594 | 0.847 | 48 | 48 |
+| ToLowerOrdinal (NonAscii) | .NET Framework 4.8 | 32 | 106.20 | 110.70 | 1.014 | 1.011 | 96 | 96 |
+| ToLowerOrdinal (NonAscii) | .NET Framework 4.8 | 256 | 584.10 | 248.20 🚀 | 10.12 | 4.536 | 546 | 546 |
+| ToLowerOrdinal (NonAscii) | .NET 8 | 8 | 43.67 | 35.41 ✅ | 0.420 | 0.478 | 40 | 40 |
+| ToLowerOrdinal (NonAscii) | .NET 8 | 32 | 48.93 | 52.65 | 0.627 | 0.905 | 88 | 88 |
+| ToLowerOrdinal (NonAscii) | .NET 8 | 256 | 90.66 | 104.30 | 2.937 | 1.577 | 536 | 536 |
+| ToLowerOrdinal (NonAscii) | .NET 10 | 8 | 41.53 | 35.39 ✅ | 0.410 | 0.584 | 40 | 40 |
+| ToLowerOrdinal (NonAscii) | .NET 10 | 32 | 46.28 | 48.73 | 0.737 | 0.492 | 88 | 88 |
+| ToLowerOrdinal (NonAscii) | .NET 10 | 256 | 96.04 | 77.33 ✅ | 2.531 | 2.669 | 536 | 536 |
+| ToString | .NET Framework 4.8 | 8 | 7.730 | 12.20 ⚠ | 0.331 | 0.227 | 48 | 48 |
+| ToString | .NET Framework 4.8 | 32 | 11.22 | 14.13 ⚠ | 0.481 | 0.877 | 96 | 96 |
+| ToString | .NET Framework 4.8 | 256 | 37.45 | 37.55 | 1.990 | 0.925 | 546 | 546 |
+| ToString | .NET 8 | 8 | 9.014 | 9.345 | 0.281 | 0.356 | 40 | 40 |
+| ToString | .NET 8 | 32 | 11.36 | 11.98 | 0.247 | 0.489 | 88 | 88 |
+| ToString | .NET 8 | 256 | 35.75 | 36.78 | 0.608 | 1.250 | 536 | 536 |
+| ToString | .NET 10 | 8 | 7.846 | 8.560 | 0.253 | 0.229 | 40 | 40 |
+| ToString | .NET 10 | 32 | 11.07 | 10.77 | 0.633 | 0.246 | 88 | 88 |
+| ToString | .NET 10 | 256 | 39.63 | 40.63 | 1.696 | 1.738 | 536 | 536 |
+| ToString (Casing) | .NET Framework 4.8 | 8 | 84.69 | 28.12 🚀 | 1.897 | 0.446 | 96 | 48 ✅ |
+| ToString (Casing) | .NET Framework 4.8 | 32 | 142.60 | 42.61 🚀 | 5.056 | 1.385 | 193 | 96 ✅ |
+| ToString (Casing) | .NET Framework 4.8 | 256 | 424.40 | 150.10 🚀 | 6.100 | 3.440 | 1091 | 546 ✅ |
+| ToString (Casing) | .NET 8 | 8 | 32.72 | 40.71 ⚠ | 0.873 | 1.256 | 80 | 40 ✅ |
+| ToString (Casing) | .NET 8 | 32 | 47.23 | 45.34 | 1.778 | 0.901 | 176 | 88 ✅ |
+| ToString (Casing) | .NET 8 | 256 | 163.70 | 85.43 ✅ | 11.72 | 2.323 | 1072 | 536 ✅ |
+| ToString (Casing) | .NET 10 | 8 | 31.10 | 40.74 ⚠ | 0.694 | 0.323 | 80 | 40 ✅ |
+| ToString (Casing) | .NET 10 | 32 | 41.68 | 42.72 | 0.884 | 1.142 | 176 | 88 ✅ |
+| ToString (Casing) | .NET 10 | 256 | 150.90 | 95.46 ✅ | 7.425 | 2.844 | 1072 | 536 ✅ |
+| ToUpper | .NET Framework 4.8 | 8 | 97.28 | 53.37 ✅ | 1.452 | 0.829 | 48 | 48 |
+| ToUpper | .NET Framework 4.8 | 32 | 133.00 | 63.09 🚀 | 1.742 | 1.175 | 96 | 96 |
+| ToUpper | .NET Framework 4.8 | 256 | 501.20 | 144.00 🚀 | 26.48 | 1.971 | 546 | 546 |
+| ToUpper | .NET 8 | 8 | 25.32 | 29.39 ⚠ | 0.434 | 1.054 | 40 | 40 |
+| ToUpper | .NET 8 | 32 | 33.29 | 34.18 | 0.619 | 0.915 | 88 | 88 |
+| ToUpper | .NET 8 | 256 | 75.82 | 71.74 | 1.946 | 1.251 | 536 | 536 |
+| ToUpper | .NET 10 | 8 | 22.76 | 22.87 | 0.756 | 0.906 | 40 | 40 |
+| ToUpper | .NET 10 | 32 | 28.79 | 28.75 | 1.329 | 1.135 | 88 | 88 |
+| ToUpper | .NET 10 | 256 | 61.80 | 60.47 | 2.871 | 2.666 | 536 | 536 |
+| ToUpper (NonAscii) | .NET Framework 4.8 | 8 | 96.81 | 63.82 ✅ | 1.058 | 0.850 | 48 | 48 |
+| ToUpper (NonAscii) | .NET Framework 4.8 | 32 | 132.70 | 76.75 ✅ | 1.601 | 6.701 | 96 | 96 |
+| ToUpper (NonAscii) | .NET Framework 4.8 | 256 | 491.50 | 156.00 🚀 | 9.576 | 2.868 | 546 | 546 |
+| ToUpper (NonAscii) | .NET 8 | 8 | 38.94 | 49.96 ⚠ | 0.604 | 0.514 | 40 | 40 |
+| ToUpper (NonAscii) | .NET 8 | 32 | 45.22 | 56.32 ⚠ | 1.572 | 0.454 | 88 | 88 |
+| ToUpper (NonAscii) | .NET 8 | 256 | 81.31 | 93.27 ⚠ | 0.763 | 2.302 | 536 | 536 |
+| ToUpper (NonAscii) | .NET 10 | 8 | 46.46 | 38.99 ✅ | 0.688 | 0.907 | 40 | 40 |
+| ToUpper (NonAscii) | .NET 10 | 32 | 53.92 | 47.42 | 0.822 | 1.107 | 88 | 88 |
+| ToUpper (NonAscii) | .NET 10 | 256 | 86.47 | 82.88 | 3.418 | 1.780 | 536 | 536 |
+| ToUpperInvariant | .NET Framework 4.8 | 8 | 69.75 | 42.65 ✅ | 1.220 | 0.627 | 48 | 48 |
+| ToUpperInvariant | .NET Framework 4.8 | 32 | 109.20 | 51.79 🚀 | 0.944 | 0.809 | 96 | 96 |
+| ToUpperInvariant | .NET Framework 4.8 | 256 | 370.40 | 132.00 🚀 | 4.583 | 4.990 | 546 | 546 |
+| ToUpperInvariant | .NET 8 | 8 | 19.14 | 15.53 ✅ | 0.300 | 0.367 | 40 | 40 |
+| ToUpperInvariant | .NET 8 | 32 | 24.59 | 25.81 | 0.575 | 0.440 | 88 | 88 |
+| ToUpperInvariant | .NET 8 | 256 | 70.46 | 71.28 | 2.873 | 3.908 | 536 | 536 |
+| ToUpperInvariant | .NET 10 | 8 | 18.44 | 21.07 | 0.465 | 0.454 | 40 | 40 |
+| ToUpperInvariant | .NET 10 | 32 | 25.55 | 29.44 | 0.950 | 0.429 | 88 | 88 |
+| ToUpperInvariant | .NET 10 | 256 | 67.71 | 60.29 | 1.986 | 4.534 | 536 | 536 |
+| ToUpperInvariant (NonAscii) | .NET Framework 4.8 | 8 | 73.85 | 50.28 ✅ | 0.723 | 0.656 | 48 | 48 |
+| ToUpperInvariant (NonAscii) | .NET Framework 4.8 | 32 | 113.20 | 64.09 ✅ | 0.878 | 1.340 | 96 | 96 |
+| ToUpperInvariant (NonAscii) | .NET Framework 4.8 | 256 | 451.80 | 144.60 🚀 | 2.499 | 3.359 | 546 | 546 |
+| ToUpperInvariant (NonAscii) | .NET 8 | 8 | 42.24 | 18.05 🚀 | 0.491 | 0.201 | 40 | 40 |
+| ToUpperInvariant (NonAscii) | .NET 8 | 32 | 50.23 | 27.78 ✅ | 0.550 | 0.524 | 88 | 88 |
+| ToUpperInvariant (NonAscii) | .NET 8 | 256 | 86.44 | 69.63 ✅ | 2.439 | 3.180 | 536 | 536 |
+| ToUpperInvariant (NonAscii) | .NET 10 | 8 | 39.70 | 36.29 | 0.612 | 0.861 | 40 | 40 |
+| ToUpperInvariant (NonAscii) | .NET 10 | 32 | 50.85 | 42.91 ✅ | 0.569 | 1.271 | 88 | 88 |
+| ToUpperInvariant (NonAscii) | .NET 10 | 256 | 91.73 | 79.96 | 2.295 | 3.708 | 536 | 536 |
+| ToUpperOrdinal | .NET Framework 4.8 | 8 | 68.76 | 39.64 ✅ | 1.110 | 0.569 | 48 | 48 |
+| ToUpperOrdinal | .NET Framework 4.8 | 32 | 110.60 | 53.09 🚀 | 1.653 | 0.753 | 96 | 96 |
+| ToUpperOrdinal | .NET Framework 4.8 | 256 | 371.20 | 195.10 ✅ | 3.208 | 5.024 | 546 | 546 |
+| ToUpperOrdinal | .NET 8 | 8 | 19.53 | 24.17 ⚠ | 0.402 | 0.679 | 40 | 40 |
+| ToUpperOrdinal | .NET 8 | 32 | 24.54 | 34.20 ⚠ | 0.471 | 0.641 | 88 | 88 |
+| ToUpperOrdinal | .NET 8 | 256 | 69.82 | 76.99 | 1.568 | 0.912 | 536 | 536 |
+| ToUpperOrdinal | .NET 10 | 8 | 18.13 | 18.61 | 0.828 | 0.293 | 40 | 40 |
+| ToUpperOrdinal | .NET 10 | 32 | 25.69 | 31.20 ⚠ | 0.551 | 2.189 | 88 | 88 |
+| ToUpperOrdinal | .NET 10 | 256 | 60.37 | 64.18 | 3.444 | 4.312 | 536 | 536 |
+| ToUpperOrdinal (NonAscii) | .NET Framework 4.8 | 8 | 74.94 | 96.96 ⚠ | 1.417 | 1.245 | 48 | 48 |
+| ToUpperOrdinal (NonAscii) | .NET Framework 4.8 | 32 | 113.20 | 110.90 | 1.020 | 1.800 | 96 | 96 |
+| ToUpperOrdinal (NonAscii) | .NET Framework 4.8 | 256 | 452.60 | 252.10 ✅ | 3.746 | 7.461 | 546 | 546 |
+| ToUpperOrdinal (NonAscii) | .NET 8 | 8 | 42.32 | 36.24 ✅ | 0.283 | 0.700 | 40 | 40 |
+| ToUpperOrdinal (NonAscii) | .NET 8 | 32 | 52.35 | 55.26 | 2.021 | 0.637 | 88 | 88 |
+| ToUpperOrdinal (NonAscii) | .NET 8 | 256 | 83.86 | 94.94 | 2.050 | 1.849 | 536 | 536 |
+| ToUpperOrdinal (NonAscii) | .NET 10 | 8 | 42.03 | 34.66 ✅ | 0.753 | 0.687 | 40 | 40 |
+| ToUpperOrdinal (NonAscii) | .NET 10 | 32 | 46.66 | 42.89 | 0.910 | 0.821 | 88 | 88 |
+| ToUpperOrdinal (NonAscii) | .NET 10 | 256 | 93.52 | 78.57 | 5.463 | 3.215 | 536 | 536 |
+| ToUtf8Bytes | .NET Framework 4.8 | 8 | 45.34 | 37.49 ✅ | 0.369 | 0.960 | 32 | 32 |
+| ToUtf8Bytes | .NET Framework 4.8 | 32 | 71.02 | 72.91 | 1.146 | 1.345 | 56 | 56 |
+| ToUtf8Bytes | .NET Framework 4.8 | 256 | 370.90 | 361.20 | 5.849 | 7.102 | 281 | 281 |
+| ToUtf8Bytes | .NET 8 | 8 | 21.88 | 18.96 | 0.673 | 0.323 | 32 | 32 |
+| ToUtf8Bytes | .NET 8 | 32 | 23.23 | 23.22 | 0.372 | 0.354 | 56 | 56 |
+| ToUtf8Bytes | .NET 8 | 256 | 82.63 | 52.50 ✅ | 3.168 | 2.804 | 280 | 280 |
+| ToUtf8Bytes | .NET 10 | 8 | 17.03 | 11.72 ✅ | 0.172 | 0.180 | 32 | 32 |
+| ToUtf8Bytes | .NET 10 | 32 | 19.04 | 16.22 ✅ | 0.284 | 0.487 | 56 | 56 |
+| ToUtf8Bytes | .NET 10 | 256 | 62.76 | 40.83 ✅ | 1.222 | 0.824 | 280 | 280 |
+| Trim | .NET Framework 4.8 | 8 | 23.53 | 21.38 | 0.241 | 0.170 | 40 | 0 🚀 |
+| Trim | .NET Framework 4.8 | 32 | 25.52 | 21.47 ✅ | 0.441 | 0.224 | 88 | 0 🚀 |
+| Trim | .NET Framework 4.8 | 256 | 46.63 | 21.26 🚀 | 1.719 | 0.154 | 538 | 0 🚀 |
+| Trim | .NET 8 | 8 | 15.78 | 8.694 ✅ | 0.451 | 0.159 | 32 | 0 🚀 |
+| Trim | .NET 8 | 32 | 17.90 | 8.768 ✅ | 0.499 | 0.218 | 80 | 0 🚀 |
+| Trim | .NET 8 | 256 | 40.72 | 8.746 🚀 | 1.797 | 0.162 | 528 | 0 🚀 |
+| Trim | .NET 10 | 8 | 12.13 | 8.209 ✅ | 0.366 | 0.122 | 32 | 0 🚀 |
+| Trim | .NET 10 | 32 | 15.36 | 8.043 ✅ | 0.766 | 0.126 | 80 | 0 🚀 |
+| Trim | .NET 10 | 256 | 42.48 | 8.073 🚀 | 0.899 | 0.118 | 528 | 0 🚀 |
+| Trim (Char) | .NET Framework 4.8 | 8 | 27.53 | 6.896 🚀 | 1.377 | 0.083 | 72 | 0 🚀 |
+| Trim (Char) | .NET Framework 4.8 | 32 | 29.51 | 6.869 🚀 | 0.666 | 0.093 | 120 | 0 🚀 |
+| Trim (Char) | .NET Framework 4.8 | 256 | 50.41 | 6.889 🚀 | 1.471 | 0.067 | 570 | 0 🚀 |
+| Trim (Char) | .NET 8 | 8 | 17.05 | 8.482 ✅ | 0.120 | 0.144 | 32 | 0 🚀 |
+| Trim (Char) | .NET 8 | 32 | 19.77 | 7.515 🚀 | 0.559 | 0.126 | 80 | 0 🚀 |
+| Trim (Char) | .NET 8 | 256 | 44.90 | 8.437 🚀 | 1.642 | 0.155 | 528 | 0 🚀 |
+| Trim (Char) | .NET 10 | 8 | 13.55 | 5.030 🚀 | 0.525 | 0.064 | 32 | 0 🚀 |
+| Trim (Char) | .NET 10 | 32 | 17.11 | 5.069 🚀 | 0.953 | 0.075 | 80 | 0 🚀 |
+| Trim (Char) | .NET 10 | 256 | 45.45 | 4.958 🚀 | 1.992 | 0.031 | 528 | 0 🚀 |
+| TrimEnd | .NET Framework 4.8 | 8 | 17.97 | 15.58 | 1.141 | 0.374 | 40 | 0 🚀 |
+| TrimEnd | .NET Framework 4.8 | 32 | 19.51 | 15.22 ✅ | 0.351 | 0.089 | 88 | 0 🚀 |
+| TrimEnd | .NET Framework 4.8 | 256 | 42.20 | 15.57 🚀 | 1.993 | 0.165 | 538 | 0 🚀 |
+| TrimEnd | .NET 8 | 8 | 14.55 | 5.825 🚀 | 0.510 | 0.097 | 40 | 0 🚀 |
+| TrimEnd | .NET 8 | 32 | 16.05 | 5.858 🚀 | 0.314 | 0.086 | 88 | 0 🚀 |
+| TrimEnd | .NET 8 | 256 | 41.56 | 5.866 🚀 | 2.180 | 0.072 | 536 | 0 🚀 |
+| TrimEnd | .NET 10 | 8 | 11.73 | 4.761 🚀 | 0.215 | 0.031 | 40 | 0 🚀 |
+| TrimEnd | .NET 10 | 32 | 14.24 | 4.772 🚀 | 0.754 | 0.064 | 88 | 0 🚀 |
+| TrimEnd | .NET 10 | 256 | 41.28 | 5.110 🚀 | 1.303 | 0.051 | 536 | 0 🚀 |
+| TrimStart | .NET Framework 4.8 | 8 | 16.58 | 15.03 | 0.307 | 0.211 | 40 | 0 🚀 |
+| TrimStart | .NET Framework 4.8 | 32 | 18.98 | 15.12 ✅ | 0.716 | 0.180 | 88 | 0 🚀 |
+| TrimStart | .NET Framework 4.8 | 256 | 42.83 | 15.13 🚀 | 1.527 | 0.148 | 538 | 0 🚀 |
+| TrimStart | .NET 8 | 8 | 13.19 | 5.205 🚀 | 0.245 | 0.079 | 40 | 0 🚀 |
+| TrimStart | .NET 8 | 32 | 15.97 | 5.145 🚀 | 0.557 | 0.086 | 88 | 0 🚀 |
+| TrimStart | .NET 8 | 256 | 38.86 | 5.175 🚀 | 1.448 | 0.055 | 536 | 0 🚀 |
+| TrimStart | .NET 10 | 8 | 10.29 | 5.248 ✅ | 0.237 | 0.066 | 40 | 0 🚀 |
+| TrimStart | .NET 10 | 32 | 12.76 | 5.225 🚀 | 0.722 | 0.036 | 88 | 0 🚀 |
+| TrimStart | .NET 10 | 256 | 43.01 | 5.251 🚀 | 3.180 | 0.064 | 536 | 0 🚀 |
+| TryParse | .NET Framework 4.8 |  | 109.70 | 56.12 ✅ | 2.193 | 0.589 | 0 | 0 |
+| TryParse | .NET 8 |  | 13.66 | 16.25 ⚠ | 0.261 | 0.225 | 0 | 0 |
+| TryParse | .NET 10 |  | 17.52 | 15.55 | 0.181 | 0.236 | 0 | 0 |
 | Until | .NET Framework 4.8 | 8 | 7.444 | 8.212 | 0.186 | 0.067 | 40 | 0 🚀 |
 | Until | .NET Framework 4.8 | 32 | 9.418 | 8.266 | 0.422 | 0.137 | 72 | 0 🚀 |
 | Until | .NET Framework 4.8 | 256 | 27.60 | 8.291 🚀 | 0.966 | 0.167 | 409 | 0 🚀 |
-| Until | .NET 8 | 8 | 8.526 | 4.650 ✅ | 0.223 | 0.069 | 32 | 0 🚀 |
-| Until | .NET 8 | 32 | 10.63 | 4.615 🚀 | 0.178 | 0.106 | 72 | 0 🚀 |
-| Until | .NET 8 | 256 | 29.12 | 4.622 🚀 | 1.632 | 0.067 | 408 | 0 🚀 |
-| Until | .NET 10 | 8 | 8.327 | 1.698 🚀 | 0.226 | 0.019 | 32 | 0 🚀 |
-| Until | .NET 10 | 32 | 10.77 | 1.722 🚀 | 0.244 | 0.042 | 72 | 0 🚀 |
-| Until | .NET 10 | 256 | 32.27 | 1.723 🚀 | 1.643 | 0.034 | 408 | 0 🚀 |
+| Until | .NET 8 | 8 | 8.737 | 4.682 ✅ | 0.220 | 0.030 | 32 | 0 🚀 |
+| Until | .NET 8 | 32 | 10.78 | 4.728 🚀 | 0.265 | 0.079 | 72 | 0 🚀 |
+| Until | .NET 8 | 256 | 29.34 | 4.729 🚀 | 1.572 | 0.104 | 408 | 0 🚀 |
+| Until | .NET 10 | 8 | 8.703 | 1.719 🚀 | 0.289 | 0.022 | 32 | 0 🚀 |
+| Until | .NET 10 | 32 | 10.79 | 1.737 🚀 | 0.361 | 0.044 | 72 | 0 🚀 |
+| Until | .NET 10 | 256 | 31.42 | 1.729 🚀 | 1.112 | 0.028 | 408 | 0 🚀 |
 
 </details>
 

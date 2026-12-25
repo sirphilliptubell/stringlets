@@ -119,6 +119,30 @@
       "timeScore": 0.7354,
       "allocationScore": 0.4655,
       "cases": 328
+    },
+    {
+      "date": "2026-12-25",
+      "commit": "49052c5db175b4fbe7b1b5d2d3f78d964a96d9a6",
+      "target": "net48",
+      "timeScore": 0.6704,
+      "allocationScore": 0.484,
+      "cases": 322
+    },
+    {
+      "date": "2026-12-25",
+      "commit": "49052c5db175b4fbe7b1b5d2d3f78d964a96d9a6",
+      "target": "net8.0",
+      "timeScore": 0.7977,
+      "allocationScore": 0.4785,
+      "cases": 328
+    },
+    {
+      "date": "2026-12-25",
+      "commit": "49052c5db175b4fbe7b1b5d2d3f78d964a96d9a6",
+      "target": "net10.0",
+      "timeScore": 0.7312,
+      "allocationScore": 0.4655,
+      "cases": 328
     }
   ]
 }
