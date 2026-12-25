@@ -55,6 +55,7 @@ public readonly partial struct Stringlet
     {
         if (_value is null) return (0, 0);
 #if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        if (_start == 0) return (0, 0); // a view of the whole string or its beginning
         if (!DictionaryHashing.RuntimeHashes) return ShortLinePosition(_value, _start); // as in GetLineIndex
 #endif
         // A view near the start: one scalar pass is faster than setting up the three vectorized searches below.

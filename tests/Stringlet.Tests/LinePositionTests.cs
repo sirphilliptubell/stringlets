@@ -94,6 +94,42 @@ public class LinePositionTests
         from start in Gen.Int[0, source.Length]
         select (source, start);
 
+    /// <summary>
+    /// Mixed breaks close together, next to characters that the .NET Framework build, which reads eight at a time, could take for
+    /// one: tabs, '\0' and characters with their top bit set. Every start, in strings that end right after it too.
+    /// </summary>
+    [Test]
+    public void EveryStartInMixedBreaksMatchesALoop()
+    {
+        var random = new Random(11);
+        const string alphabet = "\r\n\r\n\t\0\u000B\u000Ea\u800A\u800D\uFFFF\u0D0A";
+        for (int round = 0; round < 3000; round++)
+        {
+            var chars = new char[random.Next(42)];
+            int letters = random.Next(3) * 8; // none, some or many characters that are plainly not breaks
+            for (int i = 0; i < chars.Length; i++)
+            {
+                int pick = random.Next(alphabet.Length + letters);
+                chars[i] = pick < alphabet.Length ? alphabet[pick] : 'x';
+            }
+            string text = new(chars);
+            int line = 0, lineStart = 0;
+            for (int start = 0; start <= text.Length; start++)
+            {
+                if (start > 0 && (text[start - 1] == '\n' || (text[start - 1] == '\r' && (start == text.Length || text[start] != '\n'))))
+                {
+                    line++;
+                    lineStart = start;
+                }
+                var view = new Stringlet(text, start, text.Length - start);
+                if (view.GetLinePosition() != (line, start - lineStart) || view.GetLineIndex() != line)
+                {
+                    throw new DiffException($"{Slice.Escape(text)} from {start}: {view.GetLinePosition()} and {view.GetLineIndex()}, not ({line}, {start - lineStart})");
+                }
+            }
+        }
+    }
+
     [Test]
     public void MatchesReadLine() => Inputs_.Sample(c =>
     {

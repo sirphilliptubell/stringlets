@@ -42,3 +42,26 @@ eight characters (16.5 against 13.7).
   holds a break. GetLinePosition keeps it: it needs the last break's position, and gains at every length.
 - Counting every group arithmetically without the skip: 135 ns at 250 whatever the lines, against 55-65 with the skip on
   40- to 80-character lines.
+
+## GetLinePosition with short lines (1.6x string at 32 and 8), and \r\n
+
+**Kept (`STRINGLET_UNSAFE`):** both members share one loop, `CountLines`, inlined into each. It counts `\r\n` and `\r`
+arithmetically too, where it went one character at a time, and keeps the bits of the last breaks, from which `GetLinePosition`
+gets the last line's start without a loop. A view at the start of its string returns at once. Two rounds on net48, ns, after
+against before (string): `GetLinePosition` 8 8.8 against 10.9 (7.3), 32 22.1 against 28.5 (18), 256 142-144 against 237-239 (323);
+`GetLineIndex` level. A probe, `GetLinePosition` then `GetLineIndex`:
+
+| | 60 characters before | 2000 before |
+|---|---|---|
+| 5-character lines, `\n` | 39 / 70, 34 / 34 | 1084 / 1807, 1029 / 1016 |
+| 5-character lines, `\r\n` | 54 / 76, 50 / 70 | 1629 / 2142, 1602 / 2188 |
+| 0-69 characters, `\n` | 20 / 20, 17 / 17 | 559 / 527, 533 / 538 |
+| 0-69 characters, `\r\n` | 23 / 20, 19 / 23 | 690 / 676, 715 / 963 |
+| 40 characters, four tabs | 26 / 46, 22 / 22 | 765 / 1137, 780 / 782 |
+
+**Cost:** `GetLinePosition` 1-3 ns in text with one break or none in the first 60 characters, and 11% at 2000 with 43-character
+`\r\n` lines.
+
+**Tried, not kept:** counting first and then looking back for the last break one character at a time: 7-15 ns slower where the
+last line is short of a break by a few characters, and with a long last line that has tabs, which the skipping can't tell from
+breaks, 5088 against 1580 at 2000.

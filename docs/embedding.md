@@ -164,7 +164,7 @@ whole test suite against both builds.
 | `Compare` with `OrdinalIgnoreCase`, ASCII text | almost twice as fast at 8 characters (22 against 42 ns), 40% faster at 32 (35 against 57), 23% at 256 (165 against 212) | no change | no change |
 | `PadLeft`, `PadRight` | about 3 times as fast at 8 and 32 characters (25-31 against 71-89 ns), twice at 256 (50-54 against 112-121) | no change | no change |
 | `Replace(char, char)` | twice as fast at 8 characters (9 against 19 ns), about 4 times at 32 and 256 (35-36 against 157-158, 170-194 against 712-719) | no change | no change |
-| `GetLinePosition`, `GetLineIndex` | `GetLinePosition` about 2.3 times as fast at 32 characters (28 against 63.5 ns), 25% faster at 256 (235 against 309-319); `GetLineIndex` about twice as fast (18 against 38-39 ns at 32, 134-138 against 288 at 256) | no change | no change |
+| `GetLinePosition`, `GetLineIndex` | `GetLinePosition` about 2.9 times as fast at 32 characters (22 against 63.5 ns), 2.2 times at 256 (142 against 309-319); `GetLineIndex` about twice as fast (18 against 38-39 ns at 32, 134 against 288 at 256) | no change | no change |
 | `IsNullOrWhiteSpace` | twice as fast at 8 characters (11 against 23 ns), about 4 times at 256 (150 against 605-615) | no change | no change |
 | `EncodeToUtf8`, `TryEncodeToUtf8` of a view | about twice as fast at 8 characters (29 against 54 ns), 3 times at 32 (36 against 109), almost 5 times at 256 (118 against 569) | no change | no change |
 | `Split` to an array by a character, two or three characters or a string, below 72 characters | 4-6 times as fast at 8 characters (19-32 against 91-142 ns), 1.7-3 times at 32 (67-136 against 188-400) | no change | no change |
