@@ -32,3 +32,9 @@ Two rounds against the committed code on .NET 8:
 
 **Tried, not kept:** `AggressiveInlining` on `Contains(Stringlet)`, which is already one span call. Unchanged on .NET 8
 (1.17-1.22x).
+
+## Contains(char) (.NET 10: 1.7x string at 8, 1.6x at 32; .NET 8: 1.2x)
+
+**Kept (.NET 8 and later):** the span's own `Contains`, as `string.Contains(char)` uses, instead of `IndexOf(value) >= 0`: it doesn't
+work out the position. Two rounds against the committed code, ns: .NET 10 8 2.5 against 3.7-3.8 (string 1.9-2.1), 32 3.2 against
+4.8-4.9 (2.7); .NET 8 8 4.8 against 5.0-5.1 (4.2-4.3), 32 5.1-5.2 against 5.6-5.8 (4.7-4.8). 256 level.

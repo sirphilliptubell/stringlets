@@ -34,7 +34,11 @@ public readonly partial struct Stringlet
 
     /// <summary>Returns whether <paramref name="value"/> occurs within this view (ordinal).</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+#if NET8_0_OR_GREATER
+    public bool Contains(char value) => AsSpan().Contains(value);
+#else
     public bool Contains(char value) => IndexOf(value) >= 0;
+#endif
 
     /// <summary>Returns whether <paramref name="value"/> occurs within this view using <paramref name="comparisonType"/>.</summary>
     public bool Contains(char value, StringComparison comparisonType) => IndexOf(value, comparisonType) != -1;
