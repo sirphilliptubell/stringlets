@@ -184,26 +184,26 @@ the number of cases (benchmarks added or removed) moves the scores by itself.
 
 **Slower than the counterpart, and why:**
 
-- <a id="slow-stringlet-compare"></a>`Compare`: Culture-aware comparison. .NET Framework has no culture-aware comparison over spans, so the netstandard2.0 build copies the view into a string first: the extra bytes are that copy, and the time is the copy plus the comparison. On .NET 8 and 10 only the 8-character case is a few nanoseconds slower.
-- <a id="slow-stringlet-compareordinal"></a>`CompareOrdinal`: **Not yet explained.**
-- <a id="slow-stringlet-compareto"></a>`CompareTo`: Compares with the current culture, like Compare: on .NET Framework the view is copied into a string first, because there is no culture-aware comparison over spans there. On .NET 8 only the 8-character case is a few nanoseconds slower.
-- <a id="slow-stringlet-concat"></a>`Concat`: **Not yet explained.**
+- <a id="slow-stringlet-compare"></a>`Compare`: Culture-aware comparison, without copying the view. On .NET Framework the runtime's comparison takes a string with a start and a length, and checking those ranges and passing two views costs about 15-20 ns. Ignoring case, short text pays about 6 ns there, and longer text is faster than string. On .NET 8 the comparison over spans costs a few nanoseconds more than the one over strings, and on .NET 10 only ignoring case at 8 characters does.
+- <a id="slow-stringlet-compareordinal"></a>`CompareOrdinal`: A fixed cost of about 4 ns on .NET 8 and 9 ns on .NET Framework: two views are passed and each one's range is checked, where string passes two references. At 256 characters it is level or faster. A separate path for short text on .NET 8 was faster there but slowed 256 characters.
+- <a id="slow-stringlet-compareto"></a>`CompareTo`: Compares with the current culture, like Compare: on .NET Framework, checking the ranges and passing two views costs about 20 ns more than comparing two whole strings. Nothing is copied.
+- <a id="slow-stringlet-concat"></a>`Concat`: Each view's range is checked before it is copied, which string does not need: about 2-5 ns on .NET 8 and 10. On .NET Framework the cost is about 17-20 ns, probably those checks plus pinning the strings.
 - <a id="slow-stringlet-contains"></a>`Contains`: **Not yet explained.**
 - <a id="slow-stringlet-create"></a>`Create`: **Not yet explained.**
 - <a id="slow-stringlet-encodetoutf8"></a>`EncodeToUtf8`: **Not yet explained.**
-- <a id="slow-stringlet-enumeratebetween"></a>`EnumerateBetween`: **Not yet explained.**
-- <a id="slow-stringlet-enumeratelines"></a>`EnumerateLines`: **Not yet explained.**
-- <a id="slow-stringlet-enumeraterunes"></a>`EnumerateRunes`: **Not yet explained.**
-- <a id="slow-stringlet-enumeratesplit"></a>`EnumerateSplit`: **Not yet explained.**
-- <a id="slow-stringlet-equals"></a>`Equals`: **Not yet explained.**
+- <a id="slow-stringlet-enumeratebetween"></a>`EnumerateBetween`: Only the 8-character text is slower. It has a fixed cost of 10-45 ns that is not fully traced; several attempts to lower it did not help. Longer text is level or faster, and allocates less.
+- <a id="slow-stringlet-enumeratelines"></a>`EnumerateLines`: Slicing a line out of a view (a string, a start and a length) costs slightly more than slicing a span, which is what string's counterpart returns. The difference is a few nanoseconds for a whole text on .NET 10.
+- <a id="slow-stringlet-enumeraterunes"></a>`EnumerateRunes`: A fixed cost of about 3.5 ns, seen at 8 characters on .NET 8 and 10. Two attempts to lower it did not help. Longer text is level.
+- <a id="slow-stringlet-enumeratesplit"></a>`EnumerateSplit`: Only the 8-character text is slower: building the enumerator, about 100 bytes, costs more than the split itself saves there. It allocates nothing at any length, and longer text is level or faster.
+- <a id="slow-stringlet-equals"></a>`Equals`: The view's range is checked and two views are passed, where string passes two references: about 3 ns on .NET Framework. Ignoring case costs a few nanoseconds more for short text. For non-ASCII text ignoring case, .NET Framework first tries an ASCII comparison that cannot succeed, while string knows from a cached flag that it can skip it. The 3-8 ns on .NET 8 and 10 when ignoring case are not explained yet.
 - <a id="slow-stringlet-format"></a>`Format`: string.Format takes its format as a string, so a view in the middle of a longer string is copied first; the extra bytes are that copy, and the extra time is copying it. A view that is a whole string is passed as is.
-- <a id="slow-stringlet-getenumerator"></a>`GetEnumerator`: **Not yet explained.**
+- <a id="slow-stringlet-getenumerator"></a>`GetEnumerator`: Each character read is checked against the string's bounds, because a view that another thread is overwriting must never read outside its string (ADR 0004). string's own enumerator needs no such check.
 - <a id="slow-stringlet-gethashcode"></a>`GetHashCode`: **Not yet explained.**
 - <a id="slow-stringlet-getlineposition"></a>`GetLinePosition`: **Not yet explained.**
 - <a id="slow-stringlet-getutf8bytecount"></a>`GetUtf8ByteCount`: **Not yet explained.**
 - <a id="slow-stringlet-indexof"></a>`IndexOf`: **Not yet explained.**
 - <a id="slow-stringlet-indexofany"></a>`IndexOfAny`: **Not yet explained.**
-- <a id="slow-stringlet-insert"></a>`Insert`: **Not yet explained.**
+- <a id="slow-stringlet-insert"></a>`Insert`: Like Concat, both views' ranges are checked before copying: about 6-9 ns on .NET 8. On .NET Framework the cost is about 15-18 ns, probably those checks plus pinning the strings.
 - <a id="slow-stringlet-isnormalized"></a>`IsNormalized`: **Not yet explained.**
 - <a id="slow-stringlet-isnullorwhitespace"></a>`IsNullOrWhiteSpace`: **Not yet explained.**
 - <a id="slow-stringlet-lastindexof"></a>`LastIndexOf`: **Not yet explained.**
@@ -214,14 +214,14 @@ the number of cases (benchmarks added or removed) moves the scores by itself.
 - <a id="slow-stringlet-parsesbyte"></a>`ParseSByte`: **Not yet explained.**
 - <a id="slow-stringlet-parseuint16"></a>`ParseUInt16`: **Not yet explained.**
 - <a id="slow-stringlet-parseuint32"></a>`ParseUInt32`: **Not yet explained.**
-- <a id="slow-stringlet-readlines"></a>`ReadLines`: **Not yet explained.**
+- <a id="slow-stringlet-readlines"></a>`ReadLines`: The lines come from one sequence object, which is the 56 extra bytes at 8 characters, and are read through interface calls; string's counterpart is a plain loop over StringReader.ReadLine. Longer text allocates less than string on every target, and is level or faster on .NET 8 and 10; on .NET Framework the calls keep it slower.
 - <a id="slow-stringlet-readlinesasync"></a>`ReadLinesAsync`: **Not yet explained.**
-- <a id="slow-stringlet-remove"></a>`Remove`: **Not yet explained.**
+- <a id="slow-stringlet-remove"></a>`Remove`: The view's range is checked and its string pinned before copying, probably the cause of the 11-14 ns on .NET Framework. Two more attempts to lower it were slower.
 - <a id="slow-stringlet-removeprefix"></a>`RemovePrefix`: **Not yet explained.**
 - <a id="slow-stringlet-removesuffix"></a>`RemoveSuffix`: **Not yet explained.**
-- <a id="slow-stringlet-replace"></a>`Replace`: **Not yet explained.**
-- <a id="slow-stringlet-replacelineendings"></a>`ReplaceLineEndings`: **Not yet explained.**
-- <a id="slow-stringlet-split"></a>`Split`: **Not yet explained.**
+- <a id="slow-stringlet-replace"></a>`Replace`: Only 8 characters on .NET 8 are slower, by about 4 ns. For replacing a character, a separate path that fixed it slowed 32 and 256 characters. For replacing text the cause is not known; longer text is faster.
+- <a id="slow-stringlet-replacelineendings"></a>`ReplaceLineEndings`: Only 8 characters on .NET 8 are slower, by about 5 ns, spent around a single search for a line ending. Longer text is faster.
+- <a id="slow-stringlet-split"></a>`Split`: The 8 extra bytes at 8 characters are the array: a view takes 16 bytes in it and a string reference 8. The split itself is faster, and longer text allocates less. On .NET Framework, splitting 256 characters at any of several separators is slower, a known gap that two attempts did not close, and splitting 8 characters with a Regex is slower for a reason not known yet.
 - <a id="slow-stringlet-tochararray"></a>`ToCharArray`: **Not yet explained.**
 - <a id="slow-stringlet-tolower"></a>`ToLower`: **Not yet explained.**
 - <a id="slow-stringlet-tolowerinvariant"></a>`ToLowerInvariant`: **Not yet explained.**
