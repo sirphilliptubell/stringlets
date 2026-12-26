@@ -519,7 +519,7 @@ public readonly partial struct Stringlet
 #if NET6_0_OR_GREATER
         bool present = comparisonType == StringComparison.Ordinal
             ? AsSpan().StartsWith(prefix.AsSpan())
-            : StartsWith(prefix, comparisonType);
+            : AsSpan().StartsWith(prefix.AsSpan(), StringComparison.OrdinalIgnoreCase);
 #else
         // StartsWith reads the strings directly on .NET Framework (change perf-parity-round-1).
         bool present = StartsWith(prefix, comparisonType);
@@ -565,7 +565,7 @@ public readonly partial struct Stringlet
 #if NET6_0_OR_GREATER
         bool present = comparisonType == StringComparison.Ordinal
             ? AsSpan().EndsWith(suffix.AsSpan())
-            : EndsWith(suffix, comparisonType);
+            : AsSpan().EndsWith(suffix.AsSpan(), StringComparison.OrdinalIgnoreCase);
 #else
         // EndsWith reads the strings directly on .NET Framework (change perf-parity-round-1).
         bool present = EndsWith(suffix, comparisonType);

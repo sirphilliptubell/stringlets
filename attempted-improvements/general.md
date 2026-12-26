@@ -128,3 +128,10 @@ at a time too: 8 of them on .NET 10 29 against 13.
 registers. Passed as a view, the 16 bytes go through a copy on the stack, since Windows x64 passes larger structs by reference to a copy.
 Two rounds, ns, after against before (string): .NET 8 8 5.2-5.3 against 6.9-8.0 (6.4-7.1), 32 7-8 against 9 (33), 256 20-22 against 22 (205);
 .NET 10 8 5.5 against 6.0-6.1 (5.7), 32 5.8-5.9 against 6.5-6.7 (18-23), 256 16.3 against 16.6-17.1 (145-151).
+
+## RemovePrefix and RemoveSuffix ignoring case (.NET 8: 1.2x string at 8)
+
+**Kept (.NET 6 and later):** `TryRemovePrefix` and `TryRemoveSuffix` compare the spans themselves, as they did for ordinal, instead of
+through `StartsWith` and `EndsWith`, which were passed the views again and check the comparison type once more. Two rounds, ns, after against
+before (string): `RemovePrefix` on .NET 8 8 10 against 14 (12-14), 32 14 against 16.5 (15.7), 256 31 against 34 (48-52); `RemoveSuffix` the
+same within 1. .NET 10 6.1-6.6 against 6.8-7.5 at 8 (12-13), level from 32 on. Ordinal within 0.5 on both.
