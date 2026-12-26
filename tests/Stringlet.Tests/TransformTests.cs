@@ -809,6 +809,29 @@ public class TransformTests
     }
 
     [Test]
+    public async Task ReplaceLineEndings_OneEndingAtAnyPosition()
+    {
+        // Short text is searched another way than long text, eight characters at a time.
+        foreach (int length in new[] { 0, 1, 7, 8, 9, 15, 16, 17, 31, 32, 33, 40 })
+        {
+            string plain = new('x', length);
+            await Assert.That(new Stringlet("\n" + plain + "\n", 1, length).ReplaceLineEndings("|").ToString()).IsEqualTo(plain);
+            foreach (string ending in new[] { "\n", "\r", "\r\n", "\f", "\u0085", "\u2028", "\u2029" })
+            {
+                for (int at = 0; at + ending.Length <= length; at++)
+                {
+                    string before = plain.Substring(0, at), after = plain.Substring(at + ending.Length), text = before + ending + after;
+                    var view = new Stringlet("\n" + text + "\n", 1, length);
+                    foreach (string replacement in new[] { "\n", "\r\n", "|", "" })
+                    {
+                        await Assert.That(view.ReplaceLineEndings(replacement).ToString()).IsEqualTo(before + replacement + after);
+                    }
+                }
+            }
+        }
+    }
+
+    [Test]
     public async Task ReplaceChar_FirstMatchAtAnyPosition_MatchesString()
     {
         // On both sides of the length from which the text before the first match is copied by itself.

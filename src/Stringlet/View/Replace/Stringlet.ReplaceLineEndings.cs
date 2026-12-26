@@ -53,6 +53,10 @@ public readonly partial struct Stringlet
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private Stringlet ReplaceLineEndings(ReadOnlySpan<char> replacement)
     {
+#if NET8_0_OR_GREATER
+        // Short text without a line ending returns before anything about the replacement is worked out.
+        if (_length <= ShortLine && IndexOfLineEnding(AsSpan()) < 0) return this;
+#endif
         int first = IndexOfNewlineChar(AsSpan(), new NewlineReplacement(replacement), out int stride);
         // The writing is a separate method: its stack buffer and finally block make a costly frame, which text with
         // nothing to replace (the usual case) should not pay for.
@@ -148,7 +152,12 @@ public readonly partial struct Stringlet
         int offset = 0;
         while (true)
         {
-#if NET8_0_OR_GREATER
+#if NET8_0_OR_GREATER && !NET10_0_OR_GREATER
+            // SearchValues takes longer to start than the comparisons take on short text.
+            int idx = text.Length <= ShortLine
+                ? IndexOfLineEnding(text)
+                : text.IndexOfAny(replacement.Single == '\n' ? NewLineSearchExceptLineFeed : NewLineSearch);
+#elif NET8_0_OR_GREATER
             int idx = text.IndexOfAny(replacement.Single == '\n' ? NewLineSearchExceptLineFeed : NewLineSearch);
 #else
             int idx = replacement.Single == '\n'

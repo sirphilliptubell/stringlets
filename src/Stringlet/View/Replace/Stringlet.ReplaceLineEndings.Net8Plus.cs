@@ -43,12 +43,7 @@ public readonly partial struct Stringlet
             for (; i <= text.Length - Vector128<ushort>.Count; i += Vector128<ushort>.Count)
             {
                 Vector128<ushort> chars = Vector128.LoadUnsafe(ref source, (nuint)i);
-                Vector128<ushort> hits = Vector128.Equals(chars, Vector128.Create((ushort)'\n'))
-                    | Vector128.Equals(chars, Vector128.Create((ushort)'\f'))
-                    | Vector128.Equals(chars, Vector128.Create((ushort)'\r'))
-                    | Vector128.Equals(chars, Vector128.Create((ushort)0x85))
-                    | Vector128.Equals(chars & Vector128.Create(unchecked((ushort)~1)), Vector128.Create((ushort)0x2028));
-                uint mask = hits.ExtractMostSignificantBits();
+                uint mask = LineEndings(chars).ExtractMostSignificantBits();
                 while (mask != 0)
                 {
                     AddLineEnding(text, i + BitOperations.TrailingZeroCount(mask), kind, replacementLength, ref next, ref breaks, ref newLength);
@@ -65,6 +60,41 @@ public readonly partial struct Stringlet
             }
         }
     }
+
+#if !NET10_0_OR_GREATER
+    /// <summary>Up to this length, <c>ReplaceLineEndings</c> searches with <see cref="IndexOfLineEnding"/>.</summary>
+    private const int ShortLine = 32;
+
+    /// <summary>The first line ending, or -1; eight characters at a time, the last eight again where they overlap.</summary>
+    private static int IndexOfLineEnding(ReadOnlySpan<char> text)
+    {
+        if (Vector128.IsHardwareAccelerated && text.Length >= Vector128<ushort>.Count)
+        {
+            ref ushort source = ref Unsafe.As<char, ushort>(ref MemoryMarshal.GetReference(text));
+            int last = text.Length - Vector128<ushort>.Count;
+            for (int i = 0; ; i = Math.Min(i + Vector128<ushort>.Count, last))
+            {
+                Vector128<ushort> hits = LineEndings(Vector128.LoadUnsafe(ref source, (nuint)i));
+                if (hits != Vector128<ushort>.Zero) return i + BitOperations.TrailingZeroCount(hits.ExtractMostSignificantBits());
+                if (i == last) return -1;
+            }
+        }
+        for (int i = 0; i < text.Length; i++)
+        {
+            if (text[i] is '\n' or '\f' or '\r' or '\u0085' or '\u2028' or '\u2029') return i;
+        }
+        return -1;
+    }
+#endif
+
+    /// <summary>\n \f \r, NEL, and LS/PS (0x2028 and 0x2029 differ in their lowest bit only).</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static Vector128<ushort> LineEndings(Vector128<ushort> chars) =>
+        Vector128.Equals(chars, Vector128.Create((ushort)'\n'))
+        | Vector128.Equals(chars, Vector128.Create((ushort)'\f'))
+        | Vector128.Equals(chars, Vector128.Create((ushort)'\r'))
+        | Vector128.Equals(chars, Vector128.Create((ushort)0x85))
+        | Vector128.Equals(chars & Vector128.Create(unchecked((ushort)~1)), Vector128.Create((ushort)0x2028));
 
     /// <summary>Handles the newline character at <paramref name="index"/> for <see cref="CollectLineEndings"/>.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

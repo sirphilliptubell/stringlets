@@ -171,3 +171,21 @@ A probe with no match, a match at the start, in the middle or at the end, and ev
 **Cost:** .NET 10 2 ns more at 7 characters, where `Replace` has no vector to use.
 
 **Still open:** 4 to 7 ns over string when something is replaced: on .NET 8 `string.Create`'s state, on .NET 10 the empty result's setup.
+
+## ReplaceLineEndings in short text (.NET 8: 1.3x string at 8)
+
+**Kept (.NET 8 only):** up to 32 characters, the first line ending is found with the comparisons that `CollectLineEndings` uses
+(`IndexOfLineEnding`) instead of `SearchValues`, whose set reaches outside ASCII and is slow to start there. Text without one returns before
+anything about the replacement is worked out. Two rounds, ns, after against before (string): 8 8.0-8.4 against 18.7 (14-17), 32 104 against
+98-128 (101-108), 256 481-494 against 476-484 (701-1123); the benchmark has line endings at 32 and 256.
+
+A probe of one line ending at the start, at the end or nowhere, from 0 to 32 characters: without one 8-14 against 16-19 (13-18), with one at
+the start level, with only one at the end 0 to 7 more (72-80 against 67-74), and with `\r\n` at the end, which stays as it is, up to 5 more
+(31 against 25 at 32).
+
+**Tried on the way:**
+
+- Testing for any line ending first and then searching with `SearchValues` as before: without one the same gain, but with one 5-10 more.
+- Only the new search, without the early return: 15 at 8, and 2-12 less with a line ending as well.
+- **On .NET 10:** the first of these. 8 4.0-4.2 against 5.7-6.4 (5.7-6.1), but in the probe 10 more from 33 characters on, where nothing had
+  changed but the size of the method, and 5-15 more with a line ending.
