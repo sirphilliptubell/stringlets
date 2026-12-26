@@ -111,3 +111,12 @@ lengths that change on every call: up to 8 characters 22 against 25 and 20 again
 .NET 8 18.4-19.0 against 16.6-18.0 at 8, .NET 10 level. `Insert` the same way: .NET 8 level, .NET 10 20 against 13 at 8 and 23 against 16 at 32.
 
 **Still open:** .NET 8 2-3 ns over string at every length. .NET 10 does the same work without them.
+
+## Concat of three short views
+
+No reference benchmark covers it; the numbers are from a probe with fully optimized code, ns, after against before (string).
+
+**Tried, not kept (.NET 8 and later):** the copy that `Concat` of two views uses, when all three have at most 16 characters. With the same lengths
+on every call: .NET 10 19-23 against 26-29 (18.5-21), .NET 8 25-27 against 27-29 (17-19). With lengths that change on every call it gained
+nothing up to 20 characters (.NET 10 29.6 against 29.4 and 33.0 against 33.3) and cost 2 up to 60 (45-46 against 43-44), likely because three
+branches on the length are predicted worse than two.

@@ -130,3 +130,20 @@ A probe with other text, `ToUtf8Bytes`: French at 256 282 against 540, Greek 676
 
 **Tried on the way:** counting four ASCII characters or one other at a time: Greek at 256 351 against 211, Chinese 464 against 270. Testing
 for ASCII again only after an ASCII character: French at 256 212 against 166.
+
+## GetUtf8ByteCount (.NET 8: 1.26x string at 32 for text outside ASCII)
+
+**Tried, not kept:** `GetUtf8ByteCount` inlined, with `Encoding.UTF8.GetByteCount` called on the span straight away, without the test for empty
+text. Two rounds, ns, after against before (string): .NET 8 8 10.1 against 9.3-9.7 (9-10), 32 12.5 against 11.9 (9-11), outside ASCII level;
+.NET 10 8 7.1 against 6.6 (6), 256 17-18 against 15 (16).
+
+## EnumerateRunes with four fields (.NET 8: 1.3x string at 8; .NET 10: 1.3x)
+
+The JIT keeps the fields of a struct in registers only up to four of them; the enumerator has five, string's has three.
+
+**Tried, not kept:** two rounds, ns, after against before (string):
+
+- The start and the end in one `ulong`: .NET 8 8 13.5 against 13.0-13.3 (10.2), 32 63 against 64.5 (74-77), 256 537 against 562 (544-552);
+  .NET 10 8 14 against 13 (10), 32 62.5-64 against 65.4 (60-61.5), 256 531-536 against 538.
+- With `MoveNext` inlined as well, and surrogates decoded by a static method out of line: .NET 8 8 12.9 against 13.3, 32 and 256 level; .NET 10
+  8 16.5 against 13, 32 75 against 65, 256 643 against 537.

@@ -189,3 +189,9 @@ the start level, with only one at the end 0 to 7 more (72-80 against 67-74), and
 - Only the new search, without the early return: 15 at 8, and 2-12 less with a line ending as well.
 - **On .NET 10:** the first of these. 8 4.0-4.2 against 5.7-6.4 (5.7-6.1), but in the probe 10 more from 33 characters on, where nothing had
   changed but the size of the method, and 5-15 more with a line ending.
+
+## Replace(string, string) without a match (.NET 8: 1.4x string at 8)
+
+**Tried, not kept:** the public method only searches, and a method of its own builds the result from the first match on, as for
+`Replace(char, char)`. Two rounds, ns, after against before (string): .NET 8 level at every length (8 11.8-12.7 against 12.3-12.5, string 9.0-9.6);
+.NET 10 8 14 against 5.4 (6), 32 73-76 against 61-65, 256 352-361 against 345-352.
