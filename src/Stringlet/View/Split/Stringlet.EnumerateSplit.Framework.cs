@@ -158,15 +158,13 @@ public readonly partial struct Stringlet
 public readonly partial struct SplitEnumerable
 {
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal SplitEnumerable(in Stringlet source, SplitMode mode, char c, char[]? chars, in Stringlet separator, Stringlet[]? separators, string?[]? stringSeparators, int count, StringSplitOptions options)
+    internal SplitEnumerable(in Stringlet source, SplitMode mode, char c, object? any, in Stringlet separator, int count, StringSplitOptions options)
     {
         _source = source;
         _mode = mode;
         _char = c;
-        _chars = chars;
+        _any = any;
         _separator = separator;
-        _separators = separators;
-        _stringSeparators = stringSeparators;
         _count = count;
         _options = options;
     }
@@ -175,36 +173,76 @@ public readonly partial struct SplitEnumerable
 public partial struct SplitEnumerator
 {
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal SplitEnumerator(in Stringlet source, SplitMode mode, char c, char[]? chars, in Stringlet separator, Stringlet[]? separators, string?[]? stringSeparators, int count, StringSplitOptions options)
+    internal SplitEnumerator(in Stringlet source, SplitMode mode, char c, object? any, in Stringlet separator, int count, StringSplitOptions options)
     {
         _source = source;
         _mode = mode;
         _char = c;
-        _chars = chars;
+        _any = any;
         _separator = separator;
-        _separators = separators;
-        _stringSeparators = stringSeparators;
         _count = count;
         _removeEmpty = (options & StringSplitOptions.RemoveEmptyEntries) != 0;
         _trim = (options & Stringlet.TrimEntriesOption) != 0;
-        _direct = mode == SplitMode.Char && !_trim && count == int.MaxValue;
+        _direct = (mode is SplitMode.Char or SplitMode.AnyChar or SplitMode.String) && !_trim && count == int.MaxValue;
         _position = 0;
         _emitted = 0;
         _state = 0;
         _current = default;
-        _scan = 0;
     }
 
     /// <summary>The next separator of the general path. The netstandard2.0 build on .NET Core goes on using spans.</summary>
     private readonly int FindOnFramework(int from, out int length) =>
         DictionaryHashing.RuntimeHashes ? FindSeparator(from, out length) : FindSeparatorFramework(from, out length);
 
-    /// <summary><see cref="NextCharSeparator"/>, from the pinned string.</summary>
-    private int NextCharSeparatorFramework()
+    /// <summary>Advances to the next piece.</summary>
+    public bool MoveNext()
     {
-        int found = _source.FindPinned(_char, _scan);
-        _scan = found < 0 ? _source.Length : found + 1;
-        return found;
+        // The other cases in methods of their own: .NET Framework clears a method's locals on every call.
+        if (!_direct || _state > 1 || _source.Length == 0 || DictionaryHashing.RuntimeHashes) return MoveNextGeneral();
+        _state = 1;
+        while (true)
+        {
+            int from = _position, separator, separatorLength = 1;
+            if (_mode == SplitMode.Char)
+            {
+                separator = _source.FindPinned(_char, from);
+            }
+            else if (_mode == SplitMode.String)
+            {
+                separator = _source.FindPinned(_separator, from);
+                separatorLength = _separator.Length;
+            }
+            else
+            {
+                separator = FindAnyCharFramework(from);
+            }
+            if (separator < 0) return EmitLast();
+            _position = separator + separatorLength;
+            if (separator != from || !_removeEmpty)
+            {
+                _current = _source.SliceUnchecked(from, separator - from);
+                return true;
+            }
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private bool MoveNextGeneral()
+    {
+        switch (_state)
+        {
+            case 0:
+                if (_count <= 1 || _source.Length == 0 || _mode == SplitMode.None) return SoleValue(_count);
+                int first = FindOnFramework(0, out int firstLength);
+                if (first < 0) return SoleValue(1);
+                _state = 1;
+                return NextPiece(first, firstLength);
+            case 1:
+                return NextPiece(NotSearched, 0);
+            default:
+                _current = default;
+                return false;
+        }
     }
 
     /// <summary><see cref="FindSeparator"/>, from the pinned string where it can be.</summary>
@@ -215,15 +253,23 @@ public partial struct SplitEnumerator
             case SplitMode.Char:
                 length = 1;
                 return _source.FindPinned(_char, from);
-            case SplitMode.AnyChar when _chars!.Length <= 3:
+            case SplitMode.AnyChar:
                 length = 1;
-                return _source.FindPinned(_chars[0], _chars[1], _chars[_chars.Length - 1], from);
+                return FindAnyCharFramework(from);
             case SplitMode.String:
                 length = _separator.Length;
                 return _source.FindPinned(_separator, from);
             default:
                 return FindSeparator(from, out length);
         }
+    }
+
+    // Out of line, so the search above stays small.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private readonly int FindAnyCharFramework(int from)
+    {
+        var chars = (char[])_any!;
+        return chars.Length <= 3 ? _source.FindPinned(chars[0], chars[1], chars[chars.Length - 1], from) : FindSeparator(from, out _);
     }
 }
 #endif

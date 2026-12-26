@@ -35,7 +35,7 @@ public readonly partial struct Stringlet
     public SplitEnumerable EnumerateSplit(char separator, int count, StringSplitOptions options = StringSplitOptions.None)
     {
         ValidateSplit(count, options);
-        return new SplitEnumerable(this, SplitMode.Char, separator, null, default, null, null, count, options);
+        return new SplitEnumerable(this, SplitMode.Char, separator, null, default, count, options);
     }
 
     /// <summary>Lazily splits at each of the <paramref name="separator"/> characters (white-space when null or empty) without allocating.</summary>
@@ -51,10 +51,10 @@ public readonly partial struct Stringlet
         {
             // Compat quirk of string.Split: with white-space separators and more pieces allowed than characters, TrimEntries is ignored.
             if (count > _length) options &= ~TrimEntriesOption;
-            return new SplitEnumerable(this, SplitMode.WhiteSpace, default, null, default, null, null, count, options);
+            return new SplitEnumerable(this, SplitMode.WhiteSpace, default, null, default, count, options);
         }
-        if (separator.Length == 1) return new SplitEnumerable(this, SplitMode.Char, separator[0], null, default, null, null, count, options);
-        return new SplitEnumerable(this, SplitMode.AnyChar, default, separator, default, null, null, count, options);
+        if (separator.Length == 1) return new SplitEnumerable(this, SplitMode.Char, separator[0], null, default, count, options);
+        return new SplitEnumerable(this, SplitMode.AnyChar, default, separator, default, count, options);
     }
 
     /// <summary>Lazily splits at each occurrence of <paramref name="separator"/> without allocating. A null or empty separator yields the whole view.</summary>
@@ -72,7 +72,7 @@ public readonly partial struct Stringlet
     {
         ValidateSplit(count, options);
         // A null or empty separator never matches, so the whole view is the sole piece.
-        return new SplitEnumerable(this, separator._length == 0 ? SplitMode.None : SplitMode.String, default, null, separator, null, null, count, options);
+        return new SplitEnumerable(this, separator._length == 0 ? SplitMode.None : SplitMode.String, default, null, separator, count, options);
     }
 
     /// <summary>Lazily splits at each occurrence of any of the <paramref name="separator"/> strings (white-space when null or empty) without allocating.</summary>
@@ -83,7 +83,7 @@ public readonly partial struct Stringlet
     {
         if (separator is null || separator.Length == 0) return EnumerateSplit((char[]?)null, count, options);
         ValidateSplit(count, options);
-        return new SplitEnumerable(this, SplitMode.AnyString, default, null, default, separator, null, count, options);
+        return new SplitEnumerable(this, SplitMode.AnyString, default, separator, default, count, options);
     }
 
     /// <summary>Lazily splits at each occurrence of any of the <paramref name="separator"/> strings (white-space when null or empty) without allocating.</summary>
@@ -94,7 +94,7 @@ public readonly partial struct Stringlet
     {
         if (separator is null || separator.Length == 0) return EnumerateSplit((char[]?)null, count, options);
         ValidateSplit(count, options);
-        return new SplitEnumerable(this, SplitMode.AnyString, default, null, default, null, separator, count, options);
+        return new SplitEnumerable(this, SplitMode.AnyString, default, separator, default, count, options);
     }
 
     private static void ValidateSplit(int count, StringSplitOptions options)
@@ -123,23 +123,19 @@ public readonly partial struct SplitEnumerable : IEnumerable<Stringlet>
     private readonly Stringlet _source;
     private readonly SplitMode _mode;
     private readonly char _char;
-    private readonly char[]? _chars;
+    private readonly object? _any;   // the char[], Stringlet[] or string[] of AnyChar and AnyString
     private readonly Stringlet _separator;
-    private readonly Stringlet[]? _separators;
-    private readonly string?[]? _stringSeparators;
     private readonly int _count;
     private readonly StringSplitOptions _options;
 
 #if !(STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER)
-    internal SplitEnumerable(Stringlet source, SplitMode mode, char c, char[]? chars, Stringlet separator, Stringlet[]? separators, string?[]? stringSeparators, int count, StringSplitOptions options)
+    internal SplitEnumerable(Stringlet source, SplitMode mode, char c, object? any, Stringlet separator, int count, StringSplitOptions options)
     {
         _source = source;
         _mode = mode;
         _char = c;
-        _chars = chars;
+        _any = any;
         _separator = separator;
-        _separators = separators;
-        _stringSeparators = stringSeparators;
         _count = count;
         _options = options;
     }
@@ -147,11 +143,11 @@ public readonly partial struct SplitEnumerable : IEnumerable<Stringlet>
 
     /// <summary>Returns the enumerator.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public SplitEnumerator GetEnumerator() => new(_source, _mode, _char, _chars, _separator, _separators, _stringSeparators, _count, _options);
+    public SplitEnumerator GetEnumerator() => new(_source, _mode, _char, _any, _separator, _count, _options);
 
     /// <summary>The pieces as an array (what <c>Split</c> returns).</summary>
     internal Stringlet[] ToArray() =>
-        SplitArray.TryBuild(_source, _mode, _char, _chars, _separator, _count, _options) ?? Stringlet.EnumerateToArray(this);
+        SplitArray.TryBuild(_source, _mode, _char, _any as char[], _separator, _count, _options) ?? Stringlet.EnumerateToArray(this);
 
     IEnumerator<Stringlet> IEnumerable<Stringlet>.GetEnumerator() => GetEnumerator();
 
@@ -164,20 +160,20 @@ public partial struct SplitEnumerator : IEnumerator<Stringlet>
     private readonly Stringlet _source;
     private readonly SplitMode _mode;
     private readonly char _char;
-    private readonly char[]? _chars;
+    private readonly object? _any;   // the char[], Stringlet[] or string[] of AnyChar and AnyString
     private readonly Stringlet _separator;
-    private readonly Stringlet[]? _separators;
-    private readonly string?[]? _stringSeparators;
     private readonly int _count;
     private readonly bool _removeEmpty;
     private readonly bool _trim;
-    private readonly bool _direct;   // Char mode, no trimming, no count limit: MoveNext's direct path applies
+    private readonly bool _direct;   // Char mode (on .NET Framework others too), no trimming, no count limit: MoveNext's direct path applies
 
     private int _position;   // start of the next piece within _source
     private int _emitted;
     private int _state;      // 0 = not started, 1 = splitting, 2 = sole value pending, 3 = done
     private Stringlet _current;
+#if !(STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER)
     private int _scan;       // direct path: where NextCharSeparator's next IndexOf starts (past the cached block)
+#endif
 #if NET8_0_OR_GREATER
     private int _maskBase;   // direct path: source index of bit 0 of _mask
     private uint _mask;      // direct path: separators found but not yet returned, one bit per char from _maskBase
@@ -186,15 +182,13 @@ public partial struct SplitEnumerator : IEnumerator<Stringlet>
 #if !(STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER)
     // Inlined, so foreach builds the enumerator in place instead of in a temporary it then copies (.NET 8).
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal SplitEnumerator(Stringlet source, SplitMode mode, char c, char[]? chars, Stringlet separator, Stringlet[]? separators, string?[]? stringSeparators, int count, StringSplitOptions options)
+    internal SplitEnumerator(Stringlet source, SplitMode mode, char c, object? any, Stringlet separator, int count, StringSplitOptions options)
     {
         _source = source;
         _mode = mode;
         _char = c;
-        _chars = chars;
+        _any = any;
         _separator = separator;
-        _separators = separators;
-        _stringSeparators = stringSeparators;
         _count = count;
         _removeEmpty = (options & StringSplitOptions.RemoveEmptyEntries) != 0;
         _trim = (options & Stringlet.TrimEntriesOption) != 0;
@@ -216,6 +210,7 @@ public partial struct SplitEnumerator : IEnumerator<Stringlet>
 
     readonly object IEnumerator.Current => _current;
 
+#if !(STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER)
     /// <summary>Advances to the next piece.</summary>
     public bool MoveNext()
     {
@@ -232,11 +227,7 @@ public partial struct SplitEnumerator : IEnumerator<Stringlet>
 
             while (true)
             {
-#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
-                int separator = DictionaryHashing.RuntimeHashes ? NextCharSeparator() : NextCharSeparatorFramework();
-#else
                 int separator = NextCharSeparator();
-#endif
                 if (separator < 0)
                 {
                     return EmitLast();
@@ -259,11 +250,7 @@ public partial struct SplitEnumerator : IEnumerator<Stringlet>
                 {
                     return SoleValue(_count);
                 }
-#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
-                int first = FindOnFramework(0, out int firstLength);
-#else
                 int first = FindSeparator(0, out int firstLength);
-#endif
                 if (first < 0)
                 {
                     return SoleValue(1);
@@ -277,6 +264,7 @@ public partial struct SplitEnumerator : IEnumerator<Stringlet>
                 return false;
         }
     }
+#endif
 
     private bool SoleValue(int count)
     {
@@ -372,6 +360,7 @@ public partial struct SplitEnumerator : IEnumerator<Stringlet>
         return false;
     }
 
+#if !(STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER)
     // Below this many characters left to search, a scalar scan beats IndexOf's setup. Swept one length at a time,
     // scalar against IndexOf on text without the separator (x64, AVX2).
 #if NET10_0_OR_GREATER
@@ -442,6 +431,7 @@ public partial struct SplitEnumerator : IEnumerator<Stringlet>
         _scan = found + 1;
         return found;
     }
+#endif
 
     /// <summary>Returns the index (within the source) of the next separator at or after <paramref name="from"/>, or -1.</summary>
     private readonly int FindSeparator(int from, out int length)
@@ -455,7 +445,7 @@ public partial struct SplitEnumerator : IEnumerator<Stringlet>
                 idx = span.IndexOf(_char);
                 break;
             case SplitMode.AnyChar:
-                idx = SearchHelpers.IndexOfAny(span, _chars);
+                idx = SearchHelpers.IndexOfAny(span, (char[]?)_any);
                 break;
             case SplitMode.WhiteSpace:
                 idx = -1;
@@ -484,14 +474,16 @@ public partial struct SplitEnumerator : IEnumerator<Stringlet>
 
     private readonly int FindAnyString(ReadOnlySpan<char> span, out int length)
     {
-        int count = _separators?.Length ?? _stringSeparators!.Length;
+        Stringlet[]? views = _any as Stringlet[];
+        string?[]? strings = _any as string?[];
+        int count = views?.Length ?? strings!.Length;
         length = 0;
         for (int i = 0; i < span.Length; i++)
         {
             char c = span[i];
             for (int j = 0; j < count; j++)
             {
-                ReadOnlySpan<char> sep = _separators is not null ? _separators[j].AsSpan() : _stringSeparators![j].AsSpan();
+                ReadOnlySpan<char> sep = views is not null ? views[j].AsSpan() : strings![j].AsSpan();
                 if (sep.Length == 0) continue;
                 if (c == sep[0] && sep.Length <= span.Length - i)
                 {

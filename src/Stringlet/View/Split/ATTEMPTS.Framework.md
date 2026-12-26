@@ -75,8 +75,6 @@ text without the separator, searched for one character, takes 7-13 ns more (256 
 - A small forwarding method in the shared `MoveNext`, even with `AggressiveInlining`: `EnumerateSplit(' ')` on .NET 8 went from 50 to
   70 ns at 32 characters and from 225 to 365 at 256. The choice is made at the call sites instead.
 
-**Still open:** `EnumerateSplit` is about 1.9x string at 8 (2.1x by ", "); most of it is building the enumerator.
-
 ## Split at several strings (6x string at 8, 2.3x at 256; no reference benchmark)
 
 **Kept (`STRINGLET_UNSAFE`):** `Split(string[], None)` reads the pinned string twice, as the splits at one separator do, at every
@@ -165,3 +163,25 @@ against before (string):
 **The limit of 40:** at 32, pieces of 30 or more cost 7 to 11 more. **`IndexOf` from 8 a piece:** pieces of 10 at 256 603 against 406.
 
 **Not done:** longer separators and pairs like `",,"`, where matches can overlap.
+
+## EnumerateSplit: a MoveNext of its own (1.9x string at 8, 2.2x by ", ")
+
+**Kept (`STRINGLET_UNSAFE`):** `MoveNext` holds only the loop for unlimited pieces without trimming, now also for text and for an array
+of characters. Everything else is in `MoveNextGeneral`, out of line, so its locals aren't cleared for each piece. **Kept on every
+runtime:** the three kinds of separator array share one field, so the enumerable and the enumerator are 16 bytes smaller. Two rounds on
+net48, ns, after against before (string):
+
+| | 8 | 32 | 256 |
+|---|---|---|---|
+| `EnumerateSplit(' ')` | 63 / 71 (36-38) | 114 / 138-139 (142-149) | 639-641 / 758-760 (1042-1071) |
+| `EnumerateSplit(", ")` | 70-73 / 79-80 (35-37) | 132-134 / 209-213 (196-204) | 743-746 / 1173-1191 (1277-1334) |
+
+A probe with 16 random texts in turn gained on every kind of text: words of 256 characters by two characters 1540 against 2150 (1271),
+by text 922 against 1377 (1439). White-space and a count are level, a count in 2000 characters up to 14 ns slower.
+
+The smaller structs alone gave 5 to 7 ns at 8 on net48. .NET 8 gained about 1 ns at 8, and .NET 10 was level. At 256 .NET 8 read
+572-576 against 555-565 by text, with the same `MoveNext`.
+
+**Tried on the way:** text left in the general path behind the new `MoveNext`: 1295 against 1185 at 256, for the extra call.
+
+**Still open:** at 8 the rest is building the enumerator, about 60 ns for a text without pieces.
