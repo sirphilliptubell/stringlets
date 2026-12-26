@@ -42,21 +42,27 @@ public partial struct LineEnumerator : IEnumerator<Stringlet>
     private static readonly char[] s_newLineArray = NewLineChars.ToCharArray();
 #endif
 
-    private Stringlet _remaining;
-    private Stringlet _current;
+    // The current line and the rest are numbers over one string: a view for each would store two references on every line.
+    private string? _text;
+    private int _start;
+    private int _length;
+    private int _next; // where the next line starts
+    private readonly int _end;
     private bool _active;
 
     internal LineEnumerator(Stringlet source)
     {
-        _remaining = source;
-        _current = default;
+        _text = source.OriginalString;
+        _start = _next = source.Start;
+        _length = 0;
+        _end = source.Start + source.Length;
         _active = true;
     }
 
     /// <summary>Gets the current line, without its terminator.</summary>
-    public readonly Stringlet Current => _current;
+    public readonly Stringlet Current => Stringlet.CreateUnchecked(_text, _start, _length);
 
-    readonly object IEnumerator.Current => _current;
+    readonly object IEnumerator.Current => Current;
 
     /// <summary>Advances to the next line.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -65,13 +71,11 @@ public partial struct LineEnumerator : IEnumerator<Stringlet>
 #if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
         return MoveNextFramework();
 #else
-        if (!_active)
-        {
-            _current = default;
-            return false;
-        }
+        if (!_active) return End();
 
-        ReadOnlySpan<char> remaining = _remaining.AsSpan();
+        int start = _next;
+        ReadOnlySpan<char> remaining = _text.AsSpan(start, _end - start);
+        _start = start;
 #if NET8_0_OR_GREATER
         int idx = remaining.IndexOfAny(s_newLineChars);
 #elif NET6_0_OR_GREATER
@@ -81,8 +85,8 @@ public partial struct LineEnumerator : IEnumerator<Stringlet>
         if (!DictionaryHashing.RuntimeHashes)
         {
             // .NET Framework: string's own search over the remaining range (change perf-parity-round-1).
-            idx = remaining.Length == 0 ? -1 : _remaining.OriginalString!.IndexOfAny(s_newLineArray, _remaining.Start, remaining.Length);
-            if (idx >= 0) idx -= _remaining.Start;
+            idx = remaining.Length == 0 ? -1 : _text!.IndexOfAny(s_newLineArray, start, remaining.Length);
+            if (idx >= 0) idx -= start;
         }
         else
         {
@@ -96,17 +100,23 @@ public partial struct LineEnumerator : IEnumerator<Stringlet>
             {
                 stride = 2;
             }
-            _current = _remaining.SliceUnchecked(0, idx);
-            _remaining = _remaining.SliceUnchecked(idx + stride);
+            _length = idx;
+            _next = start + idx + stride;
         }
         else
         {
-            _current = _remaining;
-            _remaining = default;
+            _length = remaining.Length;
             _active = false;
         }
         return true;
 #endif
+    }
+
+    private bool End()
+    {
+        _text = null;
+        _start = _length = 0;
+        return false;
     }
 
     /// <summary>Not supported.</summary>
