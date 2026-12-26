@@ -22,3 +22,12 @@ less on both runtimes while every part is short, up to 1.3 more otherwise. With 
 characters 28 against 38 on .NET 8 and 24 against 36 on .NET 10, up to 30 32 against 41 and 30 against 41, up to 60 40 against 47 on both.
 
 **Tried, not kept:** an inlined `Insert` that passes the fields of the views: .NET 8 level, .NET 10 20 against 13 at 8.
+
+## Remove between two short parts (level with string)
+
+**Kept on .NET 10:** when what stays before and after the removed text has at most 16 characters each, it is copied as in `Concat`
+(`ConcatHelpers.Two`). Two rounds, ns, after against before (string): 8 10.4-11.6 against 13.0-13.8 (12-14), 32 10.9-12.4 against 13.4-14.0
+(13-14), 256 27-29 against 27-30. A probe of one character or half of the text removed: 3 to 4 less while both parts are short, up to 1 more
+otherwise.
+
+**Not kept on .NET 8:** 8 12.2 against 13.5 and 32 13.3 against 14.3, but 256 30.5 against 26.8-28.1, and in the probe level to 1.5 more.

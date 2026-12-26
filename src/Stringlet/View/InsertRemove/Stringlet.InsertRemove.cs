@@ -21,6 +21,12 @@ public readonly partial struct Stringlet
 
 #if NETCOREAPP3_0_OR_GREATER
         ReadOnlySpan<char> text = AsSpan();
+#if NET10_0_OR_GREATER
+        if (startIndex <= ConcatHelpers.Short && newLength - startIndex <= ConcatHelpers.Short)
+        {
+            return new Stringlet(ConcatHelpers.Two(text.Slice(0, startIndex), text.Slice(startIndex + count)));
+        }
+#endif
         return new Stringlet(string.Concat(text.Slice(0, startIndex), text.Slice(startIndex + count)));
 #else
 #if STRINGLET_UNSAFE
