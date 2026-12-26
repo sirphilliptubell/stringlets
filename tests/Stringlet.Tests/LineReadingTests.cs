@@ -147,6 +147,38 @@ public class LineReadingTests
     }
 
     [Test]
+    public async Task CurrentIsNullStateOutsideTheLinesAndStaysAfterDispose()
+    {
+        // From a StringReader, and from another reader in one block and in several.
+        foreach (Func<IEnumerable<Stringlet>> lines in new Func<IEnumerable<Stringlet>>[]
+        {
+            () => Stringlet.ReadLines(new StringReader("ab\ncd")),
+            () => Stringlet.ReadLines(new OneCharReader("ab\ncd")),
+            () => Stringlet.ReadLines(new OneCharReader("ab\ncd"), 3),
+        })
+        {
+            IEnumerator<Stringlet> e = lines().GetEnumerator();
+            await Assert.That(e.Current.IsNull).IsTrue();
+            await Assert.That(e.MoveNext()).IsTrue();
+            await Assert.That(e.Current.ToString()).IsEqualTo("ab");
+            await Assert.That(e.MoveNext()).IsTrue();
+            await Assert.That(e.Current.ToString()).IsEqualTo("cd");
+            for (int i = 0; i < 2; i++)
+            {
+                await Assert.That(e.MoveNext()).IsFalse();
+                await Assert.That(e.Current.IsNull).IsTrue();
+            }
+
+            e = lines().GetEnumerator();
+            e.MoveNext();
+            e.Dispose();
+            await Assert.That(e.Current.ToString()).IsEqualTo("ab");
+            await Assert.That(e.MoveNext()).IsFalse();
+            await Assert.That(e.Current.IsNull).IsTrue();
+        }
+    }
+
+    [Test]
     public async Task SecondEnumerationThrows()
     {
         IEnumerable<Stringlet> lines = Stringlet.ReadLines(new StringReader("a"));

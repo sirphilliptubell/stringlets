@@ -21,8 +21,12 @@ internal struct LineBlockBuffer : IDisposable
     private int _count;
     private bool _endOfInput;
 
+    // The current line is kept as numbers over the block, not as a view: storing a view stores a reference, which costs a GC
+    // write barrier on every line.
     private string? _block;
-    private int _position;
+    private int _next; // where the next line of the block starts, or -1
+    private int _start;
+    private int _length;
 
     public LineBlockBuffer(int blockSize)
     {
@@ -31,7 +35,9 @@ internal struct LineBlockBuffer : IDisposable
         _count = 0;
         _endOfInput = false;
         _block = null;
-        _position = 0;
+        _next = -1;
+        _start = 0;
+        _length = 0;
     }
 
     /// <summary>The array to read into, at <see cref="Count"/> for up to <see cref="Free"/> characters; rented on first use.</summary>
@@ -65,7 +71,7 @@ internal struct LineBlockBuffer : IDisposable
         if (text.Length != 0)
         {
             _block = text;
-            _position = 0;
+            _next = 0;
         }
         return true;
     }
@@ -77,66 +83,67 @@ internal struct LineBlockBuffer : IDisposable
         else _count += charsRead;
     }
 
-    /// <summary>Returns the next line of the current block, if any is left.</summary>
-    public bool TryNextLine(ref Stringlet line)
+    /// <summary>The line that <see cref="TryNextLine"/> moved to.</summary>
+    public Stringlet Current => Stringlet.CreateUnchecked(_block, _start, _length);
+
+    /// <summary>Moves to the next line of the current block. When none is left, returns false and forgets the block.</summary>
+    public bool TryNextLine()
     {
-        string? block = _block;
-        if (block is null)
+        int start = _next;
+        if (start < 0)
         {
-            line = default;
+            Clear();
             return false;
         }
-
-        _block = TakeLine(block, ref _position, ref line);
+        _start = start;
+        _length = FindLine(_block!, start, _length, out _next);
         return true;
     }
 
+    /// <summary>Forgets the block, so <see cref="Current"/> is the default view.</summary>
+    public void Clear()
+    {
+        _block = null;
+        _next = -1;
+        _start = _length = 0;
+    }
+
     /// <summary>
-    /// Takes the line of <paramref name="block"/> at <paramref name="position"/> (which is before its end) and moves
-    /// <paramref name="position"/> past its terminator. <paramref name="line"/> comes in as the line before. Returns <paramref name="block"/>, or null when no line is left.
+    /// The length of the line of <paramref name="block"/> at <paramref name="start"/> (which is before its end). Only the final block
+    /// can end without a terminator.
+    /// <paramref name="next"/> is where the line after it starts, or -1. <paramref name="previous"/> is the length of the line before.
     /// </summary>
-    internal static string? TakeLine(string block, ref int position, ref Stringlet line)
+    internal static int FindLine(string block, int start, int previous, out int next)
     {
 #if NETCOREAPP3_0_OR_GREATER
-        int start = position;
-        ReadOnlySpan<char> rest = block.AsSpan(start);
-        int index = rest.IndexOfAny('\r', '\n');
-        if (index < 0)
+        int length = block.AsSpan(start).IndexOfAny('\r', '\n');
+        if (length < 0)
         {
-            // Only the final block can end without a terminator, and it holds at least one character here.
-            line = Stringlet.CreateUnchecked(block, start, rest.Length);
-            return null;
+            next = -1;
+            return block.Length - start;
         }
-
-        line = Stringlet.CreateUnchecked(block, start, index);
-        int next = start + index + 1;
-        // A block never ends between CR and LF (see Publish), so the LF of a CRLF is always in this block.
-        if (rest[index] == '\r' && next < block.Length && block[next] == '\n') next++;
-        if (next >= block.Length) return null;
-        position = next;
-        return block;
+        int index = start + length;
 #else
-        // A span costs more here than reading the characters of a short line one by one.
-        int start = position, index = start, near = block.Length - start > ShortLine ? start + ShortLine : block.Length;
-        // Lines tend to be like the one before.
-        if (line.Length > ShortLine) near = start;
+        // A span costs more here than reading the characters of a short line one by one, and lines tend to be like the one before.
+        int index = start, near = previous > ShortLine ? start : block.Length - start > ShortLine ? start + ShortLine : block.Length;
         for (; index < near; index++)
         {
             char c = block[index];
             if (c <= '\r' && (c == '\r' || c == '\n')) break;
         }
         if (index == near && index < block.Length) index = IndexOfTerminator(block, index);
-        line = Stringlet.CreateUnchecked(block, start, index - start);
-        // Only the final block can end without a terminator, and it holds at least one character here.
-        if (index == block.Length) return null;
-
-        int next = index + 1;
-        // A block never ends between CR and LF (see Publish), so the LF of a CRLF is always in this block.
-        if (block[index] == '\r' && next < block.Length && block[next] == '\n') next++;
-        if (next >= block.Length) return null;
-        position = next;
-        return block;
+        int length = index - start;
+        if (index == block.Length)
+        {
+            next = -1;
+            return length;
+        }
 #endif
+        // A block never ends between CR and LF (see Publish), so the LF of a CRLF is always in this block.
+        int after = index + 1;
+        if (block[index] == '\r' && after < block.Length && block[after] == '\n') after++;
+        next = after < block.Length ? after : -1;
+        return length;
     }
 
 #if !NETCOREAPP3_0_OR_GREATER
@@ -180,7 +187,7 @@ internal struct LineBlockBuffer : IDisposable
         }
 
         _block = new string(buffer, 0, blockLength);
-        _position = 0;
+        _next = 0;
         _count -= blockLength;
         if (_count > 0) Array.Copy(buffer, blockLength, buffer, 0, _count);
     }
@@ -202,7 +209,7 @@ internal struct LineBlockBuffer : IDisposable
     {
         char[]? buffer = _buffer;
         _buffer = null;
-        _block = null;
+        _next = -1; // Current stays the last line
         if (buffer is not null) ArrayPool<char>.Shared.Return(buffer);
     }
 }

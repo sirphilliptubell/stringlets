@@ -38,3 +38,21 @@ At 8 the cost is the sequence object and its interface calls, not the search.
 limit of 16: lines around 16 characters 41 against 36.
 
 **Still open:** the rest is the interface calls and the view returned by one of them.
+
+## No reference stored for each line (.NET Framework: 1.5x string at 32 and 256)
+
+**Kept (every runtime):** the enumerators keep the current line as a start and a length over the text, and `Current` makes the view. They
+stored the view and the text again on every line, and each store of a reference into an object goes through the garbage collector's write
+barrier. Two rounds, ns, after against before (string):
+
+| | 8 | 32 | 256 |
+|---|---|---|---|
+| .NET Framework ReadLines | 85-88 / 85 (48-53) | 171-173 / 185-186 (133-141) | 853 / 1013-1015 (818-853) |
+| .NET 8 ReadLines | 23-27 / 26-34 (11-13) | 65-66 / 81-85 (82-85) | 327-330 / 465-500 (574-594) |
+| .NET 10 ReadLines | 21-22 / 21-22 (10-14) | 59-62 / 69 (78-83) | 321-332 / 417-427 (556-610) |
+| .NET 8 ReadLinesAsync | 71-73 / 71-76 (43-47) | 147-151 / 157-161 (151-155) | 676-746 / 737-740 (938-1000) |
+| .NET 10 ReadLinesAsync | 56-58 / 59-60 (33-35) | 113-119 / 123-125 (126-143) | 497-502 / 567-571 (789-828) |
+
+A probe gained 1-5 ns per line at every line length from 0 to 1000, from a `StringReader` and from a `StreamReader`.
+
+**Tried on the way:** the start of the enumeration kept out of line: 8 characters on .NET 10 24 against 21-23.

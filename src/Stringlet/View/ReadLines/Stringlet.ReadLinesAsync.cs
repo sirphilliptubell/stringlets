@@ -86,7 +86,6 @@ internal sealed class AsyncLineReader : IAsyncEnumerable<Stringlet>, IAsyncEnume
     private readonly bool _ownsReader;
     private bool _enumerated;
     private LineBlockBuffer _blocks; // mutable struct: used in place, never copied
-    private Stringlet _current;
     private CancellationToken _cancellationToken;
     private CancellationTokenSource? _linked;
 
@@ -119,14 +118,14 @@ internal sealed class AsyncLineReader : IAsyncEnumerable<Stringlet>, IAsyncEnume
         return this;
     }
 
-    public Stringlet Current => _current;
+    public Stringlet Current => _blocks.Current;
 
     public ValueTask<bool> MoveNextAsync()
     {
         TextReader? reader = _reader;
         if (reader is null)
         {
-            _current = default;
+            _blocks.Clear();
             return new ValueTask<bool>(false);
         }
 
@@ -135,12 +134,8 @@ internal sealed class AsyncLineReader : IAsyncEnumerable<Stringlet>, IAsyncEnume
             ref LineBlockBuffer blocks = ref _blocks;
             while (true)
             {
-                if (blocks.TryNextLine(ref _current)) return new ValueTask<bool>(true);
-                if (blocks.Finished)
-                {
-                    _current = default;
-                    return new ValueTask<bool>(false);
-                }
+                if (blocks.TryNextLine()) return new ValueTask<bool>(true);
+                if (blocks.Finished) return new ValueTask<bool>(false);
                 if (blocks.IsFresh && blocks.TryTakeStringReader(reader)) continue;
                 while (blocks.NeedsData)
                 {
@@ -171,12 +166,8 @@ internal sealed class AsyncLineReader : IAsyncEnumerable<Stringlet>, IAsyncEnume
                 _blocks.Advance(await reader.ReadAsync(_blocks.Buffer.AsMemory(_blocks.Count, _blocks.Free), _cancellationToken).ConfigureAwait(false));
             }
             _blocks.Publish();
-            if (_blocks.TryNextLine(ref _current)) return true;
-            if (_blocks.Finished)
-            {
-                _current = default;
-                return false;
-            }
+            if (_blocks.TryNextLine()) return true;
+            if (_blocks.Finished) return false;
         }
     }
 

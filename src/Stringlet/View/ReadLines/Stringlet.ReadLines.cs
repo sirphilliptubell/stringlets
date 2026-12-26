@@ -116,11 +116,14 @@ internal sealed class FileLineSequence : IEnumerable<Stringlet>
 /// </summary>
 internal sealed class StringReaderLines : IEnumerable<Stringlet>, IEnumerator<Stringlet>
 {
+    // The current line is kept as numbers over the text, not as a view: storing a view stores a reference, which costs a GC
+    // write barrier on every line.
     private TextReader? _reader;
     private string? _text;
-    private int _position;
+    private int _next; // where the next line starts; 0 before the first line, -1 after the last
+    private int _start;
+    private int _length;
     private bool _enumerated;
-    private Stringlet _current;
 
     public StringReaderLines(TextReader reader) => _reader = reader;
 
@@ -133,28 +136,31 @@ internal sealed class StringReaderLines : IEnumerable<Stringlet>, IEnumerator<St
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    public Stringlet Current => _current;
+    public Stringlet Current => Stringlet.CreateUnchecked(_text!, _start, _length);
 
-    object IEnumerator.Current => _current;
+    object IEnumerator.Current => Current;
 
     public bool MoveNext()
     {
-        string? text = _text;
-        if (text is null)
-        {
-            TextReader? reader = _reader;
-            _reader = null;
-            if (reader is null || (text = reader.ReadToEnd()).Length == 0)
-            {
-                _current = default;
-                return false;
-            }
-            _text = text;
-            _position = 0;
-        }
-
-        _text = LineBlockBuffer.TakeLine(text, ref _position, ref _current);
+        int start = _next;
+        if (start <= 0 && !TryStart()) return false;
+        _start = start;
+        _length = LineBlockBuffer.FindLine(_text!, start, _length, out _next);
         return true;
+    }
+
+    /// <summary>Takes the reader's text before the first line. Returns false when there is none, or no line is left.</summary>
+    private bool TryStart()
+    {
+        TextReader? reader = _reader;
+        _reader = null;
+        string? text = _next == 0 ? reader?.ReadToEnd() : null;
+        if (text is { Length: 0 }) text = null;
+        _text = text;
+        if (text is not null) return true;
+        _next = -1;
+        _start = _length = 0;
+        return false;
     }
 
     public void Reset() => throw new NotSupportedException();
@@ -162,7 +168,7 @@ internal sealed class StringReaderLines : IEnumerable<Stringlet>, IEnumerator<St
     public void Dispose()
     {
         _reader = null;
-        _text = null;
+        _next = -1; // Current stays the last line
     }
 }
 
@@ -177,7 +183,6 @@ internal sealed class LineReader : IEnumerable<Stringlet>, IEnumerator<Stringlet
     private readonly bool _ownsReader;
     private bool _enumerated;
     private LineBlockBuffer _blocks; // mutable struct: used in place, never copied
-    private Stringlet _current;
 
     public LineReader(TextReader reader, bool ownsReader, int blockSize)
     {
@@ -196,28 +201,24 @@ internal sealed class LineReader : IEnumerable<Stringlet>, IEnumerator<Stringlet
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-    public Stringlet Current => _current;
+    public Stringlet Current => _blocks.Current;
 
-    object IEnumerator.Current => _current;
+    object IEnumerator.Current => Current;
 
     public bool MoveNext()
     {
         TextReader? reader = _reader;
         if (reader is null)
         {
-            _current = default;
+            _blocks.Clear();
             return false;
         }
 
         ref LineBlockBuffer blocks = ref _blocks;
         while (true)
         {
-            if (blocks.TryNextLine(ref _current)) return true;
-            if (blocks.Finished)
-            {
-                _current = default;
-                return false;
-            }
+            if (blocks.TryNextLine()) return true;
+            if (blocks.Finished) return false;
             if (blocks.IsFresh && blocks.TryTakeStringReader(reader)) continue;
             while (blocks.NeedsData) blocks.Advance(reader.Read(blocks.Buffer, blocks.Count, blocks.Free));
             blocks.Publish();
