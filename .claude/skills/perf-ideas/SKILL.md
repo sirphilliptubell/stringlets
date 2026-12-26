@@ -28,6 +28,8 @@ For the member (say `Replace(string, string)` on .NET 10), collect:
   slow runtimes. `attempted-improvements/README.md` says where each family's log is. Also every section in
   `attempted-improvements/` that names the member or a helper it shares. All verbatim: what was tried, the numbers, and
   why it was kept or dropped.
+- **The thresholds.** The member's rows in `attempted-improvements/thresholds.md`, and those of the helpers it shares: which
+  algorithm runs at which length, and how well each limit was measured.
 - **The constraints.** Copy the section below into the brief, as is.
 
 ## 2. Spawn the agent
@@ -77,7 +79,8 @@ Ask for 5–10 ideas, ranked by expected gain for the effort. For each one:
 2. Why it should help: the cost it removes. Name the cost: a call that isn't inlined, a struct copy, a bounds check,
    buffer zeroing, a second pass, a vectorization setup, an allocation.
 3. Which targets and lengths it helps, and which it might hurt.
-4. If it needs a threshold, the range to sweep.
+4. If it needs a threshold, the range to sweep. Also which existing thresholds it makes out of date: those with the changed
+   algorithm on either side.
 5. If it needs unsafe code, how it stays safe for a torn view.
 6. How it differs from each related past attempt, if there is one.
 

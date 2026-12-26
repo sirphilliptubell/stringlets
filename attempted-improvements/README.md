@@ -29,6 +29,11 @@ A family with a folder of its own in `src/Stringlet/View/` keeps its attempts th
 | [Split](../src/Stringlet/View/Split/ATTEMPTS.md) ([.NET Framework](../src/Stringlet/View/Split/ATTEMPTS.Framework.md)) | Split, EnumerateSplit |
 | [Trim](../src/Stringlet/View/Trim/ATTEMPTS.md) ([.NET Framework](../src/Stringlet/View/Trim/ATTEMPTS.Framework.md)) | Trim, TrimStart, TrimEnd |
 
+## Thresholds
+
+[thresholds.md](thresholds.md) lists every length at which a member changes algorithm: what runs on each side, how the value was
+chosen, and whether either side has changed since.
+
 ## By topic
 
 Families that have not moved yet, and changes that concern the whole library:
