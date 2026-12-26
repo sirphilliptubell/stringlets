@@ -64,3 +64,8 @@ two marks on a letter, and a Greek word at the end 0-12 ns at 8, up to 8 percent
 
 **Tried on the way:** counting all pairs in `IsNormalized` too: French decomposed text of 256 characters 577 against 290, since the runtime
 stops at the first. The search for a character from U+0300 on in a step before `FormC`, which then searched again: 5-10 ns more on Greek.
+
+## Normalize of ASCII inlined on .NET 8 (1.5x string at 8 and 32)
+
+**Tried, not kept:** `AggressiveInlining` on `Normalize()`: 6.2-6.3 against 6.4-6.5 at 8, level at 32 and 256, and text with marks up to
+7 more at 256. What is left is about 2 ns, for returning a view of 16 bytes where string returns a reference.

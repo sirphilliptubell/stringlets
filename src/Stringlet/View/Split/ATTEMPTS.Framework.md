@@ -144,7 +144,7 @@ level), for two or three from 40 on (125 against 175; no separator 60 against 52
 - `IndexOf` through `IndexOfPinned`, a call and a new span each time: 4158 against 2971 for 2000 characters in pieces of 15.
 - The loop for pieces of up to 32: 540 against 291 for 256 characters in pieces of 20.
 
-**Not done:** a count and `RemoveEmptyEntries` keep their limits.
+**Not done:** a count keeps its limits. `RemoveEmptyEntries` has a section below.
 
 ## Split to an array at a pair of characters, longer text
 
@@ -185,3 +185,26 @@ The smaller structs alone gave 5 to 7 ns at 8 on net48. .NET 8 gained about 1 ns
 **Tried on the way:** text left in the general path behind the new `MoveNext`: 1295 against 1185 at 256, for the extra call.
 
 **Still open:** at 8 the rest is building the enumerator, about 60 ns for a text without pieces.
+
+## Split at one to three characters without empty pieces (two: 1.3x string at 32, 1.7x at 2000; no reference benchmark)
+
+**Kept (`STRINGLET_UNSAFE`):** `SplitNonEmpty` counts in vectors where pieces start, at a character that isn't a separator and follows one,
+and then fills the array in one pass. `FillPieces` ran twice, with a call for each piece. A probe on net48 with 16 random texts in turn,
+ns, after against before (string), words of about 6 characters:
+
+| | 8 | 32 | 72 | 128 | 256 | 2000 |
+|---|---|---|---|---|---|---|
+| two separators, " " | 52 / 67 (70) | 137 / 211 (196) | 210 / 438 (371) | 344 / 791 (635) | 622 / 1389 (1187) | 4380 / 9953 (9140) |
+| two separators, ", " | 60 / 87 (81) | 156 / 267 (208) | 241 / 574 (427) | 418 / 1039 (690) | 771 / 1853 (1295) | 5852 / 13734 (9736) |
+| one separator | level | level | 223 / 337 (362) | 359 / 495 (622) | level | level |
+
+**The limits.** Two or three separators: any length. One separator: from 48 to 191. Below, short words gain (188 against 306 at 32) but text
+without a separator loses (95 against 75); above, the array builder is faster with long pieces (2000 characters in pieces of 60: 1026
+against 1486).
+
+**Costs:** two separators that don't occur: 8 to 10 ns more at 16 to 32 characters, 1170 against 927 at 2000 (string 2800). `Split(' ', 4)`
+up to 5 ns more at 32 and 47.
+
+**Tried, not kept:** a vector loop of its own for one character, passing over vectors without a separator, and a flag in place of reading
+the character before in the rest of the text. One character at 2000 went from 1486 to 1281 (still behind), but 16 to 48 characters took
+10 to 30 ns more.

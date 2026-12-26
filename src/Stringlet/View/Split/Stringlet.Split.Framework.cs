@@ -26,7 +26,15 @@ public readonly partial struct Stringlet
     /// <summary>The same for one to three characters in an array, and for a string of two different characters.</summary>
     private const int CountedSplitAny = 40;
 
-    /// <summary>The same for two or three separators without empty pieces.</summary>
+    /// <summary>
+    /// Text from this length on, and shorter than <see cref="NonEmptySplitEnd"/>, is split at one character by <see cref="SplitNonEmpty"/>;
+    /// at two or three characters, text of any length.
+    /// </summary>
+    private const int NonEmptySplit = 48;
+
+    private const int NonEmptySplitEnd = 192;
+
+    /// <summary>The same for two or three separators with a count above <see cref="PinnedSplitFew"/>.</summary>
     private const int PinnedSplitAny = 128;
 
     /// <summary>The same for white-space.</summary>
@@ -175,12 +183,93 @@ public readonly partial struct Stringlet
         return count;
     }
 
+    private bool CanSplitNonEmpty(int count, StringSplitOptions options) =>
+        count == int.MaxValue && options == StringSplitOptions.RemoveEmptyEntries && _length != 0 && Vector.IsHardwareAccelerated
+        && !DictionaryHashing.RuntimeHashes;
+
+    /// <summary>
+    /// As <see cref="SplitCounted"/>, without the empty pieces. What is counted is where the others start: at a character that isn't a
+    /// separator and follows one, or the start of the text.
+    /// </summary>
+    private static unsafe Stringlet[] SplitNonEmpty(string text, int start, int length, char a, char b, char c)
+    {
+        CheckRange(text, start, length);
+        fixed (char* p = text)
+        {
+            char* s = p + start;
+            int count = CountNonEmpty(s, length, a, b, c);
+            if (count == 0) return Array.Empty<Stringlet>();
+            var pieces = new Stringlet[count];
+            if (count < length / SplitSearchLength)
+            {
+                SplitNonEmptyBySearch(text, start, new ReadOnlySpan<char>(s, length), a, b, c, pieces);
+                return pieces;
+            }
+            int from = 0, n = 0;
+            for (int i = 0; i < length; i++)
+            {
+                char x = s[i];
+                if (x != a && x != b && x != c) continue;
+                if (i != from) pieces[n++] = CreateUnchecked(text, start + from, i - from);
+                from = i + 1;
+            }
+            if (from != length) pieces[n] = CreateUnchecked(text, start + from, length - from);
+            return pieces;
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void SplitNonEmptyBySearch(string text, int start, ReadOnlySpan<char> rest, char a, char b, char c, Stringlet[] pieces)
+    {
+        for (int n = 0; n < pieces.Length; n++)
+        {
+            int from = 0;
+            while (rest[from] == a || rest[from] == b || rest[from] == c) from++;
+            rest = rest.Slice(from);
+            start += from;
+            int found = a == b && b == c ? rest.IndexOf(a) : b == c ? rest.IndexOfAny(a, b) : rest.IndexOfAny(a, b, c);
+            if (found < 0) found = rest.Length; // only in the last piece
+            pieces[n] = CreateUnchecked(text, start, found);
+            rest = rest.Slice(found);
+            start += found;
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static unsafe int CountNonEmpty(char* s, int length, char a, char b, char c)
+    {
+        int count = s[0] == a || s[0] == b || s[0] == c ? 0 : 1, i = 1;
+        Vector<ushort> first = new(a), second = new(b), third = new(c);
+        while (length - i >= Vector<ushort>.Count)
+        {
+            // Each lane counts down from 0, once per vector at most, so it can't pass 65535.
+            int stop = Math.Min(length - i, Vector<ushort>.Count * ushort.MaxValue) + i - Vector<ushort>.Count;
+            Vector<ushort> lanes = Vector<ushort>.Zero;
+            for (; i <= stop; i += Vector<ushort>.Count)
+            {
+                Vector<ushort> x = Unsafe.ReadUnaligned<Vector<ushort>>(s + i), before = Unsafe.ReadUnaligned<Vector<ushort>>(s + i - 1);
+                lanes -= Vector.AndNot(
+                    Vector.Equals(before, first) | Vector.Equals(before, second) | Vector.Equals(before, third),
+                    Vector.Equals(x, first) | Vector.Equals(x, second) | Vector.Equals(x, third));
+            }
+            count += Sum(lanes);
+        }
+        for (; i < length; i++)
+        {
+            char x = s[i], before = s[i - 1];
+            if ((before == a || before == b || before == c) && x != a && x != b && x != c) count++;
+        }
+        return count;
+    }
+
     /// <summary>
     /// Splits at one character into at most <paramref name="count"/> pieces, or returns null when that is left to the general
     /// path: text that is empty or, for many pieces, long, a count below 2, and options other than <see cref="StringSplitOptions.RemoveEmptyEntries"/>.
     /// </summary>
     private Stringlet[]? SplitPinned(char separator, int count, StringSplitOptions options) =>
-        CanSplitPinned(count, options, PinnedSplit)
+        _length >= NonEmptySplit && _length < NonEmptySplitEnd && CanSplitNonEmpty(count, options)
+        ? SplitNonEmpty(_value!, _start, _length, separator, separator, separator)
+        : CanSplitPinned(count, options, PinnedSplit)
             ? SplitPinned(_value!, _start, _length, separator, separator, separator, whiteSpace: false, count, options == StringSplitOptions.RemoveEmptyEntries)
             : null;
 
@@ -193,6 +282,10 @@ public readonly partial struct Stringlet
             return CanSplitPinned(count, options, PinnedSplitWhiteSpace)
                 ? SplitPinned(_value!, _start, _length, ' ', ' ', ' ', whiteSpace: true, count, removeEmpty)
                 : null;
+        }
+        if (separator.Length <= 3 && (separator.Length > 1 || (_length >= NonEmptySplit && _length < NonEmptySplitEnd)) && CanSplitNonEmpty(count, options))
+        {
+            return SplitNonEmpty(_value!, _start, _length, separator[0], separator[separator.Length >> 1], separator[separator.Length - 1]);
         }
         if (separator.Length > 3 || !CanSplitPinned(count, options, separator.Length == 1 ? PinnedSplit : PinnedSplitAny)) return null;
         return SplitPinned(_value!, _start, _length, separator[0], separator[separator.Length >> 1], separator[separator.Length - 1], whiteSpace: false, count, removeEmpty);

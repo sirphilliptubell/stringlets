@@ -185,6 +185,38 @@ public class SplitTests
     }
 
     /// <summary>
+    /// Split without empty pieces: runs of separators at the start, at the end and across vector ends, and text of separators alone.
+    /// </summary>
+    [Test]
+    public async Task SplitWithoutEmptyPiecesMatchesString()
+    {
+        const StringSplitOptions options = StringSplitOptions.RemoveEmptyEntries;
+        var random = new Random(23);
+        char[][] sets = [[','], [',', ';'], [',', ';', '\uFFFF'], [',', ',', ';']];
+        for (int round = 0; round < 3000; round++)
+        {
+            int length = random.Next(0, round % 4 == 0 ? 400 : 60), gap = random.Next(1, 30), run = random.Next(1, 20);
+            var chars = new char[length];
+            bool separators = false;
+            for (int i = 0; i < length; i++)
+            {
+                if (random.Next(separators ? run : gap) == 0) separators = !separators;
+                chars[i] = separators ? ",;\uFFFF"[random.Next(3)] : "ab\0\u012C"[random.Next(4)];
+            }
+            string text = new(chars);
+            var view = new Stringlet("a," + text + ",a", 2, length); // what is outside the view must not count
+            foreach (char[] set in sets)
+            {
+                Diff.Same(() => text.Split(set, options), () => Strings(view.Split(set, options)), () => $"{Slice.Escape(text)}: {set.Length} characters");
+            }
+        }
+
+        const int many = 65535 * 16 + 100;
+        await Assert.That(new Stringlet(new string(',', many)).Split([',', ';'], options).Length).IsEqualTo(0);
+        await Assert.That(new Stringlet(string.Concat(Enumerable.Repeat("a,", many))).Split([',', ';'], options).Length).IsEqualTo(many);
+    }
+
+    /// <summary>
     /// EnumerateSplit, which .NET Framework runs on the pinned string for the first 64 or 128 characters of each search and
     /// then with IndexOf: a separator at every distance around those limits, as the first one and as a later one, and
     /// characters just outside the view that would complete a separator.
