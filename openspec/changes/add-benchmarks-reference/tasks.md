@@ -73,7 +73,7 @@
   `openspec validate add-benchmarks-reference --strict`; verify everything passes
 - [x] 7.2 Run `run --all` for net48, net8.0 and net10.0 in the background with the tree clean (about 3–4 hours,
   machine otherwise idle), then render and check; verify every `Stringlet` cell has a result
-- [ ] 7.3 Write an explanation in `coverage.json` for each flagged member (or report it as a regression to the user
+- [x] 7.3 Write an explanation in `coverage.json` for each flagged member (or report it as a regression to the user
   before writing one), re-render, and verify `check` and the page-in-sync test pass
 - [x] 7.4 Record each run's time per target and class in `benchmarks/results/run-times.json` (read from BenchmarkDotNet's log by `run` and `merge`),
   estimate from it, and publish the first full run's times in `docs/benchmarks.md`

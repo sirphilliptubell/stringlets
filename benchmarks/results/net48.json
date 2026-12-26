@@ -5750,57 +5750,57 @@
       "dirty": false
     },
     "StringletUtf8Reference.ToUtf8Bytes_Stringlet|Length=256": {
-      "meanNs": 489.2,
-      "errorNs": 9.928,
+      "meanNs": 106.9,
+      "errorNs": 5.197,
       "allocatedBytes": 281,
       "runtime": ".NET Framework 4.8",
       "date": "2026-12-26",
-      "commit": "14b6df6224b40b5071c226cb0fe5bc2d05d2fb27",
+      "commit": "f22d15c1b6de2c2100c4f8ce691959d5d9b15d9d",
       "dirty": false
     },
     "StringletUtf8Reference.ToUtf8Bytes_Stringlet|Length=32": {
-      "meanNs": 84.825,
-      "errorNs": 1.311,
+      "meanNs": 24.286,
+      "errorNs": 1.119,
       "allocatedBytes": 56,
       "runtime": ".NET Framework 4.8",
       "date": "2026-12-26",
-      "commit": "14b6df6224b40b5071c226cb0fe5bc2d05d2fb27",
+      "commit": "f22d15c1b6de2c2100c4f8ce691959d5d9b15d9d",
       "dirty": false
     },
     "StringletUtf8Reference.ToUtf8Bytes_Stringlet|Length=8": {
-      "meanNs": 38.408,
-      "errorNs": 1.647,
+      "meanNs": 15.733,
+      "errorNs": 0.212,
       "allocatedBytes": 32,
       "runtime": ".NET Framework 4.8",
       "date": "2026-12-26",
-      "commit": "14b6df6224b40b5071c226cb0fe5bc2d05d2fb27",
+      "commit": "f22d15c1b6de2c2100c4f8ce691959d5d9b15d9d",
       "dirty": false
     },
     "StringletUtf8Reference.ToUtf8Bytes_string|Length=256": {
-      "meanNs": 368.8,
-      "errorNs": 6.933,
+      "meanNs": 378.9,
+      "errorNs": 4.677,
       "allocatedBytes": 281,
       "runtime": ".NET Framework 4.8",
       "date": "2026-12-26",
-      "commit": "14b6df6224b40b5071c226cb0fe5bc2d05d2fb27",
+      "commit": "f22d15c1b6de2c2100c4f8ce691959d5d9b15d9d",
       "dirty": false
     },
     "StringletUtf8Reference.ToUtf8Bytes_string|Length=32": {
-      "meanNs": 70.582,
-      "errorNs": 1.864,
+      "meanNs": 74.381,
+      "errorNs": 2.25,
       "allocatedBytes": 56,
       "runtime": ".NET Framework 4.8",
       "date": "2026-12-26",
-      "commit": "14b6df6224b40b5071c226cb0fe5bc2d05d2fb27",
+      "commit": "f22d15c1b6de2c2100c4f8ce691959d5d9b15d9d",
       "dirty": false
     },
     "StringletUtf8Reference.ToUtf8Bytes_string|Length=8": {
-      "meanNs": 45.262,
-      "errorNs": 0.407,
+      "meanNs": 48.343,
+      "errorNs": 2.034,
       "allocatedBytes": 32,
       "runtime": ".NET Framework 4.8",
       "date": "2026-12-26",
-      "commit": "14b6df6224b40b5071c226cb0fe5bc2d05d2fb27",
+      "commit": "f22d15c1b6de2c2100c4f8ce691959d5d9b15d9d",
       "dirty": false
     }
   }

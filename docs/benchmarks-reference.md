@@ -29,8 +29,8 @@ One score per target for watching the trend; lower is better for both, and 1.00 
 
 | Target | Time | Allocation | Cases |
 |---|---:|---:|---:|
-| .NET Framework 4.8 | 0.563 | 0.459 | 322 |
-| .NET 8 | 0.707 | 0.442 | 328 |
+| .NET Framework 4.8 | 0.557 | 0.459 | 322 |
+| .NET 8 | 0.704 | 0.442 | 328 |
 | .NET 10 | 0.636 | 0.442 | 328 |
 
 <details><summary>Score history</summary>
@@ -47,6 +47,7 @@ the number of cases (benchmarks added or removed) moves the scores by itself.
 | 2026-12-24 | `a53826c` | .NET 10 | 0.735 | 0.466 | 328 |
 | 2026-12-25 | `49052c5` | .NET 10 | 0.731 | 0.466 | 328 |
 | 2026-12-26 | `14b6df6` | .NET 10 | 0.637 | 0.442 | 328 |
+| 2026-12-26 | `f22d15c` | .NET 10 | 0.636 | 0.442 | 328 |
 | 2026-12-22 | `82a45d1` | .NET 8 | 1.057 | 0.568 | 328 |
 | 2026-12-22 | `312f2fe` | .NET 8 | 1.056 | 0.568 | 328 |
 | 2026-12-22 | `adb3499` | .NET 8 | 0.894 | 0.519 | 328 |
@@ -55,12 +56,14 @@ the number of cases (benchmarks added or removed) moves the scores by itself.
 | 2026-12-24 | `a53826c` | .NET 8 | 0.802 | 0.479 | 328 |
 | 2026-12-25 | `49052c5` | .NET 8 | 0.798 | 0.479 | 328 |
 | 2026-12-26 | `14b6df6` | .NET 8 | 0.707 | 0.442 | 328 |
+| 2026-12-26 | `f22d15c` | .NET 8 | 0.704 | 0.442 | 328 |
 | 2026-12-22 | `82a45d1` | .NET Framework 4.8 | 1.254 | 0.677 | 322 |
 | 2026-12-22 | `adb3499` | .NET Framework 4.8 | 1.109 | 0.648 | 322 |
 | 2026-12-22 | `f7c05fd` | .NET Framework 4.8 | 1.060 | 0.648 | 322 |
 | 2026-12-24 | `a53826c` | .NET Framework 4.8 | 0.887 | 0.589 | 322 |
 | 2026-12-25 | `49052c5` | .NET Framework 4.8 | 0.670 | 0.484 | 322 |
 | 2026-12-26 | `14b6df6` | .NET Framework 4.8 | 0.563 | 0.459 | 322 |
+| 2026-12-26 | `f22d15c` | .NET Framework 4.8 | 0.557 | 0.459 | 322 |
 
 </details>
 
@@ -115,13 +118,13 @@ the number of cases (benchmarks added or removed) moves the scores by itself.
 | `GetUtf8ByteCount` (NonAscii) † | 0.42 · 0.98 · 0.93 🚀 | 1.16 · 1.26 · 0.94 [⚠](#slow-stringlet-getutf8bytecount) | 0.98 · 0.80 · 1.06 ✅ |
 | `IndexOf` | 1.57 · 1.19 · 0.40 [⚠](#slow-stringlet-indexof) | 1.10 · 1.11 · 1.05 | 1.24 · 1.16 · 1.17 |
 | `IndexOf` (IgnoreCase) | 0.22 · 0.15 · 0.06 🚀 | 0.70 · 1.08 · 1.05 ✅ | 0.58 · 1.10 · 1.04 ✅ |
-| `IndexOf` (IgnoreCase NonAscii) | 0.60 · 0.43 · 0.13 🚀 | 1.27 · 1.01 · 1.04 [⚠](#slow-stringlet-indexof) | 0.83 · 0.99 · 1.01 ✅ |
+| `IndexOf` (IgnoreCase NonAscii) | 0.60 · 0.43 · 0.13 🚀 | 1.28 · 1.03 · 1.04 [⚠](#slow-stringlet-indexof) | 0.83 · 0.99 · 1.01 ✅ |
 | `IndexOf` (String) | 0.45 · 0.47 · 0.53 🚀 | 1.01 · 1.02 · 0.92 | 1.09 · 0.98 · 0.96 |
 | `IndexOfAny` | 0.95 · 0.58 · 0.45 🚀 | 1.13 · 1.16 · 1.14 [⚠](#slow-stringlet-indexofany) | 1.04 · 1.05 · 1.02 |
 | `Insert` | 1.81 · 1.86 · 1.35 [⚠](#slow-stringlet-insert) | 1.36 · 1.28 · 1.20 [⚠](#slow-stringlet-insert) | 1.17 · 1.12 · 0.99 |
 | `IsNormalized` | 1.58 · 2.09 · 6.06 [⚠](#slow-stringlet-isnormalized) | 1.07 · 1.05 · 1.04 | 0.37 · 0.45 · 0.82 🚀 |
 | `IsNormalized` (NonAscii) | 0.35 · 0.28 · 0.10 🚀 | 0.20 · 0.15 · 0.13 🚀 | 0.16 · 0.16 · 0.15 🚀 |
-| `IsNullOrWhiteSpace` | 0.38 · 0.36 · 0.27 🚀 | 1.42 · 0.39 · 0.15 [⚠](#slow-stringlet-isnullorwhitespace) | 1.08 · 0.27 · 0.09 🚀 |
+| `IsNullOrWhiteSpace` | 0.38 · 0.36 · 0.27 🚀 | 0.71 · 0.32 · 0.14 🚀 | 1.08 · 0.27 · 0.09 🚀 |
 | `Join` | 1.02 · 1.08 · 1.15 | 0.88 · 0.85 · 0.90 ✅ | 1.14 · 1.16 · 1.06 |
 | `LastIndexOf` | 1.33 · 1.04 · 0.48 🚀 | 1.35 · 1.30 · 1.20 [⚠](#slow-stringlet-lastindexof) | 1.20 · 1.29 · 1.02 |
 | `LastIndexOf` (IgnoreCase) | 0.22 · 0.15 · 0.11 🚀 | 0.62 · 0.21 · 0.06 🚀 | 0.40 · 0.13 · 0.04 🚀 |
@@ -131,7 +134,7 @@ the number of cases (benchmarks added or removed) moves the scores by itself.
 | `Normalize` | 2.32 · 2.69 · 5.96 [⚠](#slow-stringlet-normalize) | 1.59 · 1.46 · 1.25 [⚠](#slow-stringlet-normalize) | 1.16 · 1.11 · 1.27 [⚠](#slow-stringlet-normalize) |
 | `Normalize` (NonAscii) | 0.43 · 0.34 · 0.14 🚀 | 0.35 · 0.31 · 0.24 🚀 | 0.40 · 0.37 · 0.31 🚀 |
 | `PadLeft` | 0.72 · 0.70 · 0.84 ✅ | 1.03 · 1.10 · 1.01 | 1.12 · 1.10 · 0.98 |
-| `PadRight` | 0.74 · 0.72 · 0.84 ✅ | 1.16 · 1.08 · 1.08 [⚠](#slow-stringlet-padright) | 1.29 · 1.21 · 0.98 [⚠](#slow-stringlet-padright) |
+| `PadRight` | 0.74 · 0.72 · 0.84 ✅ | 1.20 · 1.08 · 1.07 | 0.98 · 1.10 · 1.08 |
 | `ParseByte` † | 0.37 🚀 | 0.61 ✅ | 0.46 🚀 |
 | `ParseGuid` † | 0.49 🚀 | 1.06 | 1.10 |
 | `ParseInt16` † | 0.40 🚀 | 0.51 ✅ | 0.44 🚀 |
@@ -146,7 +149,7 @@ the number of cases (benchmarks added or removed) moves the scores by itself.
 | `ReadLinesAsync` † | n/a | 1.66 · 1.04 · 0.80 +24 B [⚠](#slow-stringlet-readlinesasync) | 1.73 · 0.96 · 0.70 +24 B [⚠](#slow-stringlet-readlinesasync) |
 | `Remove` | 2.19 · 2.12 · 1.51 [⚠](#slow-stringlet-remove) | 1.07 · 1.05 · 0.98 | 1.08 · 1.09 · 1.00 |
 | `RemovePrefix` † | 1.04 · 0.92 · 0.53 ✅ | 0.88 · 0.83 · 0.49 ✅ | 0.52 · 0.51 · 0.35 🚀 |
-| `RemovePrefix` (IgnoreCase) † | 0.58 · 0.51 · 0.29 🚀 | 1.18 · 1.07 · 0.71 [⚠](#slow-stringlet-removeprefix) | 0.62 · 0.56 · 0.54 ✅ |
+| `RemovePrefix` (IgnoreCase) † | 0.58 · 0.51 · 0.29 🚀 | 0.89 · 0.84 · 0.64 ✅ | 0.62 · 0.56 · 0.54 ✅ |
 | `RemoveSuffix` † | 1.09 · 1.06 · 0.64 ✅ | 0.86 · 0.79 · 0.49 ✅ | 0.58 · 0.53 · 0.35 🚀 |
 | `RemoveSuffix` (IgnoreCase) † | 0.60 · 0.53 · 0.28 🚀 | 1.15 · 1.07 · 0.75 ✅ | 0.66 · 0.61 · 0.55 ✅ |
 | `Replace` | 1.05 · 0.65 · 0.53 ✅ | 1.71 · 1.08 · 1.04 [⚠](#slow-stringlet-replace) | 1.03 · 1.15 · 1.18 [⚠](#slow-stringlet-replace) |
@@ -165,7 +168,7 @@ the number of cases (benchmarks added or removed) moves the scores by itself.
 | `ToCharArray` | 1.32 · 1.16 · 1.06 [⚠](#slow-stringlet-tochararray) | 1.17 · 1.18 · 1.03 | 1.02 · 1.08 · 1.07 |
 | `ToLower` | 0.55 · 0.47 · 0.32 🚀 | 0.69 · 0.92 · 0.96 ✅ | 0.97 · 1.01 · 0.96 |
 | `ToLower` (NonAscii) | 0.69 · 0.59 · 0.34 🚀 | 0.43 · 0.55 · 0.75 🚀 | 0.84 · 0.71 · 0.88 ✅ |
-| `ToLowerInvariant` | 0.58 · 0.40 · 0.25 🚀 | 0.86 · 1.12 · 1.03 | 1.33 · 1.27 · 1.02 [⚠](#slow-stringlet-tolowerinvariant) |
+| `ToLowerInvariant` | 0.58 · 0.40 · 0.25 🚀 | 0.86 · 1.12 · 1.03 | 1.33 · 1.31 · 1.01 [⚠](#slow-stringlet-tolowerinvariant) |
 | `ToLowerInvariant` (NonAscii) | 0.67 · 0.52 · 0.25 🚀 | 0.43 · 0.55 · 0.87 🚀 | 0.84 · 0.86 · 0.91 ✅ |
 | `ToLowerOrdinal` † | 0.43 · 0.35 · 0.34 🚀 | 0.87 · 0.87 · 0.84 ✅ | 0.78 · 0.80 · 0.95 ✅ |
 | `ToLowerOrdinal` (NonAscii) † | 0.66 · 0.55 · 0.35 🚀 | 0.75 · 0.88 · 1.01 ✅ | 0.75 · 0.72 · 1.00 ✅ |
@@ -177,7 +180,7 @@ the number of cases (benchmarks added or removed) moves the scores by itself.
 | `ToUpperInvariant` (NonAscii) | 0.69 · 0.49 · 0.31 🚀 | 0.43 · 0.53 · 0.88 🚀 | 0.65 · 0.84 · 0.74 ✅ |
 | `ToUpperOrdinal` † | 0.40 · 0.38 · 0.47 🚀 | 0.86 · 0.83 · 0.80 ✅ | 0.74 · 0.80 · 1.00 ✅ |
 | `ToUpperOrdinal` (NonAscii) † | 0.63 · 0.53 · 0.44 🚀 | 0.77 · 0.86 · 0.85 ✅ | 0.70 · 0.74 · 0.86 ✅ |
-| `ToUtf8Bytes` † | 0.85 · 1.20 · 1.33 [⚠](#slow-stringlet-toutf8bytes) | 0.87 · 1.00 · 0.64 ✅ | 0.69 · 0.85 · 0.65 ✅ |
+| `ToUtf8Bytes` † | 0.33 · 0.33 · 0.28 🚀 | 0.87 · 1.00 · 0.64 ✅ | 0.69 · 0.85 · 0.65 ✅ |
 | `Trim` | 0.94 · 0.83 · 0.46 🚀 | 0.55 · 0.49 · 0.21 🚀 | 0.68 · 0.52 · 0.19 🚀 |
 | `Trim` (Char) | 0.32 · 0.25 · 0.14 🚀 | 0.50 · 0.38 · 0.19 🚀 | 0.37 · 0.30 · 0.11 🚀 |
 | `TrimEnd` | 0.84 · 0.78 · 0.37 🚀 | 0.40 · 0.36 · 0.14 🚀 | 0.41 · 0.34 · 0.12 🚀 |
@@ -199,28 +202,24 @@ the number of cases (benchmarks added or removed) moves the scores by itself.
 - <a id="slow-stringlet-equals"></a>`Equals`: The view's range is checked and two views are passed, where string passes two references: about 3 ns on .NET Framework. Ignoring case costs a few nanoseconds more for short text. For non-ASCII text ignoring case, .NET Framework first tries an ASCII comparison that cannot succeed, while string knows from a cached flag that it can skip it. The 3-8 ns on .NET 8 and 10 when ignoring case are not explained yet.
 - <a id="slow-stringlet-format"></a>`Format`: string.Format takes its format as a string, so a view in the middle of a longer string is copied first; the extra bytes are that copy, and the extra time is copying it. A view that is a whole string is passed as is.
 - <a id="slow-stringlet-getenumerator"></a>`GetEnumerator`: Each character read is checked against the string's bounds, because a view that another thread is overwriting must never read outside its string (ADR 0004). string's own enumerator needs no such check.
-- <a id="slow-stringlet-gethashcode"></a>`GetHashCode`: **Not yet explained.**
-- <a id="slow-stringlet-getlineposition"></a>`GetLinePosition`: **Not yet explained.**
-- <a id="slow-stringlet-getutf8bytecount"></a>`GetUtf8ByteCount`: **Not yet explained.**
-- <a id="slow-stringlet-indexof"></a>`IndexOf`: **Not yet explained.**
-- <a id="slow-stringlet-indexofany"></a>`IndexOfAny`: **Not yet explained.**
+- <a id="slow-stringlet-gethashcode"></a>`GetHashCode`: Only 32 characters on .NET Framework are slower, by about 3 ns. The hash is our own port of the runtime's, because the runtime can only hash a whole string without copying it. Reading four characters at a time was slower.
+- <a id="slow-stringlet-getlineposition"></a>`GetLinePosition`: Only 32 characters on .NET Framework are slower, by about 4 ns, for a reason not known. Its counterpart is a plain loop over the string. 256 characters take less than half its time.
+- <a id="slow-stringlet-getutf8bytecount"></a>`GetUtf8ByteCount`: Only 32 characters outside ASCII on .NET 8 are slower, by about 4 ns, for a reason not known. An attempt to call the encoding more directly did not help. Longer text is level.
+- <a id="slow-stringlet-indexof"></a>`IndexOf`: On .NET Framework, 32 characters cost about 2 ns more: string's own search is used, but over a range, which it has to check. Longer text is faster. Ignoring case, 8 characters outside ASCII cost about 9 ns more on .NET 8, for a reason not known; longer text is level.
+- <a id="slow-stringlet-indexofany"></a>`IndexOfAny`: Only 256 characters on .NET 8 are slower, by about 2 ns. The search is the runtime's own over the view's span. Checking the view's range costs about 1 ns at any length; the rest is not explained.
 - <a id="slow-stringlet-insert"></a>`Insert`: Like Concat, both views' ranges are checked before copying: about 6-9 ns on .NET 8. On .NET Framework the cost is about 15-18 ns, probably those checks plus pinning the strings.
-- <a id="slow-stringlet-isnormalized"></a>`IsNormalized`: **Not yet explained.**
-- <a id="slow-stringlet-isnullorwhitespace"></a>`IsNullOrWhiteSpace`: **Not yet explained.**
-- <a id="slow-stringlet-lastindexof"></a>`LastIndexOf`: **Not yet explained.**
-- <a id="slow-stringlet-normalize"></a>`Normalize`: **Not yet explained.**
-- <a id="slow-stringlet-padright"></a>`PadRight`: **Not yet explained.**
+- <a id="slow-stringlet-isnormalized"></a>`IsNormalized`: On .NET Framework a string remembers whether it is ASCII, so its answer takes about 3 ns at any length. A view can't use that, because it covers only part of a string, so its characters are read: about 3 ns more at 32 characters and 14 ns at 256.
+- <a id="slow-stringlet-lastindexof"></a>`LastIndexOf`: Only 256 characters on .NET 8 are slower, by about 2 ns. The search is the runtime's own over the view's span. Checking the view's range costs about 1 ns at any length; the rest is not explained.
+- <a id="slow-stringlet-normalize"></a>`Normalize`: On .NET Framework a string remembers whether it is ASCII, and a view has to read its characters: about 4 ns more at 8 characters and 14 ns at 256. On .NET 8 and 10 it costs about 2.5 ns more, probably for returning a view (a string, a start and a length) instead of one reference.
 - <a id="slow-stringlet-readlines"></a>`ReadLines`: The lines come from one sequence object, which is the 56 extra bytes at 8 characters, and are read through interface calls; string's counterpart is a plain loop over StringReader.ReadLine. Longer text allocates less than string on every target, and is level or faster on .NET 8 and 10; on .NET Framework the calls keep it slower.
 - <a id="slow-stringlet-readlinesasync"></a>`ReadLinesAsync`: Like ReadLines, the lines come from one sequence object, read through interface calls: 24 extra bytes and about 30 ns at 8 characters on .NET 8 and 10. Longer text is level or faster.
 - <a id="slow-stringlet-remove"></a>`Remove`: The view's range is checked and its string pinned before copying, probably the cause of the 11-14 ns on .NET Framework. Two more attempts to lower it were slower.
-- <a id="slow-stringlet-removeprefix"></a>`RemovePrefix`: **Not yet explained.**
 - <a id="slow-stringlet-replace"></a>`Replace`: Only 8 characters on .NET 8 are slower, by about 4 ns. For replacing a character, a separate path that fixed it slowed 32 and 256 characters. For replacing text the cause is not known; longer text is faster.
 - <a id="slow-stringlet-replacelineendings"></a>`ReplaceLineEndings`: Only 8 characters on .NET 8 are slower, by about 5 ns, spent around a single search for a line ending. Longer text is faster.
 - <a id="slow-stringlet-split"></a>`Split`: The 8 extra bytes at 8 characters are the array: a view takes 16 bytes in it and a string reference 8. The split itself is faster, and longer text allocates less. On .NET Framework, splitting 256 characters at any of several separators is slower, a known gap that two attempts did not close, and splitting 8 characters with a Regex is slower for a reason not known yet.
-- <a id="slow-stringlet-tochararray"></a>`ToCharArray`: **Not yet explained.**
-- <a id="slow-stringlet-tolowerinvariant"></a>`ToLowerInvariant`: **Not yet explained.**
-- <a id="slow-stringlet-tostring"></a>`ToString`: **Not yet explained.**
-- <a id="slow-stringlet-toutf8bytes"></a>`ToUtf8Bytes`: **Not yet explained.**
+- <a id="slow-stringlet-tochararray"></a>`ToCharArray`: Only 8 characters on .NET Framework are slower, by about 2.5 ns. string's own copy is used, but over a range, which it has to check.
+- <a id="slow-stringlet-tolowerinvariant"></a>`ToLowerInvariant`: Only 8 and 32 characters on .NET 10 are slower, by about 6 ns, for a reason not known: shorter benchmark runs of the same code show it level. Longer text is level.
+- <a id="slow-stringlet-tostring"></a>`ToString`: Short text on .NET Framework costs about 3 ns more, probably for checking whether the view is the whole string, which is then returned without a copy. The copy itself is string.Substring, as in its counterpart.
 
 <details><summary>Times and allocations</summary>
 
@@ -652,9 +651,9 @@ In the Stringlet columns, 🚀 marks a time at most half of `string`'s or no all
 | IndexOf (IgnoreCase NonAscii) | .NET Framework 4.8 | 8 | 52.23 | 31.26 ✅ | 0.705 | 0.642 | 0 | 0 |
 | IndexOf (IgnoreCase NonAscii) | .NET Framework 4.8 | 32 | 94.57 | 40.48 🚀 | 1.697 | 0.687 | 0 | 0 |
 | IndexOf (IgnoreCase NonAscii) | .NET Framework 4.8 | 256 | 519.90 | 69.32 🚀 | 7.804 | 0.859 | 0 | 0 |
-| IndexOf (IgnoreCase NonAscii) | .NET 8 | 8 | 31.42 | 40.03 ⚠ | 0.472 | 0.548 | 0 | 0 |
-| IndexOf (IgnoreCase NonAscii) | .NET 8 | 32 | 31.64 | 32.10 | 0.215 | 0.218 | 0 | 0 |
-| IndexOf (IgnoreCase NonAscii) | .NET 8 | 256 | 50.05 | 52.07 | 0.429 | 0.562 | 0 | 0 |
+| IndexOf (IgnoreCase NonAscii) | .NET 8 | 8 | 31.24 | 40.10 ⚠ | 0.417 | 0.531 | 0 | 0 |
+| IndexOf (IgnoreCase NonAscii) | .NET 8 | 32 | 31.44 | 32.29 | 0.423 | 0.394 | 0 | 0 |
+| IndexOf (IgnoreCase NonAscii) | .NET 8 | 256 | 50.10 | 52.24 | 0.780 | 0.452 | 0 | 0 |
 | IndexOf (IgnoreCase NonAscii) | .NET 10 | 8 | 21.36 | 17.78 ✅ | 0.228 | 0.374 | 0 | 0 |
 | IndexOf (IgnoreCase NonAscii) | .NET 10 | 32 | 23.04 | 22.70 | 0.159 | 0.122 | 0 | 0 |
 | IndexOf (IgnoreCase NonAscii) | .NET 10 | 256 | 40.37 | 40.63 | 0.483 | 0.233 | 0 | 0 |
@@ -706,9 +705,9 @@ In the Stringlet columns, 🚀 marks a time at most half of `string`'s or no all
 | IsNullOrWhiteSpace | .NET Framework 4.8 | 8 | 17.32 | 6.658 🚀 | 0.153 | 0.067 | 0 | 0 |
 | IsNullOrWhiteSpace | .NET Framework 4.8 | 32 | 72.41 | 26.24 🚀 | 0.843 | 0.196 | 0 | 0 |
 | IsNullOrWhiteSpace | .NET Framework 4.8 | 256 | 524.40 | 143.70 🚀 | 7.121 | 1.428 | 0 | 0 |
-| IsNullOrWhiteSpace | .NET 8 | 8 | 5.625 | 8.003 ⚠ | 0.113 | 0.100 | 0 | 0 |
-| IsNullOrWhiteSpace | .NET 8 | 32 | 25.33 | 9.923 🚀 | 0.167 | 0.123 | 0 | 0 |
-| IsNullOrWhiteSpace | .NET 8 | 256 | 154.30 | 22.54 🚀 | 0.939 | 0.179 | 0 | 0 |
+| IsNullOrWhiteSpace | .NET 8 | 8 | 7.186 | 5.129 ✅ | 0.057 | 0.049 | 0 | 0 |
+| IsNullOrWhiteSpace | .NET 8 | 32 | 25.23 | 7.991 🚀 | 0.321 | 0.084 | 0 | 0 |
+| IsNullOrWhiteSpace | .NET 8 | 256 | 153.70 | 20.82 🚀 | 1.703 | 0.309 | 0 | 0 |
 | IsNullOrWhiteSpace | .NET 10 | 8 | 5.859 | 6.303 | 0.113 | 0.081 | 0 | 0 |
 | IsNullOrWhiteSpace | .NET 10 | 32 | 26.25 | 6.965 🚀 | 0.158 | 0.153 | 0 | 0 |
 | IsNullOrWhiteSpace | .NET 10 | 256 | 196.80 | 17.56 🚀 | 1.154 | 0.189 | 0 | 0 |
@@ -796,12 +795,12 @@ In the Stringlet columns, 🚀 marks a time at most half of `string`'s or no all
 | PadRight | .NET Framework 4.8 | 8 | 32.76 | 24.18 ✅ | 0.783 | 0.356 | 64 | 64 |
 | PadRight | .NET Framework 4.8 | 32 | 36.73 | 26.50 ✅ | 1.009 | 0.374 | 112 | 112 |
 | PadRight | .NET Framework 4.8 | 256 | 56.85 | 47.54 ✅ | 0.921 | 1.483 | 562 | 562 |
-| PadRight | .NET 8 | 8 | 14.14 | 16.37 ⚠ | 0.316 | 0.450 | 56 | 56 |
-| PadRight | .NET 8 | 32 | 17.58 | 18.96 | 1.112 | 1.078 | 104 | 104 |
-| PadRight | .NET 8 | 256 | 42.15 | 45.59 | 1.365 | 1.332 | 552 | 552 |
-| PadRight | .NET 10 | 8 | 12.57 | 16.25 ⚠ | 0.301 | 0.613 | 56 | 56 |
-| PadRight | .NET 10 | 32 | 14.93 | 18.02 ⚠ | 0.761 | 0.253 | 104 | 104 |
-| PadRight | .NET 10 | 256 | 44.53 | 43.50 | 2.037 | 1.132 | 552 | 552 |
+| PadRight | .NET 8 | 8 | 14.03 | 16.77 | 0.166 | 1.154 | 56 | 56 |
+| PadRight | .NET 8 | 32 | 16.84 | 18.20 | 0.758 | 0.339 | 104 | 104 |
+| PadRight | .NET 8 | 256 | 40.87 | 43.85 | 0.610 | 0.998 | 552 | 552 |
+| PadRight | .NET 10 | 8 | 12.68 | 12.45 | 0.432 | 0.170 | 56 | 56 |
+| PadRight | .NET 10 | 32 | 14.75 | 16.28 | 0.362 | 0.568 | 104 | 104 |
+| PadRight | .NET 10 | 256 | 43.94 | 47.36 | 1.918 | 3.649 | 552 | 552 |
 | ParseByte | .NET Framework 4.8 |  | 80.94 | 30.02 🚀 | 1.404 | 0.309 | 0 | 0 |
 | ParseByte | .NET 8 |  | 9.263 | 5.689 ✅ | 0.119 | 0.050 | 0 | 0 |
 | ParseByte | .NET 10 |  | 10.56 | 4.908 🚀 | 0.101 | 0.075 | 0 | 0 |
@@ -874,9 +873,9 @@ In the Stringlet columns, 🚀 marks a time at most half of `string`'s or no all
 | RemovePrefix (IgnoreCase) | .NET Framework 4.8 | 8 | 47.53 | 27.52 ✅ | 0.507 | 0.234 | 40 | 0 🚀 |
 | RemovePrefix (IgnoreCase) | .NET Framework 4.8 | 32 | 67.14 | 33.95 ✅ | 0.833 | 0.464 | 64 | 0 🚀 |
 | RemovePrefix (IgnoreCase) | .NET Framework 4.8 | 256 | 303.40 | 87.77 🚀 | 2.274 | 0.872 | 289 | 0 🚀 |
-| RemovePrefix (IgnoreCase) | .NET 8 | 8 | 12.41 | 14.70 ⚠ | 0.491 | 0.232 | 32 | 0 🚀 |
-| RemovePrefix (IgnoreCase) | .NET 8 | 32 | 16.61 | 17.73 | 0.481 | 0.188 | 56 | 0 🚀 |
-| RemovePrefix (IgnoreCase) | .NET 8 | 256 | 47.15 | 33.35 ✅ | 1.055 | 0.338 | 280 | 0 🚀 |
+| RemovePrefix (IgnoreCase) | .NET 8 | 8 | 12.46 | 11.09 | 0.386 | 0.097 | 32 | 0 🚀 |
+| RemovePrefix (IgnoreCase) | .NET 8 | 32 | 16.77 | 14.00 ✅ | 0.646 | 0.079 | 56 | 0 🚀 |
+| RemovePrefix (IgnoreCase) | .NET 8 | 256 | 48.15 | 30.80 ✅ | 0.915 | 0.267 | 280 | 0 🚀 |
 | RemovePrefix (IgnoreCase) | .NET 10 | 8 | 11.16 | 6.871 ✅ | 0.337 | 0.050 | 32 | 0 🚀 |
 | RemovePrefix (IgnoreCase) | .NET 10 | 32 | 16.67 | 9.415 ✅ | 0.334 | 0.217 | 56 | 0 🚀 |
 | RemovePrefix (IgnoreCase) | .NET 10 | 256 | 57.12 | 30.88 ✅ | 1.190 | 0.248 | 280 | 0 🚀 |
@@ -1048,9 +1047,9 @@ In the Stringlet columns, 🚀 marks a time at most half of `string`'s or no all
 | ToLowerInvariant | .NET 8 | 8 | 20.14 | 17.37 | 0.947 | 0.494 | 40 | 40 |
 | ToLowerInvariant | .NET 8 | 32 | 24.70 | 27.79 | 0.327 | 0.536 | 88 | 88 |
 | ToLowerInvariant | .NET 8 | 256 | 65.97 | 68.06 | 1.373 | 1.072 | 536 | 536 |
-| ToLowerInvariant | .NET 10 | 8 | 17.05 | 22.61 ⚠ | 0.303 | 0.168 | 40 | 40 |
-| ToLowerInvariant | .NET 10 | 32 | 20.97 | 26.65 ⚠ | 0.267 | 1.132 | 88 | 88 |
-| ToLowerInvariant | .NET 10 | 256 | 58.84 | 60.03 | 1.292 | 1.060 | 536 | 536 |
+| ToLowerInvariant | .NET 10 | 8 | 17.06 | 22.76 ⚠ | 0.243 | 0.282 | 40 | 40 |
+| ToLowerInvariant | .NET 10 | 32 | 20.43 | 26.86 ⚠ | 0.438 | 0.575 | 88 | 88 |
+| ToLowerInvariant | .NET 10 | 256 | 60.74 | 61.39 | 2.163 | 1.209 | 536 | 536 |
 | ToLowerInvariant (NonAscii) | .NET Framework 4.8 | 8 | 74.26 | 49.89 ✅ | 1.434 | 1.028 | 48 | 48 |
 | ToLowerInvariant (NonAscii) | .NET Framework 4.8 | 32 | 106.70 | 54.96 ✅ | 1.030 | 0.842 | 96 | 96 |
 | ToLowerInvariant (NonAscii) | .NET Framework 4.8 | 256 | 571.60 | 140.80 🚀 | 6.825 | 5.026 | 546 | 546 |
@@ -1150,9 +1149,9 @@ In the Stringlet columns, 🚀 marks a time at most half of `string`'s or no all
 | ToUpperOrdinal (NonAscii) | .NET 10 | 8 | 39.24 | 27.35 ✅ | 0.771 | 0.420 | 40 | 40 |
 | ToUpperOrdinal (NonAscii) | .NET 10 | 32 | 46.63 | 34.72 ✅ | 0.785 | 0.945 | 88 | 88 |
 | ToUpperOrdinal (NonAscii) | .NET 10 | 256 | 91.65 | 78.73 | 3.275 | 2.914 | 536 | 536 |
-| ToUtf8Bytes | .NET Framework 4.8 | 8 | 45.26 | 38.41 ✅ | 0.407 | 1.647 | 32 | 32 |
-| ToUtf8Bytes | .NET Framework 4.8 | 32 | 70.58 | 84.83 ⚠ | 1.864 | 1.311 | 56 | 56 |
-| ToUtf8Bytes | .NET Framework 4.8 | 256 | 368.80 | 489.20 ⚠ | 6.933 | 9.928 | 281 | 281 |
+| ToUtf8Bytes | .NET Framework 4.8 | 8 | 48.34 | 15.73 🚀 | 2.034 | 0.212 | 32 | 32 |
+| ToUtf8Bytes | .NET Framework 4.8 | 32 | 74.38 | 24.29 🚀 | 2.250 | 1.119 | 56 | 56 |
+| ToUtf8Bytes | .NET Framework 4.8 | 256 | 378.90 | 106.90 🚀 | 4.677 | 5.197 | 281 | 281 |
 | ToUtf8Bytes | .NET 8 | 8 | 21.88 | 18.96 | 0.673 | 0.323 | 32 | 32 |
 | ToUtf8Bytes | .NET 8 | 32 | 23.23 | 23.22 | 0.372 | 0.354 | 56 | 56 |
 | ToUtf8Bytes | .NET 8 | 256 | 82.63 | 52.50 ✅ | 3.168 | 2.804 | 280 | 280 |
