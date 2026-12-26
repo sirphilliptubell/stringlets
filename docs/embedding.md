@@ -178,6 +178,7 @@ whole test suite against both builds.
 | `Split` to an array by a string of two different characters, in longer text | about 2.3 times as fast (180 against 426 ns for 72 characters of words, 495 against 1059 at 256) | no change | no change |
 | `Between` and `EnumerateBetween` | 1.4-2 times as fast at 8 characters (16-57 against 31-94 ns, enumerated 63-118 against 90-165), enumerated 1.6-1.9 times at 256 | no change | no change |
 | `EnumerateSplit` by a character, two or three characters or a string | about 1.5-2.4 times as fast (63-73 against 96-115 ns at 8 characters, 640-745 against 1050-1792 at 256) | no change | no change |
+| `TrySplitLast`, `BeforeLast` and `AfterLast` by a string, below 20 characters | 1.4-1.9 times as fast (23 against 42 ns at 8 characters) | no change | no change |
 | `Split` to an array, casing of non-ASCII text | no change except the row above | no measurable change | no measurable change |
 
 These come from quick benchmark runs on one machine (x64 with AVX2, Windows), two rounds each. Later releases may add

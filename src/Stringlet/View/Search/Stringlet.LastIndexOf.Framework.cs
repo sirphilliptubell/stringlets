@@ -59,6 +59,34 @@ public readonly partial struct Stringlet
         return true;
     }
 
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+    /// <summary>Text shorter than this is searched by <see cref="LastIndexOfShort"/>; in longer text the vectorized search wins.</summary>
+    private const int LastIndexOfScan = 20;
+
+    /// <summary>The last occurrence of a <paramref name="value"/> that isn't empty, compared ordinally.</summary>
+    private unsafe int LastIndexOfShort(in Stringlet value)
+    {
+        // Locals, so what is read is what was checked, even when a view is torn.
+        string? text = _value;
+        string separator = value._value!;
+        int start = _start, valueStart = value._start, valueLength = value._length, i = _length - valueLength;
+        if (i < 0) return -1;
+        CheckRange(text!, start, i + valueLength);
+        CheckRange(separator, valueStart, valueLength);
+        fixed (char* p = text)
+        fixed (char* q = separator)
+        {
+            char* s = p + start, t = q + valueStart;
+            char first = *t;
+            for (; i >= 0; i--)
+            {
+                if (s[i] == first && SameChars(s + i, t, valueLength)) break;
+            }
+        }
+        return i;
+    }
+#endif
+
     /// <summary>As <see cref="IndexOfInRange"/>, backward from <paramref name="startIndex"/>.</summary>
     private int LastIndexOfInRange(string value, int startIndex, int count, StringComparison comparisonType)
     {

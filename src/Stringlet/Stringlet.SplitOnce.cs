@@ -48,7 +48,12 @@ public readonly partial struct Stringlet
     {
         if (separator._value is null) ThrowHelper.ThrowArgumentNull(nameof(separator));
         CheckOrdinalComparison(comparisonType);
+#if NET6_0_OR_GREATER
         int index = separator._length == 0 ? 0 : FindOrdinal(separator, comparisonType, last: false);
+#else
+        int index = comparisonType == StringComparison.Ordinal ? IndexOfOrdinalInRange(separator, 0, _length)
+            : separator._length == 0 ? 0 : FindOrdinal(separator, comparisonType, last: false);
+#endif
         return SplitAt(index, separator._length, out before, out after);
     }
 
@@ -86,6 +91,12 @@ public readonly partial struct Stringlet
     {
         if (separator._value is null) ThrowHelper.ThrowArgumentNull(nameof(separator));
         CheckOrdinalComparison(comparisonType);
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        if (comparisonType == StringComparison.Ordinal && _length < LastIndexOfScan && separator._length != 0 && !DictionaryHashing.RuntimeHashes)
+        {
+            return SplitAt(LastIndexOfShort(separator), separator._length, out before, out after);
+        }
+#endif
         int index = separator._length == 0 ? _length : FindOrdinal(separator, comparisonType, last: true);
         return SplitAt(index, separator._length, out before, out after);
     }

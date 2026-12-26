@@ -185,6 +185,39 @@ public class SplitTests
     }
 
     /// <summary>
+    /// Splitting once at the first and last occurrence, around the length from which .NET Framework searches in vectors, in text with
+    /// many beginnings of a separator, and with a separator just outside the view.
+    /// </summary>
+    [Test]
+    public void SplitOnceFindsWhatStringFinds()
+    {
+        var random = new Random(29);
+        for (int round = 0; round < 3000; round++)
+        {
+            int length = random.Next(0, 45), letters = random.Next(2, 6);
+            var chars = new char[length];
+            for (int i = 0; i < length; i++) chars[i] = "=>ab\uFFFF"[random.Next(letters)];
+            string text = new(chars);
+            foreach (string separator in new[] { "=", "=>", "==", "=>a", "a\uFFFF", "", new string('=', 21) })
+            {
+                var view = new Stringlet(">" + text + separator, 1, length);
+                Stringlet part = new Stringlet("=" + separator + ">", 1, separator.Length);
+                Diff.Same(
+                    () => At(text, text.IndexOf(separator, StringComparison.Ordinal), separator.Length),
+                    () => (view.TrySplitFirst(part, out Stringlet before, out Stringlet after), before.ToString(), after.ToString()),
+                    () => $"{Slice.Escape(text)}: first {Slice.Escape(separator)}");
+                Diff.Same(
+                    () => At(text, separator.Length == 0 ? text.Length : text.LastIndexOf(separator, StringComparison.Ordinal), separator.Length),
+                    () => (view.TrySplitLast(part, out Stringlet before, out Stringlet after), before.ToString(), after.ToString()),
+                    () => $"{Slice.Escape(text)}: last {Slice.Escape(separator)}");
+            }
+        }
+
+        static (bool, string, string) At(string text, int index, int length) =>
+            index < 0 ? (false, text, "") : (true, text.Substring(0, index), text.Substring(index + length));
+    }
+
+    /// <summary>
     /// Split without empty pieces: runs of separators at the start, at the end and across vector ends, and text of separators alone.
     /// </summary>
     [Test]

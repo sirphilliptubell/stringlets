@@ -142,3 +142,25 @@ In a probe, `LastIndexOf` with an accent at the end 24 against 75 at every lengt
 
 **Tried on the way:** without the check of the last characters: French text of 256 characters 558 against 342 with it (606 before); it costs
 1-2 ns where the value is found at once.
+
+## Splitting once at a string: TrySplitFirst, TrySplitLast, Before, After, BeforeLast, AfterLast (0.6-0.9x string at 8)
+
+**Kept:** the first occurrence, ordinally, is searched as `IndexOf` does, in the pinned string and not in portable spans. For the last one
+`LastIndexOfShort` reads text below 20 characters backward (`STRINGLET_UNSAFE`). A probe on net48, ns, after against before (string's
+search and `Substring`), separator "=>":
+
+| | 8 | 16 | 32 | 256 |
+|---|---|---|---|---|
+| `Before`, in the middle | 25 / 44 (66) | 26 / 45 (66) | 28 / 48 (72) | 50 / 78 (136) |
+| `Before`, not there | 26 / 44 (47) | 28 / 50 (50) | 31 / 56 (56) | 82 / 115 (150) |
+| `Before`, text of "=" | 31 / 101 (56) | 40 / 144 (73) | 71 / 219 (93) | 380 / 1275 (375) |
+| `AfterLast`, in the middle | 23 / 42 (74) | 27 / 42 (76) | 50 / 44 (83) | 85 / 79 (155) |
+| `AfterLast`, not there | 23 / 40 (63) | 29 / 42 (68) | 47 / 47 (84) | 116 / 118 (199) |
+
+**Costs:** the last occurrence in 20 characters or more, 4 to 6 ns when it is there.
+
+**Still open:** the last occurrence in long text full of the separator's first character, 1270 against string's 260 at 256.
+
+**Tried on the way:** reading the last 32 positions backward before searching in vectors: 33 ns more in longer text without a match near
+the end. The choice of search in `FindOrdinal`, which `Between` shares: 34 against 25 for `Before` at 8. One shared exit for both
+searches of `TrySplitLast`: up to 5 ns more without a match.
