@@ -866,6 +866,23 @@ public class TransformTests
     }
 
     [Test]
+    public async Task Pad_ShortAndLongTexts_MatchesString()
+    {
+        // As Concat: a text of up to 16 characters is copied another way than a long one.
+        const string Letters = "abcdefghijklmnopqrstuvwxyz0123456789";
+        for (int length = 0; length <= 33; length++)
+        {
+            string text = Letters.Substring(1, length);
+            var view = new Stringlet(Letters, 1, length);
+            foreach (int by in new[] { 0, 1, 2, 7, 8, 9, 40 })
+            {
+                await Assert.That(view.PadRight(length + by, '.').ToString()).IsEqualTo(text.PadRight(length + by, '.'));
+                await Assert.That(view.PadLeft(length + by, '.').ToString()).IsEqualTo(text.PadLeft(length + by, '.'));
+            }
+        }
+    }
+
+    [Test]
     public async Task ReplaceChar_FirstMatchAtAnyPosition_MatchesString()
     {
         // On both sides of the length from which the text before the first match is copied by itself.

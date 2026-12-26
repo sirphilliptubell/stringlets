@@ -27,3 +27,16 @@ it. Two rounds, ns, after against before (string): .NET 8 8 16.2-16.4 against 16
 (14), 32 17.5-17.9 against 18.9-19.5 (15-16), 256 44-47 against 46-47 (40-42).
 
 **Not on .NET 10:** 8 14.6-14.8 against 13.3-13.7 (12-13), 32 17.0-17.6 against 15.4-17.7 (14-15), 256 41-42 against 42-46 (42-46).
+
+## PadRight of short text (.NET 10: 1.29x string at 8, 1.2x at 32)
+
+**Kept on .NET 10:** text of up to 16 characters is copied with loads and stores that may overlap over `new string(paddingChar, totalWidth)`
+(`ConcatHelpers.PadRight`), without a callback or a call for the copy. Longer text goes to `string.Create` as before, in a method of its own that
+takes the view's fields. Two rounds, twice, ns, after against before (string): 8 10.5-12.6 against 13.4-15.0 (12-13), 32 15.5-17.9 against
+16.3-17.6 (14-16), 256 43-45 against 43-44 (42-46). A probe from 0 to 300 characters, padded by 1 to 1000: 5 to 11 less up to 16 characters, then
+0 to 5 less, and at most 1.4 more.
+
+**Tried, not kept:**
+
+- The same with the longer path left in `PadRight`: 32 18-21 against 16-19.
+- .NET 8: 8 17-18 against 16-16.6, 32 19-22 against 18-19.5, 256 46-51 against 44-46.

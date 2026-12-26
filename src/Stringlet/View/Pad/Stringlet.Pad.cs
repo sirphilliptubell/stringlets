@@ -34,8 +34,13 @@ public readonly partial struct Stringlet
 #if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
         if (!DictionaryHashing.RuntimeHashes) return new Stringlet(PadFramework(totalWidth, paddingChar, left: false));
 #endif
-#if NET8_0_OR_GREATER && !NET10_0_OR_GREATER
-        // Without a state for string.Create to pass on; on .NET 10 that is the faster way.
+#if NET10_0_OR_GREATER
+        return new Stringlet((uint)(_length - 1) < ConcatHelpers.Short
+            ? ConcatHelpers.PadRight(AsSpan(), totalWidth, paddingChar)
+            : ConcatHelpers.PadRight(_value, _start, _length, totalWidth, paddingChar));
+#else
+#if NET8_0_OR_GREATER
+        // Without a state for string.Create to pass on.
         string result = StringFactory.AllocateForFill(totalWidth, out Span<char> dest);
         AsSpan().CopyTo(dest);
         dest.Slice(_length).Fill(paddingChar);
@@ -47,5 +52,6 @@ public readonly partial struct Stringlet
         });
 #endif
         return new Stringlet(result);
+#endif
     }
 }

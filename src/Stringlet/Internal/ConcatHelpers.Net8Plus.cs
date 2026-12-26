@@ -21,6 +21,24 @@ internal static class ConcatHelpers
         return result;
     }
 
+#if NET10_0_OR_GREATER
+    /// <summary>A range of <paramref name="text"/> padded at its end to <paramref name="width"/>.</summary>
+    public static string PadRight(string? text, int start, int length, int width, char padding) =>
+        string.Create(width, (text, start, length, padding), static (destination, s) =>
+        {
+            s.text.AsSpan(s.start, s.length).CopyTo(destination);
+            destination.Slice(s.length).Fill(s.padding);
+        });
+
+    /// <summary><paramref name="text"/>, of 1 to <see cref="Short"/> characters, padded at its end to <paramref name="width"/>.</summary>
+    public static string PadRight(ReadOnlySpan<char> text, int width, char padding)
+    {
+        string result = new(padding, width);
+        CopyShort(ref MemoryMarshal.GetReference(text), ref MemoryMarshal.GetReference(result.AsSpan()), (uint)text.Length);
+        return result;
+    }
+#endif
+
     /// <summary><paramref name="text"/> with <paramref name="value"/> at <paramref name="index"/>; no part is longer than <see cref="Short"/>.</summary>
     public static string Insert(ReadOnlySpan<char> text, int index, ReadOnlySpan<char> value)
     {
