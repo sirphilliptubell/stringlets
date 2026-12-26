@@ -6,7 +6,7 @@ using System.Runtime.Intrinsics;
 
 namespace Stringlets;
 
-/// <summary>Concat of short texts on .NET 8 and later, copied without a call for each.</summary>
+/// <summary>Concat and Insert of short texts on .NET 8 and later, copied without a call for each.</summary>
 internal static class ConcatHelpers
 {
     /// <summary>Up to this length, a text is copied with two loads and two stores that may overlap.</summary>
@@ -18,6 +18,18 @@ internal static class ConcatHelpers
         ref char destination = ref MemoryMarshal.GetReference(result.AsSpan());
         CopyShort(ref MemoryMarshal.GetReference(first), ref destination, (uint)first.Length);
         CopyShort(ref MemoryMarshal.GetReference(second), ref Unsafe.Add(ref destination, first.Length), (uint)second.Length);
+        return result;
+    }
+
+    /// <summary><paramref name="text"/> with <paramref name="value"/> at <paramref name="index"/>; no part is longer than <see cref="Short"/>.</summary>
+    public static string Insert(ReadOnlySpan<char> text, int index, ReadOnlySpan<char> value)
+    {
+        string result = new('\0', text.Length + value.Length);
+        ref char destination = ref MemoryMarshal.GetReference(result.AsSpan());
+        ReadOnlySpan<char> before = text.Slice(0, index), after = text.Slice(index);
+        if (before.Length != 0) CopyShort(ref MemoryMarshal.GetReference(before), ref destination, (uint)before.Length);
+        CopyShort(ref MemoryMarshal.GetReference(value), ref Unsafe.Add(ref destination, index), (uint)value.Length);
+        if (after.Length != 0) CopyShort(ref MemoryMarshal.GetReference(after), ref Unsafe.Add(ref destination, index + value.Length), (uint)after.Length);
         return result;
     }
 

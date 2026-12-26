@@ -70,6 +70,12 @@ public readonly partial struct Stringlet
 
 #if NETCOREAPP3_0_OR_GREATER
         ReadOnlySpan<char> text = AsSpan();
+#if NET8_0_OR_GREATER
+        if (startIndex <= ConcatHelpers.Short && text.Length - startIndex <= ConcatHelpers.Short && value._length <= ConcatHelpers.Short)
+        {
+            return new Stringlet(ConcatHelpers.Insert(text, startIndex, value.AsSpan()));
+        }
+#endif
         return new Stringlet(string.Concat(text.Slice(0, startIndex), value.AsSpan(), text.Slice(startIndex)));
 #else
 #if STRINGLET_UNSAFE
