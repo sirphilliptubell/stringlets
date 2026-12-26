@@ -122,3 +122,29 @@ repeated:
 
 **Still open:** an array of one string isn't sent to `Split(string)`, whose search is vectorized. `Split(Stringlet[])`, a count and
 `RemoveEmptyEntries` still go through the enumerator.
+
+## EnumerateSplit: no view stored for each piece (.NET 8: 1.4-1.5x string at 8; .NET 10: 1.2-1.5x)
+
+**Kept (every runtime):** `SplitEnumerator` keeps the current piece as a start and a length over a string that is stored once, at the first
+piece, and `Current` makes the view. It stored a view for each piece, and storing the reference in it costs a GC write barrier. Trimming works
+on the numbers too, except on .NET 10. `EnumerateLines` and `ReadLines` gained from the same. Two rounds, ns, after against before (string):
+
+| | 8 | 32 | 256 |
+|---|---|---|---|
+| .NET 8 | 24-25 / 30 (22-23) | 47-48 / 49-51 (82-91) | 210-211 / 220-227 (504-540) |
+| .NET 8, a string | 36 / 37-38 (24-25) | 102-109 / 111 (154-157) | 549-564 / 575-576 (1027-1064) |
+| .NET 10 | 13 / 24-25 (18-21) | 33 / 45 (71-76) | 163-164 / 186-187 (465-510) |
+| .NET 10, a string | 20 / 29 (24-26) | 82-85 / 105-106 (117-133) | 496-519 / 565-580 (889-1354) |
+| .NET Framework | 61 / 64 (34-36) | 113 / 122-123 (145-151) | 622-626 / 705-706 (1042-1188) |
+| .NET Framework, a string | 73 / 70 (33-34) | 134 / 135-161 (200-247) | 692-693 / 732-744 (1280-1354) |
+
+**Costs:** a string separator at 8 characters on .NET Framework 1-3. In a probe with fully optimized code, empty text on .NET 8 33 against 29.
+
+On .NET Framework, splitting at any white-space also reads the string itself instead of a portable span. In that probe: 16 characters 198 against
+306, 512 characters of words 1685 against 3236.
+
+**Tried on the way:**
+- Special lengths for "no piece" and "the empty piece of a null source" instead of the string stored at the first piece: 8 characters
+  faster, but `Current` had to test for them, and 256 characters took 45% longer on .NET 8 and .NET 10.
+- `Trim()` of a view for each trimmed piece, as before: 5-17% slower than before on .NET Framework, 17% on .NET 8 at 512 characters. The loops
+  of `TrimPiece` on .NET 10: words at 512 characters 1715 against 1441.

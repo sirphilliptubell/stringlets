@@ -170,7 +170,10 @@ public partial struct SplitEnumerator : IEnumerator<Stringlet>
     private int _position;   // start of the next piece within _source
     private int _emitted;
     private int _state;      // 0 = not started, 1 = splitting, 2 = sole value pending, 3 = done
-    private Stringlet _current;
+    // The current piece is numbers over the source: storing a view stores a reference, which costs a GC write barrier.
+    private string? _pieceText; // the source's string from the first piece to the last, else null
+    private int _pieceStart;
+    private int _pieceLength;
 #if !(STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER)
     private int _scan;       // direct path: where NextCharSeparator's next IndexOf starts (past the cached block)
 #endif
@@ -196,7 +199,9 @@ public partial struct SplitEnumerator : IEnumerator<Stringlet>
         _position = 0;
         _emitted = 0;
         _state = 0;
-        _current = default;
+        _pieceText = null;
+        _pieceStart = 0;
+        _pieceLength = 0;
         _scan = 0;
 #if NET8_0_OR_GREATER
         _maskBase = 0;
@@ -206,9 +211,17 @@ public partial struct SplitEnumerator : IEnumerator<Stringlet>
 #endif
 
     /// <summary>Gets the current piece.</summary>
-    public readonly Stringlet Current => _current;
+    public readonly Stringlet Current => Stringlet.CreateUnchecked(_pieceText, _pieceStart, _pieceLength);
 
-    readonly object IEnumerator.Current => _current;
+    readonly object IEnumerator.Current => Current;
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private bool End()
+    {
+        _pieceText = null;
+        _pieceStart = _pieceLength = 0;
+        return false;
+    }
 
 #if !(STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER)
     /// <summary>Advances to the next piece.</summary>
@@ -223,6 +236,7 @@ public partial struct SplitEnumerator : IEnumerator<Stringlet>
             {
                 if (_source.Length == 0) return SoleValue(_count);
                 _state = 1;
+                _pieceText = _source.OriginalString;
             }
 
             while (true)
@@ -233,11 +247,12 @@ public partial struct SplitEnumerator : IEnumerator<Stringlet>
                     return EmitLast();
                 }
                 int length = separator - _position;
-                Stringlet piece = _source.SliceUnchecked(_position, length);
+                int start = _position;
                 _position = separator + 1;
                 if (length != 0 || !_removeEmpty)
                 {
-                    _current = piece;
+                    _pieceStart = _source.Start + start;
+                    _pieceLength = length;
                     return true;
                 }
             }
@@ -256,12 +271,12 @@ public partial struct SplitEnumerator : IEnumerator<Stringlet>
                     return SoleValue(1);
                 }
                 _state = 1;
+                _pieceText = _source.OriginalString;
                 return NextPiece(first, firstLength);
             case 1:
                 return NextPiece(NotSearched, 0);
             default:
-                _current = default;
-                return false;
+                return End();
         }
     }
 #endif
@@ -271,16 +286,17 @@ public partial struct SplitEnumerator : IEnumerator<Stringlet>
         _state = 3;
         if (count != 0)
         {
-            Stringlet candidate = _source.IsNull ? Stringlet.Empty : _source;
+            Stringlet candidate = _source;
             if (_trim) candidate = candidate.Trim();
             if (!_removeEmpty || candidate.Length != 0)
             {
-                _current = candidate;
+                _pieceText = _source.OriginalString ?? string.Empty;
+                _pieceStart = candidate.Start;
+                _pieceLength = candidate.Length;
                 return true;
             }
         }
-        _current = default;
-        return false;
+        return End();
     }
 
     private const int NotSearched = -2;
@@ -304,9 +320,9 @@ public partial struct SplitEnumerator : IEnumerator<Stringlet>
                         int sep = FindSeparator(_position, out int sepLength);
 #endif
                         if (sep < 0) break;
-                        Stringlet entry = _source.SliceUnchecked(_position, sep - _position);
-                        if (_trim) entry = entry.Trim();
-                        if (entry.Length != 0) break;
+                        int entryStart = _source.Start + _position, entryLength = sep - _position;
+                        if (_trim && entryLength != 0) entryLength = TrimPiece(_pieceText!, ref entryStart, entryLength);
+                        if (entryLength != 0) break;
                         _position = sep + sepLength;
                     }
                 }
@@ -334,13 +350,14 @@ public partial struct SplitEnumerator : IEnumerator<Stringlet>
                 return EmitLast();
             }
 
-            Stringlet piece = _source.SliceUnchecked(_position, index - _position);
+            int start = _source.Start + _position, pieceLength = index - _position;
             _position = index + length;
-            if (_trim) piece = piece.Trim();
-            if (piece.Length != 0 || !_removeEmpty)
+            if (_trim && pieceLength != 0) pieceLength = TrimPiece(_pieceText!, ref start, pieceLength);
+            if (pieceLength != 0 || !_removeEmpty)
             {
                 _emitted++;
-                _current = piece;
+                _pieceStart = start;
+                _pieceLength = pieceLength;
                 return true;
             }
         }
@@ -349,15 +366,28 @@ public partial struct SplitEnumerator : IEnumerator<Stringlet>
     private bool EmitLast()
     {
         _state = 3;
-        Stringlet piece = _source.SliceUnchecked(_position);
-        if (_trim) piece = piece.Trim();
-        if (piece.Length != 0 || !_removeEmpty)
-        {
-            _current = piece;
-            return true;
-        }
-        _current = default;
-        return false;
+        int start = _source.Start + _position, length = _source.Length - _position;
+        if (_trim && length != 0) length = TrimPiece(_pieceText!, ref start, length);
+        if (length == 0 && _removeEmpty) return End();
+        _pieceStart = start;
+        _pieceLength = length;
+        return true;
+    }
+
+    /// <summary>The length without white-space at both ends, and in <paramref name="start"/> where that starts.</summary>
+    private static int TrimPiece(string text, ref int start, int length)
+    {
+#if NET10_0_OR_GREATER
+        Stringlet piece = Stringlet.CreateUnchecked(text, start, length).Trim(); // faster here than the loops below
+        start = piece.Start;
+        return piece.Length;
+#else
+        int first = start, last = first + length - 1;
+        while (first <= last && char.IsWhiteSpace(text[first])) first++;
+        while (last > first && char.IsWhiteSpace(text[last])) last--;
+        start = first;
+        return last - first + 1;
+#endif
     }
 
 #if !(STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER)

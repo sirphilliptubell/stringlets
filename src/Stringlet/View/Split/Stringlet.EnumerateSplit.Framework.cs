@@ -127,6 +127,20 @@ public readonly partial struct Stringlet
         }
     }
 
+    /// <summary>The next white-space character, read with the string's own bounds checks.</summary>
+    internal int FindWhiteSpace(int from)
+    {
+        string text = _value!;
+        int start = _start;
+        for (int i = start + from, end = start + _length; i < end; i++)
+        {
+            char c = text[i];
+            // Above the space the first is U+0085.
+            if (c <= ' ' ? c == ' ' || (uint)(c - '\t') <= '\r' - '\t' : c >= '\u0085' && char.IsWhiteSpace(c)) return i - start;
+        }
+        return -1;
+    }
+
     // Out of line, so the searches above have no span locals for .NET Framework to clear on every call. The caller has
     // pinned and checked s[0..end].
 
@@ -187,7 +201,9 @@ public partial struct SplitEnumerator
         _position = 0;
         _emitted = 0;
         _state = 0;
-        _current = default;
+        _pieceText = null;
+        _pieceStart = 0;
+        _pieceLength = 0;
     }
 
     /// <summary>The next separator of the general path. The netstandard2.0 build on .NET Core goes on using spans.</summary>
@@ -199,7 +215,11 @@ public partial struct SplitEnumerator
     {
         // The other cases in methods of their own: .NET Framework clears a method's locals on every call.
         if (!_direct || _state > 1 || _source.Length == 0 || DictionaryHashing.RuntimeHashes) return MoveNextGeneral();
-        _state = 1;
+        if (_state == 0)
+        {
+            _state = 1;
+            _pieceText = _source.OriginalString;
+        }
         while (true)
         {
             int from = _position, separator, separatorLength = 1;
@@ -220,7 +240,8 @@ public partial struct SplitEnumerator
             _position = separator + separatorLength;
             if (separator != from || !_removeEmpty)
             {
-                _current = _source.SliceUnchecked(from, separator - from);
+                _pieceStart = _source.Start + from;
+                _pieceLength = separator - from;
                 return true;
             }
         }
@@ -236,12 +257,12 @@ public partial struct SplitEnumerator
                 int first = FindOnFramework(0, out int firstLength);
                 if (first < 0) return SoleValue(1);
                 _state = 1;
+                _pieceText = _source.OriginalString;
                 return NextPiece(first, firstLength);
             case 1:
                 return NextPiece(NotSearched, 0);
             default:
-                _current = default;
-                return false;
+                return End();
         }
     }
 
@@ -259,6 +280,9 @@ public partial struct SplitEnumerator
             case SplitMode.String:
                 length = _separator.Length;
                 return _source.FindPinned(_separator, from);
+            case SplitMode.WhiteSpace:
+                length = 1;
+                return _source.FindWhiteSpace(from);
             default:
                 return FindSeparator(from, out length);
         }

@@ -489,4 +489,60 @@ public class SplitTests
             }
         }
     }
+
+    /// <summary>The enumerators keep the current piece as numbers: outside the pieces they must give the null state.</summary>
+    [Test]
+    public async Task CurrentOfTheEnumeratorsIsNullStateOutsideThePieces()
+    {
+        foreach (string text in new[] { "ab,cd", "ab", "" })
+        {
+            Stringlet view = new("<" + text + ">", 1, text.Length);
+            foreach (SplitEnumerable pieces in new[]
+            {
+                view.EnumerateSplit(','), view.EnumerateSplit(','.ToString()), view.EnumerateSplit(',', 5), view.EnumerateSplit(',', StringSplitOptions.RemoveEmptyEntries),
+                view.EnumerateSplit((char[]?)null), view.EnumerateSplit(new[] { ',', ';', '.', ':', '-' }),
+            })
+            {
+                SplitEnumerator e = pieces.GetEnumerator();
+                await Assert.That(e.Current.IsNull).IsTrue();
+                while (e.MoveNext()) await Assert.That(ReferenceEquals(e.Current.OriginalString, view.OriginalString)).IsTrue();
+                await Assert.That(e.Current.IsNull).IsTrue();
+                await Assert.That(e.MoveNext()).IsFalse();
+                await Assert.That(e.Current.IsNull).IsTrue();
+            }
+
+            LineEnumerator lines = view.EnumerateLines().GetEnumerator();
+            await Assert.That(lines.Current.Length).IsEqualTo(0);
+            await Assert.That(lines.MoveNext()).IsTrue();
+            await Assert.That(lines.Current.ToString()).IsEqualTo(text);
+            await Assert.That(lines.MoveNext()).IsFalse();
+            await Assert.That(lines.Current.IsNull).IsTrue();
+        }
+
+        // A source in the null state has one piece, which isn't.
+        SplitEnumerator none = default(Stringlet).EnumerateSplit(',').GetEnumerator();
+        await Assert.That(none.MoveNext()).IsTrue();
+        await Assert.That(none.Current.IsNull).IsFalse();
+        await Assert.That(none.Current.Length).IsEqualTo(0);
+    }
+
+    /// <summary>.NET Framework tests for white-space itself: every character, as a separator and trimmed.</summary>
+    [Test]
+    public void EnumerateSplitKnowsEveryWhiteSpaceCharacter()
+    {
+        for (int c = 0; c <= char.MaxValue; c++)
+        {
+            char ch = (char)c;
+            string text = $"a{ch}{ch}b{ch}";
+            if (!Strings(new Stringlet("x" + text + "x", 1, text.Length).EnumerateSplit((char[]?)null)).SequenceEqual(text.Split((char[]?)null)))
+            {
+                throw new InvalidOperationException($"white-space U+{c:X4}");
+            }
+            string[] trimmed = $"{ch}a,{ch},b{ch}".Split(',').Select(s => s.Trim()).ToArray();
+            if (!Strings(new Stringlet($"{ch}a,{ch},b{ch}").EnumerateSplit(',', (StringSplitOptions)2)).SequenceEqual(trimmed)) // TrimEntries
+            {
+                if (ch != ',') throw new InvalidOperationException($"trimmed U+{c:X4}");
+            }
+        }
+    }
 }
