@@ -2,39 +2,39 @@
   "targets": {
     "net10.0": {
       "StringletCasingReference": {
-        "seconds": 1069.9,
+        "seconds": 1054.2,
         "cases": 72,
-        "date": "2026-12-25"
+        "date": "2026-12-26"
       },
       "StringletEqualityReference": {
-        "seconds": 994.8,
-        "cases": 66,
-        "date": "2026-12-25"
+        "seconds": 415.4,
+        "cases": 30,
+        "date": "2026-12-26"
       },
       "StringletParseReference": {
-        "seconds": 326.7,
-        "cases": 20,
-        "date": "2026-12-25"
+        "seconds": 299.9,
+        "cases": 18,
+        "date": "2026-12-26"
       },
       "StringletSearchReference": {
-        "seconds": 1596.3,
-        "cases": 96,
-        "date": "2026-12-25"
+        "seconds": 1005.9,
+        "cases": 60,
+        "date": "2026-12-26"
       },
       "StringletSliceReference": {
-        "seconds": 2503.2,
-        "cases": 144,
-        "date": "2026-12-25"
+        "seconds": 1464.9,
+        "cases": 96,
+        "date": "2026-12-26"
       },
       "StringletSplitReference": {
-        "seconds": 1097.5,
-        "cases": 72,
-        "date": "2026-12-25"
+        "seconds": 578.1,
+        "cases": 36,
+        "date": "2026-12-26"
       },
       "StringletTransformReference": {
-        "seconds": 2453,
-        "cases": 156,
-        "date": "2026-12-25"
+        "seconds": 1197.5,
+        "cases": 72,
+        "date": "2026-12-26"
       },
       "StringletUtf8Reference": {
         "seconds": 460,
@@ -44,81 +44,81 @@
     },
     "net48": {
       "StringletCasingReference": {
-        "seconds": 1002.8,
+        "seconds": 992.8,
         "cases": 72,
-        "date": "2026-12-25"
+        "date": "2026-12-26"
       },
       "StringletEqualityReference": {
-        "seconds": 910.8,
+        "seconds": 917.8,
         "cases": 66,
-        "date": "2026-12-25"
+        "date": "2026-12-26"
       },
       "StringletParseReference": {
-        "seconds": 58.8,
-        "cases": 4,
-        "date": "2026-12-25"
+        "seconds": 270.7,
+        "cases": 20,
+        "date": "2026-12-26"
       },
       "StringletSearchReference": {
-        "seconds": 1360.8,
+        "seconds": 1393.7,
         "cases": 96,
-        "date": "2026-12-25"
+        "date": "2026-12-26"
       },
       "StringletSliceReference": {
-        "seconds": 1339.3,
+        "seconds": 1349.3,
         "cases": 96,
-        "date": "2026-12-25"
+        "date": "2026-12-26"
       },
       "StringletSplitReference": {
-        "seconds": 810.3,
+        "seconds": 814.4,
         "cases": 60,
-        "date": "2026-12-25"
+        "date": "2026-12-26"
       },
       "StringletTransformReference": {
-        "seconds": 1844.6,
-        "cases": 126,
-        "date": "2026-12-25"
+        "seconds": 2063.9,
+        "cases": 138,
+        "date": "2026-12-26"
       },
       "StringletUtf8Reference": {
-        "seconds": 396,
+        "seconds": 405.2,
         "cases": 30,
-        "date": "2026-12-25"
+        "date": "2026-12-26"
       }
     },
     "net8.0": {
       "StringletCasingReference": {
-        "seconds": 1086.1,
+        "seconds": 1077.6,
         "cases": 72,
-        "date": "2026-12-25"
+        "date": "2026-12-26"
       },
       "StringletEqualityReference": {
-        "seconds": 1017.6,
-        "cases": 66,
-        "date": "2026-12-25"
+        "seconds": 461.5,
+        "cases": 30,
+        "date": "2026-12-26"
       },
       "StringletParseReference": {
-        "seconds": 311.2,
-        "cases": 20,
-        "date": "2026-12-25"
+        "seconds": 305.6,
+        "cases": 18,
+        "date": "2026-12-26"
       },
       "StringletSearchReference": {
-        "seconds": 1478.2,
-        "cases": 96,
-        "date": "2026-12-25"
+        "seconds": 893.1,
+        "cases": 60,
+        "date": "2026-12-26"
       },
       "StringletSliceReference": {
-        "seconds": 2444.3,
-        "cases": 144,
-        "date": "2026-12-25"
+        "seconds": 1399.7,
+        "cases": 96,
+        "date": "2026-12-26"
       },
       "StringletSplitReference": {
-        "seconds": 1070.5,
-        "cases": 72,
-        "date": "2026-12-25"
+        "seconds": 502,
+        "cases": 36,
+        "date": "2026-12-26"
       },
       "StringletTransformReference": {
-        "seconds": 2455.1,
-        "cases": 156,
-        "date": "2026-12-25"
+        "seconds": 1271.5,
+        "cases": 78,
+        "date": "2026-12-26"
       },
       "StringletUtf8Reference": {
         "seconds": 481.3,
