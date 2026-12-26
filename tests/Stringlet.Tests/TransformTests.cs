@@ -832,6 +832,21 @@ public class TransformTests
     }
 
     [Test]
+    public async Task Concat_AnyPairOfShortLengths_MatchesString()
+    {
+        // Short texts are copied another way than long ones, with loads and stores that overlap.
+        const string Letters = "abcdefghijklmnopqrstuvwxyz";
+        for (int first = 0; first <= 19; first++)
+        {
+            for (int second = 0; second <= 19; second++)
+            {
+                string joined = Letters.Substring(1, first) + Letters.Substring(3, second);
+                await Assert.That(Stringlet.Concat(new Stringlet(Letters, 1, first), new Stringlet(Letters, 3, second)).ToString()).IsEqualTo(joined);
+            }
+        }
+    }
+
+    [Test]
     public async Task ReplaceChar_FirstMatchAtAnyPosition_MatchesString()
     {
         // On both sides of the length from which the text before the first match is copied by itself.

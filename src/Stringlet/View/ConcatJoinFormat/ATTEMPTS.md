@@ -92,3 +92,22 @@ On .NET Framework every format up to about 40 characters was 6-60% slower.
 - Reading an item's width through `ref` and `out` locals: 5 to 15 more for formats without a width.
 
 **Costs:** a long format with something that is left to `string.Format` is looked at twice, 35 to 55 in the probe.
+
+## Concat of two short views (.NET 8: 1.4x string at 8 and 32; .NET 10: 1.15-1.25x)
+
+**Kept (.NET 8 and later):** when both views have at most 16 characters, the result is allocated with `new string('\0', n)` and each part is
+copied with two loads and two stores that may overlap (`ConcatHelpers.Two`), without a call for each part. Longer ones go to `string.Concat`
+as before. Two rounds, twice, ns, after against before (string):
+
+| | 8 | 32 | 256 |
+|---|---|---|---|
+| .NET 8 | 14.7-16.0 / 16.6-17.6 (12.2-13.5) | 17.1-19.1 / 18.1-20.3 (12-16) | 44-50 / 43-49 (38-46) |
+| .NET 10 | 12.8-12.9 / 15.9-16.2 (11.9-13.5) | 14.3-14.5 / 16.6-22.1 (14.8-16.9) | 43-45 / 43-45 (41-52) |
+
+A probe of pairs from 1 to 200 characters: 2 to 4 less when both are short, on .NET 8 0 to 2 less and on .NET 10 0 to 1 more otherwise. With
+lengths that change on every call: up to 8 characters 22 against 25 and 20 against 24, up to 20 25 against 28 and 24 against 28, up to 60 level.
+
+**Tried, not kept:** an inlined `Concat` that passes the six fields in place of the views, two of them on the stack, to a method that returns the string:
+.NET 8 18.4-19.0 against 16.6-18.0 at 8, .NET 10 level. `Insert` the same way: .NET 8 level, .NET 10 20 against 13 at 8 and 23 against 16 at 32.
+
+**Still open:** .NET 8 2-3 ns over string at every length. .NET 10 does the same work without them.

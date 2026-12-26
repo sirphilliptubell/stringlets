@@ -86,7 +86,10 @@ public readonly partial struct Stringlet
     {
         if (str0._length == 0) return str1._value is null ? Empty : str1;
         if (str1._length == 0) return str0;
-#if NETCOREAPP3_0_OR_GREATER
+#if NET8_0_OR_GREATER
+        ReadOnlySpan<char> first = str0.AsSpan(), second = str1.AsSpan();
+        return new Stringlet(first.Length <= ConcatHelpers.Short && second.Length <= ConcatHelpers.Short ? ConcatHelpers.Two(first, second) : string.Concat(first, second));
+#elif NETCOREAPP3_0_OR_GREATER
         return new Stringlet(string.Concat(str0.AsSpan(), str1.AsSpan()));
 #else
 #if STRINGLET_UNSAFE
