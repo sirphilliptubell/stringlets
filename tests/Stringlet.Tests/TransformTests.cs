@@ -306,6 +306,42 @@ public class TransformTests
         await Assert.That(new Stringlet("a-b-c").Replace("-", "+", StringComparison.InvariantCulture).ToString()).IsEqualTo("a+b+c");
         await Assert.That(new Stringlet("abc").Replace("x", "y", true, CultureInfo.InvariantCulture).ToString()).IsEqualTo("abc");
     }
+
+    /// <summary>
+    /// By culture a match can be longer or shorter than the text sought. The expected results are those of string.Replace on modern .NET
+    /// with DOTNET_SYSTEM_GLOBALIZATION_USENLS=1, which searches with Windows as .NET Framework does.
+    /// </summary>
+    [Test]
+    [Arguments("de-DE", false, "strasse", "\u00DF", "stra_e")]
+    [Arguments("de-DE", false, "stra\u00DFe", "ss", "stra_e")]
+    [Arguments("de-DE", false, "Fu\u00DF", "ss", "Fu_")]
+    [Arguments("de-DE", true, "STRASSE stra\u00DFe", "\u00DF", "STRA_E stra_e")]
+    [Arguments("en-US", false, "cafe\u0301s", "\u00E9", "caf_s")]
+    [Arguments("en-US", false, "caf\u00E9s", "e\u0301", "caf_s")]
+    [Arguments("", false, "co\u00ADop coop", "coop", "_ _")]
+    [Arguments("", false, "abc", "\u00AD", "abc")]
+    [Arguments("", false, "a\u00ADbc", "a\u200D", "_bc")]
+    [Arguments("", true, "\uFB01x", "FI", "_x")]
+    [Arguments("hu-HU", false, "asszony", "sz", "a__ony")]
+    [Arguments("tr-TR", true, "I\u0131i\u0130", "i", "I\u0131__")]
+    public async Task ReplaceByCultureOnNetFrameworkReplacesTheWholeMatch(string culture, bool ignoreCase, string text, string oldValue, string expected)
+    {
+        CultureInfo info = CultureInfo.GetCultureInfo(culture);
+        var view = new Stringlet("s" + text + "s", 1, text.Length);
+        await Assert.That(view.Replace(oldValue, "_", ignoreCase, info).ToString()).IsEqualTo(expected);
+        CultureInfo current = CultureInfo.CurrentCulture;
+        string byComparison;
+        try
+        {
+            CultureInfo.CurrentCulture = info;
+            byComparison = view.Replace(oldValue, "_", ignoreCase ? StringComparison.CurrentCultureIgnoreCase : StringComparison.CurrentCulture).ToString();
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = current;
+        }
+        await Assert.That(byComparison).IsEqualTo(expected);
+    }
 #endif
 
     [Test]
