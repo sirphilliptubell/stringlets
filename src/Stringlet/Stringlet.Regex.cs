@@ -186,6 +186,12 @@ public readonly struct RegexSplitEnumerable : IEnumerable<Stringlet>
         Regex.ValueMatchEnumerator matches = _regex.EnumerateMatches(input);
         // No match, or room for one piece only: the whole view, without renting the pooled array.
         if (_count == 1 || !matches.MoveNext()) return [source];
+#else
+        Stringlet source = _source.IsNull ? Stringlet.Empty : _source;
+        if (_count == 1) return [source];
+        // This treats the range as the whole input, and NextMatch keeps the range.
+        Match match = _regex.Match(source.OriginalString!, source.Start, source.Length);
+        if (!match.Success) return [source];
 #endif
         Stringlet[] buffer = System.Buffers.ArrayPool<Stringlet>.Shared.Rent(16);
         int n = 0;
@@ -213,7 +219,19 @@ public readonly struct RegexSplitEnumerable : IEnumerable<Stringlet>
             while (matches.MoveNext());
             Add(ref buffer, ref n, rightToLeft ? source.SliceUnchecked(0, position) : source.SliceUnchecked(position, input.Length - position));
 #else
-            foreach (Stringlet piece in this) Add(ref buffer, ref n, piece);
+            string text = source.OriginalString!;
+            bool rightToLeft = _regex.RightToLeft;
+            int start = source.Start, end = start + source.Length, position = rightToLeft ? end : start;
+            do
+            {
+                int from = match.Index, to = from + match.Length;
+                Add(ref buffer, ref n, rightToLeft ? new Stringlet(text, to, position - to) : new Stringlet(text, position, from - position));
+                position = rightToLeft ? from : to;
+                if (_count != 0 && n >= _count - 1) break;
+                match = match.NextMatch();
+            }
+            while (match.Success);
+            Add(ref buffer, ref n, rightToLeft ? new Stringlet(text, start, position - start) : new Stringlet(text, position, end - position));
 #endif
             var result = new Stringlet[n];
             Array.Copy(buffer, result, n);

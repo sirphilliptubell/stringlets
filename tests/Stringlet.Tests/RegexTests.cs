@@ -153,6 +153,20 @@ public class RegexTests
         }
     });
 
+    /// <summary>The array and the enumerator find the pieces separately; right to left too.</summary>
+    [Test]
+    public void SplitEqualsEnumerateSplit() => Gen.Select(Cases, SplitCount).Sample((c, count) =>
+    {
+        (Slice slice, Regex regex) = c;
+        Stringlet[] array = slice.View.Split(regex, count);
+        var pieces = new List<Stringlet>();
+        foreach (Stringlet piece in slice.View.EnumerateSplit(regex, count)) pieces.Add(piece);
+        if (!array.Select(p => (p.Start, p.ToString())).SequenceEqual(pieces.Select(p => (p.Start, p.ToString()))))
+        {
+            throw new InvalidOperationException($"{slice}, /{regex}/ {regex.Options}, count {count}: [{string.Join("|", Texts(array).Select(Slice.Escape))}], enumerated [{string.Join("|", Texts(pieces).Select(Slice.Escape))}]");
+        }
+    });
+
 #if NET9_0_OR_GREATER
     [Test]
     public void SplitEqualsEnumerateSplits() => Gen.Select(Cases, SplitCount).Sample((c, count) =>

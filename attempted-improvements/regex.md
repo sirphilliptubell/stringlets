@@ -20,3 +20,12 @@ for every input, removing the pooled `Stringlet[]`: 1.35x at 8, 0.89x at 32, 0.9
 **Measuring note:** on this pair, quick runs read 32 and 256 characters at about 0.9x where the stored full run says
 0.71x and 0.62x, for the same code. Comparing a quick run with the stored ratio made both attempts look like
 regressions at first; compare against a quick run of the committed code instead (`git stash`, run, `git stash pop`).
+
+## Split(Regex) on .NET Framework (2.2x string at 8)
+
+**Kept (netstandard2.0 build):** the same early return, and a loop over the `Match` objects instead of the enumerator over the matches'
+enumerator. Two rounds on net48, ns: 8 248-252 against 464-535 (string 214-218); 32 2048-2064 against 2190-2208 (2020-2059); 256
+15726-15862 against 16433-16566 (16032-16405).
+
+**Tried, not kept:** the loop in a method of its own, so that text without a match clears fewer locals: 8 more at 8 (241 against 250),
+nothing at 32 and 256. It would need a second copy of the method around it.
