@@ -40,3 +40,8 @@ takes the view's fields. Two rounds, twice, ns, after against before (string): 8
 
 - The same with the longer path left in `PadRight`: 32 18-21 against 16-19.
 - .NET 8: 8 17-18 against 16-16.6, 32 19-22 against 18-19.5, 256 46-51 against 44-46.
+
+## PadLeft of short text (.NET 10: level with string)
+
+**Tried, not kept:** copying as `PadRight` does. Two rounds, twice, on .NET 10, ns, after against before (string): 8 11.4-12.6 against
+12.1-13.1 (12-14), 32 14.9-16.0 against 14.6-16.0, 256 42-44 against 39-42. `PadLeft` has no callback with a state to save.
