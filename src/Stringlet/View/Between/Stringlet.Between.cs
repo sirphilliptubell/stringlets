@@ -57,7 +57,13 @@ public readonly partial struct Stringlet
     /// Console.WriteLine(inner); // bold
     /// </code>
     /// </example>
-    public bool TryBetween(char left, char right, out Stringlet result) => TryBetweenFrom(0, left, right, Keep.None, out result, out _);
+    public bool TryBetween(char left, char right, out Stringlet result)
+    {
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        if (_length is > 0 and < PinnedBetween && !DictionaryHashing.RuntimeHashes) return TryBetweenPinned(0, left, right, Keep.None, out result, out _);
+#endif
+        return TryBetweenFrom(0, left, right, Keep.None, out result, out _);
+    }
 
     /// <summary>
     /// Finds the text between <paramref name="left"/> and <paramref name="right"/> (ordinal). Returns
@@ -136,6 +142,9 @@ public readonly partial struct Stringlet
     public bool TryBetween(char left, char right, Keep keep, out Stringlet result)
     {
         CheckKeep(keep);
+#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        if (_length is > 0 and < PinnedBetween && !DictionaryHashing.RuntimeHashes) return TryBetweenPinned(0, left, right, keep, out result, out _);
+#endif
         return TryBetweenFrom(0, left, right, keep, out result, out _);
     }
 
@@ -187,7 +196,7 @@ public readonly partial struct Stringlet
         return false;
     }
 
-#if !NET10_0_OR_GREATER
+#if !NET10_0_OR_GREATER && !(STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER)
     /// <inheritdoc cref="TryBetweenFrom(int, char, char, Keep, out Stringlet, out int)"/>
     internal bool TryBetweenFrom(int start, Stringlet left, Stringlet right, StringComparison comparisonType, Keep keep, out Stringlet result, out int next)
     {
@@ -264,7 +273,7 @@ public readonly partial struct Stringlet
         if ((uint)keep > (uint)Keep.Both) ThrowHelper.ThrowArgumentOutOfRange(nameof(keep));
     }
 
-    private static void CheckDelimiters(Stringlet left, Stringlet right, StringComparison comparisonType)
+    private static void CheckDelimiters(in Stringlet left, in Stringlet right, StringComparison comparisonType)
     {
         if (left._value is null) ThrowHelper.ThrowArgumentNull(nameof(left));
         if (right._value is null) ThrowHelper.ThrowArgumentNull(nameof(right));

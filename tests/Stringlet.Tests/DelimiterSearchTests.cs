@@ -309,6 +309,48 @@ public class DelimiterSearchTests
         }
     }
 
+    /// <summary>
+    /// Characters and text as delimiters at every distance from 0 to 40, which is on both sides of where .NET Framework goes on with
+    /// IndexOf, after pieces that were short or long, and with the last right delimiter just outside the view.
+    /// </summary>
+    [Test]
+    public async Task DelimitersAtEveryDistanceAreAllFound()
+    {
+        var random = new Random(23);
+        for (int gap = 0; gap <= 40; gap++)
+        {
+            for (int round = 0; round < 6; round++)
+            {
+                var expected = new List<string>();
+                var text = new System.Text.StringBuilder();
+                for (int k = 0; k < 6; k++)
+                {
+                    string piece = new('x', round < 2 ? gap : random.Next(gap + 1));
+                    text.Append('y', round % 2 == 0 ? 0 : random.Next(gap + 1)).Append('[').Append(piece).Append(']');
+                    expected.Add(piece);
+                }
+                expected.RemoveAt(5);
+                string all = text.ToString();
+                var view = new Stringlet("[" + all, 1, all.Length - 1);
+                var found = new List<string>();
+                foreach (Stringlet piece in view.EnumerateBetween('[', ']')) found.Add(piece.ToString());
+                await Assert.That(found.SequenceEqual(expected)).IsTrue().Because(all);
+                found.Clear();
+                foreach (Stringlet piece in view.EnumerateBetween('[', ']', Keep.Both)) found.Add(piece.Slice(1, piece.Length - 2).ToString());
+                await Assert.That(found.SequenceEqual(expected)).IsTrue().Because(all);
+                await Assert.That(view.Between('[', ']').ToString()).IsEqualTo(expected[0]).Because(all);
+                await Assert.That(view.TryBetween('[', '~', out Stringlet _)).IsFalse();
+                foreach (StringComparison comparison in new[] { StringComparison.Ordinal, StringComparison.OrdinalIgnoreCase })
+                {
+                    found.Clear();
+                    string tags = all.Replace("[", "<b>").Replace("]", "</b>");
+                    foreach (Stringlet piece in new Stringlet("<b>" + tags, 3, tags.Length - 1).EnumerateBetween("<b>", "</b>", comparison)) found.Add(piece.ToString());
+                    await Assert.That(found.SequenceEqual(expected)).IsTrue().Because(tags);
+                }
+            }
+        }
+    }
+
     [Test]
     public async Task IgnoringCaseNonAsciiTextAroundTheMatchFindsWhatStringFinds()
     {

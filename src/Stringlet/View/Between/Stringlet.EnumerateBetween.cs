@@ -25,7 +25,11 @@ public readonly partial struct Stringlet
     /// </summary>
     /// <exception cref="ArgumentNullException"><paramref name="left"/> or <paramref name="right"/> is the null state.</exception>
     /// <exception cref="ArgumentException"><paramref name="left"/> or <paramref name="right"/> is empty.</exception>
-    public BetweenEnumerable EnumerateBetween(Stringlet left, Stringlet right) => EnumerateBetween(left, right, StringComparison.Ordinal);
+    public BetweenEnumerable EnumerateBetween(Stringlet left, Stringlet right)
+    {
+        CheckEnumerateDelimiters(left, right, StringComparison.Ordinal);
+        return new BetweenEnumerable(this, left, right, StringComparison.Ordinal, Keep.None);
+    }
 
     /// <summary>
     /// Returns every text between <paramref name="left"/> and <paramref name="right"/>, compared with
@@ -81,7 +85,7 @@ public readonly partial struct Stringlet
         return new BetweenEnumerable(this, left, right, comparisonType, keep);
     }
 
-    private static void CheckEnumerateDelimiters(Stringlet left, Stringlet right, StringComparison comparisonType)
+    private static void CheckEnumerateDelimiters(in Stringlet left, in Stringlet right, StringComparison comparisonType)
     {
         CheckDelimiters(left, right, comparisonType);
         // An empty delimiter would match at every position.
@@ -91,7 +95,7 @@ public readonly partial struct Stringlet
 }
 
 /// <summary>Every text between two delimiters in a <see cref="Stringlet"/>, as views over the same source string.</summary>
-public readonly struct BetweenEnumerable : IEnumerable<Stringlet>
+public readonly partial struct BetweenEnumerable : IEnumerable<Stringlet>
 {
     private readonly Stringlet _source;
     private readonly Stringlet _left, _right;
@@ -111,6 +115,7 @@ public readonly struct BetweenEnumerable : IEnumerable<Stringlet>
         _chars = true;
     }
 
+#if !(STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER)
     internal BetweenEnumerable(Stringlet source, Stringlet left, Stringlet right, StringComparison comparison, Keep keep)
     {
         _keep = keep;
@@ -121,6 +126,7 @@ public readonly struct BetweenEnumerable : IEnumerable<Stringlet>
         _comparison = comparison;
         _chars = false;
     }
+#endif
 
     /// <summary>Returns the enumerator.</summary>
     public BetweenEnumerator GetEnumerator() => new(_source, _left, _right, _leftChar, _rightChar, _comparison, _chars, _keep);
@@ -131,7 +137,7 @@ public readonly struct BetweenEnumerable : IEnumerable<Stringlet>
 }
 
 /// <summary>Enumerates the texts between two delimiters in a <see cref="Stringlet"/>.</summary>
-public struct BetweenEnumerator : IEnumerator<Stringlet>
+public partial struct BetweenEnumerator : IEnumerator<Stringlet>
 {
     private readonly Stringlet _source;
     private readonly Stringlet _left, _right;
@@ -142,6 +148,7 @@ public struct BetweenEnumerator : IEnumerator<Stringlet>
     private int _position;
     private Stringlet _current;
 
+#if !(STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER)
     internal BetweenEnumerator(Stringlet source, Stringlet left, Stringlet right, char leftChar, char rightChar, StringComparison comparison, bool chars, Keep keep)
     {
         _keep = keep;
@@ -155,6 +162,7 @@ public struct BetweenEnumerator : IEnumerator<Stringlet>
         _position = 0;
         _current = default;
     }
+#endif
 
     /// <summary>Gets the current text.</summary>
     public readonly Stringlet Current => _current;
@@ -184,6 +192,14 @@ public struct BetweenEnumerator : IEnumerator<Stringlet>
             return false;
         }
         bool found = _source.TryBetweenFrom(_position, _leftChar, _rightChar, _keep, out _current, out int next);
+#elif STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        int next;
+        // The text before was long: the next delimiters are likely far as well.
+        bool found = !_chars
+            ? _source.TryBetweenFrom(_position, _left, _right, _comparison, _keep, out _current, out next)
+            : DictionaryHashing.RuntimeHashes || _current.Length > Stringlet.PinnedBetween
+                ? _source.TryBetweenFrom(_position, _leftChar, _rightChar, _keep, out _current, out next)
+                : _source.TryBetweenPinned(_position, _leftChar, _rightChar, _keep, out _current, out next);
 #else
         bool found = _chars
             ? _source.TryBetweenFrom(_position, _leftChar, _rightChar, _keep, out _current, out int next)
