@@ -121,3 +121,10 @@ at a time too: 8 of them on .NET 10 29 against 13.
 **Tried, not kept:** `AggressiveInlining`. .NET Framework 8 9.7-9.9 against 11.7-16.2 (8.2-8.7) but 32 13.7-14.4 against 13.5-13.8; .NET 8 8
 10.2-10.5 against 9.4-9.8, 32 11.8-11.9 against 13.1-13.7; .NET 10 level. Not worth the larger callers. The method is two checks and
 `Substring`, so what is left is the call.
+
+## IsNullOrWhiteSpace takes the view's fields (.NET 8: 1.4x string at 8)
+
+**Kept (.NET 8 and later):** the public method is an inlined wrapper that passes the string, the start and the length to a private one, in
+registers. Passed as a view, the 16 bytes go through a copy on the stack, since Windows x64 passes larger structs by reference to a copy.
+Two rounds, ns, after against before (string): .NET 8 8 5.2-5.3 against 6.9-8.0 (6.4-7.1), 32 7-8 against 9 (33), 256 20-22 against 22 (205);
+.NET 10 8 5.5 against 6.0-6.1 (5.7), 32 5.8-5.9 against 6.5-6.7 (18-23), 256 16.3 against 16.6-17.1 (145-151).

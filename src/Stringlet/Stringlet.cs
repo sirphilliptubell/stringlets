@@ -385,10 +385,14 @@ public readonly partial struct Stringlet : IEnumerable<char>, IEquatable<Stringl
     public static bool IsNullOrEmpty(Stringlet value) => value._length == 0;
 
     /// <summary>Indicates whether <paramref name="value"/> is the null state, empty, or consists only of white-space characters.</summary>
-    public static bool IsNullOrWhiteSpace(Stringlet value)
-    {
 #if NET8_0_OR_GREATER
-        ReadOnlySpan<char> text = value.AsSpan();
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool IsNullOrWhiteSpace(Stringlet value) => IsWhiteSpace(value._value, value._start, value._length);
+
+    // The view's fields, not the view: Windows passes a struct of 16 bytes through a copy on the stack.
+    private static bool IsWhiteSpace(string? value, int start, int length)
+    {
+        ReadOnlySpan<char> text = value.AsSpan(start, length);
         // Most text says no with its first character. Short white space is tested one character at a time, longer in one vectorized pass.
         int one = text.Length <= ShortWhiteSpace ? text.Length : 1;
         for (int i = 0; i < one; i++)
@@ -399,7 +403,10 @@ public readonly partial struct Stringlet : IEnumerable<char>, IEquatable<Stringl
             one = 0; // the search has all the others
         }
         return one == text.Length || text.IndexOfAnyExcept(WhiteSpace) < 0;
+    }
 #else
+    public static bool IsNullOrWhiteSpace(Stringlet value)
+    {
 #if !NET6_0_OR_GREATER
 #if STRINGLET_UNSAFE
         return IsWhiteSpaceFramework(value._value, value._start, value._length);
@@ -420,8 +427,8 @@ public readonly partial struct Stringlet : IEnumerable<char>, IEquatable<Stringl
         }
         return true;
 #endif
-#endif
     }
+#endif
 
 #if STRINGLET_UNSAFE && !NET6_0_OR_GREATER
     /// <summary>
