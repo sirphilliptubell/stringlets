@@ -159,7 +159,7 @@ public class Utf8Tests
     }
 
     /// <summary>
-    /// .NET Framework encodes four ASCII characters at a time: put every kind of character, and every arrangement of
+    /// .NET Framework encodes ASCII four and eight characters at a time, and counts four of any kind: put every kind of character, and every arrangement of
     /// surrogates, at every position of texts around that size, with an exact, a too-short and a roomy destination.
     /// </summary>
     [Test]
@@ -168,11 +168,11 @@ public class Utf8Tests
         string[] kinds = { "", "\u007F", "\u0080", "\u07FF", "\u0800", "\uD7FF", "\uE000", "\uFFFF", "\uD83D\uDE00", "\uD800", "\uDFFF", "\uDE00\uD83D", "\uD83D\uD83D\uDE00" };
         foreach (string kind in kinds)
         {
-            for (int before = 0; before <= 9; before++)
+            for (int before = 0; before <= 17; before++)
             {
                 for (int after = 0; after <= 9; after++)
                 {
-                    string text = "abcdefghi".Substring(0, before) + kind + "jklmnopqr".Substring(0, after);
+                    string text = "abcdefghiabcdefgh".Substring(0, before) + kind + "jklmnopqr".Substring(0, after);
                     // A surrogate just outside the view must not pair with one inside it.
                     Stringlet view = new("\uD83D" + text + "\uDE00", 1, text.Length);
                     byte[] expected = Oracle(text);
@@ -184,6 +184,10 @@ public class Utf8Tests
                         {
                             throw new InvalidOperationException($"{Slice.Escape(text)}: length {length} wrote {Hex(buffer)}");
                         }
+                    }
+                    if (view.GetUtf8ByteCount() != expected.Length || !view.ToUtf8Bytes().SequenceEqual(expected))
+                    {
+                        throw new InvalidOperationException($"{Slice.Escape(text)}: {view.GetUtf8ByteCount()} bytes, {Hex(view.ToUtf8Bytes())}");
                     }
                     if (expected.Length == 0) continue;
                     byte[] small = Enumerable.Repeat((byte)0xAA, expected.Length - 1).ToArray();

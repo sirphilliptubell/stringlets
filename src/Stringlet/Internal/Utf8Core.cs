@@ -42,7 +42,7 @@ internal static partial class Utf8Core
 #endif
     }
 
-#if !NET6_0_OR_GREATER
+#if !NET6_0_OR_GREATER && !STRINGLET_UNSAFE
     /// <summary>
     /// <see cref="GetByteCount(ReadOnlySpan{char})"/> over a window of a string, read with the string indexer, which costs
     /// about half a portable span read on .NET Framework (change perf-parity-round-1).

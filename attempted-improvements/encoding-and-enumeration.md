@@ -109,3 +109,24 @@ characters 170-198 against 604) but text under 48 characters 5-10 ns slower (115
 - pinning only runs that fill the 256-character window, which short text never reaches. That it got slower anyway means the
   cost isn't the check itself (not understood; perhaps how the JIT lays out `Transcode`). A separate `Transcode` for long
   text is untried.
+
+## ToUtf8Bytes and GetUtf8ByteCount (.NET Framework: 1.0-1.3x string)
+
+**Kept (`STRINGLET_UNSAFE`):** both count from the pinned string, and `ToUtf8Bytes` encodes from it instead of calling the runtime's
+encoder. Counting takes eight ASCII characters at a time from the start, then four of any kind with arithmetic, except where one is a
+surrogate. Encoding starts with eight ASCII characters at a time, which `EncodeToUtf8` and `ValueStringletBuilder` gain from too.
+Two rounds, ns, after against before (string):
+
+| | 8 | 32 | 256 |
+|---|---|---|---|
+| ToUtf8Bytes | 17 / 40-41 (45-48) | 22 / 78-79 (70-72) | 98-107 / 381-384 (372-381) |
+| GetUtf8ByteCount | 7.5 / 8.2 (16) | 9 / 28-29 (29) | 30 / 147-148 (158) |
+| EncodeToUtf8 | 26-27 / 28 (25) | 31 / 36 (36-37) | 78-79 / 127 (192-199) |
+
+A probe with other text, `ToUtf8Bytes`: French at 256 282 against 540, Greek 676 against 939, Chinese 841 against 1077, emoji 719 against 928.
+
+**Costs:** `GetUtf8ByteCount` of 1 to 4 characters 8 ns against 4-6 (string 9-12), and of text that is mostly emoji 17 against 12 at 8,
+297 against 204 at 256 (string 75 and 570).
+
+**Tried on the way:** counting four ASCII characters or one other at a time: Greek at 256 351 against 211, Chinese 464 against 270. Testing
+for ASCII again only after an ASCII character: French at 256 212 against 166.

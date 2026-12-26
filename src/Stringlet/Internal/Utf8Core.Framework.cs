@@ -10,6 +10,9 @@ internal static partial class Utf8Core
     // Set in a ulong of four characters when any of them is not ASCII.
     private const ulong NonAsciiBits = 0xFF80_FF80_FF80_FF80UL;
 
+    // Repeats a 16-bit value in each of the four characters of a ulong.
+    private const ulong EachChar = 0x0001_0001_0001_0001UL;
+
     /// <summary>
     /// <see cref="TryEncode(ReadOnlySpan{char}, Span{byte}, out int)"/> over a window of a string. The window is checked
     /// against that string, so a torn view can't read past it.
@@ -26,6 +29,25 @@ internal static partial class Utf8Core
             }
             fixed (byte* d = destination) bytesWritten = EncodePinned(text + start, length, d, destination.Length);
             return true;
+        }
+    }
+
+    /// <summary><see cref="GetByteCount(ReadOnlySpan{char})"/> over a window of a string, checked as in <c>TryEncode</c>.</summary>
+    public static unsafe int GetByteCount(string value, int start, int length)
+    {
+        if ((uint)start > (uint)value.Length || (uint)length > (uint)(value.Length - start)) ThrowHelper.ThrowArgumentOutOfRange(nameof(start));
+        fixed (char* text = value) return checked((int)CountPinned(text + start, length));
+    }
+
+    /// <summary>A window of a string as a new UTF-8 array: counted, then encoded, both from the pinned string.</summary>
+    public static unsafe byte[] ToArray(string value, int start, int length)
+    {
+        if ((uint)start > (uint)value.Length || (uint)length > (uint)(value.Length - start)) ThrowHelper.ThrowArgumentOutOfRange(nameof(start));
+        fixed (char* text = value)
+        {
+            byte[] result = NewArray(checked((int)CountPinned(text + start, length)));
+            fixed (byte* d = result) EncodePinned(text + start, length, d, result.Length);
+            return result;
         }
     }
 
@@ -48,21 +70,42 @@ internal static partial class Utf8Core
     {
         long count = length;
         int i = 0;
+        while (i <= length - 8 && ((*(ulong*)(source + i) | *(ulong*)(source + i + 4)) & NonAsciiBits) == 0) i += 8;
         while (i < length)
         {
-            if (length - i >= 4 && (*(ulong*)(source + i) & NonAsciiBits) == 0)
+            if (i <= length - 4)
             {
-                i += 4;
-                continue;
+                ulong x = *(ulong*)(source + i);
+                if ((x & NonAsciiBits) == 0)
+                {
+                    i += 4;
+                    continue;
+                }
+                // Bit 15 of each character: clear only for a surrogate, which leaves nothing of 0xD800 in its top five bits.
+                ulong y = (x ^ (0xD800 * EachChar)) & (0xF800 * EachChar);
+                if ((((y & (0x7FFF * EachChar)) + (0x7FFF * EachChar) | y) & (0x8000 * EachChar)) == 0x8000 * EachChar)
+                {
+                    // Bit 15 again: one more byte from U+0080 on, and another from U+0800 on. No sum reaches the next character.
+                    ulong two = ((x & (0x7F80 * EachChar)) + (0x7F80 * EachChar) | x) & (0x8000 * EachChar);
+                    ulong three = ((x & (0x7800 * EachChar)) + (0x7800 * EachChar) | x) & (0x8000 * EachChar);
+                    count += (long)((((two >> 15) + (three >> 15)) * EachChar) >> 48);
+                    i += 4;
+                    continue;
+                }
             }
-            char c = source[i++];
-            if (c < 0x80) continue;
-            if (c < 0x800) count++;
-            else
+            // The last characters, or four with a surrogate among them; a pair may end one past them.
+            int stop = Math.Min(length, i + 4);
+            do
             {
-                count += 2; // 3 bytes, or a pair's 4 for 2 characters
-                if (char.IsHighSurrogate(c) && i < length && char.IsLowSurrogate(source[i])) i++;
-            }
+                char c = source[i++];
+                if (c < 0x80) continue;
+                if (c < 0x800) count++;
+                else
+                {
+                    count += 2; // 3 bytes, or a pair's 4 for 2 characters
+                    if (char.IsHighSurrogate(c) && i < length && char.IsLowSurrogate(source[i])) i++;
+                }
+            } while (i < stop);
         }
         return count;
     }
@@ -73,7 +116,20 @@ internal static partial class Utf8Core
     /// </summary>
     private static unsafe int EncodePinned(char* source, int length, byte* destination, int capacity)
     {
-        int i = 0, w = 0;
+        int i = 0;
+        // ASCII from the start: one byte for each character.
+        int ascii = Math.Min(length, capacity) - 8;
+        while (i <= ascii)
+        {
+            ulong x = *(ulong*)(source + i), y = *(ulong*)(source + i + 4);
+            if (((x | y) & NonAsciiBits) != 0) break;
+            x |= x >> 8;
+            y |= y >> 8;
+            *(uint*)(destination + i) = (ushort)x | ((uint)(x >> 32) << 16);
+            *(uint*)(destination + i + 4) = (ushort)y | ((uint)(y >> 32) << 16);
+            i += 8;
+        }
+        int w = i;
         while (i < length)
         {
             if (length - i >= 4)
