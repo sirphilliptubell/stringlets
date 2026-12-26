@@ -111,3 +111,22 @@ Two rounds, ns, after against before (string):
 
 The limits come from a probe with a right delimiter that is there, or not, or starts with a letter that the text is full of. On .NET 8 the
 loop still gained at 20 characters (35 against 41 with no match) and lost at 24 (45 against 41); on .NET 10 it was level at 12.
+
+## EnumerateBetween: no view stored for each text (.NET 8: 1.3x string at 8, ignoring case)
+
+`EnumerateSplit`, `EnumerateLines` and `ReadLines` gained from keeping the current piece as numbers over a string stored once.
+
+**Tried, not kept:** the same here. Every form gained at 8 and paid elsewhere. Two rounds, ns, after against before:
+
+- The numbers taken from the view that the search returns: .NET 8 8 19 against 26 (characters), 23 against 31 (strings), 29 against 39 (ignoring
+  case), but 256 562-576 against 479-493 with characters and 633-746 against 615-630 ignoring case; .NET Framework 256 886-894 against
+  733-735.
+- Searches that return positions (`FindBetween`, as .NET 10 has for strings), with a wrapper for the callers that want a view: .NET 8 8 the
+  same, 256 638-648 against 611-624 ignoring case; .NET 10 256 level to 10% slower; .NET Framework 256 843-871 against 731-734.
+- Only the search for characters returning positions: `Between(char, char)` on .NET 8 11 against 17 at 8, 12 against 18 at 32 (string 35), but
+  `EnumerateBetween` at 32 90 against 74 there, and on .NET Framework, whose own search is another one, 965 against 730 at 256. With the
+  enumerator on .NET 8 writing the view from the positions, characters gained (256 433-442 against 476) and ignoring case paid (256 749-758
+  against 611).
+
+The cases share one `MoveNext`, so a change for one moves the machine code of the others. A `Between(char, char)` for .NET 8 with a search of
+its own would keep that gain; it is twice as fast as string already.
