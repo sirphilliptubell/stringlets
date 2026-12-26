@@ -1,4 +1,5 @@
 using System;
+using System.Numerics;
 using System.Buffers;
 using System.Runtime.CompilerServices;
 #if NETCOREAPP3_0_OR_GREATER
@@ -24,9 +25,10 @@ public readonly partial struct Stringlet
         }
 #endif
 #if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
-        if (options == StringSplitOptions.None && _length != 0 && _length < PinnedSplit && !DictionaryHashing.RuntimeHashes)
+        if (options == StringSplitOptions.None && _length != 0 && !DictionaryHashing.RuntimeHashes)
         {
-            return SplitPinned(_value!, _start, _length, separator);
+            if (_length < CountedSplit) return SplitPinned(_value!, _start, _length, separator);
+            if (Vector.IsHardwareAccelerated) return SplitCounted(_value!, _start, _length, separator, separator, separator);
         }
         if (options == StringSplitOptions.RemoveEmptyEntries) return SplitPinned(separator, int.MaxValue, options) ?? SplitLong(separator, int.MaxValue, options);
 #endif
@@ -97,9 +99,11 @@ public readonly partial struct Stringlet
         }
 #endif
 #if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
-        if (separator is { Length: 2 or 3 } && _length != 0 && _length < PinnedSplit && !DictionaryHashing.RuntimeHashes)
+        if (separator is { Length: 1 or 2 or 3 } && _length != 0 && !DictionaryHashing.RuntimeHashes)
         {
-            return SplitPinned(_value!, _start, _length, separator[0], separator[1], separator[separator.Length - 1]);
+            char a = separator[0], b = separator[separator.Length >> 1], c = separator[separator.Length - 1];
+            if (_length >= CountedSplitAny && Vector.IsHardwareAccelerated) return SplitCounted(_value!, _start, _length, a, b, c);
+            if (_length < PinnedSplit) return SplitPinned(_value!, _start, _length, a, b, c);
         }
         if (separator is null || separator.Length == 0) return SplitPinned(separator, int.MaxValue, StringSplitOptions.None) ?? SplitLong(separator, int.MaxValue, StringSplitOptions.None);
 #endif
@@ -158,10 +162,13 @@ public readonly partial struct Stringlet
 #if NET8_0_OR_GREATER
         if (options == StringSplitOptions.None) return SplitString(separator);
 #elif STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
-        if (options == StringSplitOptions.None && _length != 0 && _length < PinnedSplit && separator._length != 0
-            && !DictionaryHashing.RuntimeHashes)
+        if (options == StringSplitOptions.None && _length != 0 && separator._length != 0 && !DictionaryHashing.RuntimeHashes)
         {
-            return SplitPinned(_value!, _start, _length, separator._value!, separator._start, separator._length);
+            if (separator._length == 2 && _length >= CountedSplitAny && Vector.IsHardwareAccelerated && separator[0] != separator[1])
+            {
+                return SplitCountedPair(_value!, _start, _length, separator[0], separator[1]);
+            }
+            if (_length < PinnedSplit) return SplitPinned(_value!, _start, _length, separator._value!, separator._start, separator._length);
         }
 #endif
 #if NETCOREAPP3_0_OR_GREATER

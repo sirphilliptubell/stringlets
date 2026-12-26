@@ -117,8 +117,8 @@ public class SplitTests
     }
 
     /// <summary>
-    /// Split without options or a count, which .NET Framework runs on the pinned string below 72 characters: every length
-    /// up to 40 and around 72, texts with many, few and no separators, and characters just outside the view that would complete a separator.
+    /// Split without options or a count, which .NET Framework runs on the pinned string, and from 40 characters on after counting the
+    /// separators in vectors: every length up to 59 and some longer ones, texts with many, few and no separators, and characters just outside the view that would complete a separator.
     /// </summary>
     [Test]
     public void SplitWithoutOptionsMatchesString()
@@ -126,8 +126,8 @@ public class SplitTests
         string[] patterns = { ",", "a", ", ", "ab, cd,, ", "a,,b", " ,;", ",,,", "\u00E9\u4E2D,\uD83D\uDE00 " };
         foreach (string pattern in patterns)
         {
-            string filler = string.Concat(Enumerable.Repeat(pattern, 90));
-            foreach (int length in Enumerable.Range(0, 41).Concat([70, 71, 72, 73]))
+            string filler = string.Concat(Enumerable.Repeat(pattern, 180));
+            foreach (int length in Enumerable.Range(0, 60).Concat([70, 71, 72, 73, 128, 169]))
             {
                 for (int start = 0; start <= 2; start++)
                 {
@@ -147,6 +147,41 @@ public class SplitTests
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// Separators at random distances, on average on both sides of where .NET Framework goes from a loop to IndexOf. Every character
+    /// next to the view is a separator, and so are more characters than one vector lane can count.
+    /// </summary>
+    [Test]
+    public async Task SplitLongerTextMatchesString()
+    {
+        var random = new Random(17);
+        char[][] sets = [[','], [',', ';'], [',', ';', '\uFFFF'], [',', ',', ';']];
+        for (int round = 0; round < 1500; round++)
+        {
+            int length = random.Next(35, 700), gap = random.Next(1, 40);
+            var chars = new char[length];
+            for (int i = 0; i < length; i++) chars[i] = random.Next(gap) == 0 ? ",;\uFFFF"[random.Next(3)] : "ab\0\u012C"[random.Next(4)];
+            string text = new(chars);
+            var view = new Stringlet(",;" + text + ";,", 2, length);
+            foreach (char[] set in sets)
+            {
+                Diff.Same(() => text.Split(set), () => Strings(view.Split(set)), () => $"{Slice.Escape(text)}: {set.Length} characters");
+            }
+            Diff.Same(() => text.Split(','), () => Strings(view.Split(',')), () => $"{Slice.Escape(text)}: a character");
+            foreach (string pair in new[] { ",;", ",,", ";a", "a\0" })
+            {
+                Diff.Same(() => text.Split(new[] { pair }, StringSplitOptions.None), () => Strings(view.Split((Stringlet)pair)), () => $"{Slice.Escape(text)}: {Slice.Escape(pair)}");
+            }
+        }
+
+        const int many = 65535 * 16 + 100;
+        Stringlet[] pieces = new Stringlet(new string(',', many)).Split(',', ';');
+        await Assert.That(pieces.Length).IsEqualTo(many + 1);
+        await Assert.That(pieces.All(p => p.Length == 0)).IsTrue();
+        pieces = new Stringlet(string.Concat(Enumerable.Repeat(",;", many))).Split((Stringlet)",;");
+        await Assert.That(pieces.Length).IsEqualTo(many + 1);
     }
 
     /// <summary>

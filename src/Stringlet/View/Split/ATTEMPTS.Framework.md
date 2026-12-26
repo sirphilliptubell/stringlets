@@ -41,8 +41,6 @@ win on every kind; at 79 `Split(", ")` already loses 5-8% on pieces of about 15 
   1273 against 1728 for the loops, but by one character no better (985 against 970), and slower than the loops on text with
   few separators.
 
-**Still open:** splitting longer text by two or three characters: about 1.5x string on words from 128 characters on.
-
 ## EnumerateSplit (2.8x string at 8 by one character, 3.2x by ", "), and Split's short path again
 
 **Kept (`STRINGLET_UNSAFE`):**
@@ -119,3 +117,51 @@ without a separator, 1698 against 1111 for words.
 `Split(string)`, twice, though the methods that split are the same IL in both builds and all of `Split(string)` is. In a probe, one
 and the same build gave 102 to 120 ns for two separators at 32, depending on which other member was compiled first, and either build
 could be the faster. Differences of that size in these three say nothing by themselves.
+
+## Split to an array at one to three characters, longer text (1.5x string at 256 by two characters)
+
+**Kept (`STRINGLET_UNSAFE`):** `SplitCounted` counts the separators in vectors (`Vector<ushort>`, which `System.Memory` brings along),
+so the array has its exact size without a buffer of positions. Pieces of 8 characters or less on average are then found with a loop,
+longer ones with `IndexOf`. `Split(char[])` with one character gets the short path too, which it had never taken. A probe on net48
+with 16 random texts in turn, ns, after against before (string):
+
+| Pieces of about | separators | 72 | 256 | 2000 |
+|---|---|---|---|---|
+| 2 | one | 357 / 624 (540) | 1168 / 1793 (1864) | 9215 / 13531 (14378) |
+| | two | 354 / 867 (571) | 1161 / 2568 (1927) | 8658 / 19728 (14900) |
+| 6 | one | 216 / 352 (342) | 655 / 843 (1148) | 5014 / 7034 (8650) |
+| | two | 217 / 511 (354) | 668 / 1318 (1163) | 4972 / 9304 (8922) |
+| 15 | one | 144 / 262 (229) | 360 / 503 (744) | 2971 / 3284 (5630) |
+| | two | 148 / 341 (237) | 375 / 750 (781) | 2890 / 4428 (5855) |
+| 30 | one | 114 / 220 (188) | 227 / 355 (586) | 1643 / 1831 (4384) |
+| | two | 124 / 266 (196) | 262 / 523 (607) | 1976 / 2754 (4558) |
+| no separator | one | 40 / 156 (126) | 48 / 173 (377) | 191 / 271 (2801) |
+
+`Split(char[])` with one character at 8: 20-42 against 130-189 (31-74).
+
+**The limits.** Against the two loops of `SplitPinned`: for one character the vectors win from 48 on (words 143 against 166, no separator
+level), for two or three from 40 on (125 against 175; no separator 60 against 52).
+
+**Tried on the way:**
+- `IndexOf` through `IndexOfPinned`, a call and a new span each time: 4158 against 2971 for 2000 characters in pieces of 15.
+- The loop for pieces of up to 32: 540 against 291 for 256 characters in pieces of 20.
+
+**Not done:** a count and `RemoveEmptyEntries` keep their limits.
+
+## Split to an array at a pair of characters, longer text
+
+**Kept (`STRINGLET_UNSAFE`):** the same for a string of two different characters, such as `", "`: no two of them overlap, so a vector
+compare of both characters counts them exactly. Here `IndexOf` takes over from 16 characters a piece. A probe on net48, ns, after
+against before (string):
+
+| Pieces of about | 40 | 72 | 256 | 2000 |
+|---|---|---|---|---|
+| 3 | 135 / 217 (322) | 203 / 535 (561) | 653 / 1490 (1906) | 4545 / 10889 (14343) |
+| 6 | 125 / 188 (265) | 180 / 426 (452) | 495 / 1059 (1441) | 3564 / 7367 (10870) |
+| 15 | 104 / 152 (198) | 140 / 286 (317) | 426 / 639 (1008) | 3136 / 3691 (7466) |
+| 60 | 92 / 98 (139) | 109 / 200 (222) | 231 / 354 (677) | 1401 / 1546 (4891) |
+| no separator | 65 / 70 (96) | 67 / 163 (153) | 77 / 223 (477) | 169 / 690 (3526) |
+
+**The limit of 40:** at 32, pieces of 30 or more cost 7 to 11 more. **`IndexOf` from 8 a piece:** pieces of 10 at 256 603 against 406.
+
+**Not done:** longer separators and pairs like `",,"`, where matches can overlap.

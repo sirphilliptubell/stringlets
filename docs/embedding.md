@@ -124,7 +124,7 @@ whole test suite against both builds.
   characters at a time, instead of through a portable span, and `IsNullOrWhiteSpace` tests ASCII white space without a
   call per character. `EncodeToUtf8` and `TryEncodeToUtf8` of a view encode from the string, ASCII four characters at a
   time, and so does `ValueStringletBuilder` from 48 characters on. `Split` to an array without options finds the separators in the string
-  itself below 72 characters, `EnumerateSplit` does at any length, and `Replace(char, char)` replaces four characters at a time.
+  itself, in longer text after counting them in vectors, `EnumerateSplit` does at any length, and `Replace(char, char)` replaces four characters at a time.
   `PadLeft` and `PadRight` copy and fill the new string directly, and
   `Compare` with `OrdinalIgnoreCase` compares ASCII text four characters at a time.
   `IndexOf` and `Contains` for text, and `IndexOfAny` and `LastIndexOfAny` for up to three characters, search the string itself, four characters at a time.
@@ -172,6 +172,8 @@ whole test suite against both builds.
 | `IsNullOrWhiteSpace` | twice as fast at 8 characters (11 against 23 ns), about 4 times at 256 (150 against 605-615) | no change | no change |
 | `EncodeToUtf8`, `TryEncodeToUtf8` of a view | about twice as fast at 8 characters (29 against 54 ns), 3 times at 32 (36 against 109), almost 5 times at 256 (118 against 569) | no change | no change |
 | `Split` to an array by a character, two or three characters or a string, below 72 characters | 4-6 times as fast at 8 characters (19-32 against 91-142 ns), 1.7-3 times at 32 (67-136 against 188-400) | no change | no change |
+| `Split` to an array by one to three characters, in longer text | 1.5-2.5 times as fast (about 210 against 370-520 ns for 72 characters of words, 670 against 860-1350 at 256), and 2-6 times without a separator | no change | no change |
+| `Split` to an array by a string of two different characters, in longer text | about 2.3 times as fast (180 against 426 ns for 72 characters of words, 495 against 1059 at 256) | no change | no change |
 | `EnumerateSplit` by a character, two or three characters or a string | about 1.3-1.5 times as fast (72-79 against 96-115 ns at 8 characters, 775-1195 against 1050-1792 at 256) | no change | no change |
 | `Split` to an array, casing of non-ASCII text | no change except the row above | no measurable change | no measurable change |
 

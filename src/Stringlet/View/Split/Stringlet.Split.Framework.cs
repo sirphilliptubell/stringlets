@@ -1,5 +1,6 @@
 #if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
 using System;
+using System.Numerics;
 using System.Runtime.CompilerServices;
 
 namespace Stringlets;
@@ -15,6 +16,15 @@ public readonly partial struct Stringlet
     /// is vectorized, wins (<c>ATTEMPTS.Framework.md</c>).
     /// </summary>
     private const int PinnedSplit = 72;
+
+    /// <summary>
+    /// From this length on, text is split at every occurrence of one character by <see cref="SplitCounted"/>, unless vectors aren't
+    /// hardware accelerated.
+    /// </summary>
+    private const int CountedSplit = 48;
+
+    /// <summary>The same for one to three characters in an array, and for a string of two different characters.</summary>
+    private const int CountedSplitAny = 40;
 
     /// <summary>The same for two or three separators without empty pieces.</summary>
     private const int PinnedSplitAny = 128;
@@ -80,6 +90,89 @@ public readonly partial struct Stringlet
             pieces[n] = CreateUnchecked(text, start + from, length - from);
             return pieces;
         }
+    }
+
+    /// <summary>
+    /// Splits longer text at one to three characters, some repeated when there are fewer. The separators are counted in vectors, and
+    /// when there are few of them each is found with <c>IndexOf</c>.
+    /// </summary>
+    private static unsafe Stringlet[] SplitCounted(string text, int start, int length, char a, char b, char c)
+    {
+        CheckRange(text, start, length);
+        fixed (char* p = text)
+        {
+            char* s = p + start;
+            int count = CountSeparators(s, length, a, b, c);
+            var pieces = new Stringlet[count + 1];
+            int from = 0, n = 0;
+            if (count < length / SplitSearchLength)
+            {
+                from = SplitBySearch(text, start, new ReadOnlySpan<char>(s, length), a, b, c, pieces);
+                n = count;
+            }
+            for (int i = 0; n < count; i++)
+            {
+                char x = s[i];
+                if (x != a && x != b && x != c) continue;
+                pieces[n++] = CreateUnchecked(text, start + from, i - from);
+                from = i + 1;
+            }
+            pieces[n] = CreateUnchecked(text, start + from, length - from);
+            return pieces;
+        }
+    }
+
+    /// <summary>When pieces are longer than this on average, the separators are found with <c>IndexOf</c>.</summary>
+    private const int SplitSearchLength = 8;
+
+    /// <summary>Writes every piece but the last, and returns where that one starts.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static int SplitBySearch(string text, int start, ReadOnlySpan<char> rest, char a, char b, char c, Stringlet[] pieces)
+    {
+        int from = start;
+        if (a == b && b == c)
+        {
+            for (int n = 0; n < pieces.Length - 1; n++)
+            {
+                int found = rest.IndexOf(a);
+                pieces[n] = CreateUnchecked(text, from, found);
+                rest = rest.Slice(found + 1);
+                from += found + 1;
+            }
+            return from - start;
+        }
+        for (int n = 0; n < pieces.Length - 1; n++)
+        {
+            int found = b == c ? rest.IndexOfAny(a, b) : rest.IndexOfAny(a, b, c);
+            pieces[n] = CreateUnchecked(text, from, found);
+            rest = rest.Slice(found + 1);
+            from += found + 1;
+        }
+        return from - start;
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static unsafe int CountSeparators(char* s, int length, char a, char b, char c)
+    {
+        int count = 0, i = 0;
+        Vector<ushort> first = new(a), second = new(b), third = new(c);
+        while (length - i >= Vector<ushort>.Count)
+        {
+            // Each lane counts down from 0, once per vector at most, so it can't pass 65535.
+            int stop = Math.Min(length - i, Vector<ushort>.Count * ushort.MaxValue) + i - Vector<ushort>.Count;
+            Vector<ushort> lanes = Vector<ushort>.Zero;
+            for (; i <= stop; i += Vector<ushort>.Count)
+            {
+                Vector<ushort> x = Unsafe.ReadUnaligned<Vector<ushort>>(s + i);
+                lanes -= Vector.Equals(x, first) | Vector.Equals(x, second) | Vector.Equals(x, third);
+            }
+            count += Sum(lanes);
+        }
+        for (; i < length; i++)
+        {
+            if (s[i] == a || s[i] == b || s[i] == c) count++;
+        }
+        return count;
     }
 
     /// <summary>
@@ -219,6 +312,85 @@ public readonly partial struct Stringlet
             pieces[n] = CreateUnchecked(text, start + from, length - from);
             return pieces;
         }
+    }
+
+    /// <summary>
+    /// Splits longer text at a pair of characters. They have to differ: then no two pairs overlap, and all that are counted are separators.
+    /// </summary>
+    private static unsafe Stringlet[] SplitCountedPair(string text, int start, int length, char a, char b)
+    {
+        CheckRange(text, start, length);
+        fixed (char* p = text)
+        {
+            char* s = p + start;
+            int count = CountPairs(s, length, a, b);
+            var pieces = new Stringlet[count + 1];
+            int from = 0, n = 0;
+            if (count < length / PairSearchLength)
+            {
+                char* pair = stackalloc char[2] { a, b };
+                from = SplitBySearch(text, start, new ReadOnlySpan<char>(s, length), new ReadOnlySpan<char>(pair, 2), pieces);
+                n = count;
+            }
+            for (int i = 0; n < count; i++)
+            {
+                if (s[i] != a || s[i + 1] != b) continue;
+                pieces[n++] = CreateUnchecked(text, start + from, i - from);
+                from = i + 2;
+                i++;
+            }
+            pieces[n] = CreateUnchecked(text, start + from, length - from);
+            return pieces;
+        }
+    }
+
+    /// <summary>As <see cref="SplitSearchLength"/>, for a pair.</summary>
+    private const int PairSearchLength = 16;
+
+    /// <summary>Writes every piece but the last, and returns where that one starts.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static int SplitBySearch(string text, int start, ReadOnlySpan<char> rest, ReadOnlySpan<char> separator, Stringlet[] pieces)
+    {
+        int from = start;
+        for (int n = 0; n < pieces.Length - 1; n++)
+        {
+            int found = rest.IndexOf(separator);
+            pieces[n] = CreateUnchecked(text, from, found);
+            rest = rest.Slice(found + separator.Length);
+            from += found + separator.Length;
+        }
+        return from - start;
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static unsafe int CountPairs(char* s, int length, char a, char b)
+    {
+        int count = 0, i = 0;
+        length--; // where a pair can't start any more
+        Vector<ushort> first = new(a), second = new(b);
+        while (length - i >= Vector<ushort>.Count)
+        {
+            // Each lane counts down from 0, once per vector at most, so it can't pass 65535.
+            int stop = Math.Min(length - i, Vector<ushort>.Count * ushort.MaxValue) + i - Vector<ushort>.Count;
+            Vector<ushort> lanes = Vector<ushort>.Zero;
+            for (; i <= stop; i += Vector<ushort>.Count)
+            {
+                lanes -= Vector.Equals(Unsafe.ReadUnaligned<Vector<ushort>>(s + i), first) & Vector.Equals(Unsafe.ReadUnaligned<Vector<ushort>>(s + i + 1), second);
+            }
+            count += Sum(lanes);
+        }
+        for (; i < length; i++)
+        {
+            if (s[i] == a && s[i + 1] == b) count++;
+        }
+        return count;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static int Sum(Vector<ushort> lanes)
+    {
+        Vector.Widen(lanes, out Vector<uint> low, out Vector<uint> high);
+        return (int)Vector.Dot(low + high, Vector<uint>.One);
     }
 
     /// <summary>
