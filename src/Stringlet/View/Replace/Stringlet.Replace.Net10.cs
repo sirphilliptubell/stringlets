@@ -10,8 +10,10 @@ public readonly partial struct Stringlet
         // Written in place, without string.Create's state.
         string filled = StringFactory.AllocateForFill(_length, out Span<char> dest);
         ReadOnlySpan<char> src = AsSpan();
-        src.Slice(0, firstIndex).CopyTo(dest);
-        src.Slice(firstIndex).Replace(dest.Slice(firstIndex), oldChar, newChar);
+        // One pass over everything beats a copy and a second pass, unless there is much to copy.
+        int first = firstIndex <= ShortReplacePrefix ? 0 : firstIndex;
+        if (first != 0) src.Slice(0, first).CopyTo(dest);
+        src.Slice(first).Replace(dest.Slice(first), oldChar, newChar);
         return new Stringlet(filled);
     }
 }

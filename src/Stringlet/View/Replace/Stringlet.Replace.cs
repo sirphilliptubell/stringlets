@@ -18,6 +18,8 @@ public readonly partial struct Stringlet
         // Building the result is a method of its own, so the common no-match return stays cheap. (On .NET 8 the
         // split made replacing at 32 and 256 characters slower, so there it stays one method.)
         return firstIndex < 0 ? this : ReplaceFrom(firstIndex, oldChar, newChar);
+#elif NET8_0_OR_GREATER
+        return firstIndex < 0 ? this : new Stringlet(ReplaceFrom(_value!, _start, _length, firstIndex, oldChar, newChar));
 #else
         if (firstIndex < 0) return this;
 
@@ -28,19 +30,32 @@ public readonly partial struct Stringlet
         {
             ReadOnlySpan<char> src = s.self.AsSpan();
             src.Slice(0, s.firstIndex).CopyTo(dest);
-#if NET8_0_OR_GREATER
-            src.Slice(s.firstIndex).Replace(dest.Slice(s.firstIndex), s.oldChar, s.newChar);
-#else
             for (int i = s.firstIndex; i < src.Length; i++)
             {
                 char c = src[i];
                 dest[i] = c == s.oldChar ? s.newChar : c;
             }
-#endif
         });
         return new Stringlet(result);
 #endif
     }
+
+#if NET8_0_OR_GREATER && !NET10_0_OR_GREATER
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static string ReplaceFrom(string text, int start, int length, int firstIndex, char oldChar, char newChar) =>
+        string.Create(length, (text, start, firstIndex, oldChar, newChar), static (dest, s) =>
+        {
+            ReadOnlySpan<char> src = s.text.AsSpan(s.start, dest.Length);
+            // One pass over everything beats a copy and a second pass, unless there is much to copy.
+            int first = s.firstIndex <= ShortReplacePrefix ? 0 : s.firstIndex;
+            if (first != 0) src.Slice(0, first).CopyTo(dest);
+            src.Slice(first).Replace(dest.Slice(first), s.oldChar, s.newChar);
+        });
+#endif
+#if NET8_0_OR_GREATER
+    /// <summary>Up to this many characters before the first match, <c>Replace(char, char)</c> replaces in one pass.</summary>
+    private const int ShortReplacePrefix = 64;
+#endif
 
 #if NETCOREAPP3_0_OR_GREATER
     /// <summary>Returns a view in which every occurrence of <paramref name="oldRune"/> is replaced by <paramref name="newRune"/> (ordinal).</summary>

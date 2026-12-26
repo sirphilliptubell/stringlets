@@ -148,3 +148,26 @@ search. No reference benchmark replaces a single character. A probe, ns, after a
 | Nothing to replace, ASCII, 256 | 37 / 49 (42) | 36 / 45 (40) |
 
 A comma on .NET 10 read up to 4 slower at 16 and 32 and 10 slower at 256, with the same search as before.
+
+## Replace(char, char) in one pass (.NET 8: 1.7x string at 8; .NET 10: 1.2x at 256)
+
+**Kept:** two changes that only pay together on .NET 8.
+
+1. .NET 8: building the result is a method of its own, as on .NET 10, but it takes the string, the start and the length instead of the view,
+   and keeps `string.Create`. Alone: 8 5.5-6.0 against 8.8-9.7, but 32 26.7-28.2 against 24.3-25.3.
+2. .NET 8 and later: with the first match among the first 65 characters, one vectorized `Replace` over the whole text, instead of a copy up
+   to the match and a `Replace` of the rest. A long text before the match is still copied, which is cheaper.
+
+Two rounds, ns, after against before (string):
+
+| | 8 (no match) | 32 | 256 |
+|---|---|---|---|
+| .NET 8 | 5.8-6.2 / 8.8-9.9 (5.9) | 25.9-26.6 / 24.8-27.1 (23) | 49-50 / 52-57 (48-52) |
+| .NET 10 | 3.6-3.8 / 3.7-3.8 (3.8) | 16-17 / 20-21 (17-19) | 46 / 49-52 (42-45) |
+
+A probe with no match, a match at the start, in the middle or at the end, and every fourth character, from 1 to 2000 characters: .NET 8 4 to
+12 less up to 100 characters, then level or less; .NET 10 2 to 5 less up to 100, then level.
+
+**Cost:** .NET 10 2 ns more at 7 characters, where `Replace` has no vector to use.
+
+**Still open:** 4 to 7 ns over string when something is replaced: on .NET 8 `string.Create`'s state, on .NET 10 the empty result's setup.

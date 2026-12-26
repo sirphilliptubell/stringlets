@@ -807,4 +807,25 @@ public class TransformTests
             }
         }
     }
+
+    [Test]
+    public async Task ReplaceChar_FirstMatchAtAnyPosition_MatchesString()
+    {
+        // On both sides of the length from which the text before the first match is copied by itself.
+        foreach (int length in new[] { 1, 7, 8, 9, 31, 64, 65, 66, 67, 130, 300 })
+        {
+            foreach (int first in new[] { 0, 1, 6, 7, 8, 63, 64, 65, 66, length - 1 })
+            {
+                if (first >= length) continue;
+                foreach (int step in new[] { 1, 3, 1000 })
+                {
+                    char[] chars = new string('x', length).ToCharArray();
+                    for (int i = first; i < length; i += step) chars[i] = ' ';
+                    string text = new(chars);
+                    var view = new Stringlet(" " + text + " ", 1, length);
+                    await Assert.That(view.Replace(' ', '_').ToString()).IsEqualTo(text.Replace(' ', '_'));
+                }
+            }
+        }
+    }
 }
