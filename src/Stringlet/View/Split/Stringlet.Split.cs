@@ -57,8 +57,19 @@ public readonly partial struct Stringlet
     private Stringlet[] SplitLong(char[]? separator, int count, StringSplitOptions options) => ToArray(EnumerateSplit(separator, count, options));
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private Stringlet[] SplitLong(in Stringlet separator, StringSplitOptions options) =>
-        ToArray(EnumerateSplit(separator, int.MaxValue, options));
+    private Stringlet[] SplitLong(in Stringlet separator, StringSplitOptions options)
+    {
+#if STRINGLET_UNSAFE
+        if (options == StringSplitOptions.RemoveEmptyEntries && _length != 0 && separator._length != 0 && _length < PinnedSplit && !DictionaryHashing.RuntimeHashes)
+        {
+            return SplitNonEmptyText(_value!, _start, _length, separator._value!, separator._start, separator._length);
+        }
+#endif
+        return SplitToArray(separator, options);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private Stringlet[] SplitToArray(in Stringlet separator, StringSplitOptions options) => ToArray(EnumerateSplit(separator, int.MaxValue, options));
 #endif
 
     /// <summary>Splits at each <paramref name="separator"/> into at most <paramref name="count"/> pieces.</summary>

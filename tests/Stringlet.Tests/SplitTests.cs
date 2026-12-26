@@ -209,6 +209,10 @@ public class SplitTests
             {
                 Diff.Same(() => text.Split(set, options), () => Strings(view.Split(set, options)), () => $"{Slice.Escape(text)}: {set.Length} characters");
             }
+            foreach (string separator in new[] { ",", ",;", ",,", ",;\uFFFF", "a\0" })
+            {
+                Diff.Same(() => text.Split(new[] { separator }, options), () => Strings(view.Split((Stringlet)separator, options)), () => $"{Slice.Escape(text)}: {Slice.Escape(separator)}");
+            }
         }
 
         const int many = 65535 * 16 + 100;

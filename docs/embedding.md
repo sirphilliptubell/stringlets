@@ -143,6 +143,8 @@ whole test suite against both builds.
 | `IsNormalized`, `Normalize` in form C, Latin text with accents | 5-20 times as fast (10 against 64 ns at 8, 35 against 283 at 256) | no change | no change |
 | `IsNormalized`, `Normalize` in form C, letters with combining marks | 3-19 and 2-8 times as fast (19 and 62 against 83 and 162 ns at 8, 31 and 119-150 against 564-584 and 1063-1085 at 256) | no change | no change |
 | `Split` at characters or white-space with a count, or without empty pieces | 2-4 times as fast up to 32 characters (56 against 132 ns at 8); a count of up to 16 also in longer text (33 against 689 at 256) | no change | no change |
+| `Split` at two or three characters without empty pieces | 1.3-2.8 times as fast again as the row above (137 against 211 ns for 32 characters of words, 4380 against 9953 at 2000); up to 1.3 times slower in text without a separator; at one character 1.4-1.9 times from 48 to 191 characters | no change | no change |
+| `Split(string, RemoveEmptyEntries)` below 72 characters | 1.3-4.7 times as fast (27 against 122 ns at 8 characters, 92 against 186 at 32) | no change | no change |
 | `Split(string[], StringSplitOptions.None)` | 3-8 times as fast (82 against 497 ns for "ab, cd; ", 1174 against 6352 at 256) | no change | no change |
 | `Concat` of an array of views, `Join` of a list | 1.5-4 times as fast up to 20 characters a view (`Concat` of five of 3 characters 49 against 149 ns) | no change | no change |
 | `Replace` with `OrdinalIgnoreCase`, ASCII text | 2.5-6 times as fast when something matches (149 against 403 ns at 8, 765 against 3386 at 256) | no change | no change |

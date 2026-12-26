@@ -407,6 +407,41 @@ public readonly partial struct Stringlet
         }
     }
 
+    /// <summary>A separator string of at least one character, compared ordinally, without the empty pieces.</summary>
+    private static unsafe Stringlet[] SplitNonEmptyText(string text, int start, int length, string separator, int separatorStart, int separatorLength)
+    {
+        CheckRange(text, start, length);
+        CheckRange(separator, separatorStart, separatorLength);
+        fixed (char* p = text)
+        fixed (char* q = separator)
+        {
+            char* s = p + start, t = q + separatorStart;
+            char first = *t;
+            int last = length - separatorLength; // the last position a separator can start at
+            int count = 0, from = 0, n = 0;
+            for (int i = 0; i <= last; i++)
+            {
+                if (s[i] != first || !SameChars(s + i, t, separatorLength)) continue;
+                if (i != from) count++;
+                from = i + separatorLength;
+                i = from - 1;
+            }
+            if (from != length) count++;
+            if (count == 0) return Array.Empty<Stringlet>();
+            var pieces = new Stringlet[count];
+            from = 0;
+            for (int i = 0; i <= last; i++)
+            {
+                if (s[i] != first || !SameChars(s + i, t, separatorLength)) continue;
+                if (i != from) pieces[n++] = CreateUnchecked(text, start + from, i - from);
+                from = i + separatorLength;
+                i = from - 1;
+            }
+            if (from != length) pieces[n] = CreateUnchecked(text, start + from, length - from);
+            return pieces;
+        }
+    }
+
     /// <summary>
     /// Splits longer text at a pair of characters. They have to differ: then no two pairs overlap, and all that are counted are separators.
     /// </summary>

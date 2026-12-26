@@ -208,3 +208,18 @@ up to 5 ns more at 32 and 47.
 **Tried, not kept:** a vector loop of its own for one character, passing over vectors without a separator, and a flag in place of reading
 the character before in the rest of the text. One character at 2000 went from 1486 to 1281 (still behind), but 16 to 48 characters took
 10 to 30 ns more.
+
+## Split at a string without empty pieces (3x string at 8; no reference benchmark)
+
+**Kept (`STRINGLET_UNSAFE`):** below `PinnedSplit` (72) characters `SplitNonEmptyText` reads the pinned string twice, as the split that keeps
+empty pieces does. This had only had the general path. A probe on net48, ns, after against before (string), separator ", ":
+
+| | 8 | 16 | 32 | 48 | 71 |
+|---|---|---|---|---|---|
+| words of about 6 | 27 / 122 (51) | 42 / 141 (90) | 92 / 186 (168) | 126 / 214 (222) | 165 / 246 (287) |
+| no separator | 24 / 109 (33) | 32 / 113 (54) | 63 / 122 (83) | 87 / 132 (111) | 109 / 145 (151) |
+
+**Tried on the way:** the check in `Split(Stringlet, StringSplitOptions)` itself: `Split(string)` without options took 32 against 27 at 8 and
+135 against 123 at 32 in the benchmark. In `SplitLong`, which is out of line, it takes 26-27 and 120.
+
+**Placement again:** `Split(char)`, whose code is the same, read 69 against 62 at 32.
