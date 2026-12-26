@@ -65,6 +65,10 @@ through a local. Two rounds against the committed code:
 **Not tried:** an unchecked read in `Current`. The enumerator is a mutable public struct that can be kept in a shared
 field, so a torn copy could pair one string with another's end.
 
+**Not worth an API change:** an enumerator that isn't `IDisposable`, so that `foreach` has no try/finally around the loop. A probe, ns at 8
+/ 32 / 256: .NET Framework 20 / 35 / 162 against 7 / 19 / 133 now, .NET 8 6 / 18 / 139 against 6 / 15 / 109. .NET 10 gained in the
+probe (108 against 143 at 256), which runs without profile-guided optimization; with it, the benchmark already reads 104.
+
 ## EncodeToUtf8 / TryEncodeToUtf8 (.NET Framework: 2.1x at 8, 2.9x at 32 and 256)
 
 **Kept:** `Utf8Core.Framework.cs` encodes a view from its pinned string, four ASCII characters at a time, and other

@@ -9,6 +9,9 @@ public readonly partial struct Stringlet
     #region Ordering
 
     /// <summary>Compares this view with <paramref name="strB"/> using culture-sensitive rules, like <see cref="string.CompareTo(string)"/>.</summary>
+#if NET8_0_OR_GREATER && !NET10_0_OR_GREATER
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] // a call copies both views
+#endif
 #if NET6_0_OR_GREATER
     public int CompareTo(Stringlet strB) => Compare(this, strB, StringComparison.CurrentCulture);
 #else
@@ -26,6 +29,9 @@ public readonly partial struct Stringlet
     };
 
     /// <summary>Compares two views using culture-sensitive rules.</summary>
+#if NET8_0_OR_GREATER && !NET10_0_OR_GREATER
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] // a call copies both views
+#endif
 #if NET6_0_OR_GREATER
     public static int Compare(Stringlet strA, Stringlet strB) => Compare(strA, strB, StringComparison.CurrentCulture);
 #else
@@ -37,6 +43,9 @@ public readonly partial struct Stringlet
         Compare(strA, strB, ignoreCase ? StringComparison.CurrentCultureIgnoreCase : StringComparison.CurrentCulture);
 
     /// <summary>Compares two views using <paramref name="comparisonType"/>.</summary>
+#if NET8_0_OR_GREATER && !NET10_0_OR_GREATER
+    [MethodImpl(MethodImplOptions.AggressiveInlining)] // a call copies both views
+#endif
     public static int Compare(Stringlet strA, Stringlet strB, StringComparison comparisonType)
     {
         if (strA._value is null || strB._value is null)

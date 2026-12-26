@@ -77,3 +77,14 @@ outside ASCII.
   Greek of 8 to 32 characters 21-25 more. Short keys are what this comparison mostly meets.
 - .NET 8: 8 10 against 6 (5), 32 12 against 10 (8-9), 256 37 against 43-45. The runtime's own comparison is already in vectors there.
 - Without a look at the first character: a difference there 21-22 against 10-12 on .NET 10.
+
+## Compare and CompareTo inlined (.NET 8: 1.14x string at 8, 1.13x at 32)
+
+**Kept on .NET 8:** `Compare(a, b)`, `Compare(a, b, comparisonType)` and `CompareTo` are inlined, as `CompareOrdinal` is, so no view is
+copied for a call and a constant comparison type leaves only its own case. Two rounds, ns, after against before (string): `Compare` 8
+51 against 55-56 (43-44), 32 73 against 82 (75-77), 256 level; `CompareTo` 8 55-56 against 60 (55-57), 32 78-84 against 83 (77-80);
+ignoring case up to 1 less. In a probe with a comparison type that isn't constant, ordinal took 3 less, ignoring case 2 less and by
+culture between 1 less and 3 more (at 32); sorting 200 views took 96-109 us against 96-113.
+
+**Not kept:** .NET 10 was level at every length, and .NET Framework 3 to 5 ns slower at 8 and 32: it copies the views when it inlines
+the call as well.
