@@ -63,8 +63,30 @@ internal static class LegacyStringApis
     }
 
     /// <summary>Whether a search for <paramref name="value"/> matches no characters, as for a soft hyphen. U+0000 compares equal to nothing too, but is found.</summary>
-    private static bool IsIgnored(string value, CompareInfo ci, CompareOptions options) =>
-        ci.Compare(value, string.Empty, options) == 0 && ci.IndexOf("a" + value, value, options) == 0;
+    private static bool IsIgnored(string value, CompareInfo ci, CompareOptions options)
+    {
+        // No culture ignores printable ASCII, so nearly every value is done at its first character.
+        foreach (char c in value)
+        {
+            if (c is >= ' ' and <= '~') return false;
+        }
+        return ci.Compare(value, string.Empty, options) == 0 && ci.IndexOf("a" + value, value, options) == 0;
+    }
+
+    /// <summary>
+    /// Whether the match at <paramref name="index"/> is the value itself, or differs only in the case of ASCII letters. Then it is as long as
+    /// the value. I and i are left out, as they are different letters in Turkish.
+    /// </summary>
+    private static bool SameButForCase(string source, int index, string value)
+    {
+        if (value.Length > source.Length - index) return false;
+        for (int i = 0; i < value.Length; i++)
+        {
+            char a = source[index + i], b = value[i];
+            if (a != b && ((a ^ b) != 0x20 || (uint)((a | 0x20) - 'a') > 'z' - 'a' || (a | 0x20) == 'i')) return false;
+        }
+        return true;
+    }
 
     /// <summary>
     /// How many characters the match at <paramref name="index"/> takes up, which <see cref="CompareInfo"/> doesn't say here. By culture it can
@@ -73,36 +95,68 @@ internal static class LegacyStringApis
     private static int MatchLength(string source, int index, string value, CompareInfo ci, CompareOptions options)
     {
         int rest = source.Length - index, usual = Math.Min(value.Length, rest);
-        if (options == CompareOptions.OrdinalIgnoreCase || string.CompareOrdinal(source, index, value, 0, value.Length) == 0) return usual;
+        if (options == CompareOptions.OrdinalIgnoreCase || SameButForCase(source, index, value)) return usual;
 
-        // The shortest text from here on that equals the value. Nearly always it is as long as the value.
+        // Characters at the end that compare equal to nothing would make any shorter match look complete, so they are matched one by one.
+        int body = value.Length;
+        while (body > 0 && EqualsNothing(value[body - 1])) body--;
+
+        // The shortest text from here on that equals the rest of the value. Nearly always it is as long.
         int length = 0;
-        if (Equal(usual) && (usual == 1 || !Equal(usual - 1)))
+        if (body > 0)
         {
-            length = usual;
-        }
-        else
-        {
-            // One character stands for at most 18 others (U+FDFA), so a match is hardly ever longer than this.
-            int most = (int)Math.Min(rest, 18L * value.Length);
-            for (int i = 1; i <= most && length == 0; i++)
+            int likely = Math.Min(body, rest);
+            if (Equal(likely) && (likely == 1 || !Equal(likely - 1)))
             {
-                if (Equal(i)) length = i;
+                length = likely;
+            }
+            else
+            {
+                // One character stands for at most 18 others (U+FDFA), so a match is hardly ever longer than this.
+                int most = (int)Math.Min(rest, 18L * body);
+                for (int i = 1; i <= most && length == 0; i++)
+                {
+                    if (Equal(i)) length = i;
+                }
+            }
+            if (length == 0) return DoubledLength(source, index, value, ci, options) ?? usual;
+        }
+        for (int i = body; i < value.Length; i++)
+        {
+            int next = index + length;
+            if (value[i] == '\0')
+            {
+                // U+0000 is found only where there is one, perhaps after ignored characters.
+                while (next < source.Length && source[next] != '\0' && EqualsNothing(source[next])) next++;
+                if (next < source.Length && source[next] == '\0') length = next + 1 - index;
+            }
+            else if (next < source.Length && source[next] != '\0' && EqualsNothing(source[next]))
+            {
+                length++;
             }
         }
-        if (length == 0)
-        {
-            // Hungarian writes a doubled "sz" as "ssz". The search finds "sz" in it twice: the first time it is only the first "s".
-            return index + 1 < source.Length && ci.IndexOf(source, value, index + 1, options) == index + 1 ? 1 : usual;
-        }
-        // A value that ends in ignored characters takes those that follow the match with it.
-        if (IsIgnored(value.Substring(value.Length - 1), ci, options))
-        {
-            while (length < rest && Equal(length + 1)) length++;
-        }
-        return length;
+        return length == 0 ? usual : length;
 
-        bool Equal(int count) => ci.Compare(source, index, count, value, 0, value.Length, options) == 0;
+        bool Equal(int count) => ci.Compare(source, index, count, value, 0, body, options) == 0;
+
+        bool EqualsNothing(char c) => c == '\0' || (c is < ' ' or > '~' && IsIgnored(c.ToString(), ci, options));
+    }
+
+    /// <summary>
+    /// Hungarian writes a doubled "sz" as "ssz", which equals "szsz". The search finds "sz" in it twice, the first time as only the first "s".
+    /// Null when the match isn't the first half of such a pair.
+    /// </summary>
+    private static int? DoubledLength(string source, int index, string value, CompareInfo ci, CompareOptions options)
+    {
+        for (int length = 1; length <= value.Length && index + length < source.Length; length++)
+        {
+            // The second half has two or three characters: "sz", "dzs".
+            for (int second = 2; second <= 3 && index + length + second <= source.Length; second++)
+            {
+                if (ci.Compare(source.Substring(index, length + second), value + source.Substring(index + length, second), options) == 0) return length;
+            }
+        }
+        return null;
     }
 }
 #endif

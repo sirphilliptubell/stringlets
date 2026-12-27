@@ -324,6 +324,17 @@ public class TransformTests
     [Arguments("", true, "\uFB01x", "FI", "_x")]
     [Arguments("hu-HU", false, "asszony", "sz", "a__ony")]
     [Arguments("tr-TR", true, "I\u0131i\u0130", "i", "I\u0131__")]
+    [Arguments("hu-HU", true, "SSsz\u0301", "sz", "S_sz\u0301")]
+    [Arguments("hu-HU", true, "\u00E6sszse-ae", "\u00E6sz", "_szse-ae")]
+    [Arguments("hu-HU", false, "eddzs", "dzs", "e__")]
+    [Arguments("en-US", true, "ss\0ss", "\u00DF\0", "_ss")]
+    [Arguments("de-DE", false, "\u03C2\u212A\0", "K\0", "\u03C2_")]
+    [Arguments("cs-CZ", true, "\u0131dzsae\0", "\u00C6\0", "\u0131dzs_")]
+    [Arguments("da-DK", false, "e-ee\u0301\0e\u0301", "\u00E9\0", "e-e_e\u0301")]
+    [Arguments("lt-LT", true, "ddzsSSI\u212A\u200D\0", "K\u00AD", "ddzsSSI_\0")]
+    [Arguments("", false, "\u00E9\u200D\u200DK", "e\u0301\u200D", "_\u200DK")]
+    [Arguments("", true, "Kss\0\0", "\0\0\u00AD", "Kss_")]
+    [Arguments("", true, "word WORD wOrd", "Word", "_ _ _")]
     public async Task ReplaceByCultureOnNetFrameworkReplacesTheWholeMatch(string culture, bool ignoreCase, string text, string oldValue, string expected)
     {
         CultureInfo info = CultureInfo.GetCultureInfo(culture);

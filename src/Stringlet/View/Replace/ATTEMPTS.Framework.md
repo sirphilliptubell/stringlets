@@ -139,3 +139,25 @@ swept again.
 
 **Tried on the way:** the check before the choice of path, after the first match was found: the span path then searched for that match again, and
 matches 100 to 300 characters apart took 130 to 190 ns more.
+
+## Replace by culture: the length of a match
+
+.NET Framework finds a match by culture without saying how long it is, and "ss" matches "ß". The fallback once took the length of the
+value, which left characters behind or threw. `MatchLength` now finds the length by comparing.
+
+**Kept (all builds for netstandard2.0):** a match that is the value itself, but for the case of ASCII letters other than i, is as long as
+the value, and is recognized in one loop. A value with a printable ASCII character is never one that the culture ignores. Replacing a word of
+four letters by "_" in the German culture, three rounds on net48, ns, now against the version that took the length of the value:
+
+| | 8 | 32 | 256 |
+|---|---|---|---|
+| no match | 178 / 172 | 279 / 273 | 1096 / 1122 |
+| a match every 10, same case | 217 / 210 | 618 / 571 | 4257 / 3860 |
+| a match every 10, other case | 224 / 213 | 641 / 583 | 4500 / 3955 |
+| "ss" for each "ß" | 552 / throws | 2300 / throws | 18455 / throws |
+
+**Tried, not kept:** without the loop and the check for ASCII, every call cost 80 more, and a match in another case about 200 more.
+
+The results were compared with `string.Replace` on .NET 10 with DOTNET_SYSTEM_GLOBALIZATION_USENLS=1, which searches with Windows too:
+374,033 random cases in 14 cultures, many with ignored characters, U+0000, control characters and Hungarian doubled digraphs. One differs, a
+Danish "aa" after U+0000 when the value is U+0000 and an ignored character.
