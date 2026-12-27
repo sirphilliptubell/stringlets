@@ -179,7 +179,7 @@ public readonly partial struct Stringlet
             {
                 return SplitCountedPair(_value!, _start, _length, separator[0], separator[1]);
             }
-            if (_length < PinnedSplit) return SplitPinned(_value!, _start, _length, separator._value!, separator._start, separator._length);
+            if (_length < PinnedSplitText) return SplitPinned(_value!, _start, _length, separator._value!, separator._start, separator._length);
         }
 #endif
 #if NETCOREAPP3_0_OR_GREATER

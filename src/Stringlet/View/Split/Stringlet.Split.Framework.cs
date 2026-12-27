@@ -12,10 +12,16 @@ namespace Stringlets;
 public readonly partial struct Stringlet
 {
     /// <summary>
-    /// Text shorter than this is split here. In longer text with few separators the array builder's <c>IndexOf</c>, which
-    /// is vectorized, wins (<c>ATTEMPTS.Framework.md</c>).
+    /// Text shorter than this is split here at one character in an array, or at a string without the empty pieces. In longer text with
+    /// few separators the array builder's <c>IndexOf</c>, which is vectorized, wins (<c>ATTEMPTS.Framework.md</c>).
     /// </summary>
     private const int PinnedSplit = 72;
+
+    /// <summary>The same for a string, keeping the empty pieces.</summary>
+    private const int PinnedSplitText = 86;
+
+    /// <summary>The same for one character that isn't in an array, with a count above <see cref="PinnedSplitFew"/>.</summary>
+    private const int PinnedSplitCount = 48;
 
     /// <summary>
     /// From this length on, text is split at every occurrence of one character by <see cref="SplitCounted"/>, unless vectors aren't
@@ -269,7 +275,7 @@ public readonly partial struct Stringlet
     private Stringlet[]? SplitPinned(char separator, int count, StringSplitOptions options) =>
         _length >= NonEmptySplit && _length < NonEmptySplitEnd && CanSplitNonEmpty(count, options)
         ? SplitNonEmpty(_value!, _start, _length, separator, separator, separator)
-        : CanSplitPinned(count, options, PinnedSplit)
+        : CanSplitPinned(count, options, PinnedSplitCount)
             ? SplitPinned(_value!, _start, _length, separator, separator, separator, whiteSpace: false, count, options == StringSplitOptions.RemoveEmptyEntries)
             : null;
 

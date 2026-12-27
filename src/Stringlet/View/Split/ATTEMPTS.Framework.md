@@ -223,3 +223,37 @@ empty pieces does. This had only had the general path. A probe on net48, ns, aft
 135 against 123 at 32 in the benchmark. In `SplitLong`, which is out of line, it takes 26-27 and 120.
 
 **Placement again:** `Split(char)`, whose code is the same, read 69 against 62 at 32.
+
+## The limits before the array builder (`PinnedSplit`, `PinnedSplitText`, `PinnedSplitCount`)
+
+**Kept:** `PinnedSplit` (72) stood between three pairs of methods that cross at different lengths, so it is three limits now. Both sides forced
+at every length, 16 random texts in turn, ns, pinned / array builder:
+
+| At a string, no options | 72 | 80 | 86 | 96 | 128 | 256 |
+|---|---|---|---|---|---|---|
+| ",", pieces of 6 | 347 / 429 | | | 460 / 520 | 592 / 648 | 1222 / 1184 |
+| ",", pieces of 20 | 232 / 251 | 262 / 265 | 273 / 267 | 306 / 291 | 392 / 328 | 792 / 544 |
+| ",", pieces of 60 | 138 / 168 | 147 / 181 | 165 / 185 | 230 / 203 | 282 / 221 | 653 / 325 |
+| not there | 64 / 147 | | | 76 / 153 | 92 / 167 | 158 / 204 |
+
+| At a string, `RemoveEmptyEntries` | 48 | 64 | 72 | 96 | 128 | 256 |
+|---|---|---|---|---|---|---|
+| ", ", pieces of 6 | 208 / 322 | 251 / 377 | 283 / 421 | 378 / 510 | 496 / 620 | 1021 / 1117 |
+| ", ", pieces of 60 | 112 / 143 | 151 / 177 | 159 / 171 | 207 / 208 | 266 / 227 | 517 / 331 |
+| not there | 108 / 131 | 134 / 144 | 145 / 149 | 181 / 156 | 229 / 169 | 423 / 204 |
+
+| At one character, a count of 100 | 32 | 40 | 44 | 48 | 64 | 72 |
+|---|---|---|---|---|---|---|
+| pieces of 2 | 316 / 309 | 370 / 364 | 409 / 370 | 436 / 397 | 580 / 490 | 668 / 549 |
+| pieces of 6 | 180 / 191 | 218 / 210 | 226 / 214 | 256 / 239 | 342 / 273 | 389 / 304 |
+| pieces of 20 | 104 / 140 | 137 / 154 | 151 / 157 | 158 / 164 | 202 / 180 | 230 / 193 |
+| not there | 72 / 103 | 112 / 106 | 113 / 102 | 117 / 107 | 134 / 111 | 134 / 113 |
+
+- At a string, `PinnedSplitText` is 86, where pieces of 20 to 40 cross.
+- Without the empty pieces it stays 72: text without the separator crosses at 73, though words would gain past 256.
+- At one character with a count, `PinnedSplitCount` is 48. The kinds of text cross from 33 to 50, and from 48 `SplitNonEmpty` takes text without a
+  count, so a lower limit would send 44 to 47 characters of that to the array builder.
+- One character in an array goes to the array builder through the enumerable, which costs about 40 ns more, so 72 stays. Pieces of 2 cross at 49,
+  of 6 at 57, longer ones past 72 (not there at 72: 124 / 151).
+
+**Still open:** `Split(new[] { ',' }, StringSplitOptions.None)` never reaches `SplitCounted`, as `Split(',')` does from 48 characters.
