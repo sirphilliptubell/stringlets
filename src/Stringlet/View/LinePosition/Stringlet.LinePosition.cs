@@ -88,8 +88,8 @@ public readonly partial struct Stringlet
 
     // Below these many characters before the view, a scalar loop counts the lines; from there on, the vectorized
     // searches are faster. Measured on x64 with AVX2 by sweeping the start one character at a time around the
-    // crossover: .NET 10 vectorizes short spans better than .NET 8, so its crossovers come much sooner. Other targets
-    // were not swept and keep 32.
+    // crossover: .NET 10 vectorizes short spans better than .NET 8, so its crossovers come much sooner. The last two
+    // are from .NET Framework; .NET 6 was not swept.
 #if NET10_0_OR_GREATER
     private const int ShortLineIndexPrefix = 8;      // Contains + Count
     private const int ShortLinePositionPrefix = 15;  // Contains + Count + LastIndexOf
@@ -97,8 +97,8 @@ public readonly partial struct Stringlet
     private const int ShortLineIndexPrefix = 25;
     private const int ShortLinePositionPrefix = 41;
 #else
-    private const int ShortLineIndexPrefix = 32;
-    private const int ShortLinePositionPrefix = 32;
+    private const int ShortLineIndexPrefix = 12;
+    private const int ShortLinePositionPrefix = 6;
 #endif
 
 #if !STRINGLET_UNSAFE || NETCOREAPP3_0_OR_GREATER

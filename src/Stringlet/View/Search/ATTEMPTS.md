@@ -94,3 +94,15 @@ starts outside ASCII pays about 4 for the call, with fewer than 8 positions.
 - At a character outside ASCII in the value, the runtime's search over the whole text: 8 accented 42 against 29 on .NET 8. The loop now
   compares the rest at its own position.
 - `Replace` ignoring case with it: level.
+
+## IndexOf with OrdinalIgnoreCase: the limit of the loop on .NET 10
+
+**Kept:** the runtime takes over at a difference of 7 between the lengths instead of 8 (`ShortIgnoreCase`). Its vectors need 8 positions, and that is a
+difference of 7, so the loop ran one length too far. Both forced at every length from 6 to 24, loop / runtime, ns, values of 2, 3 and 5 characters that
+aren't there: .NET 10 9.3 / 4.2, 8.6 / 5.3, 8.8 / 4.8 at 7, and 8.3 / 12.6, 8.8 / 9.0, 8.5 / 10.0 at 6.
+
+On .NET 8 it stays 8: at 7 the loop takes 8.9 against 10.1, 8.3 against 10.0 and 9.0 against 10.5. There it wins up to 9 without the first letter, and
+loses up to 2 when that is common.
+
+**Nearby thresholds:** `ShortIgnoreCaseSearch` in `Between` separates the same two. On .NET 10 `Between` now uses this rule (its log). `MissCost` and
+`MissCredit` are for the last match, and weren't swept.

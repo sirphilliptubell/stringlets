@@ -288,3 +288,35 @@ none, every 2 to 4 characters from 24 to 64, ns, loops / `SplitCounted`:
 Pieces of 60 decide: they cross at 39. Words cross below 24, and text without the separator at 48, which pays 5 ns from 40 to 47. Two characters
 read the same. `PinnedSplit` and `PinnedSplitAny` keep their values, but for an array they now matter only with a count above 16;
 they were not swept again for that.
+
+## Split with a count above 16, and at white-space
+
+**Why:** `PinnedSplit` for an array, `PinnedSplitAny` and `PinnedSplitWhiteSpace` were marked stale or doubtful. Measured on net48 with 16 random texts in turn, both ways forced at every length, then the finished build against the one before it.
+
+**Kept (`STRINGLET_UNSAFE`):** with a count above 16 and no options, one to three characters are split by `SplitCounted`, which stops filling at the
+count. ns, after against before, count 99:
+
+| Pieces of about | separators | 16 | 24 | 48 | 192 | 512 |
+|---|---|---|---|---|---|---|
+| 2 | one, array | 153 / 164 | | 215 / 458 | | 1088 / 3336 |
+| 6 | one | 93 / 94 | 99 / 133 | 145 / 240 | 466 / 638 | 1170 / 1617 |
+| | two | 120 / 138 | 106 / 182 | 154 / 322 | 468 / 1080 | 1104 / 2630 |
+| 20 | one | 49 / 48 | 79 / 69 | 106 / 165 | 239 / 311 | 568 / 636 |
+| not there | one | 42 / 42 | 62 / 45 | 61 / 107 | 71 / 121 | 92 / 131 |
+
+Few separators cost 10 to 17 more from 24 to 31, where words gain 34. With 17 pieces asked for of 16000 characters of words: 1652 against 41643.
+
+- An array of one character goes where that character by itself goes, without the enumerable.
+- White-space is split by `FillPieces` at any length instead of below 256: pieces of 6 1285 against 1385 at 256 and 9546 against 10258 at 2000, of
+  20 2379 against 3694 at 1024, none 1172 against 3481. Pieces of 2 lose 6 to 18% from 128 on.
+
+**Tried, not kept:** a limit on the length for each piece asked for (64), as the count reads all of the text. The array builder reads all of it as
+well, so it lost at every length up to 16000. `SplitCounted` from 40, as without a count: words of 24 to 39 characters took 1.4 times as long.
+
+**Nearby thresholds:** `CountedSplitCount` = 24 is new. `PinnedSplitCount` went from 48 to 56 and is now only for `RemoveEmptyEntries` with a count, and
+`PinnedSplitAny` was swept again for that and kept at 128. `PinnedSplitWhiteSpace` is gone. `PinnedSplit` is left for a string without the empty
+pieces, whose two ways didn't change. `PinnedSplitFew` was not swept: a count of up to 16 reads only the start of the text.
+
+**How steady:** short text read 5 to 13 slower until one test skipped all the new checks for it.
+
+**Open:** `RemoveEmptyEntries` with a count could count in vectors too.

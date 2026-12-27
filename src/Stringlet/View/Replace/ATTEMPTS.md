@@ -195,3 +195,20 @@ the start level, with only one at the end 0 to 7 more (72-80 against 67-74), and
 **Tried, not kept:** the public method only searches, and a method of its own builds the result from the first match on, as for
 `Replace(char, char)`. Two rounds, ns, after against before (string): .NET 8 level at every length (8 11.8-12.7 against 12.3-12.5, string 9.0-9.6);
 .NET 10 8 14 against 5.4 (6), 32 73-76 against 61-65, 256 352-361 against 345-352.
+
+## Replace(char, char): the first match from which the start is copied (`ShortReplacePrefix`)
+
+**Kept:** 256 instead of 64, which had only been compared up to 62. Both ways forced, the first match at 16 to 2000, 10 and 200 characters after it, ns, one
+pass / copy first:
+
+| | after it | 64 | 128 | 256 | 512 | 2000 |
+|---|---|---|---|---|---|---|
+| .NET 8 | 10 | 30 / 33 | 39 / 40 | 55 / 57 | 97 / 97 | 352 / 301 |
+| | 200 | 49 / 52 | 59 / 60 | 79 / 82 | 124 / 123 | 403 / 352 |
+| .NET 10 | 10 | 22 / 24 | 31 / 36 | 47 / 56 | 90 / 97 | 419 / 324 |
+| | 200 | 41 / 43 | 50 / 56 | 70 / 75 | 126 / 121 | 485 / 323 |
+
+The finished build: .NET 8 level, .NET 10 at 128 and 256 50 against 64 and 70 against 87 with 200 after it, 36 against 32 and 51 against 49 with 10.
+
+**Nearby thresholds:** `ShortLine` in `ReplaceLineEndings` was swept in the same session and kept at 32 (`thresholds.md` has the times): without a line
+ending the comparisons win up to 96 characters, with one at the end `IndexOfAny` wins at any length.

@@ -5,13 +5,13 @@ namespace Stringlets;
 
 public readonly partial struct Stringlet
 {
-    /// <summary>Up to this many positions, the search tries them all from the pinned string.</summary>
+    /// <summary>
+    /// The search tries every position from the pinned string until this many in a row don't hold the value's first ASCII character. Then it
+    /// goes on with <c>IndexOf</c> or <c>IndexOfAny</c>, which are vectorized, to where the character is next.
+    /// </summary>
     private const int PinnedIgnoreCaseLimit = 128;
 
-    /// <summary>
-    /// With more, it tries this many before it goes on with <c>IndexOfAny</c>, which is vectorized, and
-    /// <see cref="PinnedIgnoreCaseLimit"/> more from where that finds something.
-    /// </summary>
+    /// <summary>In text with more positions than that, <c>IndexOf</c> takes over after this many for a character without case.</summary>
     private const int PinnedIgnoreCaseScan = 16;
 
     /// <summary>The characters that aren't ASCII, in four at once.</summary>
@@ -43,7 +43,7 @@ public readonly partial struct Stringlet
             ulong allA = a * EachChar, allB = b * EachChar;
             char* tail = s + soughtLength - 1;
             int lastOfValue = t[soughtLength - 1] | 0x20;
-            int i = 0, end = starts > PinnedIgnoreCaseLimit ? PinnedIgnoreCaseScan : starts;
+            int i = 0, seen = 0, end = starts <= PinnedIgnoreCaseLimit ? starts : a == b ? PinnedIgnoreCaseScan : PinnedIgnoreCaseLimit;
             while (true)
             {
                 while (i < end)
@@ -59,6 +59,7 @@ public readonly partial struct Stringlet
                     {
                         char c = anchor[i];
                         if (c != a && c != b) continue;
+                        seen = i;
                         // Without a call, when the last characters are ASCII and too different.
                         int z = tail[i] | 0x20;
                         if ((z != lastOfValue && (z | lastOfValue) <= 0x7F) || !MatchesIgnoreCase(s + i, t, soughtLength)) continue;
@@ -67,9 +68,15 @@ public readonly partial struct Stringlet
                     }
                 }
                 if (i >= starts) return true;
+                // Where the character stands once it often stands again soon, and each of these searches costs a call.
+                if (seen != 0 && seen + PinnedIgnoreCaseLimit > i)
+                {
+                    end = Math.Min(starts, seen + PinnedIgnoreCaseLimit);
+                    continue;
+                }
                 i = a == b ? IndexOfPinned(anchor, i, starts, a) : IndexOfAnyPinned(anchor, i, starts, a, b, b);
                 if (i < 0) return true;
-                // Where the character stands once it often stands again soon, and each of these searches costs a call.
+                seen = i;
                 end = Math.Min(starts, i + PinnedIgnoreCaseLimit);
             }
         }

@@ -135,11 +135,18 @@ internal static class TextSearch
     }
 
 #if NET8_0_OR_GREATER
+    /// <summary>With text this much longer than the value, <see cref="IndexOfIgnoreCase"/> leaves the search to the runtime.</summary>
+#if NET10_0_OR_GREATER
+    private const int ShortIgnoreCase = 7;
+#else
+    private const int ShortIgnoreCase = 8;
+#endif
+
     /// <summary>The first occurrence of a value, ignoring case; an empty value matches at 0.</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     internal static int IndexOfIgnoreCase(ReadOnlySpan<char> text, ReadOnlySpan<char> value) =>
-        // From this many positions on, the runtime searches in vectors.
-        text.Length - value.Length < 8 ? ShortIndexOfIgnoreCase(text, value) : text.IndexOf(value, StringComparison.OrdinalIgnoreCase);
+        // The runtime searches in vectors when a match could start at 8 positions or more.
+        text.Length - value.Length < ShortIgnoreCase ? ShortIndexOfIgnoreCase(text, value) : text.IndexOf(value, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// The first occurrence of a value, ignoring case, by a plain loop: for short text, where the runtime's search costs

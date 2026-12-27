@@ -74,7 +74,18 @@ public sealed partial class StringletBuilder
         public int Encode(Span<byte> destination) => _builder.Transcode(destination, countOnly: false);
     }
 
+    /// <summary>Short pieces of text are gathered in a window of this many characters and encoded together.</summary>
     private const int Utf8Window = 256;
+
+    /// <summary>
+    /// A piece from this length on is encoded in place. On .NET Framework that is every piece that isn't copied when it is appended; elsewhere
+    /// a call of the encoder costs more than copying to the window, so only a piece that would fill it is, when the window is empty.
+    /// </summary>
+#if NETCOREAPP3_0_OR_GREATER
+    private const int Utf8InPlace = Utf8Window;
+#else
+    private const int Utf8InPlace = CopyThreshold + 1;
+#endif
 
     /// <summary>
     /// Counts the UTF-8 bytes of the text or encodes it into <paramref name="destination"/> (which must be large
@@ -90,7 +101,10 @@ public sealed partial class StringletBuilder
             ReadOnlySpan<char> piece = _segments[i].Span;
             while (!piece.IsEmpty)
             {
-                if (held == 0 && piece.Length >= Utf8Window)
+#if !NETCOREAPP3_0_OR_GREATER
+                if (held != 0 && piece.Length >= Utf8InPlace) held = Flush(window, held, destination, ref total, countOnly);
+#endif
+                if (held == 0 && piece.Length >= Utf8InPlace)
                 {
                     // Long piece: encode in place, holding back a trailing high surrogate.
                     int n = char.IsHighSurrogate(piece[piece.Length - 1]) ? piece.Length - 1 : piece.Length;
@@ -109,7 +123,7 @@ public sealed partial class StringletBuilder
         return checked((int)total);
     }
 
-    /// <summary>Encodes a full window except a trailing high surrogate, which moves to the front; returns the chars left.</summary>
+    /// <summary>Encodes the window except a trailing high surrogate, which moves to the front; returns the chars left.</summary>
     private static int Flush(Span<char> window, int held, Span<byte> destination, ref long total, bool countOnly)
     {
         int n = char.IsHighSurrogate(window[held - 1]) ? held - 1 : held;

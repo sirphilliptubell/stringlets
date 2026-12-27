@@ -130,3 +130,14 @@ loop still gained at 20 characters (35 against 41 with no match) and lost at 24 
 
 The cases share one `MoveNext`, so a change for one moves the machine code of the others. A `Between(char, char)` for .NET 8 with a search of
 its own would keep that gain; it is twice as fast as string already.
+
+## Between ignoring case: the limit of the loop
+
+**Kept on .NET 10:** `FindDelimiter` asks `TextSearch.IndexOfIgnoreCase`, whose limit depends on the length of the delimiter too, instead of a limit of
+12 characters of text. ns, after against before, a delimiter of 2 that isn't there: 8 11.9 against 12.1, 9 4.7 against 12.6, 11 5.7 against 13.9; one of 5
+level or up to 2 less.
+
+**Tried, not kept on .NET 8:** the same rule. A delimiter of 5 at 14 characters 20.8 against 16.8, one of 2 at 8 and 9 17-18 against 15, and at 18 and 20
+18 against 22-23. `ShortIgnoreCaseSearch` stays 20 there.
+
+**Nearby thresholds:** `ShortDelimiterSearch` separates other methods, for ordinal delimiters; not swept.

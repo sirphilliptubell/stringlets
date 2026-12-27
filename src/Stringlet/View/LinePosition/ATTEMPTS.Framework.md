@@ -65,3 +65,11 @@ against before (string): `GetLinePosition` 8 8.8 against 10.9 (7.3), 32 22.1 aga
 **Tried, not kept:** counting first and then looking back for the last break one character at a time: 7-15 ns slower where the
 last line is short of a break by a few characters, and with a long last line that has tabs, which the skipping can't tell from
 breaks, 5088 against 1580 at 2000.
+
+## The limits without `STRINGLET_UNSAFE`
+
+**Kept:** `ShortLineIndexPrefix` 12 and `ShortLinePositionPrefix` 6 instead of 32 for both, which was guessed. Both ways forced in a build without the symbol,
+net48, lines of 40 characters or none before the view, ns, loop / `IndexOfAny`: index 10 18.7 / 19.0, 12 20.5 / 19.3, 16 31 / 21, 32 52 / 28; position 4
+15.5 / 15.4, 6 19.2 / 15.8, 16 40 / 20, 32 66 / 27. Lines of 3 characters cross from 10 to 12 in the position.
+
+The two are one pair of algorithms each. With the symbol neither is used. .NET 6 compiles them as well, and was not measured.

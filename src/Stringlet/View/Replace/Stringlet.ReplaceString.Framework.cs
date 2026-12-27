@@ -11,8 +11,11 @@ public readonly partial struct Stringlet
     /// <summary>How many matches are kept on the stack; any more go to a pooled array.</summary>
     private const int StackMatches = 16;
 
-    /// <summary>Up to this many characters, a loop copies a piece of text faster than <c>Buffer.MemoryCopy</c>.</summary>
-    private const int ShortReplaceCopy = 16;
+    /// <summary>Up to this many characters, a loop copies a piece of the text, four at a time, faster than <c>Buffer.MemoryCopy</c>.</summary>
+    private const int ShortReplaceCopy = 32;
+
+    /// <summary>The same for the new value, which is copied one character at a time.</summary>
+    private const int ShortNewValueCopy = 16;
 
     /// <summary>
     /// Above this length, one character is replaced by <see cref="ReplaceCharLong"/>, which looks at how common the matches are first.
@@ -30,7 +33,7 @@ public readonly partial struct Stringlet
     private const int RareMatches = 3;
 
     /// <summary>From this length, the first match of one character is searched for with <c>IndexOf</c> at once.</summary>
-    private const int LongFirstMatch = 64;
+    private const int LongFirstMatch = 112;
 
     /// <summary>
     /// Replace(string, string) on .NET Framework, from the pinned strings: finds the matches, then writes the result once.
@@ -128,7 +131,7 @@ public readonly partial struct Stringlet
                     d += size;
                 }
                 if (k == count) break;
-                if (newLength <= ShortReplaceCopy)
+                if (newLength <= ShortNewValueCopy)
                 {
                     for (int i = 0; i < newLength; i++) *d++ = r[i];
                 }

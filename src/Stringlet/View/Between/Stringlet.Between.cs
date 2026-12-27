@@ -229,7 +229,6 @@ public readonly partial struct Stringlet
     // at a time, a two-character delimiter that isn't there (x64, AVX2).
 #if NET10_0_OR_GREATER
     private const int ShortDelimiterSearch = 12;   // at 11: 7.8 against 8.4 ns; at 12: 9.7 against 8.4 ns
-    private const int ShortIgnoreCaseSearch = 12;
 #else
     private const int ShortIgnoreCaseSearch = 20;
     private const int ShortDelimiterSearch = 16;   // at 15: 9.0 against 9.7 ns; at 16: 10.8 against 9.8 ns
@@ -242,7 +241,11 @@ public readonly partial struct Stringlet
         ReadOnlySpan<char> text = AsSpan();
         if (comparisonType != StringComparison.Ordinal)
         {
+#if NET10_0_OR_GREATER
+            return TextSearch.IndexOfIgnoreCase(text, value);
+#else
             return text.Length < ShortIgnoreCaseSearch ? TextSearch.ShortIndexOfIgnoreCase(text, value) : text.IndexOf(value, StringComparison.OrdinalIgnoreCase);
+#endif
         }
         return text.Length < ShortDelimiterSearch ? ShortIndexOf(text, value) : text.IndexOf(value);
     }

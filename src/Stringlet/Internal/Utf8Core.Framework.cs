@@ -51,14 +51,12 @@ internal static partial class Utf8Core
         }
     }
 
-    /// <summary>
-    /// The shortest span worth pinning, which costs about 20 ns on .NET Framework: accented text breaks even here, ASCII
-    /// already at 16. The callers check it, because a check in <see cref="Encode"/> slows its loop down.
-    /// </summary>
-    public const int MinPinnedSpan = 48;
+    private static unsafe int CountPinned(ReadOnlySpan<char> source)
+    {
+        fixed (char* text = source) return checked((int)CountPinned(text, source.Length));
+    }
 
-    /// <summary><see cref="Encode"/> for a span of at least <see cref="MinPinnedSpan"/> characters.</summary>
-    public static unsafe int EncodePinned(ReadOnlySpan<char> source, Span<byte> destination)
+    private static unsafe int EncodePinned(ReadOnlySpan<char> source, Span<byte> destination)
     {
         fixed (char* text = source)
         fixed (byte* d = destination)

@@ -161,3 +161,16 @@ four letters by "_" in the German culture, three rounds on net48, ns, now agains
 The results were compared with `string.Replace` on .NET 10 with DOTNET_SYSTEM_GLOBALIZATION_USENLS=1, which searches with Windows too:
 374,033 random cases in 14 cultures, many with ignored characters, U+0000, control characters and Hungarian doubled digraphs. One differs, a
 Danish "aa" after U+0000 when the value is U+0000 and an ignored character.
+
+## The limits inside the pinned path of Replace(string, string)
+
+**Kept (`STRINGLET_UNSAFE`):** the three rows were guessed or doubtful. Both ways forced on net48, 16 random texts in turn, ns:
+
+- `LongFirstMatch` 112 instead of 64. No match, `FindPinned` / `IndexOf`: 64 23.6 / 31.1, 96 30.3 / 33.9, 112 33.6 / 33.7, 128 37.0 / 35.3. The finished
+  build: 64 24.6 against 38.0, 96 31.0 against 40.5, 112 level.
+- `ShortReplaceCopy` 32 instead of 16, for the pieces of the text. Ten pieces, loop / `MemoryCopy`: 20 285 / 306, 28 273 / 331, 40 319 / 346, 48 389 / 390.
+  The finished build: 20 275 against 306, 24 286 against 296, 32 level. With 40 it was level there too, so the lower one.
+- `ShortNewValueCopy` = 16 is split from it, for the new value, which is copied one character at a time: 12 232 / 244, 16 252 / 246, 20 270 / 259.
+
+**Nearby thresholds:** `LongReplaceChar`, `RareMatches` and `MatchSample` choose this path or another; it got faster only for pieces of 17 to 32 characters,
+and they were not swept again for that. `StackMatches` sizes a buffer.

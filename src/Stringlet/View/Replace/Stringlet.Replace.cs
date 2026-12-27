@@ -53,7 +53,7 @@ public readonly partial struct Stringlet
 #endif
 #if NET8_0_OR_GREATER
     /// <summary>Up to this many characters before the first match, <c>Replace(char, char)</c> replaces in one pass.</summary>
-    private const int ShortReplacePrefix = 64;
+    private const int ShortReplacePrefix = 256;
 #endif
 
 #if NETCOREAPP3_0_OR_GREATER

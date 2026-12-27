@@ -147,3 +147,27 @@ The JIT keeps the fields of a struct in registers only up to four of them; the e
   .NET 10 8 14 against 13 (10), 32 62.5-64 against 65.4 (60-61.5), 256 531-536 against 538.
 - With `MoveNext` inlined as well, and surrogates decoded by a static method out of line: .NET 8 8 12.9 against 13.3, 32 and 256 level; .NET 10
   8 16.5 against 13, 32 75 against 65, 256 643 against 537.
+
+## The builders' UTF-8 on .NET Framework, from pinned text at every length
+
+**Kept (`STRINGLET_UNSAFE`):** `Utf8Core.Encode` and `GetByteCount` pin the span and use the methods that views use. `ValueStringletBuilder` did so
+from 48 characters on (`MinPinnedSpan`, now gone), `StringletBuilder` never. The limit was stale, as the pinned encoder has become faster since. Both
+forced, ASCII text in `ValueStringletBuilder.TryEncodeToUtf8`, ns, span / pinned: 1 56 / 54, 8 73 / 55, 48 158 / 64; Chinese 1 62 / 59, 48 403 / 175.
+
+`StringletBuilder` also encodes each piece of more than 32 characters where it is (`Utf8InPlace`), instead of copying it to the window of 256 first.
+`ToUtf8Bytes` of 4000 characters, after against before:
+
+| Pieces of | 10 | 40 | 60 | 100 | 400 |
+|---|---|---|---|---|---|
+| ASCII | 1838 / 8980 | 3016 / 12580 | 2348 / 11910 | 1860 / 11074 | 1578 / 8837 |
+| French, ", " between | 4686 / 13769 | 12335 / 17824 | 9696 / 16020 | 7433 / 14040 | 5995 / 12010 |
+
+**Costs:** a `StringletBuilder` of 1 to 4 characters 180-182 against 160-171, of 8 179-196 against 179-185. From 16 on it is faster. The entry
+above on `ValueStringletBuilder` gave this up for 5 to 10 ns on short text, when longer text gained less.
+
+**Tried, not kept, on .NET 8 and 10:** encoding pieces in place from 33, 48, 96 or 160 characters: up to 25% faster when there is nothing between them,
+but with ", " between pieces of 40 to 100 up to 74% slower on .NET 8 and up to 36% on .NET 10. A call of the runtime's encoder costs more
+than the copy. A window of 32, 64, 96 or 128 characters instead of 256: each was slower for some length of piece (64: pieces of 40 2839 against 2081).
+
+**Nearby thresholds:** `Utf8Window` compared with others and kept at 256; `CopyThreshold`, which `Utf8InPlace` follows, swept and kept at 32
+(its row in `thresholds.md` has the times).

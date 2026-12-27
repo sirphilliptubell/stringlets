@@ -24,6 +24,8 @@ internal static partial class Utf8Core
         if (source.IsEmpty) return 0;
 #if NET6_0_OR_GREATER
         return Encoding.UTF8.GetByteCount(source);
+#elif STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        return CountPinned(source);
 #else
         long count = source.Length;
         for (int i = 0; i < source.Length; i++)
@@ -83,6 +85,8 @@ internal static partial class Utf8Core
 #if NET6_0_OR_GREATER
         // Encoding.UTF8's fallback replaces an unpaired surrogate with U+FFFD; it is faster here than Utf8.FromUtf16.
         return Encoding.UTF8.GetBytes(source, destination);
+#elif STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        return EncodePinned(source, destination);
 #else
         int w = 0;
         for (int i = 0; i < source.Length; i++)
@@ -139,13 +143,6 @@ internal static partial class Utf8Core
             bytesWritten = 0;
             return false;
         }
-#if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
-        if (source.Length >= MinPinnedSpan)
-        {
-            bytesWritten = EncodePinned(source, destination);
-            return true;
-        }
-#endif
         bytesWritten = Encode(source, destination);
         return true;
     }

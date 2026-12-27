@@ -12,16 +12,16 @@ namespace Stringlets;
 public readonly partial struct Stringlet
 {
     /// <summary>
-    /// Text shorter than this is split here at a string without the empty pieces, or at one character in an array with a count. In longer text with
-    /// few separators the array builder's <c>IndexOf</c>, which is vectorized, wins (<c>ATTEMPTS.Framework.md</c>).
+    /// Text shorter than this is split here at a string without the empty pieces. In longer text with few separators the array builder's
+    /// <c>IndexOf</c>, which is vectorized, wins (<c>ATTEMPTS.Framework.md</c>).
     /// </summary>
     private const int PinnedSplit = 72;
 
     /// <summary>The same for a string, keeping the empty pieces.</summary>
     private const int PinnedSplitText = 86;
 
-    /// <summary>The same for one character that isn't in an array, with a count above <see cref="PinnedSplitFew"/>.</summary>
-    private const int PinnedSplitCount = 48;
+    /// <summary>The same for one character without the empty pieces, with a count above <see cref="PinnedSplitFew"/>.</summary>
+    private const int PinnedSplitCount = 56;
 
     /// <summary>
     /// From this length on, text is split at every occurrence of one character by <see cref="SplitCounted"/>, unless vectors aren't
@@ -32,6 +32,9 @@ public readonly partial struct Stringlet
     /// <summary>The same for one to three characters in an array, and for a string of two different characters.</summary>
     private const int CountedSplitAny = 40;
 
+    /// <summary>The same for one to three characters with a count above <see cref="PinnedSplitFew"/>.</summary>
+    private const int CountedSplitCount = 24;
+
     /// <summary>
     /// Text from this length on, and shorter than <see cref="NonEmptySplitEnd"/>, is split at one character by <see cref="SplitNonEmpty"/>;
     /// at two or three characters, text of any length.
@@ -40,11 +43,8 @@ public readonly partial struct Stringlet
 
     private const int NonEmptySplitEnd = 192;
 
-    /// <summary>The same for two or three separators with a count above <see cref="PinnedSplitFew"/>.</summary>
+    /// <summary>The same for two or three separators.</summary>
     private const int PinnedSplitAny = 128;
-
-    /// <summary>The same for white-space.</summary>
-    private const int PinnedSplitWhiteSpace = 256;
 
     /// <summary>Up to this many pieces, text of any length is split here, since the rest of it isn't read.</summary>
     private const int PinnedSplitFew = 16;
@@ -108,15 +108,15 @@ public readonly partial struct Stringlet
 
     /// <summary>
     /// Splits longer text at one to three characters, some repeated when there are fewer. The separators are counted in vectors, and
-    /// when there are few of them each is found with <c>IndexOf</c>.
+    /// when there are few of them each is found with <c>IndexOf</c>. The last of <paramref name="limit"/> pieces holds the rest of the text.
     /// </summary>
-    private static unsafe Stringlet[] SplitCounted(string text, int start, int length, char a, char b, char c)
+    private static unsafe Stringlet[] SplitCounted(string text, int start, int length, char a, char b, char c, int limit = int.MaxValue)
     {
         CheckRange(text, start, length);
         fixed (char* p = text)
         {
             char* s = p + start;
-            int count = CountSeparators(s, length, a, b, c);
+            int count = Math.Min(CountSeparators(s, length, a, b, c), limit - 1);
             var pieces = new Stringlet[count + 1];
             int from = 0, n = 0;
             if (count < length / SplitSearchLength)
@@ -188,6 +188,9 @@ public readonly partial struct Stringlet
         }
         return count;
     }
+
+    private static bool CanSplitCounted(StringSplitOptions options) =>
+        options == StringSplitOptions.None && Vector.IsHardwareAccelerated && !DictionaryHashing.RuntimeHashes;
 
     private bool CanSplitNonEmpty(int count, StringSplitOptions options) =>
         count == int.MaxValue && options == StringSplitOptions.RemoveEmptyEntries && _length != 0 && Vector.IsHardwareAccelerated
@@ -272,12 +275,18 @@ public readonly partial struct Stringlet
     /// Splits at one character into at most <paramref name="count"/> pieces, or returns null when that is left to the general
     /// path: text that is empty or, for many pieces, long, a count below 2, and options other than <see cref="StringSplitOptions.RemoveEmptyEntries"/>.
     /// </summary>
-    private Stringlet[]? SplitPinned(char separator, int count, StringSplitOptions options) =>
-        _length >= NonEmptySplit && _length < NonEmptySplitEnd && CanSplitNonEmpty(count, options)
-        ? SplitNonEmpty(_value!, _start, _length, separator, separator, separator)
-        : CanSplitPinned(count, options, PinnedSplitCount)
+    private Stringlet[]? SplitPinned(char separator, int count, StringSplitOptions options)
+    {
+        // One test, so short text and small counts skip the rest.
+        if (_length >= CountedSplitCount && count > PinnedSplitFew)
+        {
+            if (_length >= NonEmptySplit && _length < NonEmptySplitEnd && CanSplitNonEmpty(count, options)) return SplitNonEmpty(_value!, _start, _length, separator, separator, separator);
+            if (CanSplitCounted(options)) return SplitCounted(_value!, _start, _length, separator, separator, separator, count);
+        }
+        return CanSplitPinned(count, options, PinnedSplitCount)
             ? SplitPinned(_value!, _start, _length, separator, separator, separator, whiteSpace: false, count, options == StringSplitOptions.RemoveEmptyEntries)
             : null;
+    }
 
     /// <summary>As above, at any of up to three characters, or at white-space when there are none.</summary>
     private Stringlet[]? SplitPinned(char[]? separator, int count, StringSplitOptions options)
@@ -285,16 +294,18 @@ public readonly partial struct Stringlet
         bool removeEmpty = options == StringSplitOptions.RemoveEmptyEntries;
         if (separator is null || separator.Length == 0)
         {
-            return CanSplitPinned(count, options, PinnedSplitWhiteSpace)
+            // At any length: the array builder has no vectors for white-space here either.
+            return CanSplitPinned(count, options, int.MaxValue)
                 ? SplitPinned(_value!, _start, _length, ' ', ' ', ' ', whiteSpace: true, count, removeEmpty)
                 : null;
         }
-        if (separator.Length <= 3 && (separator.Length > 1 || (_length >= NonEmptySplit && _length < NonEmptySplitEnd)) && CanSplitNonEmpty(count, options))
-        {
-            return SplitNonEmpty(_value!, _start, _length, separator[0], separator[separator.Length >> 1], separator[separator.Length - 1]);
-        }
-        if (separator.Length > 3 || !CanSplitPinned(count, options, separator.Length == 1 ? PinnedSplit : PinnedSplitAny)) return null;
-        return SplitPinned(_value!, _start, _length, separator[0], separator[separator.Length >> 1], separator[separator.Length - 1], whiteSpace: false, count, removeEmpty);
+        if (separator.Length == 1) return SplitPinned(separator[0], count, options) ?? SplitLong(separator[0], count, options);
+        if (separator.Length > 3) return null;
+        char a = separator[0], b = separator[1], c = separator[separator.Length - 1];
+        if (CanSplitNonEmpty(count, options)) return SplitNonEmpty(_value!, _start, _length, a, b, c);
+        if (_length >= CountedSplitCount && count > PinnedSplitFew && CanSplitCounted(options)) return SplitCounted(_value!, _start, _length, a, b, c, count);
+        if (!CanSplitPinned(count, options, PinnedSplitAny)) return null;
+        return SplitPinned(_value!, _start, _length, a, b, c, whiteSpace: false, count, removeEmpty);
     }
 
     private bool CanSplitPinned(int count, StringSplitOptions options, int lengthLimit) =>

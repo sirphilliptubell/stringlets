@@ -128,3 +128,10 @@ against before (string), views of 3 characters:
 
 So passing two views by value costs 8 to 10 ns before any work, and `AggressiveInlining` doesn't avoid the copies (28). It is also most of
 what `CompareOrdinal` pays over string. Parameters by `in` would avoid it, but change the public API.
+
+## The limit of the loop that copies a part in Join (`ShortJoinCopy`)
+
+**Tried, not kept:** 24 instead of 16. Both ways forced, loop / `MemoryCopy`, ns: three parts of 16 47 / 48, of 24 51 / 56, of 32 57 / 54; 50 parts of 16
+511 / 530, of 20 461 / 541, of 24 499 / 497, of 28 545 / 527. The finished build with 24 didn't show it: 50 parts of 20 481 against 475, of 24 514 against 486.
+
+**Nearby thresholds:** `ShortReplaceCopy` in `Replace` has the same two ways and moved to 32, where the finished build did gain. `PinnedCopy.ShortCopy` was not swept.

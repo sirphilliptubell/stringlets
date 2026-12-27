@@ -151,7 +151,7 @@ public readonly partial struct Stringlet
     }
 #elif NET8_0_OR_GREATER
     /// <summary>With more characters than this to trim, searching them as a span is faster than <see cref="IsOneOf"/>.</summary>
-    private const int TrimLoopCharacters = 6;
+    private const int TrimLoopCharacters = 12;
 
     private static bool IsOneOf(ReadOnlySpan<char> chars, char c)
     {

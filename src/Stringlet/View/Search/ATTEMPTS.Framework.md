@@ -181,3 +181,21 @@ so the two cross anywhere from 25 to 37. A limit of 37 took 8 to 10 ns more in t
 and a match near the end gains 14 to 18. The old value came from timing 16, 20 and 32 only.
 
 **Nearby thresholds:** none; no other one uses either search for the last occurrence of a string.
+
+## IndexOf with OrdinalIgnoreCase in long text: when to leave the pinned scan
+
+**Kept (`STRINGLET_UNSAFE`):** the scan goes on until 128 positions in a row don't hold the value's first ASCII character, and only then calls the
+vectorized search. Before, text with more than 128 positions went to it after 16. The rows were stale. net48, 16 random texts in turn, ns, after
+against before, looking for "key":
+
+| | 128 | 200 | 400 | 1000 | 4000 |
+|---|---|---|---|---|---|
+| k or K at every tenth to twentieth character | 104 / 104 | 178 / 224 | 396 / 459 | 1184 / 1273 | 5638 / 5526 |
+| the same, match at the end | 116 / 118 | 195 / 238 | 407 / 482 | 1197 / 1285 | 5635 / 5583 |
+| no k | 65 / 64 | 104 / 98 | 180 / 181 | 413 / 409 | 1552 / 1554 |
+| k in two of five | 472 / 462 | 872 / 878 | 2058 / 2084 | 5910 / 5850 | 25328 / 25030 |
+
+**Tried, not kept:** the scan alone at any length: "no k" 468 against 419 at 1000. A limit of 64: 430 at 400 in the first row; 256: "no k" 431.
+
+**Nearby thresholds:** `PinnedIgnoreCaseLimit` keeps its value, 128, with another meaning. `PinnedIgnoreCaseScan` = 16 is now only for a character
+without case, which `IndexOf` finds much faster (4000 characters 237 against 1783 with the scan alone); no value near it was tried.

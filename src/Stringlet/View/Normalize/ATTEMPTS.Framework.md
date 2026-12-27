@@ -60,3 +60,16 @@ surrogates.
 
 **Tried on the way:** four characters at a time without a wider step for ASCII: a mark at the end of 256 characters 63 against 28, and the
 text for the runtime 100 ns more at 256.
+
+## The two limits of 32 in form C
+
+**Kept as they are.** Both were guessed. net48, ns, 1024 characters of ASCII with a mark at about every so many:
+
+| | 3 | 6 | 12 | 20 | 40 | 100 |
+|---|---|---|---|---|---|---|
+| now | 9258 | 5737 | 3369 | 2270 | 1167 | 585 |
+| `IndexOfNotBelow` without its wide step | 8812 | 5579 | 3322 | 2427 | 1423 | 841 |
+| `Copy` with `MemoryCopy` from 16 | 9217 | 5782 | 3303 | 2160 | 1164 | 576 |
+
+The wide step costs up to 5% where nearly every letter has a mark, and saves up to 30% elsewhere. `WideAsciiFrom`, the same step in other
+methods, was not swept.
