@@ -174,12 +174,12 @@ whole test suite against both builds.
 | `IsNullOrWhiteSpace` | twice as fast at 8 characters (11 against 23 ns), about 4 times at 256 (150 against 605-615) | no change | no change |
 | `EncodeToUtf8`, `TryEncodeToUtf8` of a view | about twice as fast at 8 characters (29 against 54 ns), 3.5 times at 32 (31 against 109), 7 times at 256 (78 against 569) | no change | no change |
 | `ToUtf8Bytes`, `GetUtf8ByteCount` of a view | `ToUtf8Bytes` more than twice as fast at 8 characters (17 against 40 ns), 3.5 times at 32 (22 against 78), almost 4 times at 256 (98-107 against 381); `GetUtf8ByteCount` 3 times at 32 (9 against 28), 5 times at 256 (30 against 148) | no change | no change |
-| `Split` to an array by a character, two or three characters or a string, below 72 characters | 4-6 times as fast at 8 characters (19-32 against 91-142 ns), 1.7-3 times at 32 (67-136 against 188-400) | no change | no change |
+| `Split` to an array by a character, two or three characters or a string, below 72 characters (86 for a string) | 4-6 times as fast at 8 characters (19-32 against 91-142 ns), 1.7-3 times at 32 (67-136 against 188-400) | no change | no change |
 | `Split` to an array by one to three characters, in longer text | 1.5-2.5 times as fast (about 210 against 370-520 ns for 72 characters of words, 670 against 860-1350 at 256), and 2-6 times without a separator | no change | no change |
 | `Split` to an array by a string of two different characters, in longer text | about 2.3 times as fast (180 against 426 ns for 72 characters of words, 495 against 1059 at 256) | no change | no change |
 | `Between` and `EnumerateBetween` | 1.4-2 times as fast at 8 characters (16-57 against 31-94 ns, enumerated 63-118 against 90-165), enumerated 1.6-1.9 times at 256 | no change | no change |
 | `EnumerateSplit` by a character, two or three characters or a string | about 1.5-2.4 times as fast (63-73 against 96-115 ns at 8 characters, 640-745 against 1050-1792 at 256) | no change | no change |
-| `TrySplitLast`, `BeforeLast` and `AfterLast` by a string, below 20 characters | 1.4-1.9 times as fast (23 against 42 ns at 8 characters) | no change | no change |
+| `TrySplitLast`, `BeforeLast` and `AfterLast` by a string, below 30 characters | 1.4-1.9 times as fast (23 against 42 ns at 8 characters) | no change | no change |
 | `Split` to an array, casing of non-ASCII text | no change except the row above | no measurable change | no measurable change |
 
 These come from quick benchmark runs on one machine (x64 with AVX2, Windows), two rounds each. Later releases may add

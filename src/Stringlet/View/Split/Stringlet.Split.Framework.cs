@@ -12,7 +12,7 @@ namespace Stringlets;
 public readonly partial struct Stringlet
 {
     /// <summary>
-    /// Text shorter than this is split here at one character in an array, or at a string without the empty pieces. In longer text with
+    /// Text shorter than this is split here at a string without the empty pieces, or at one character in an array with a count. In longer text with
     /// few separators the array builder's <c>IndexOf</c>, which is vectorized, wins (<c>ATTEMPTS.Framework.md</c>).
     /// </summary>
     private const int PinnedSplit = 72;

@@ -149,6 +149,7 @@ public readonly partial struct Stringlet
     public Stringlet[] Split(char[]? separator, StringSplitOptions options)
     {
 #if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
+        if (options == StringSplitOptions.None) return SplitAnyChar(separator);
         return SplitPinned(separator, int.MaxValue, options) ?? SplitLong(separator, int.MaxValue, options);
 #else
         return ToArray(EnumerateSplit(separator, int.MaxValue, options));

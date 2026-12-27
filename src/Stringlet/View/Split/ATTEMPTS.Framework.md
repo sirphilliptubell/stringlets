@@ -260,4 +260,31 @@ at every length, 16 random texts in turn, ns, pinned / array builder:
 before these in the chain, and `PinnedSplitAny` and `PinnedSplitWhiteSpace` are for other separators; none was re-swept. `PinnedSplitScan` is
 where text without a separator jumps in the last table, and was not varied.
 
-**Still open:** `Split(new[] { ',' }, StringSplitOptions.None)` never reaches `SplitCounted`, as `Split(',')` does from 48 characters.
+## Split at the characters of an array, without options or a count
+
+**Kept (`STRINGLET_UNSAFE`):** `Split(char[], StringSplitOptions.None)` goes where `Split(params char[])` goes: two loops, and `SplitCounted` from 40
+characters. It had gone to `FillPieces`, and from 72 or 128 characters to the enumerable and the array builder. Two rounds, 16 random texts in
+turn, ns, after against before:
+
+| Pieces of about | separators | 8 | 32 | 48 | 64 | 128 | 256 | 2000 |
+|---|---|---|---|---|---|---|---|---|
+| 2 | one | 51 / 95 | 200 / 314 | 218 / 445 | 271 / 577 | 510 / 994 | 963 / 1901 | 7795 / 13767 |
+| 6 | one | 39 / 64 | 159 / 182 | 156 / 248 | 194 / 347 | 338 / 524 | 677 / 920 | 4811 / 7142 |
+| | two | 37 / 77 | 157 / 219 | 146 / 312 | 182 / 402 | 317 / 757 | 639 / 1375 | 4582 / 9604 |
+| | three | 37 / 80 | 156 / 220 | 152 / 316 | 188 / 413 | 331 / 829 | 670 / 1442 | 4635 / 9995 |
+| 20 | one | 21 / 45 | 98 / 108 | 100 / 145 | 119 / 184 | 175 / 291 | 315 / 426 | 2586 / 2633 |
+| not there | one | 21 / 44 | 49 / 67 | 55 / 110 | 56 / 131 | 60 / 170 | 71 / 174 | 217 / 260 |
+| | two | 20 / 55 | 48 / 108 | 53 / 162 | 56 / 173 | 61 / 215 | 71 / 267 | 218 / 941 |
+
+**Nearby thresholds:** `CountedSplitAny` serves more calls now, so it was swept again and kept at 40. Both sides forced, three kinds of piece and
+none, every 2 to 4 characters from 24 to 64, ns, loops / `SplitCounted`:
+
+| One character | 24 | 32 | 38 | 40 | 44 | 48 | 64 |
+|---|---|---|---|---|---|---|---|
+| pieces of 6 | 114 / 101 | 159 / 113 | 178 / 129 | 190 / 138 | 205 / 148 | 233 / 150 | 304 / 184 |
+| pieces of 60 | 40 / 61 | 57 / 62 | 59 / 63 | 77 / 70 | 91 / 77 | 95 / 74 | 151 / 85 |
+| not there | 41 / 61 | 49 / 57 | 56 / 61 | 57 / 62 | 60 / 65 | 63 / 58 | 77 / 60 |
+
+Pieces of 60 decide: they cross at 39. Words cross below 24, and text without the separator at 48, which pays 5 ns from 40 to 47. Two characters
+read the same. `PinnedSplit` and `PinnedSplitAny` keep their values, but for an array they now matter only with a count above 16;
+they were not swept again for that.
