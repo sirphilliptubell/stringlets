@@ -13,8 +13,11 @@ public readonly partial struct Stringlet
     /// <summary>Up to this many characters, a loop copies a piece of text faster than <c>Buffer.MemoryCopy</c>.</summary>
     private const int ShortReplaceCopy = 16;
 
-    /// <summary>Above this length, one character is replaced from vectorized searches over spans, which win when matches are rare.</summary>
-    private const int LongReplaceChar = 512;
+    /// <summary>
+    /// Above this length, one character is replaced by <see cref="ReplaceCharSpans"/>, whose vectorized searches win when matches are
+    /// 50 characters apart or more. Up to it, <see cref="ReplaceStringFrom"/> is level or faster however many there are.
+    /// </summary>
+    private const int LongReplaceChar = 800;
 
     /// <summary>From this length, the first match of one character is searched for with <c>IndexOf</c> at once.</summary>
     private const int LongFirstMatch = 64;

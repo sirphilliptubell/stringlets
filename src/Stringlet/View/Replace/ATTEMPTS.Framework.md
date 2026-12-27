@@ -71,3 +71,22 @@ against 599-600 (1194-1228), 256 622-642 against 2923-3028 (5536-5693). In a pro
 - The two searches with a writer of their own in common: the same case 105 against 90 at 8 and 9335 against 8615 at 2000. So the
   ordinal method is as it was, and the one ignoring case has its own copy of the collecting loop.
 - Asking the span search again after the pinned one gave up on text outside ASCII: 316 against 270 at 8.
+
+## The limit between the two ways to replace one character by a string (`LongReplaceChar`)
+
+**Kept:** 800 instead of 512. Both forced at every length, 16 random texts in turn, `Replace(" ", "__")`, ns, `ReplaceStringFrom` / `ReplaceCharSpans`:
+
+| A match about every | 512 | 800 | 1000 | 2000 | 4000 |
+|---|---|---|---|---|---|
+| 1 | 4319 / 7090 | | | 16634 / 27167 | 32790 / 53877 |
+| 6 | 2156 / 2408 | | | 8736 / 9823 | 17884 / 19887 |
+| 25 | 857 / 935 | | | 3199 / 3342 | 6252 / 7131 |
+| 50 | 532 / 649 | 806 / 854 | 1045 / 1022 | 2058 / 2008 | 4137 / 3979 |
+| 100 | 382 / 439 | 569 / 582 | 716 / 684 | 1515 / 1267 | 3021 / 2492 |
+| 300 | 233 / 332 | 364 / 434 | 452 / 488 | 893 / 839 | 1804 / 1491 |
+| none | 57 / 60 | | | 137 / 144 | 230 / 236 |
+
+Matches 75 to 150 characters apart cross first, from 800 to 900.
+
+**Still open:** the length can't tell how many matches there are. Past the limit, text with a match every 25 characters or less is 4 to 65% slower
+than it would be on the pinned path; the first matches found could decide instead.
