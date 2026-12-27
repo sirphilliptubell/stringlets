@@ -8,8 +8,9 @@ namespace Stringlets;
 public readonly partial struct Stringlet
 {
     // Up to this length, casing on .NET 8 checks and converts ASCII text four characters at a time in one inline loop,
-    // instead of a search call, string.Create's state and the Ascii conversion's entry.
-    private const int ShortCasing = 32;
+    // instead of a search call, string.Create's state and the Ascii conversion's entry. In longer text ChangeCase wins, first for
+    // ASCII text that changes.
+    private const int ShortCasing = 44;
 
     private Stringlet ChangeCaseShort(CultureCasing tables, bool toUpper)
     {

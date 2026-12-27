@@ -80,8 +80,8 @@ internal sealed class CultureCasing
         return null;
     }
 
-    /// <summary>The culture these cases are from.</summary>
-    internal CultureInfo Culture => _culture;
+    /// <summary>The culture these cases are from, as the instance a caller last passed: <see cref="For"/> then finds it without comparing names.</summary>
+    internal CultureInfo Culture => Volatile.Read(ref _seen);
 
     /// <summary>The upper or lower case of U+0000 to U+00FF.</summary>
     internal char[] Latin(bool toUpper) => toUpper ? _upperLatin : _lowerLatin;

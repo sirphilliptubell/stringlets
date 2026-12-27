@@ -257,3 +257,23 @@ characters takes 2-4 ns more.
 
 **Tried on the way:** `ToString` through `ToUpperInvariant` at every length on .NET 8: 98-103 at 256. The tables without the pass
 over ASCII first: `CopyTo` at 256 58-75 against 50-57. That pass from 32 characters on: 17 to 31 characters 5-6 ns slower.
+
+## The limit between the short and the general casing on .NET 8 (`ShortCasing`), and Greek and Cyrillic text by a named culture
+
+**Kept:** `ShortCasing` is 44 instead of 32. Both paths forced at every length, 16 random texts in turn, ns, `ChangeCaseShort` / `ChangeCase`:
+
+| `ToUpper` | 32 | 40 | 44 | 48 | 56 | 64 |
+|---|---|---|---|---|---|---|
+| ASCII words | 26 / 29 | 28 / 30 | 29 / 31 | 32 / 31 | 33 / 33 | 37 / 34 |
+| ASCII words, invariant | 31 / 29 | 29 / 31 | 31 / 31 | 32 / 32 | 35 / 33 | 42 / 35 |
+| ASCII, nothing changes | 15 / 20 | 17 / 22 | 18 / 22 | 19 / 22 | 22 / 22 | 23 / 22 |
+| ASCII with a last accent | 26 / 44 | 29 / 44 | 31 / 45 | 32 / 47 | 35 / 49 | 39 / 49 |
+| French | 35 / 55 | 43 / 56 | | 53 / 72 | 57 / 71 | 63 / 74 |
+| Greek, with the change below | 131 / 128 | 158 / 155 | 165 / 166 | 178 / 179 | | 226 / 226 |
+
+ASCII text that changes decides: it is level from 44 to 50. `ToString(Casing)` in invariant casing shares the limit and would gain up to 64
+(ASCII 45 / 56 there).
+
+**Kept (.NET 8):** the short path hands text past U+00FF to `ChangeCase` with the instance of the culture that the caller passed, not with the
+runtime's own. The two instances took turns as the last one seen, so each call compared culture names twice. Greek at 8 66 against 88,
+at 32 136 against 153.
