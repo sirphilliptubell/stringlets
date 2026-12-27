@@ -33,14 +33,21 @@ jobs:
             10.0.x
           global-json-file: global.json
 
-      - name: Build
-        run: dotnet build Stringlet.slnx -c Release
-
-      # Runs every test project on every target: net8.0, net10.0, net11.0, the netstandard2.0 build, and net48 on Windows.
+      # Every test project on every target: net8.0, net10.0, net11.0, the netstandard2.0 build, and net48 on Windows.
       # Includes the Stringlets.Embedded tests: the shared suite against an embedded copy, the generator tests, and the
       # integration tests that pack both packages and build/run fixture projects (these need network for restores).
+      # The benchmark tools have a workflow of their own (benchmark-tools.yml), so that a failure here means the library.
       - name: Test
-        run: dotnet test --solution Stringlet.slnx -c Release --no-build
+        shell: bash
+        run: |
+          failed=()
+          for project in tests/*/; do
+            if [ "$project" = tests/Stringlet.BenchmarkTools.Tests/ ]; then continue; fi
+            echo "::group::$project"
+            dotnet test --project "$project" -c Release || failed+=("$project")
+            echo "::endgroup::"
+          done
+          if [ ${#failed[@]} -gt 0 ]; then echo "::error::Failed: ${failed[*]}"; exit 1; fi
 
       # The runtime then has no culture data, as in many containers. Without the second setting, naming a culture throws.
       - name: Test without culture data

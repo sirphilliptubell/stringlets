@@ -1,0 +1,43 @@
+name: Benchmark tools
+
+# The benchmark projects and the tests that check the benchmarks page against the stored results. Apart from CI, because a
+# stale page says nothing about the library and must not hide or skip the library's own tests.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the tests read the history, and MinVer the tags
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+          global-json-file: global.json
+
+      - name: Build the benchmarks
+        run: dotnet build benchmarks/Stringlet.Benchmarks -c Release
+
+      - name: Test
+        run: dotnet test --project tests/Stringlet.BenchmarkTools.Tests -c Release
