@@ -200,12 +200,13 @@ public class CoreTests
     [Arguments("de-DE", "\"needle\" (6 of 1.000.006 chars from source)")]
     public async Task DebuggerDisplayUsesCultureThousandsSeparator(string cultureName, string expected)
     {
+        if (TestCultures.InvariantMode) expected = expected.Replace("1.000.006", "1,000,006");
         Stringlet needle = new Stringlet(new string('x', 1_000_000) + "needle").Substring(1_000_000);
         var previous = System.Globalization.CultureInfo.CurrentCulture;
         string display;
         try
         {
-            System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo(cultureName);
+            System.Globalization.CultureInfo.CurrentCulture = TestCultures.New(cultureName);
             display = needle.DebuggerDisplay;
         }
         finally

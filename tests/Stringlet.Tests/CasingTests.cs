@@ -107,10 +107,10 @@ public class CasingTests
         CultureInfo old = CultureInfo.CurrentCulture;
         try
         {
-            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("tr-TR");
-            await Assert.That(new Stringlet("i").ToString(Casing.Upper)).IsEqualTo("\u0130");
+            CultureInfo.CurrentCulture = TestCultures.Get("tr-TR");
+            await Assert.That(new Stringlet("i").ToString(Casing.Upper)).IsEqualTo(TestCultures.InvariantMode ? "I" : "\u0130");
             await Assert.That(new Stringlet("i").ToString(Casing.UpperInvariant)).IsEqualTo("I");
-            await Assert.That(new Stringlet("I").ToString(Casing.Lower)).IsEqualTo("\u0131");
+            await Assert.That(new Stringlet("I").ToString(Casing.Lower)).IsEqualTo(TestCultures.InvariantMode ? "i" : "\u0131");
         }
         finally
         {
@@ -263,15 +263,15 @@ public class BuilderCasingTests
         using var b = new StringletBuilder();
         try
         {
-            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("tr-TR");
+            CultureInfo.CurrentCulture = TestCultures.Get("tr-TR");
             b.Append("i", Casing.Upper);
-            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
+            CultureInfo.CurrentCulture = TestCultures.Get("en-US");
         }
         finally
         {
             CultureInfo.CurrentCulture = old;
         }
-        await Assert.That(b.ToString()).IsEqualTo("\u0130");
+        await Assert.That(b.ToString()).IsEqualTo(TestCultures.InvariantMode ? "I" : "\u0130");
     }
 
     [Test]

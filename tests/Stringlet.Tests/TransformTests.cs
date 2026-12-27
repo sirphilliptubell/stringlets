@@ -337,7 +337,7 @@ public class TransformTests
     [Arguments("", true, "word WORD wOrd", "Word", "_ _ _")]
     public async Task ReplaceByCultureOnNetFrameworkReplacesTheWholeMatch(string culture, bool ignoreCase, string text, string oldValue, string expected)
     {
-        CultureInfo info = CultureInfo.GetCultureInfo(culture);
+        CultureInfo info = TestCultures.Get(culture);
         var view = new Stringlet("s" + text + "s", 1, text.Length);
         await Assert.That(view.Replace(oldValue, "_", ignoreCase, info).ToString()).IsEqualTo(expected);
         CultureInfo current = CultureInfo.CurrentCulture;
@@ -380,7 +380,7 @@ public class TransformTests
             });
             foreach (string name in Diff.CultureNames)
             {
-                CultureInfo ci = CultureInfo.GetCultureInfo(name);
+                CultureInfo ci = TestCultures.Get(name);
                 Diff.Same(() => s.Str.ToUpper(ci), () => s.View.ToUpper(ci), () => $"{s}.ToUpper({name})");
                 Diff.Same(() => s.Str.ToLower(ci), () => s.View.ToLower(ci), () => $"{s}.ToLower({name})");
             }
@@ -413,7 +413,7 @@ public class TransformTests
         string[] cultures = ["", "en-US", "tr-TR", "az-Latn-AZ", "lt-LT", "el-GR", "de-DE", "nl-NL", "ru-RU", "ja-JP", "fr-FR", "tr", "hy-AM"];
         foreach (string name in cultures)
         {
-            var culture = new CultureInfo(name);
+            var culture = TestCultures.New(name);
             foreach (string first in parts)
             {
                 foreach (string second in parts)
@@ -458,7 +458,7 @@ public class TransformTests
         {
             foreach (string name in new[] { "en-US", "tr-TR", "" })
             {
-                CultureInfo.CurrentCulture = new CultureInfo(name);
+                CultureInfo.CurrentCulture = TestCultures.New(name);
                 foreach (string all in texts)
                 {
                     for (int start = 0; start < 5; start++)
@@ -545,7 +545,7 @@ public class TransformTests
     public void CasingOfEveryLengthMatchesString()
     {
         string[] others = ["", "\u00E9", "\u00C9", "\u03B1\u03A9", "\u4E2D", "\uD801\uDC28", "\uD83D"];
-        var culture = CultureInfo.GetCultureInfo("en-US");
+        var culture = TestCultures.Get("en-US");
         var random = new Random(5);
         foreach (string letters in new[] { "abcxyzABCXYZ09 @[`{~", "ABCXYZ09 @[`{~", "abcxyz09 @[`{~" })
         {

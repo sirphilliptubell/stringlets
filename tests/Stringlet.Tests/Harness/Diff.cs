@@ -26,7 +26,7 @@ public static class Diff
         {
             foreach (string name in CultureNames)
             {
-                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(name);
+                CultureInfo.CurrentCulture = TestCultures.Get(name);
                 check();
             }
         }

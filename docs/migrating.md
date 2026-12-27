@@ -21,6 +21,9 @@ Behavior matches `string` exactly on the same runtime and culture, including cul
 `StartsWith(string)`, `IndexOf(string)`, `CompareTo` and `ToUpper()`. Results are differential-tested against `string`
 on .NET Framework 4.8, .NET 8, 10 and 11.
 
+One exception, where `string` is wrong: on .NET 8 in globalization-invariant mode, its `OrdinalIgnoreCase` order stops ignoring
+case after the first character outside ASCII (`"éa"` comes after `"éC"`). `Stringlet` often returns the right order there.
+
 What changes when you switch:
 
 | You wrote | With Stringlet |

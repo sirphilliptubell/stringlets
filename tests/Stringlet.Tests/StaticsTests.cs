@@ -97,7 +97,7 @@ public class StaticsTests
             Diff.Same(() => string.Format("Hello {0}! {1:N2}", "World", 1234.5), () => Stringlet.Format("Hello {0}! {1:N2}", name, 1234.5), () => "Format(2 args)");
             Diff.Same(() => string.Format("{0}{1}{2}", 1, 2, 3), () => Stringlet.Format(new Stringlet("x{0}{1}{2}", 1, 9), 1, 2, 3), () => "Format(3 args, sliced format)");
             Diff.Same(() => string.Format("{0}{1}{2}{3}", 1, 2, 3, 4), () => Stringlet.Format("{0}{1}{2}{3}", 1, 2, 3, 4), () => "Format(params)");
-            Diff.Same(() => string.Format(CultureInfo.GetCultureInfo("tr-TR"), "{0:N1}", 1.5), () => Stringlet.Format(CultureInfo.GetCultureInfo("tr-TR"), "{0:N1}", 1.5), () => "Format(provider)");
+            Diff.Same(() => string.Format(TestCultures.Get("tr-TR"), "{0:N1}", 1.5), () => Stringlet.Format(TestCultures.Get("tr-TR"), "{0:N1}", 1.5), () => "Format(provider)");
             Diff.Same(() => string.Format("{0", 1), () => Stringlet.Format("{0", 1), () => "Format(bad)");
         });
 #if NET8_0_OR_GREATER && !STRINGLET_NETSTANDARD
@@ -175,7 +175,7 @@ public class StaticsTests
         string[] pieces = { "{0}", "{0}", "{0:D}", "{0:N2}", "{0:X4}", "{0:}", "{0:'a b'}", "{0,8}", "{0,-8:G}", "{0 }", "{{", "}}", "{{{0}}}", "words ", ", ", new string('x', 40), new string('y', 300) };
         string[] wrong = { "{", "}", "{0", "{x}", "{0:{", "{0:{1}}", "{9}", "{10}", "{1}", "{2}", "{3}", "{-1}", "{0:N2", "{}" };
         object?[] values = { 42, 7L, -1.5, "text", null, new DateTime(2020, 1, 2, 3, 4, 5), 'c', DayOfWeek.Friday, 12345678901234567890m, new NoText(), new OddArgument(), new string('z', 400), true };
-        IFormatProvider?[] providers = { null, CultureInfo.InvariantCulture, CultureInfo.GetCultureInfo("de-DE"), CultureInfo.GetCultureInfo("de-DE").NumberFormat, new Shouting() };
+        IFormatProvider?[] providers = { null, CultureInfo.InvariantCulture, TestCultures.Get("de-DE"), TestCultures.Get("de-DE").NumberFormat, new Shouting() };
         var random = new Random(31);
         for (int round = 0; round < 1500; round++)
         {

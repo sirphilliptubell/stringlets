@@ -96,7 +96,8 @@ public readonly partial struct Stringlet
 #if NET8_0_OR_GREATER
     /// <summary>
     /// ASCII text one character at a time, as the runtime does, after skipping what longer text has in common in vectors. From the first
-    /// other character on, the runtime compares.
+    /// other character on, the runtime compares. In invariant mode .NET 8 orders such text wrongly ("\u00E9a" after "\u00E9C"); where the
+    /// texts have the other characters in common this is right, and then differs from string.
     /// </summary>
     private static int CompareIgnoreCase(ReadOnlySpan<char> a, ReadOnlySpan<char> b)
     {

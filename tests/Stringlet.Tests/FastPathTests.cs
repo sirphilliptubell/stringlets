@@ -56,7 +56,7 @@ public class FastPathTests
     }
 
     private static readonly CultureInfo[] Cultures =
-        [CultureInfo.InvariantCulture, CultureInfo.GetCultureInfo("en-US"), CultureInfo.GetCultureInfo("tr-TR"), CultureInfo.GetCultureInfo("el-GR")];
+        [CultureInfo.InvariantCulture, TestCultures.Get("en-US"), TestCultures.Get("tr-TR"), TestCultures.Get("el-GR")];
 
     /// <summary>Text with emoji and other surrogate pairs that no culture changes, plus a little ASCII.</summary>
     private static readonly Gen<string> SurrogateText =
@@ -93,8 +93,9 @@ public class FastPathTests
             await Assert.That(ReferenceEquals(normalized.OriginalString, view.OriginalString) && normalized.Start == view.Start).IsTrue();
         }
         var decomposed = new Stringlet("<e\u0301>", 1, 2);
-        await Assert.That(decomposed.IsNormalized()).IsFalse();
-        await Assert.That(decomposed.Normalize().ToString()).IsEqualTo("\u00E9");
+        // In invariant mode the runtime takes any text for normalized.
+        await Assert.That(decomposed.IsNormalized()).IsEqualTo(TestCultures.InvariantMode && "e\u0301".IsNormalized());
+        await Assert.That(decomposed.Normalize().ToString()).IsEqualTo(TestCultures.InvariantMode ? "e\u0301".Normalize() : "\u00E9");
     }
 
 #if NET8_0_OR_GREATER && !STRINGLET_NETSTANDARD

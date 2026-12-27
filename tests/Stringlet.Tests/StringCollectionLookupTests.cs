@@ -35,7 +35,7 @@ public class StringCollectionLookupTests
         ("OrdinalIgnoreCase", StringComparer.OrdinalIgnoreCase),
         ("InvariantCulture", StringComparer.InvariantCulture),
         ("InvariantCultureIgnoreCase", StringComparer.InvariantCultureIgnoreCase),
-        ("tr-TR IgnoreCase", StringComparer.Create(CultureInfo.GetCultureInfo("tr-TR"), ignoreCase: true)),
+        ("tr-TR IgnoreCase", StringComparer.Create(TestCultures.Get("tr-TR"), ignoreCase: true)),
         ("custom", new CustomComparer()),
     };
 
