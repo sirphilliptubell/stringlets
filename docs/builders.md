@@ -5,8 +5,8 @@ Back to the [README](../README.md).
 
 ## Building strings: `StringletBuilder`
 
-`StringletBuilder` mirrors `System.Text.StringBuilder`, with `Stringlet` overloads beside the `string` ones. Text of
-32 characters or more is *referenced*, not copied: the builder remembers which source and range it came from.
+`StringletBuilder` mirrors `System.Text.StringBuilder`, with `Stringlet` overloads beside the `string` ones. Text
+longer than 32 characters is *referenced*, not copied: the builder remembers which source and range it came from.
 Shorter text, characters and numbers are copied into pooled chunks. `ToString()` allocates the result once and copies
 each piece into it, so a builder of long slices does one copy where `StringBuilder` does two.
 

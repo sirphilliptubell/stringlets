@@ -15,8 +15,7 @@ public readonly partial struct Stringlet
         if (oldChar == newChar) return this;
         int firstIndex = IndexOf(oldChar);
 #if NET10_0_OR_GREATER
-        // Building the result is a method of its own, so the common no-match return stays cheap. (On .NET 8 the
-        // split made replacing at 32 and 256 characters slower, so there it stays one method.)
+        // Building the result is a method of its own, so the common no-match return stays cheap. .NET 8 does the same below.
         return firstIndex < 0 ? this : ReplaceFrom(firstIndex, oldChar, newChar);
 #elif NET8_0_OR_GREATER
         return firstIndex < 0 ? this : new Stringlet(ReplaceFrom(_value!, _start, _length, firstIndex, oldChar, newChar));
