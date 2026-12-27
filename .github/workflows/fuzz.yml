@@ -1,0 +1,66 @@
+name: Fuzz
+
+# Compares Stringlet with string on random texts for longer than CI does (tests/Stringlet.Tests/Fuzz). Each run has new texts;
+# a failure says which seed repeats it.
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: Seconds for each target
+        default: '300'
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  fuzz:
+    name: Fuzz (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # MinVer reads tags
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+          global-json-file: global.json
+
+      - name: Build
+        run: |
+          dotnet build tests/Stringlet.Tests -c Release
+          dotnet build tests/Stringlet.Tests.NetStandard -c Release
+
+      - name: Fuzz
+        shell: bash
+        env:
+          STRINGLET_FUZZ_SECONDS: ${{ inputs.seconds || '300' }}
+        run: |
+          failed=()
+          fuzz() {
+            echo "::group::$1"
+            "${@:2}" --treenode-filter '/*/*/FuzzTests/StringletMatchesString' --output Detailed || failed+=("$1")
+            echo "::endgroup::"
+          }
+          tests=tests/Stringlet.Tests/bin/Release
+          for target in net8.0 net10.0 net11.0; do fuzz "$target" dotnet "$tests/$target/Stringlet.Tests.dll"; done
+          fuzz "netstandard2.0 on .NET 10" dotnet tests/Stringlet.Tests.NetStandard/bin/Release/net10.0/Stringlet.Tests.NetStandard.dll
+          if [ "$RUNNER_OS" = Windows ]; then
+            fuzz net48 "$tests/net48/Stringlet.Tests.exe"
+            DOTNET_SYSTEM_GLOBALIZATION_USENLS=1 fuzz "net10.0 with Windows culture rules" dotnet "$tests/net10.0/Stringlet.Tests.dll"
+          fi
+          if [ ${#failed[@]} -gt 0 ]; then echo "::error::Failed: ${failed[*]}"; exit 1; fi

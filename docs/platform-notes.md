@@ -3,8 +3,9 @@
 What differs between the package's targets: `netstandard2.0` (used by .NET Framework and by runtimes older than .NET 6),
 `net6.0`, `net8.0`, `net10.0` and `net11.0`. Back to the [README](../README.md).
 
-Results never differ: every member returns what `string` returns on the runtime it is running on. What differs is
-which members exist and where a call allocates.
+Every member returns what `string` returns on the runtime it is running on, apart from two cases on .NET Framework, a
+null culture and malformed X-format GUIDs, [described below](#netstandard20-and-net-framework). What differs is which
+members exist and where a call allocates.
 
 ## Members that need a newer target
 
@@ -27,8 +28,9 @@ Everything else is on every target, including the members `String` gained in .NE
 
 ## netstandard2.0 and .NET Framework
 
-Results are always the running runtime's, .NET Framework included. Where the netstandard2.0 build can't compute that
-answer in place, it copies the view into a temporary string and calls the runtime's own `string` method:
+Results are the running runtime's, .NET Framework included, except for a null culture and `Guid` parsing (both below).
+Where the netstandard2.0 build can't compute that answer in place, it copies the view into a temporary string and calls
+the runtime's own `string` method:
 
 - **Ordinal operations never allocate,** as on every target. The exceptions are `LastIndexOf(string)` with an empty
   value or an index at the end of the view, and `CompareOrdinal` with indices, where .NET Framework and .NET Core
@@ -41,6 +43,8 @@ answer in place, it copies the view into a temporary string and calls the runtim
   the runtime's own hash. Timings: [Benchmarks](benchmarks.md#net-framework-ignoring-case).
 - **Culture-sensitive operations on a partial view** always copy: they need the runtime's `CompareInfo`, which has no
   span API on .NET Framework.
+- **A null culture means the current culture** in `ToUpper`, `ToLower` and `Compare`, as on modern .NET. .NET Framework's
+  own `string` methods throw `ArgumentNullException` instead.
 - **BCL methods have no span overloads** on .NET Framework, so `int.Parse(s)` and similar calls don't compile there.
   Use Stringlet's own [`TryParse` and `Parse*` members](migrating.md#parsing-numbers-and-guids) for integers and GUIDs,
   and `s.ToString()` for the rest.

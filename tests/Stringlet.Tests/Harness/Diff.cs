@@ -73,7 +73,7 @@ public static class Diff
         return expected.Any(e => actual.Any(e.Matches));
     }
 
-    private static Outcome Run(Func<object?> f)
+    internal static Outcome Run(Func<object?> f)
     {
         try
         {
@@ -94,7 +94,7 @@ public static class Diff
         _ => value,
     };
 
-    private sealed class Outcome
+    internal sealed class Outcome
     {
         private readonly object? _value;
         private readonly Type? _exception;
