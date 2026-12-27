@@ -91,5 +91,51 @@ Matches 75 to 150 characters apart cross first, from 800 to 900. The old value c
 **Nearby thresholds:** none changed. `LongFirstMatch`, `ShortReplaceCopy` and `StackMatches` work inside the pinned path, which is the same, and
 were not re-swept.
 
-**Still open:** the length can't tell how many matches there are. Past the limit, text with a match every 25 characters or less is 4 to 65% slower
-than it would be on the pinned path; the first matches found could decide instead.
+The length can't tell how many matches there are: past the limit, text with a match every 25 characters or less was 4 to 65% slower than on the
+pinned path. The next entry changes that, and the limit with it.
+
+## Replacing one character by a string in long text, by how common it is
+
+**Kept (`STRINGLET_UNSAFE`):** past `LongReplaceChar`, `ReplaceCharLong` counts the matches in the 128 characters from the first one on, in
+vectors. With more than 3 it takes the pinned path (`ReplaceStringFrom`), otherwise the searches over spans, as before. `Replace(" ", "__")`,
+three rounds, 16 random texts in turn, ns, after against before:
+
+| A match about every | 801 | 1200 | 1201 | 2000 | 8000 |
+|---|---|---|---|---|---|
+| 1 | 6703 / 11297 | 10078 / 16827 | 10156 / 16798 | 16897 / 27426 | 65430 / 109906 |
+| 6 | 3485 / 3955 | 5165 / 6030 | 5275 / 6020 | 8984 / 10127 | 36358 / 40852 |
+| 25 | 1430 / 1508 | 2089 / 2154 | 2129 / 2256 | 3489 / 3531 | 14141 / 15297 |
+| 50 | 827 / 898 | 1341 / 1287 | 1288 / 1292 | 2120 / 2109 | 8817 / 9454 |
+| none | 80 / 78 | 101 / 98 | 98 / 96 | 143 / 138 | 425 / 422 |
+
+**Costs:** in seven rounds, a match every 300 characters took up to 8% more (627 against 582 at 1201), and one every 100 up to 11% more at 1100
+to 1200 (953 against 859) and 1 to 4% more past that.
+
+**`RareMatches` (3 in `MatchSample` = 128), new.** Both sides forced, pinned / spans:
+
+| A match about every | 20 | 30 | 35 | 40 | 45 | 50 | 60 |
+|---|---|---|---|---|---|---|---|
+| 1400 characters | 2824 / 3005 | 2132 / 2438 | 1997 / 2070 | 1799 / 1934 | 1809 / 1809 | 1592 / 1704 | 1596 / 1566 |
+| 2000 | 4062 / 4279 | 2945 / 3177 | 2727 / 2860 | 2470 / 2590 | 2411 / 2406 | 2230 / 2177 | 2330 / 2075 |
+
+They cross at one in 45, and 3 in 128 is one in about 43. Other cuts were not timed. A sample of 256 with 6 took 40 to 70 ns more than one of 128 when
+a match comes every 300 characters. Text that starts with many matches and has few later, or the reverse, is judged by its start.
+
+**`LongReplaceChar`, 800 to 1200, in the same change:** the sample is part of the upper side now, so it was swept again, pinned / long path:
+
+| A match about every | 800 | 900 | 1000 | 1100 | 1200 | 1400 | 2000 |
+|---|---|---|---|---|---|---|---|
+| 6 | 3431 / 3595 | 3911 / 3993 | 4261 / 4418 | 4680 / 4842 | 5218 / 5307 | 6175 / 6197 | 8810 / 9077 |
+| 50 | 823 / 933 | 985 / 1003 | 1083 / 1114 | 1210 / 1201 | 1332 / 1285 | 1568 / 1505 | 2378 / 2096 |
+| 75 | 673 / 795 | 785 / 830 | 877 / 941 | 959 / 1075 | 1148 / 1089 | 1256 / 1230 | 2018 / 1659 |
+| 100 | 676 / 712 | 752 / 767 | 870 / 789 | 981 / 925 | 1073 / 937 | 1137 / 1037 | 1694 / 1383 |
+| 300 | 464 / 556 | 508 / 615 | 594 / 641 | 706 / 721 | 750 / 767 | 763 / 855 | 1174 / 1324 |
+
+A match every 100 characters crosses first, near 950, and every 50 to 75 from 1100 to 1200. Times differ by 5 to 10% between runs, so any value
+from 1000 to 1200 would do.
+
+**Other nearby thresholds:** `LongFirstMatch`, `ShortReplaceCopy` and `StackMatches` are inside the pinned path, which didn't change; not
+swept again.
+
+**Tried on the way:** the check before the choice of path, after the first match was found: the span path then searched for that match again, and
+matches 100 to 300 characters apart took 130 to 190 ns more.

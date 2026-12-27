@@ -1,6 +1,7 @@
 #if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
 using System;
 using System.Buffers;
+using System.Numerics;
 using System.Runtime.CompilerServices;
 
 namespace Stringlets;
@@ -14,10 +15,19 @@ public readonly partial struct Stringlet
     private const int ShortReplaceCopy = 16;
 
     /// <summary>
-    /// Above this length, one character is replaced by <see cref="ReplaceCharSpans"/>, whose vectorized searches win when matches are
-    /// 50 characters apart or more. Up to it, <see cref="ReplaceStringFrom"/> is level or faster however many there are.
+    /// Above this length, one character is replaced by <see cref="ReplaceCharLong"/>, which looks at how common the matches are first.
+    /// Up to it, <see cref="ReplaceStringFrom"/> is level or faster in nearly any text.
     /// </summary>
-    private const int LongReplaceChar = 800;
+    private const int LongReplaceChar = 1200;
+
+    /// <summary>In long text, the matches are counted in this many characters, from the first match on.</summary>
+    private const int MatchSample = 128;
+
+    /// <summary>
+    /// With up to this many matches in the sample, about one in 40 characters, the vectorized searches over spans win; with more,
+    /// <see cref="ReplaceStringFrom"/> does.
+    /// </summary>
+    private const int RareMatches = 3;
 
     /// <summary>From this length, the first match of one character is searched for with <c>IndexOf</c> at once.</summary>
     private const int LongFirstMatch = 64;
@@ -30,17 +40,26 @@ public readonly partial struct Stringlet
     private Stringlet ReplaceStringFramework(in Stringlet oldValue, in Stringlet newValue)
     {
         if (_length < oldValue._length) return this;
-        if (oldValue._length == 1 && _length > LongReplaceChar) return ReplaceCharSpans(oldValue._value![oldValue._start], newValue);
+        if (oldValue._length == 1 && _length > LongReplaceChar) return ReplaceCharLong(oldValue, newValue);
         int first = oldValue._length == 1 ? FirstMatch(oldValue._value![oldValue._start]) : FindPinned(oldValue, 0);
         // The rest is a method of its own, so text without a match doesn't pay for its stack buffer.
         return first < 0 ? this : ReplaceStringFrom(first, oldValue, newValue);
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private Stringlet ReplaceCharSpans(char oldChar, in Stringlet newValue)
+    private Stringlet ReplaceCharLong(in Stringlet oldValue, in Stringlet newValue)
     {
+        char oldChar = oldValue._value![oldValue._start];
         ReadOnlySpan<char> src = AsSpan();
-        return src.IndexOf(oldChar) < 0 ? this : ReplaceChar(src, oldChar, oldChar, newValue);
+        int first = src.IndexOf(oldChar);
+        if (first < 0) return this;
+        return AreMatchesCommon(src.Slice(first), oldChar) ? ReplaceStringFrom(first, oldValue, newValue) : ReplaceChar(src, oldChar, oldChar, newValue);
+    }
+
+    private static unsafe bool AreMatchesCommon(ReadOnlySpan<char> fromFirst, char oldChar)
+    {
+        if (!Vector.IsHardwareAccelerated) return false;
+        fixed (char* p = fromFirst) return CountSeparators(p, Math.Min(fromFirst.Length, MatchSample), oldChar, oldChar, oldChar) > RareMatches;
     }
 
     private unsafe int FirstMatch(char oldChar)
