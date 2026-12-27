@@ -74,25 +74,25 @@ streaming enumerators. A test keeps the `string` and `Stringlet` versions identi
 
 | Code | Time | Allocated |
 |---|---:|---:|
-| `string` | 40.1 ms | 15.12 MB |
-| `Stringlet` (same code) | 24.6 ms (0.61×) | 6.42 MB (0.42×) |
-| `Stringlet` with `EnumerateSplit` | 17.3 ms (0.43×) | 2.40 MB (0.16×) |
+| `string` | 40.5 ms | 15.12 MB |
+| `Stringlet` (same code) | 25.1 ms (0.62×) | 6.42 MB (0.42×) |
+| `Stringlet` with `EnumerateSplit` | 15.8 ms (0.39×) | 2.40 MB (0.16×) |
 
 **CSV totals by city** (100k rows, `Split` per row, `decimal.Parse` of one field)
 
 | Code | Time | Allocated |
 |---|---:|---:|
-| `string` | 52.8 ms | 36.69 MB |
-| `Stringlet` (same code) | 24.4 ms (0.46×) | 11.45 MB (0.31×) |
-| `Stringlet` with `EnumerateSplit` | 15.7 ms (0.30×) | 1.4 KB |
+| `string` | 52.9 ms | 36.69 MB |
+| `Stringlet` (same code) | 20.7 ms (0.39×) | 11.45 MB (0.31×) |
+| `Stringlet` with `EnumerateSplit` | 14.3 ms (0.27×) | 1.4 KB |
 
 **Log filtering** (200k lines, count `[ERROR]` lines per component)
 
 | Code | Time | Allocated |
 |---|---:|---:|
-| `string` | 75.4 ms | 39.21 MB |
-| `Stringlet` (same code) | 10.0 ms (0.13×) | 3.05 MB (0.08×) |
-| `Stringlet` with `EnumerateLines` | 7.0 ms (0.09×) | 544 B |
+| `string` | 67.9 ms | 39.21 MB |
+| `Stringlet` (same code) | 9.7 ms (0.14×) | 3.05 MB (0.08×) |
+| `Stringlet` with `EnumerateLines` | 7.0 ms (0.10×) | 544 B |
 
 The remaining `Stringlet` allocations are the arrays `Split` returns and the dictionaries themselves.
 

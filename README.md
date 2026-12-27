@@ -25,9 +25,9 @@ Stringlet's streaming enumerators. Time, then memory allocated, on .NET 10:
 
 | Workload | `string` | `Stringlet`, same code | `Stringlet`, streaming |
 |---|---:|---:|---:|
-| Word frequency over *Moby-Dick* (1.2 MB) | 40.1 ms, 15.1 MB | 24.6 ms, 6.4 MB | 17.3 ms, 2.4 MB |
-| CSV totals by city (100k rows) | 52.8 ms, 36.7 MB | 24.4 ms, 11.5 MB | 15.7 ms, 1.4 KB |
-| Log filtering (200k lines) | 75.4 ms, 39.2 MB | 10.0 ms, 3.1 MB | 7.0 ms, 544 B |
+| Word frequency over *Moby-Dick* (1.2 MB) | 40.5 ms, 15.1 MB | 25.1 ms, 6.4 MB | 15.8 ms, 2.4 MB |
+| CSV totals by city (100k rows) | 52.9 ms, 36.7 MB | 20.7 ms, 11.5 MB | 14.3 ms, 1.4 KB |
+| Log filtering (200k lines) | 67.9 ms, 39.2 MB | 9.7 ms, 3.1 MB | 7.0 ms, 544 B |
 
 Details and every other measurement are in [Benchmarks](https://github.com/sirphilliptubell/stringlets/blob/main/docs/benchmarks.md), and every member against its `string` counterpart on .NET Framework, .NET 8 and .NET 10 is in the [benchmarks reference](https://github.com/sirphilliptubell/stringlets/blob/main/docs/benchmarks-reference.md).
 
