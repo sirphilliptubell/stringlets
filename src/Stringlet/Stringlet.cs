@@ -208,6 +208,20 @@ public readonly partial struct Stringlet : IEnumerable<char>, IEquatable<Stringl
         get => _value is null;
     }
 
+    /// <summary>Gets whether this view has no characters. Also true for the null state; use <see cref="IsNull"/> to tell it from an empty text.</summary>
+    /// <example>
+    /// <code>
+    /// Console.WriteLine("".AsStringlet().IsEmpty); // True
+    /// Console.WriteLine(default(Stringlet).IsEmpty); // True
+    /// Console.WriteLine(" ".AsStringlet().IsEmpty); // False
+    /// </code>
+    /// </example>
+    public bool IsEmpty
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        get => _length == 0;
+    }
+
     /// <summary>Gets whether this view covers the whole of <see cref="OriginalString"/>, in which case <see cref="ToString()"/> does not allocate.</summary>
     /// <example>
     /// <code>

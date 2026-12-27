@@ -65,6 +65,22 @@ public class CoreTests
     }
 
     [Test]
+    public async Task IsEmptyIsTrueWithoutCharacters()
+    {
+        await Assert.That(new Stringlet("").IsEmpty).IsTrue();
+        await Assert.That(new Stringlet("hello", 2, 0).IsEmpty).IsTrue();
+        await Assert.That(new Stringlet("hello", 2, 1).IsEmpty).IsFalse();
+        await Assert.That(new Stringlet("  ").IsEmpty).IsFalse();
+    }
+
+    [Test]
+    public async Task IsEmptyIsTrueForTheNullState()
+    {
+        await Assert.That(default(Stringlet).IsEmpty).IsTrue();
+        await Assert.That(new Stringlet((string?)null).IsEmpty).IsTrue();
+    }
+
+    [Test]
     public async Task WholeStringToStringIsFree()
     {
         string src = "abc";

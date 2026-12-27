@@ -25,11 +25,15 @@ Public constructors SHALL accept a string, a string with start index, and a stri
 - **THEN** the result equals `"xxx"` and `IsWholeString` is true
 
 ### Requirement: Source introspection
-A Stringlet SHALL expose `OriginalString`, `Start`, `Length`, and `IsWholeString` (true when the view covers the entire source string).
+A Stringlet SHALL expose `OriginalString`, `Start`, `Length`, and `IsWholeString` (true when the view covers the entire source string). It SHALL also expose `IsEmpty`, true when `Length` is 0, including for the null state.
 
 #### Scenario: Introspecting a slice
 - **WHEN** `s = new Stringlet("hello world").Substring(6)`
 - **THEN** `s.Start` is 6, `s.Length` is 5, `s.OriginalString` is `"hello world"`, and `s.IsWholeString` is false
+
+#### Scenario: Empty and null views
+- **WHEN** `IsEmpty` is read on `default(Stringlet)`, `new Stringlet("")`, `new Stringlet("abc", 1, 0)` and `new Stringlet(" ")`
+- **THEN** it is true for the first three and false for the last
 
 ### Requirement: Materialization
 `ToString()` SHALL return the characters of the view as a string, returning the source string reference itself without allocation when `IsWholeString` is true.

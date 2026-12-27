@@ -194,6 +194,7 @@ Stringlets.Stringlet.IndexOfAny(char[]! anyOf) -> int
 Stringlets.Stringlet.IndexOfAny(char[]! anyOf, int startIndex) -> int
 Stringlets.Stringlet.IndexOfAny(char[]! anyOf, int startIndex, int count) -> int
 Stringlets.Stringlet.Insert(int startIndex, Stringlets.Stringlet value) -> Stringlets.Stringlet
+Stringlets.Stringlet.IsEmpty.get -> bool
 Stringlets.Stringlet.IsNormalized() -> bool
 Stringlets.Stringlet.IsNormalized(System.Text.NormalizationForm normalizationForm) -> bool
 Stringlets.Stringlet.IsNull.get -> bool

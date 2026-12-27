@@ -94,6 +94,7 @@ Everything the package has that `string` does not:
 | Member | Purpose |
 |---|---|
 | `OriginalString`, `Start`, `IsWholeString` | Inspect the underlying string and where the view sits in it. |
+| `IsEmpty` | Whether there are no characters, as on a span. Also true for the null state. |
 | `IsNull` | `default(Stringlet)` is a distinct null state, like a null `string`. |
 | `Slice(start, length)`, ranges `s[1..^1]` | Zero-copy slicing. |
 | `Left(count)`, `Right(count)` | The first or last `count` characters, or the whole view when it is shorter. `Slice`, `Substring` and ranges throw past the end instead ([Slices relative to the source](#slices-relative-to-the-source)). |

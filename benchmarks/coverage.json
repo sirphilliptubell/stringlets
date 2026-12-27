@@ -7,6 +7,7 @@
     "Stringlet.Detach": "copies the view with string.Substring, as ToString does, which is benchmarked",
     "Stringlet.Empty": "a static field",
     "Stringlet.GetPinnableReference": "returns a reference into the stored string; no work to measure",
+    "Stringlet.IsEmpty": "compares a field with zero",
     "Stringlet.IsNull": "reads a field",
     "Stringlet.IsNullOrEmpty": "reads the length",
     "Stringlet.IsWholeString": "compares two fields",

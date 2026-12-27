@@ -1218,6 +1218,7 @@ In the Stringlet columns, 🚀 marks a time at most half of `string`'s or no all
 - `Detach`: copies the view with string.Substring, as ToString does, which is benchmarked
 - `Empty`: a static field
 - `GetPinnableReference`: returns a reference into the stored string; no work to measure
+- `IsEmpty`: compares a field with zero
 - `IsNull`: reads a field
 - `IsNullOrEmpty`: reads the length
 - `IsWholeString`: compares two fields
