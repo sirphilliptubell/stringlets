@@ -36,9 +36,30 @@ benchmarks run at 8, 32 and 256, so they don't show a wrong threshold at 48.
 - the algorithm below and the algorithm above, by method name, and which side the value itself is on;
 - how it was chosen: swept, tried against a few others, bracketed, structural, or guessed. Say "guessed" when it was;
 - the times on both sides next to the value, and the text they were measured with;
-- the commit whose code was measured.
+- the commit whose code was measured;
+- the nearby thresholds that were changed in the same change, or "alone".
 
-The comment at the constant says which two algorithms it separates. The full sweep goes in the attempt log.
+The comment at the constant says which two algorithms it separates.
+
+### Say how you arrived at it
+
+The next person has to judge whether a threshold still holds without your session. When you add, move or re-sweep one, even if it stays
+as it was, write in the member's attempt log:
+
+- **Why now:** a new algorithm, one side got faster, or the old value was guessed.
+- **How it was measured:** the runtime, whether both sides were forced at every length, the lengths and steps, the kinds of text, and the
+  sweep's numbers for both sides.
+- **What decided:** where each kind of text crosses, which one set the value, and who pays for that. If the value isn't where the
+  crossover was measured, say why.
+- **What was not used:** other values tried, and why they lost.
+- **How steady it is:** differences between runs, and between builds. A tight loop on .NET Framework can be 20% slower in one build than
+  in another, by where it lands in memory. So also time the finished build near the threshold, not only the forced ones.
+- **The nearby thresholds:** every other threshold in the same member, and every one that shares the constant or either algorithm. For each:
+  changed in the same change (old and new value), re-swept and kept, or not re-swept, with the reason. Write "none" when there are none.
+- **What is left open:** kinds of text, lengths or runtimes not measured.
+
+One constant that guards several pairs of algorithms is several thresholds. Sweep each pair, and give each a constant of its own when
+they cross at different lengths.
 
 ### When an algorithm changes, re-sweep both of its ends
 

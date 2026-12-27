@@ -272,7 +272,10 @@ over ASCII first: `CopyTo` at 256 58-75 against 50-57. That pass from 32 charact
 | Greek, with the change below | 131 / 128 | 158 / 155 | 165 / 166 | 178 / 179 | | 226 / 226 |
 
 ASCII text that changes decides: it is level from 44 to 50. `ToString(Casing)` in invariant casing shares the limit and would gain up to 64
-(ASCII 45 / 56 there).
+(ASCII 45 / 56 there). The old value was tried at 8 and 32 only.
+
+**Nearby thresholds:** none changed. `LongCasing`, `RuntimeAfter` and `RuntimeRest` are inside the methods this one chooses between and were not
+re-swept, since those methods are the same. Not measured: `ToLower`, and cultures other than en-US and the invariant one.
 
 **Kept (.NET 8):** the short path hands text past U+00FF to `ChangeCase` with the instance of the culture that the caller passed, not with the
 runtime's own. The two instances took turns as the last one seen, so each call compared culture names twice. Greek at 8 66 against 88,

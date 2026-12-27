@@ -16,6 +16,8 @@ it was measured between, so when one of them changes, sweep the threshold again 
 **State** is *ok*; *stale* when a side changed after the measurement, with the commit; or *doubtful* when the measurement itself doesn't
 support the value for every runtime or kind of text. Rows that are guessed, stale or doubtful are the ones worth sweeping next.
 
+How a value was arrived at, and which nearby thresholds were changed, re-swept or left alone with it, is in the member's attempt log.
+
 Times are ns. ".NET Framework" means the netstandard2.0 build, mostly with `STRINGLET_UNSAFE`. "Set by" is the commit that introduced
 the value, with the code that was measured. Limits that only size a cache or a pool are left out, and so are
 loops that step 4, 8 or 16 characters at a time because of the register width.

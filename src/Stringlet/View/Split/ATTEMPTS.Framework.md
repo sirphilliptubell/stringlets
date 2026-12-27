@@ -256,4 +256,8 @@ at every length, 16 random texts in turn, ns, pinned / array builder:
 - One character in an array goes to the array builder through the enumerable, which costs about 40 ns more, so 72 stays. Pieces of 2 cross at 49,
   of 6 at 57, longer ones past 72 (not there at 72: 124 / 151).
 
+**Nearby thresholds:** `PinnedSplitText` and `PinnedSplitCount` are new and were 72. `CountedSplit`, `CountedSplitAny` and `NonEmptySplit` come
+before these in the chain, and `PinnedSplitAny` and `PinnedSplitWhiteSpace` are for other separators; none was re-swept. `PinnedSplitScan` is
+where text without a separator jumps in the last table, and was not varied.
+
 **Still open:** `Split(new[] { ',' }, StringSplitOptions.None)` never reaches `SplitCounted`, as `Split(',')` does from 48 characters.

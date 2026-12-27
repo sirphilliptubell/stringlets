@@ -27,6 +27,8 @@ overall.
 - **Keep the record current.** `attempted-improvements/thresholds.md` lists every threshold with the algorithm on each side
   and how it was chosen. When either algorithm changes, sweep the threshold again, and go on to the next one when an algorithm
   loses its whole range (the `perf-loop` skill has the steps).
+- **Record how the value was arrived at**, in the attempt log: what was measured and with which text, what decided, what else was tried, and
+  which nearby thresholds were changed, re-swept or left alone in the same change.
 - **No regressions elsewhere.** The 32 and 256 cases must not get slower, and the branch must not change results.
   Both sides get tested: property tests generate lengths on both sides of the threshold.
 - **Each member has its own threshold.** One member may switch below 12 characters, another below 17. A threshold

@@ -178,4 +178,6 @@ searches of `TrySplitLast`: up to 5 ns more without a match.
 
 **Placement decides the last case:** another build of the same loop took 36 at 24, 40 at 28 and 48 at 36 without a match, the same in every run,
 so the two cross anywhere from 25 to 37. A limit of 37 took 8 to 10 ns more in that build. With 30 the most lost is 4 ns, at 28 and 29,
-and a match near the end gains 14 to 18.
+and a match near the end gains 14 to 18. The old value came from timing 16, 20 and 32 only.
+
+**Nearby thresholds:** none; no other one uses either search for the last occurrence of a string.

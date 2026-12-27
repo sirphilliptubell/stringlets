@@ -86,7 +86,10 @@ against 599-600 (1194-1228), 256 622-642 against 2923-3028 (5536-5693). In a pro
 | 300 | 233 / 332 | 364 / 434 | 452 / 488 | 893 / 839 | 1804 / 1491 |
 | none | 57 / 60 | | | 137 / 144 | 230 / 236 |
 
-Matches 75 to 150 characters apart cross first, from 800 to 900.
+Matches 75 to 150 characters apart cross first, from 800 to 900. The old value came from timing 256, 500 and 2000.
+
+**Nearby thresholds:** none changed. `LongFirstMatch`, `ShortReplaceCopy` and `StackMatches` work inside the pinned path, which is the same, and
+were not re-swept.
 
 **Still open:** the length can't tell how many matches there are. Past the limit, text with a match every 25 characters or less is 4 to 65% slower
 than it would be on the pinned path; the first matches found could decide instead.
