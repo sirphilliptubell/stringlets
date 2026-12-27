@@ -113,7 +113,7 @@ On .NET Framework, `Split` is a chain: at one character without options, two loo
 | `MissCredit` = 12 | .NET 6+; allowance; below 0 is past it | `LastIndexOfAny` for the first character / the runtime's search | tried: 24, 12 | .NET 8, 32 characters (24 / 12): dense 196/182, a hit at every fourth 90/121 | 27399db | ok |
 | `PinnedIgnoreCaseLimit` = 128 | .NET Framework; positions; 128 is short | pinned scan / 16 that way, then vectors | tried: one other design | new against before: 128 78/109, 256 145/144 | 25605b7 | **stale** (ae90a69), and the two sides were never compared at one length |
 | `PinnedIgnoreCaseScan` = 16 | the same; first positions of long text | pinned scan / vectors | tried: 64, 16 | 256: 166 with 64, 145 with 16 | 25605b7 | **stale** (ae90a69) |
-| `LastIndexOfScan` = 20 | .NET Framework; view length; 20 is long | `LastIndexOfShort` / span `LastIndexOf` | bracketed: 16, 20, 32 | `AfterLast`: 16 21-29, 20 44-51 | 14b6df6 | **doubtful**: the jump at 20 says the loop would win for longer. It was never timed there |
+| `LastIndexOfScan` = 30 | .NET Framework; view length; 30 is long | `LastIndexOfShort` / span `LastIndexOf` | swept without a match and with one at the start; coarse for the rest | not there: 28 34/38, 36 39/40, in another build of the same loop 28 40/38, 36 48/40; match at the end 13/32 at any length | measured at f88d8ea | ok. No match crosses from 25 to 37 with the placement of the loop; a match near the end wins at every length |
 
 ## Between
 

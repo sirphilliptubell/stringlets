@@ -60,8 +60,12 @@ public readonly partial struct Stringlet
     }
 
 #if STRINGLET_UNSAFE && !NETCOREAPP3_0_OR_GREATER
-    /// <summary>Text shorter than this is searched by <see cref="LastIndexOfShort"/>; in longer text the vectorized search wins.</summary>
-    private const int LastIndexOfScan = 20;
+    /// <summary>
+    /// Text shorter than this is searched by <see cref="LastIndexOfShort"/>. In longer text the span's vectorized <c>LastIndexOf</c> wins
+    /// when one character is missing or only at the start, from 25 to 37 characters depending on where the runtime places the loop in
+    /// memory. A match near the end is found faster by the loop at any length.
+    /// </summary>
+    private const int LastIndexOfScan = 30;
 
     /// <summary>The last occurrence of a <paramref name="value"/> that isn't empty, compared ordinally.</summary>
     private unsafe int LastIndexOfShort(in Stringlet value)

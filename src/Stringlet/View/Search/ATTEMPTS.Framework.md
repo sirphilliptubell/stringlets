@@ -146,7 +146,7 @@ In a probe, `LastIndexOf` with an accent at the end 24 against 75 at every lengt
 ## Splitting once at a string: TrySplitFirst, TrySplitLast, Before, After, BeforeLast, AfterLast (0.6-0.9x string at 8)
 
 **Kept:** the first occurrence, ordinally, is searched as `IndexOf` does, in the pinned string and not in portable spans. For the last one
-`LastIndexOfShort` reads text below 20 characters backward (`STRINGLET_UNSAFE`). A probe on net48, ns, after against before (string's
+`LastIndexOfShort` reads text below 20 characters (30 since, see below) backward (`STRINGLET_UNSAFE`). A probe on net48, ns, after against before (string's
 search and `Substring`), separator "=>":
 
 | | 8 | 16 | 32 | 256 |
@@ -164,3 +164,18 @@ search and `Substring`), separator "=>":
 **Tried on the way:** reading the last 32 positions backward before searching in vectors: 33 ns more in longer text without a match near
 the end. The choice of search in `FindOrdinal`, which `Between` shares: 34 against 25 for `Before` at 8. One shared exit for both
 searches of `TrySplitLast`: up to 5 ns more without a match.
+
+## The limit between the loop and the span search for the last occurrence (`LastIndexOfScan`)
+
+**Kept:** 30 instead of 20. Both forced at every length, 16 random texts in turn, ns, `LastIndexOfShort` / span `LastIndexOf`:
+
+| `TrySplitLast` | 20 | 24 | 28 | 32 | 36 | 48 | 128 |
+|---|---|---|---|---|---|---|---|
+| one character, at the end | 13 / 32 | 13 / 32 | 13 / 32 | 13 / 32 | | 13 / 32 | 13 / 32 |
+| in the middle | 19 / 35 | 20 / 35 | 21 / 35 | 22 / 35 | | 34 / 38 | 58 / 50 |
+| not there | 30 / 35 | 32 / 36 | 34 / 38 | 36 / 39 | 39 / 40 | 48 / 44 | 88 / 69 |
+| three characters, not there | 33 / 42 | 35 / 43 | 40 / 54 | 41 / 52 | 44 / 50 | 54 / 59 | 127 / 109 |
+
+**Placement decides the last case:** another build of the same loop took 36 at 24, 40 at 28 and 48 at 36 without a match, the same in every run,
+so the two cross anywhere from 25 to 37. A limit of 37 took 8 to 10 ns more in that build. With 30 the most lost is 4 ns, at 28 and 29,
+and a match near the end gains 14 to 18.
